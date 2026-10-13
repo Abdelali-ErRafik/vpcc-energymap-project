@@ -25,12 +25,12 @@
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:var(--font-body);padding-inline:16px;-webkit-font-smoothing:antialiased}
-.wrap{max-width:1180px;margin:0 auto}
+.wrap{max-width:none;margin:0 auto}
 h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.01em;text-wrap:balance;margin:0}
 .mono{font-family:var(--font-mono)}
 
 .topbar{position:sticky;top:env(safe-area-inset-top,0px);z-index:50;background:color-mix(in srgb,var(--bg) 88%,transparent);backdrop-filter:blur(10px);border-bottom:1px solid var(--border-soft);margin-inline:-16px;padding-inline:16px}
-.topbar-inner{max-width:1180px;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
+.topbar-inner{max-width:none;margin:0 auto;display:flex;align-items:center;gap:16px;padding-block:12px;flex-wrap:wrap}
 .brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:15px;white-space:nowrap}
 .brand-dot{width:9px;height:9px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px color-mix(in srgb,var(--accent) 25%,transparent)}
 .theme-btn{width:30px;height:30px;border-radius:8px;border:1px solid var(--border);background:var(--panel);color:var(--ink-soft);cursor:pointer;margin-left:auto;flex:none}
@@ -78,6 +78,18 @@ h1.title{font-size:clamp(24px,4.5vw,32px)}
 /* Person badges, matching plan.html */
 .badge-me{font-family:var(--font-mono);font-size:8px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;padding:2px 5px;border-radius:100px;background:var(--accent);color:#081018}
 .card-moved{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-mute);margin-top:6px}
+.card-pending{font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;background:color-mix(in srgb,var(--doing) 22%,transparent);color:var(--doing);margin-left:auto}
+.card-sub{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);margin-top:7px;display:flex;align-items:center;gap:5px}
+.sub-bar{flex:1;height:3px;border-radius:2px;background:var(--border-soft);overflow:hidden}
+.sub-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
+.detail-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.65;margin-top:12px}
+.detail-deliverable{font-size:12.5px;color:var(--ink);background:var(--panel-2);border:1px solid var(--border);border-radius:9px;padding:10px 12px;margin-top:12px}
+.sub-list{list-style:none;padding:0;margin:8px 0 0}
+.sub-item{display:flex;align-items:flex-start;gap:9px;padding:7px 0;font-size:13px;color:var(--ink-soft);line-height:1.5;border-bottom:1px solid var(--border-soft)}
+.sub-item:last-child{border-bottom:none}
+.sub-box{width:17px;height:17px;border-radius:5px;border:1.5px solid var(--border);background:var(--panel-2);flex:none;margin-top:1px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:var(--bg)}
+.sub-item.done .sub-box{background:var(--done);border-color:var(--done)}
+.sub-item.done span{text-decoration:line-through;color:var(--ink-mute)}
 .card-top{display:flex;align-items:center;gap:7px;margin-bottom:7px;flex-wrap:wrap}
 .pill-sprint{font-family:var(--font-mono);font-size:10px;font-weight:700;padding:2px 7px;border-radius:5px;background:var(--panel-2);color:var(--ink-mute);border:1px solid var(--border)}
 .pill-prio{width:7px;height:7px;border-radius:50%;flex:none}
@@ -106,7 +118,8 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
 <div class="topbar">
   <div class="topbar-inner">
     <div class="brand"><span class="brand-dot"></span>V-PCC EnergyMap — Board</div>
-    <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncLabel">Connexion…</span></span>
+    <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncLabel">Chargement...</span></span>
+    <button class="filter-btn" id="exportBtn" title="Exporter les statuts vers Git">Exporter</button>
     <button class="theme-btn" id="themeBtn" title="Changer de thème">◐</button>
   </div>
 </div>
@@ -153,60 +166,287 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   // Tasks mirror the execution plan's week-by-week split (Mohamed = build/run chain,
   // Abdelaali = instrumentation/stats/writing), status reflects real progress as of today.
   // Tasks mirror docs/PLAN_EQUIPE_ENERGYMAPPING.md exactly.
-  // MM = Moussaid Mohamed (Fedora): owns measurement GENERATION — A1..A5.
-  // AE = Abdelaali ER-Rafik (Windows): owns measurement PROCESSING — B1..B5,
-  //      plus a second platform-comparison track — C1..C4.
-  // Shared writing tasks are suffixed W and assigned to whoever did that work.
+  // MM = Moussaid Mohamed (Fedora): owns measurement GENERATION - A1..A6.
+  // AE = Abdelaali ER-Rafik (Windows): owns measurement PROCESSING - B1..B5,
+  //      plus a platform-comparison track - C1..C4, and D1/D2.
+  // W1..W3 are the shared writing tasks.
+  //
+  // `status` here is the SEED value. The live status is read from
+  // ../data/board-state.json, which is versioned in Git - the only channel
+  // both teammates share (Mohamed has no Claude account).
   var TASKS = [
-    /* ---- Jour 1 : le seul point de synchronisation obligatoire ---- */
-    { id:'B1', sprint:'S1', prio:'high', status:'todo', assignee:'AE', title:"Geler le schéma CSV + métadonnées (AVEC Mohamed)",
-      why:"Seul point de synchronisation obligatoire du projet. Une fois figé, plus aucun blocage mutuel. Colonnes imposées : run_id, platform, gof_id, stage, wall_ms, user_ms, energy_j, energy_domain. energy_j vide ne vaut JAMAIS zéro." },
+    { id:'B1', sprint:'S1', prio:'high', status:'todo', assignee:'AE',
+      title:"Geler le schema CSV + metadonnees (AVEC Mohamed)",
+      why:"Seul point de synchronisation obligatoire du projet. Une fois fige, plus aucun blocage mutuel.",
+      desc:"Definir ensemble le format exact des deux fichiers de mesures, puis le figer. Tant que ce contrat n'est pas arrete, ni l'instrumentation ni l'analyse ne peuvent avancer sans risquer de diverger. Trois regles ne sont pas negociables : energy_j vide signifie \u00ab non mesure \u00bb et jamais zero ; wall_ms et user_ms restent distincts ; une ligne represente un (run x gof x etape) et jamais un melange de niveaux.",
+      deliverable:"docs/DATA_SCHEMA.md valide par les deux",
+      subtasks:[
+        "Lister les colonnes de stage_measurements.csv",
+        "Lister les colonnes de run_metadata.csv",
+        "Arreter la liste fermee des 7 noms d'etape",
+        "Ecrire la regle energy_j vide != 0",
+        "Faire relire et accepter par Mohamed"
+      ] },
 
-    /* ---- Mohamed — Fedora : génération des mesures ---- */
-    { id:'A1', sprint:'S1', prio:'high', status:'todo', assignee:'MM', title:"Baseline reproductible sur Fedora",
-      why:"Cloner TMC2 au commit d47e6ce8 (le MÊME qu'Abdelaali), compiler, encoder une séquence courte, noter commande + config + statut. Lancer 2 fois pour vérifier la reproductibilité." },
-    { id:'A2', sprint:'S2', prio:'high', status:'todo', assignee:'MM', title:"Cartographier les frontières réelles dans le code C++",
-      why:"Point de départ déjà vérifié : generateSegments → placeSegments → generateOccupancyMap → generateGeometryVideo → generateAttributeVideo → PCCVideoEncoder::compress → createPatchFrameDataStructure. Confirmer dans SA version avant de poser les sondes." },
-    { id:'A3', sprint:'S3', prio:'high', status:'todo', assignee:'MM', title:"Implémenter les sondes de temps dans TMC2",
-      why:"Ne rien importer : PCCChrono.h est déjà inclus (PCCEncoder.cpp:45) avec Stopwatch et StopwatchUserTime. Une ligne CSV par (gof, étape). Instrumentation activable/désactivable. ATTENTION : le pipeline est par GOF, pas par frame — n=1 par étape et par exécution." },
-    { id:'A4', sprint:'S4', prio:'high', status:'todo', assignee:'MM', title:"Investiguer et valider RAPL sur Linux",
-      why:"/sys/class/powercap/intel-rapl:0/energy_uj — lisible SANS droits admin, contrairement à Windows. Documenter : domaines disponibles, unité, valeur de wraparound, intervalle de rafraîchissement." },
-    { id:'A5', sprint:'S5', prio:'high', status:'todo', assignee:'MM', title:"Pilote + lot de mesures validé",
-      why:"~5 répétitions, préchauffe, ORDRE RANDOMISÉ avec graine consignée (un ordre groupé donne jusqu'à 84% de faux positifs sur CPU qui throttle). Mesurer le surcoût de l'instrumentation. Consigner les échecs au lieu de les supprimer." },
-    { id:'A6', sprint:'S6', prio:'med', status:'todo', assignee:'MM', title:"Épingler iterationCountRefineSegmentation à 10 partout",
-      why:"PIÈGE VÉRIFIÉ : longdress_vox10.cfg l'écrase à 50, Owlii à 20, commun = 10. Sans épinglage, comparer longdress à loot compare des CONFIGURATIONS, pas des contenus — facteur 5× sur l'étape supposée dominante. Garder 10-vs-50 comme ablation contrôlée." },
+    { id:'A1', sprint:'S1', prio:'high', status:'todo', assignee:'MM',
+      title:"Baseline reproductible sur Fedora",
+      why:"Avant de mesurer quoi que ce soit, pouvoir relancer deux fois le meme encodage et obtenir le meme resultat.",
+      desc:"Cloner TMC2 au commit d47e6ce8 (le meme qu'Abdelaali, sinon la comparaison de plateformes perd son sens), compiler, puis encoder une sequence courte avec une configuration connue. Noter la commande complete, le fichier de configuration, les fichiers produits et le code de sortie. Relancer a l'identique pour verifier que rien n'est laisse au hasard.",
+      deliverable:"Fiche de baseline : commit, CPU, RAM, OS, compilateur, commande, duree",
+      subtasks:[
+        "git clone complet (surtout pas --depth ni sparse-checkout)",
+        "git checkout d47e6ce8",
+        "dnf install gcc-c++ cmake, puis cmake et make",
+        "Choisir une sequence courte supportee",
+        "Encoder une fois, noter la commande exacte",
+        "Relancer a l'identique et comparer",
+        "Consigner CPU, RAM, OS, version du compilateur"
+      ] },
 
-    /* ---- Abdelaali — Windows : traitement des mesures ---- */
-    { id:'B2', sprint:'S2', prio:'high', status:'todo', assignee:'AE', title:"Validateur de données CSV",
-      why:"Détecter : colonnes manquantes, noms d'étapes inconnus, durées négatives, doublons, métadonnées absentes, exécutions incomplètes, et surtout energy_j vide traité par erreur comme zéro. Développable immédiatement sur CSV synthétiques, sans attendre Mohamed." },
-    { id:'B3', sprint:'S3', prio:'high', status:'todo', assignee:'AE', title:"Notebook statistiques (moyennes, IC 95 %)",
-      why:"Par étape : n, moyenne, médiane, écart-type, IC 95 %, part du total. Ne PAS traiter des GOF corrélés d'une même séquence comme des répétitions indépendantes — c'est le piège de pseudo-réplication." },
-    { id:'B4', sprint:'S4', prio:'high', status:'todo', assignee:'AE', title:"Figures EnergyMap",
-      why:"(1) temps par étape + barres d'erreur, (2) énergie par étape SEULEMENT si attribution valide — sinon énergie totale par exécution, (3) variabilité en boîtes à moustaches, (4) comparaison Fedora/Windows en parts relatives." },
-    { id:'B5', sprint:'S6', prio:'med', status:'todo', assignee:'AE', title:"Runner d'expériences reproductible",
-      why:"Lire un manifeste, vérifier les métadonnées, importer, valider, combiner, produire tableaux + figures + rapport des exécutions ratées. Une commande documentée régénère toute l'analyse." },
+    { id:'A2', sprint:'S2', prio:'high', status:'todo', assignee:'MM',
+      title:"Cartographier les frontieres reelles dans le code C++",
+      why:"Une sonde mal placee compte deux fois ou rate du travail entre deux etapes.",
+      desc:"Suivre les appels depuis PCCEncoder::encode et identifier ou commence et finit chaque etape. Point de depart deja verifie par lecture du code : generateSegments, placeSegments, generateOccupancyMap, generateGeometryVideo, generateAttributeVideo, PCCVideoEncoder::compress, createPatchFrameDataStructure. A confirmer dans la version compilee plutot qu'a supposer. Verifier aussi si des etapes se chevauchent a cause du multithreading.",
+      deliverable:"Document listant fichiers, fonctions, frontieres et dependances",
+      subtasks:[
+        "Lire PCCEncoder::encode (PCCEncoder.cpp:71)",
+        "Reperer la fonction correspondant a chaque etape",
+        "Noter si l'etape tourne par GOF ou par frame",
+        "Reperer les chevauchements dus aux threads",
+        "Confirmer les noms sur la version compilee"
+      ] },
 
-    /* ---- Abdelaali — second rôle : comparaison plateforme ---- */
-    { id:'C1', sprint:'S4', prio:'med', status:'doing', assignee:'AE', title:"Installer Visual Studio Build Tools (admin requis)",
-      why:"CMake confirme : CMAKE_CXX_COMPILER not set. ~8 Go, nécessite PowerShell administrateur. CMake 3.31.8 portable déjà installé dans C:\\pcc\\tools (évite le piège CMake 4.x)." },
-    { id:'C2', sprint:'S5', prio:'med', status:'todo', assignee:'AE', title:"Compiler TMC2 sur Windows (même commit)",
-      why:"Commit d47e6ce8, identique à Mohamed. Noter la version MSVC : GCC vs MSVC est un facteur confondu à documenter, pas à ignorer." },
-    { id:'C3', sprint:'S5', prio:'high', status:'todo', assignee:'AE', title:"Optimiser la machine pour la mesure",
-      why:"Le CPU tourne actuellement à 1,1 GHz sur 2,6 max. Secteur + plan Performances élevées, exclure C:\\pcc de Defender, fermer OneDrive et navigateur, surélever le portable." },
-    { id:'C4', sprint:'S6', prio:'med', status:'todo', assignee:'AE', title:"Encodages Windows (frameCount = 4 ou 8)",
-      why:"JAMAIS 16 : compter 3 à 5 h par exécution sinon. Même séquence et même config que Mohamed. energy_j laissé VIDE — la mesure d'énergie est impossible sans droits admin sur Windows." },
+    { id:'A3', sprint:'S3', prio:'high', status:'todo', assignee:'MM',
+      title:"Implementer les sondes de temps dans TMC2",
+      why:"Il faut voir les chiffres que produit la sonde pour savoir si elle est juste. C'est pourquoi cette tache revient a celui qui execute.",
+      desc:"Ne rien importer : PCCChrono.h est deja inclus dans PCCEncoder.cpp ligne 45 et fournit Stopwatch (temps horloge) et StopwatchUserTime (temps CPU). Emettre une ligne CSV par (gof, etape) au format du schema. L'instrumentation doit pouvoir etre desactivee, pour mesurer son propre surcout en tache A5. Attention : le pipeline traite une etape sur les 32 frames d'un GOF avant de passer a la suivante, donc n=1 par etape et par execution.",
+      deliverable:"instrumentation/stage-timers.patch applicable sur d47e6ce8",
+      subtasks:[
+        "Utiliser Stopwatch et StopwatchUserTime deja presents",
+        "Poser une sonde a chacune des 7 frontieres",
+        "Ecrire une ligne CSV par (gof, etape)",
+        "Ajouter un drapeau pour desactiver l'instrumentation",
+        "Separer la sortie de profilage de celle de TMC2",
+        "Verifier que la somme des etapes ~ temps total",
+        "Generer le patch avec git diff"
+      ] },
 
-    /* ---- Comparaison externe + rédaction partagée ---- */
-    { id:'D1', sprint:'S7', prio:'med', status:'todo', assignee:'AE', title:"Comparer à Alexiou et al. 2019 (APSIPA SIP e27)",
-      why:"Référence vérifiée : mêmes séquences, mêmes frames, mêmes 5 points CTC. LIMITE : l'article publie des courbes MOS, pas un tableau PSNR plat → validation méthodologique, pas un diff chiffre-à-chiffre." },
-    { id:'D2', sprint:'S7', prio:'high', status:'todo', assignee:'AE', title:"Vérifier CHAQUE référence avant dépôt",
-      why:"Une citation précédemment proposée avait un identifiant arXiv impossible (année 2604). Toute référence doit être lue, pas supposée." },
-    { id:'W1', sprint:'S7', prio:'high', status:'todo', assignee:'MM', title:"Rédiger : méthode de mesure et instrumentation",
-      why:"Rédaction partagée — chacun écrit ce qu'il a fait. Mohamed couvre les sections instrumentation, frontières de mesure, protocole énergétique RAPL, limites d'attribution." },
-    { id:'W2', sprint:'S7', prio:'high', status:'todo', assignee:'AE', title:"Rédiger : protocole statistique, résultats, limites",
-      why:"Rédaction partagée. Abdelaali couvre le protocole statistique, les résultats, la comparaison 2 plateformes, et les menaces à la validité (OS/CPU/compilateur confondus)." },
-    { id:'W3', sprint:'S7', prio:'high', status:'todo', assignee:'MM', title:"Relecture croisée des deux moitiés",
-      why:"Chacun relit l'autre : Abdelaali doit comprendre les limites de la mesure d'énergie, Mohamed doit comprendre comment les statistiques ont été calculées. Non négociable." }
+    { id:'A4', sprint:'S4', prio:'high', status:'todo', assignee:'MM',
+      title:"Investiguer et valider RAPL sur Linux",
+      why:"C'est la seule plateforme des deux ou la mesure d'energie est possible.",
+      desc:"Sous Linux, le noyau expose les compteurs RAPL comme de simples fichiers sous /sys/class/powercap/, lisibles sans droits administrateur. Documenter les domaines disponibles, l'unite, la valeur a laquelle le compteur revient a zero, et l'intervalle de rafraichissement. Attention : le domaine package ne mesure pas la machine entiere, il exclut l'ecran, le SSD et le Wi-Fi. Le script harness/rapl_linux.py --probe fait deja ce releve.",
+      deliverable:"Domaines documentes et lectures demontrees repetables",
+      subtasks:[
+        "Lancer harness/rapl_linux.py --probe",
+        "Noter les domaines disponibles (pkg, core, dram...)",
+        "Relever max_energy_range_uj (retour a zero)",
+        "Verifier la lecture sans sudo",
+        "Mesurer une charge connue et verifier la plausibilite",
+        "Repeter pour confirmer la stabilite",
+        "Declarer le perimetre par ecrit"
+      ] },
+
+    { id:'A5', sprint:'S5', prio:'high', status:'todo', assignee:'MM',
+      title:"Pilote puis lot de mesures valide",
+      why:"Un pilote revele les erreurs de protocole quand elles coutent encore peu.",
+      desc:"Commencer par une sequence et une configuration, environ cinq repetitions. Fixer une procedure de prechauffe pour que toutes les executions partent du meme etat thermique. Suivre l'ordre randomise produit par harness/runner.py. Mesurer le surcout de l'instrumentation en comparant une execution instrumentee a une execution normale. Consigner les echecs au lieu de les supprimer : une execution ratee est une information.",
+      deliverable:"Lot de mesures exporte au format du schema",
+      subtasks:[
+        "Generer le plan randomise (harness/runner.py --plan)",
+        "Definir la procedure de prechauffe",
+        "Lancer le pilote : 1 sequence, ~5 repetitions",
+        "Comparer instrumente vs non instrumente",
+        "Verifier la stabilite des mesures",
+        "Etendre aux autres sequences",
+        "Consigner chaque echec dans les notes"
+      ] },
+
+    { id:'A6', sprint:'S6', prio:'med', status:'todo', assignee:'MM',
+      title:"Epingler iterationCountRefineSegmentation a 10 partout",
+      why:"Sans cela, comparer longdress a loot compare des configurations et non des contenus.",
+      desc:"Piege verifie dans les fichiers de configuration : longdress_vox10.cfg force cette valeur a 50, les sequences Owlii a 20, alors que le fichier commun est a 10. L'ecart atteint un facteur 5 sur l'etape supposee dominante. Epingler 10 partout pour le plan principal, et garder le contraste 10 contre 50 sur longdress comme ablation controlee : c'est une experience quasi gratuite offerte par les configurations officielles.",
+      deliverable:"Configurations epinglees + configuration effective dumpee par execution",
+      subtasks:[
+        "Verifier la valeur dans chaque cfg/sequence/*.cfg",
+        "Forcer 10 pour toutes les sequences du plan principal",
+        "Dumper la configuration resolue de chaque execution",
+        "Garder 10 vs 50 sur longdress comme ablation"
+      ] },
+
+    { id:'B2', sprint:'S2', prio:'high', status:'todo', assignee:'AE',
+      title:"Validateur de donnees CSV",
+      why:"Une mesure invalide qui passe inapercue contamine toutes les conclusions.",
+      desc:"Script Python qui repond a une seule question : ces donnees sont-elles exploitables ? Le controle central distingue energy_j vide, qui signifie non mesure, d'un zero explicite qui affirmerait a tort qu'une etape ne consomme rien. Code de sortie 0 ou 1 pour pouvoir l'enchainer. Developpable des le premier jour sur des donnees synthetiques, sans attendre Mohamed.",
+      deliverable:"analysis/validate.py, 9 controles, exit 0/1",
+      subtasks:[
+        "Verifier les colonnes obligatoires",
+        "Rejeter les noms d'etape hors liste fermee",
+        "Detecter les durees nulles ou negatives",
+        "Detecter les doublons (run, gof, etape)",
+        "Signaler energy_j = 0 comme une erreur",
+        "Exiger energy_domain des qu'une energie existe",
+        "Detecter les executions incompletes",
+        "Verifier le lien avec run_metadata",
+        "Detecter un ordre d'execution non randomise"
+      ] },
+
+    { id:'B3', sprint:'S3', prio:'high', status:'todo', assignee:'AE',
+      title:"Statistiques : moyennes et intervalles de confiance",
+      why:"Sans incertitude, un classement de goulots n'est qu'une opinion.",
+      desc:"Par etape : nombre d'observations, moyenne, mediane, ecart-type, intervalle de confiance a 95 %, part du temps total. Le piege a eviter est la pseudo-replication : les GOF d'une meme execution partagent la machine, la configuration et l'etat thermique, ce ne sont donc pas des repetitions independantes. Agreger par execution avant de calculer l'incertitude. Le classement doit refuser de trancher quand deux intervalles se chevauchent.",
+      deliverable:"analysis/stats.py + results/summary.csv",
+      subtasks:[
+        "Agreger les GOF par execution d'abord",
+        "Calculer moyenne, mediane, ecart-type",
+        "Calculer l'IC 95 % (intervalle de Student)",
+        "Calculer la part du total par execution",
+        "Produire le classement des goulots",
+        "Signaler les intervalles qui se chevauchent"
+      ] },
+
+    { id:'B4', sprint:'S4', prio:'high', status:'todo', assignee:'AE',
+      title:"Figures EnergyMap",
+      why:"Une figure trompeuse fait plus de degats qu'une figure absente.",
+      desc:"Quatre figures : temps par etape avec barres d'erreur, energie par etape uniquement si l'attribution est valide, variabilite entre executions, et comparaison des parts relatives entre plateformes. La figure d'energie ne doit pas etre produite s'il n'existe aucune mesure, plutot que d'afficher des zeros. Palette validee pour les daltonismes, et etiquette directe sur chaque barre afin que la couleur ne porte jamais seule l'information.",
+      deliverable:"analysis/figures.py + 4 PNG dans figures/",
+      subtasks:[
+        "Figure 1 : temps par etape avec IC",
+        "Figure 2 : energie, seulement si attribuable",
+        "Figure 3 : variabilite (boites a moustaches)",
+        "Figure 4 : comparaison de plateformes en %",
+        "Valider la palette avec le script",
+        "Etiqueter chaque barre directement",
+        "Afficher unites, n et perimetre de mesure"
+      ] },
+
+    { id:'B5', sprint:'S6', prio:'med', status:'todo', assignee:'AE',
+      title:"Runner d'experiences reproductible",
+      why:"Une analyse qu'on ne peut pas rejouer d'une commande n'est pas reproductible.",
+      desc:"Enchainer lecture du manifeste, verification des metadonnees, import, validation, consolidation, puis production des tableaux et figures, avec un rapport des executions ratees ou incompletes. Une seule commande documentee doit regenerer toute l'analyse depuis les donnees brutes.",
+      deliverable:"Une commande qui regenere tout depuis data/raw/",
+      subtasks:[
+        "Lire le manifeste des executions",
+        "Verifier que chaque execution a ses metadonnees",
+        "Importer et consolider les mesures",
+        "Enchainer validation, stats et figures",
+        "Produire le rapport des executions ratees"
+      ] },
+
+    { id:'C1', sprint:'S4', prio:'med', status:'doing', assignee:'AE',
+      title:"Installer Visual Studio Build Tools",
+      why:"Sans compilateur, impossible de verifier le patch de Mohamed ni d'encoder cote Windows.",
+      desc:"CMake confirme que CMAKE_CXX_COMPILER n'est pas defini : aucun compilateur C++ n'est installe. L'installation necessite un PowerShell administrateur et environ 8 Go. CMake 3.31.8 portable est deja en place dans C:\\pcc\\tools, version choisie volontairement car CMake 4.x casse sur ce projet dont le cmake_minimum_required est a 3.17.",
+      deliverable:"cl.exe disponible, cmake .. aboutit",
+      subtasks:[
+        "Ouvrir PowerShell en administrateur",
+        "winget install Microsoft.VisualStudio.2022.BuildTools",
+        "Inclure le workload VCTools avec --includeRecommended",
+        "Verifier que cl.exe repond",
+        "Relancer cmake .. et confirmer la configuration"
+      ] },
+
+    { id:'C2', sprint:'S5', prio:'med', status:'todo', assignee:'AE',
+      title:"Compiler TMC2 sur Windows au meme commit",
+      why:"La comparaison de plateformes n'a de sens que si le code compare est identique.",
+      desc:"Meme commit d47e6ce8 que Mohamed. Noter la version exacte de MSVC : GCC et MSVC n'optimisent pas de la meme maniere, c'est un facteur confondu a documenter et non a ignorer. Utiliser le CMake 3.31.8 portable, pas la version 4.x.",
+      deliverable:"PccAppEncoder.exe produit un bitstream",
+      subtasks:[
+        "Cloner TMC2 au commit d47e6ce8",
+        "Configurer avec CMake 3.31.8 portable",
+        "Compiler avec --parallel 4 (coeurs physiques)",
+        "Noter la version exacte de MSVC",
+        "Encoder une frame pour verifier"
+      ] },
+
+    { id:'C3', sprint:'S5', prio:'high', status:'todo', assignee:'AE',
+      title:"Optimiser la machine pour la mesure",
+      why:"Le processeur tourne actuellement a 1,1 GHz sur 2,6 maximum : les mesures seraient doublement degradees.",
+      desc:"Brancher sur secteur et passer en plan Performances elevees. Exclure C:\\pcc de Windows Defender, dont l'analyse en temps reel de milliers de fichiers PLY apparaitrait dans les mesures. Fermer OneDrive et le navigateur pendant les executions. Sureleverer le portable : un chassis 15 W limite sur la temperature, pas sur la charge.",
+      deliverable:"Conditions de mesure documentees et relues",
+      subtasks:[
+        "Brancher sur secteur",
+        "Plan d'alimentation Performances elevees",
+        "Exclure C:\\pcc de Defender",
+        "Fermer OneDrive et le navigateur",
+        "Sureleverer le portable",
+        "Relire les reglages appliques et les consigner"
+      ] },
+
+    { id:'C4', sprint:'S6', prio:'med', status:'todo', assignee:'AE',
+      title:"Encodages Windows avec frameCount reduit",
+      why:"Sur un processeur 15 W, 16 frames representent 3 a 5 heures par execution.",
+      desc:"Utiliser frameCount de 4 ou 8, jamais 16. Meme sequence et meme configuration que Mohamed, sinon la comparaison perd son sens. Suivre l'ordre randomise. Laisser energy_j vide : la mesure d'energie est impossible sous Windows sans droits administrateur, et une cellule vide est une information, pas une donnee manquante a combler.",
+      deliverable:"Mesures Windows au format du schema, energy_j vide",
+      subtasks:[
+        "Generer le plan randomise pour Windows",
+        "Fixer frameCount a 4 ou 8",
+        "Utiliser la meme configuration que Mohamed",
+        "Respecter le refroidissement entre executions",
+        "Laisser energy_j et energy_domain vides",
+        "Noter la reduction dans le champ notes"
+      ] },
+
+    { id:'D1', sprint:'S7', prio:'med', status:'todo', assignee:'AE',
+      title:"Comparer a Alexiou et al. 2019",
+      why:"Le sujet demande de confronter nos resultats a un article de reference.",
+      desc:"APSIPA Trans. SIP vol. 8 e27, DOI 10.1017/ATSIP.2019.20. Memes sequences, memes numeros de frame, memes cinq points de debit CTC que nous. Limite importante verifiee par lecture integrale du PDF : cet article publie des courbes MOS et des correlations, pas un tableau chiffre debit/PSNR. La comparaison est donc une validation methodologique, pas un rapprochement chiffre a chiffre.",
+      deliverable:"Section de comparaison dans le rapport",
+      subtasks:[
+        "Verifier que nos sequences correspondent",
+        "Verifier que nos points de debit correspondent",
+        "Comparer la methodologie, pas les chiffres",
+        "Enoncer la limite (courbes MOS, pas de tableau)",
+        "Recouper l'ordre de grandeur avec Graziosi 2020"
+      ] },
+
+    { id:'D2', sprint:'S7', prio:'high', status:'todo', assignee:'AE',
+      title:"Verifier chaque reference avant depot",
+      why:"Une citation inventee detruit la credibilite de tout le rapport.",
+      desc:"Une reference proposee en cours de projet portait un identifiant arXiv impossible, avec une annee 2604. Toute reference doit etre ouverte et lue, jamais supposee a partir d'un resume de recherche. Verifier titre, auteurs, annee, lieu de publication et identifiant pour chacune.",
+      deliverable:"Bibliographie dont chaque entree a ete ouverte",
+      subtasks:[
+        "Ouvrir chaque reference, pas seulement son resume",
+        "Verifier titre, auteurs, annee, DOI ou arXiv",
+        "Controler la plausibilite des identifiants",
+        "Retirer toute reference non verifiable"
+      ] },
+
+    { id:'W1', sprint:'S7', prio:'high', status:'todo', assignee:'MM',
+      title:"Rediger : methode de mesure et instrumentation",
+      why:"On ne decrit bien que ce qu'on a mesure soi-meme.",
+      desc:"Mohamed redige les sections qu'il a produites : instrumentation, choix des frontieres de mesure, protocole energetique RAPL, et surtout les limites d'attribution de l'energie, notamment pour les etapes trop courtes pour que le compteur les resolve.",
+      deliverable:"Sections methode et instrumentation du rapport",
+      subtasks:[
+        "Decrire le placement des sondes et sa justification",
+        "Decrire le protocole RAPL et le perimetre mesure",
+        "Expliquer les regroupements d'etapes et pourquoi",
+        "Enoncer les limites d'attribution de l'energie"
+      ] },
+
+    { id:'W2', sprint:'S7', prio:'high', status:'todo', assignee:'AE',
+      title:"Rediger : protocole statistique, resultats, limites",
+      why:"Meme principe : chacun redige la partie qu'il a produite.",
+      desc:"Abdelaali redige le protocole statistique, les resultats, la comparaison de plateformes, et les menaces a la validite. Cette derniere section doit dire explicitement que les deux plateformes different par le systeme, le processeur et le compilateur simultanement, et qu'aucun ecart ne peut donc etre attribue a l'un des trois isolement.",
+      deliverable:"Sections protocole, resultats et limites du rapport",
+      subtasks:[
+        "Decrire le protocole statistique et les IC",
+        "Presenter les resultats et le classement",
+        "Presenter la comparaison de plateformes",
+        "Ecrire les menaces a la validite sans les adoucir",
+        "Rapporter les resultats negatifs"
+      ] },
+
+    { id:'W3', sprint:'S7', prio:'high', status:'todo', assignee:'MM',
+      title:"Relecture croisee des deux moities",
+      why:"Chacun doit pouvoir defendre l'ensemble du rapport a l'oral, pas seulement sa partie.",
+      desc:"Non negociable. Abdelaali doit comprendre les limites de la mesure d'energie, Mohamed doit comprendre comment les statistiques ont ete calculees. Chacun relit et conteste la moitie de l'autre : une affirmation que le relecteur ne peut pas defendre doit etre reecrite ou retiree.",
+      deliverable:"Rapport relu et conteste par les deux",
+      subtasks:[
+        "Mohamed relit les sections statistiques",
+        "Abdelaali relit les sections instrumentation",
+        "Lister les affirmations non defendables",
+        "Reecrire ou retirer ce qui ne tient pas"
+      ] }
   ];
 
   var STATUS_META = {
@@ -220,25 +460,35 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   var activeSprint = 'all';
 
   /* ---------------------------------------------------------------
-     Shared state layer.
+     Etat partage via GIT.
 
-     Card positions live in ONE db document so both teammates see the
-     same board live. db is unavailable when signed out or when the
-     capability did not load — then we fall back to localStorage, which
-     is per-browser and NOT shared, and the sync pill says so plainly
-     rather than implying a sync that isn't happening.
+     Mohamed n'a pas de compte Claude : la synchronisation temps reel de
+     claude.ai lui est inaccessible. Le seul canal que les deux coequipiers
+     partagent reellement est le depot Git.
+
+     Les statuts vivent donc dans ../data/board-state.json, versionne avec
+     le code :
+
+        Mohamed deplace une carte -> Exporter -> colle dans le JSON
+        -> git commit && git push
+        Abdelaali fait git pull -> recharge la page -> voit le changement
+
+     Le fichier est charge au demarrage. Un deplacement de carte reste
+     local au navigateur jusqu'a ce qu'il soit exporte et commite : la
+     pastille le dit explicitement, pour ne jamais laisser croire a une
+     synchronisation qui n'a pas eu lieu.
      --------------------------------------------------------------- */
-  var LOCAL_KEY = 'vpcc-board-status';
-  var BOARD_PATH = 'board/status';
-  var dbRef = null;             // DocumentReference once db resolves
-  var canWrite = true;          // flipped false if a write is refused
-  var overrides = {};           // { taskId: {status, by, at} }
+  var STATE_URL = '../data/board-state.json';
+  var LOCAL_KEY = 'vpcc-board-pending';   // deplacements pas encore exportes
+  var committed = {};    // ce que dit le fichier versionne
+  var pending = {};      // deplacements locaux non encore commites
+  var canWrite = true;
 
-  function loadLocal(){
+  function loadPending(){
     try { return JSON.parse(localStorage.getItem(LOCAL_KEY) || '{}'); } catch(e){ return {}; }
   }
-  function saveLocal(state){
-    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(state)); } catch(e){}
+  function savePending(){
+    try { localStorage.setItem(LOCAL_KEY, JSON.stringify(pending)); } catch(e){}
   }
 
   function setSync(mode, label){
@@ -249,50 +499,127 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     lbl.textContent = label;
   }
 
-  // Effective status = seeded status, unless a move overrode it.
-  function statusOf(t){
-    var o = overrides[t.id];
-    return (o && o.status) ? o.status : t.status;
-  }
-
-  function persistMove(taskId, newStatus){
-    overrides[taskId] = { status:newStatus, by:'AE', at:new Date().toISOString() };
-    if(dbRef && canWrite){
-      // Whole-document write: the board is small and last-writer-wins is
-      // the right semantic here (a later move supersedes an earlier one).
-      dbRef.set({ overrides: overrides }).catch(function(err){
-        if(err && err.code === 'invalid_argument'){
-          canWrite = false;
-          setSync('ro', 'Lecture seule');
-        } else {
-          setSync('local', 'Hors ligne');
-        }
-        saveLocal(overrides);
-      });
+  function refreshSyncPill(){
+    var n = Object.keys(pending).length;
+    if(n === 0){
+      setSync('live', 'A jour avec Git');
     } else {
-      saveLocal(overrides);
+      setSync('local', n + ' a exporter');
     }
   }
 
+  // Statut effectif : la graine du code, puis le fichier Git, puis un
+  // deplacement local non encore commite (le plus recent l'emporte).
+  function statusOf(t){
+    if(pending[t.id] && pending[t.id].status) return pending[t.id].status;
+    if(committed[t.id] && committed[t.id].status) return committed[t.id].status;
+    return t.status;
+  }
+
+  function moveInfo(t){
+    return pending[t.id] || committed[t.id] || null;
+  }
+
+  function isPending(t){
+    return !!pending[t.id];
+  }
+
+  function persistMove(taskId, newStatus){
+    var today = new Date().toISOString().slice(0, 10);
+    pending[taskId] = { status:newStatus, by:'AE', at:today };
+    // Si le deplacement ramene la carte exactement a l'etat deja commite,
+    // ce n'est plus un changement en attente.
+    var c = committed[taskId];
+    if(c && c.status === newStatus){ delete pending[taskId]; }
+    savePending();
+    refreshSyncPill();
+  }
+
   function initSharedState(){
-    overrides = loadLocal();
-    setSync('local', 'Local uniquement');
+    pending = loadPending();
+    refreshSyncPill();
 
-    if(!(window.claude && typeof window.claude.use === 'function')) return;
-
-    window.claude.use('db').then(function(db){
-      if(!db) return; // stays on the localStorage path, pill already says so
-      dbRef = db.doc(BOARD_PATH);
-      dbRef.onSnapshot(function(snap){
-        var data = snap.exists ? snap.data() : null;
-        overrides = (data && data.overrides) ? data.overrides : {};
-        setSync('live', 'Partagé en direct');
+    // fetch() echoue sur file:// (origine nulle) : dans ce cas on reste sur
+    // les seuls deplacements locaux, et la pastille le signale.
+    fetch(STATE_URL, { cache: 'no-store' })
+      .then(function(r){ if(!r.ok) throw new Error(r.status); return r.json(); })
+      .then(function(data){
+        committed = (data && data.tasks) ? data.tasks : {};
+        // Un deplacement local devenu identique au fichier n'a plus lieu d'etre.
+        Object.keys(pending).forEach(function(id){
+          if(committed[id] && committed[id].status === pending[id].status){
+            delete pending[id];
+          }
+        });
+        savePending();
+        refreshSyncPill();
         renderStats();
         renderBoard();
-      }, function(){
-        setSync('local', 'Hors ligne');
+      })
+      .catch(function(){
+        setSync('ro', 'board-state.json non lu');
       });
-    }).catch(function(){ /* keep local fallback */ });
+  }
+
+  /* Exporte l'etat complet au format du fichier versionne. */
+  function buildStateJson(){
+    var merged = {};
+    Object.keys(committed).forEach(function(k){ merged[k] = committed[k]; });
+    Object.keys(pending).forEach(function(k){ merged[k] = pending[k]; });
+    return JSON.stringify({
+      "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Exporter) ou a la main, puis commiter.",
+      "_format": "taskId -> { status, by, at, note }",
+      "_statuses": ["todo", "doing", "blocked", "done"],
+      "updated": new Date().toISOString().slice(0, 10),
+      "tasks": merged
+    }, null, 2) + "\n";
+  }
+
+  function openExport(){
+    var overlay = document.getElementById('detailOverlay');
+    var card = document.getElementById('detailCard');
+    var n = Object.keys(pending).length;
+    card.innerHTML =
+      '<button class="detail-close" id="detailCloseBtn">x</button>' +
+      '<h2 style="font-size:18px">Exporter vers Git</h2>' +
+      '<p style="font-size:13px;color:var(--ink-soft);line-height:1.6;margin-top:10px">' +
+        (n === 0
+          ? 'Aucun deplacement en attente. Le board correspond deja au fichier versionne.'
+          : n + ' deplacement(s) a reporter. Copier le contenu ci-dessous dans ' +
+            '<code>data/board-state.json</code>, puis commiter et pousser.') +
+      '</p>' +
+      '<textarea id="exportBox" readonly style="width:100%;height:240px;margin-top:12px;' +
+        'background:var(--panel-2);color:var(--ink);border:1px solid var(--border);' +
+        'border-radius:9px;padding:11px;font-family:var(--font-mono);font-size:11.5px;' +
+        'line-height:1.5;resize:vertical">' + buildStateJson().replace(/</g, '&lt;') + '</textarea>' +
+      '<div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap">' +
+        '<button class="filter-btn" id="copyBtn">Copier</button>' +
+        '<button class="filter-btn" id="clearPendingBtn">Marquer comme commite</button>' +
+      '</div>' +
+      '<div class="detail-why"><div class="detail-section-lbl">Ensuite</div>' +
+        '<code style="font-family:var(--font-mono);font-size:11.5px">' +
+        'git add data/board-state.json<br>git commit -m "Board : mise a jour des statuts"<br>git push' +
+        '</code></div>';
+    overlay.hidden = false;
+
+    document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+    document.getElementById('copyBtn').addEventListener('click', function(){
+      var box = document.getElementById('exportBox');
+      box.select();
+      try { document.execCommand('copy'); this.textContent = 'Copie'; }
+      catch(e){ this.textContent = 'Selectionner puis Ctrl+C'; }
+    });
+    document.getElementById('clearPendingBtn').addEventListener('click', function(){
+      // L'utilisateur declare avoir commite : les deplacements en attente
+      // deviennent l'etat de reference cote navigateur.
+      Object.keys(pending).forEach(function(k){ committed[k] = pending[k]; });
+      pending = {};
+      savePending();
+      refreshSyncPill();
+      renderStats();
+      renderBoard();
+      closeDetail();
+    });
   }
 
   function renderStats(){
@@ -358,7 +685,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
       items.forEach(function(t){
         var person = PEOPLE[t.assignee];
         var st = statusOf(t);
-        var ov = overrides[t.id];
+        var ov = moveInfo(t);
         var card = document.createElement('div');
         card.className = 'card' + (st==='blocked' ? ' blocked' : '') + (canWrite ? '' : ' readonly');
         card.draggable = canWrite;
@@ -366,15 +693,17 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         card.innerHTML =
           '<div class="card-top">'+
             '<span class="pill-sprint">'+t.sprint+'</span>'+
-            '<span class="pill-prio" style="background:var('+PRIO_META[t.prio]+')" title="priorité '+t.prio+'"></span>'+
+            '<span class="pill-prio" style="background:var('+PRIO_META[t.prio]+')" title="priorite '+t.prio+'"></span>'+
+            (isPending(t) ? '<span class="card-pending">a exporter</span>' : '')+
           '</div>'+
           '<div class="card-title">'+t.title+'</div>'+
+          subtaskBar(t)+
           '<div class="card-meta">'+
             '<div class="assignee"><span class="avatar" style="background:var('+person.color+')">'+t.assignee+'</span>'+person.short+
               (person.isMe ? ' <span class="badge-me">moi</span>' : '')+'</div>'+
             '<span class="card-id">'+t.id+'</span>'+
           '</div>'+
-          (ov ? '<div class="card-moved">déplacé · '+formatWhen(ov.at)+'</div>' : '');
+          (ov ? '<div class="card-moved">'+(isPending(t) ? 'non commite' : 'commite')+' · '+ov.at+'</div>' : '');
 
         card.addEventListener('click', function(e){
           if(card.classList.contains('was-dragged')) return; // don't open detail right after a drag
@@ -433,28 +762,104 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     } catch(e){ return ''; }
   }
 
+  /* Sous-taches cochees : purement local (confort de travail), pas
+     partage par Git. Seul le STATUT d'une tache transite entre les deux
+     coequipiers ; le detail de l'avancement reste personnel. */
+  var SUB_KEY = 'vpcc-board-subtasks';
+  function loadSubs(){
+    try { return JSON.parse(localStorage.getItem(SUB_KEY) || '{}'); } catch(e){ return {}; }
+  }
+  function saveSubs(s){
+    try { localStorage.setItem(SUB_KEY, JSON.stringify(s)); } catch(e){}
+  }
+  var subsDone = loadSubs();
+
+  function subCount(t){
+    if(!t.subtasks || !t.subtasks.length) return null;
+    var done = (subsDone[t.id] || []).length;
+    return { done: done, total: t.subtasks.length };
+  }
+
+  function subtaskBar(t){
+    var c = subCount(t);
+    if(!c) return '';
+    var pct = c.total ? (c.done / c.total * 100) : 0;
+    return '<div class="card-sub">' +
+             '<span>' + c.done + '/' + c.total + '</span>' +
+             '<span class="sub-bar"><i style="width:' + pct + '%"></i></span>' +
+           '</div>';
+  }
+
   function openDetail(t){
     var overlay = document.getElementById('detailOverlay');
     var card = document.getElementById('detailCard');
     var person = PEOPLE[t.assignee];
     var statusMeta = STATUS_META[statusOf(t)];
+    var ov = moveInfo(t);
+    var done = subsDone[t.id] || [];
+
+    var subsHtml = '';
+    if(t.subtasks && t.subtasks.length){
+      var c = subCount(t);
+      subsHtml =
+        '<div class="detail-why"><div class="detail-section-lbl">Sous-taches &nbsp;' +
+          c.done + '/' + c.total + '</div><ul class="sub-list">' +
+          t.subtasks.map(function(s, i){
+            var isDone = done.indexOf(i) !== -1;
+            return '<li class="sub-item' + (isDone ? ' done' : '') + '" data-sub="' + i + '">' +
+                     '<span class="sub-box">' + (isDone ? 'x' : '') + '</span>' +
+                     '<span>' + s + '</span>' +
+                   '</li>';
+          }).join('') +
+        '</ul></div>';
+    }
+
     card.innerHTML =
-      '<button class="detail-close" id="detailCloseBtn">✕</button>'+
-      '<span class="pill-sprint">'+t.sprint+'</span> '+
-      '<span class="mono" style="font-size:11px;color:var('+statusMeta.color+');font-weight:700;text-transform:uppercase;letter-spacing:.04em">'+statusMeta.label+'</span>'+
-      '<h2 style="font-size:19px;margin-top:10px">'+t.title+'</h2>'+
-      '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--ink-soft)">'+
-        '<span class="avatar" style="background:var('+person.color+')">'+t.assignee+'</span>'+person.name+' · <span class="mono">'+t.id+'</span>'+
-      '</div>'+
-      '<div class="detail-why"><div class="detail-section-lbl">Pourquoi cette tâche compte</div>'+t.why+'</div>';
+      '<button class="detail-close" id="detailCloseBtn">x</button>' +
+      '<span class="pill-sprint">' + t.sprint + '</span> ' +
+      '<span class="mono" style="font-size:11px;color:var(' + statusMeta.color + ');font-weight:700;' +
+        'text-transform:uppercase;letter-spacing:.04em">' + statusMeta.label + '</span>' +
+      (isPending(t) ? ' <span class="card-pending" style="margin:0">a exporter</span>' : '') +
+      '<h2 style="font-size:19px;margin-top:10px">' + t.title + '</h2>' +
+      '<div style="display:flex;align-items:center;gap:8px;margin-top:10px;font-size:13px;color:var(--ink-soft)">' +
+        '<span class="avatar" style="background:var(' + person.color + ')">' + t.assignee + '</span>' +
+        person.name + ' &middot; <span class="mono">' + t.id + '</span>' +
+        ' &middot; <span class="mono">' + person.os + '</span>' +
+      '</div>' +
+      (t.desc ? '<div class="detail-desc">' + t.desc + '</div>' : '') +
+      (t.deliverable ? '<div class="detail-deliverable"><b>Livrable :</b> ' + t.deliverable + '</div>' : '') +
+      subsHtml +
+      '<div class="detail-why"><div class="detail-section-lbl">Pourquoi cette tache compte</div>' + t.why + '</div>' +
+      (ov ? '<div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);margin-top:12px">' +
+            'Dernier changement : ' + ov.at + ' par ' + ov.by +
+            (isPending(t) ? ' (pas encore commite)' : ' (commite)') + '</div>' : '');
+
     overlay.hidden = false;
     document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+
+    card.querySelectorAll('.sub-item').forEach(function(li){
+      li.addEventListener('click', function(){
+        var i = parseInt(li.dataset.sub, 10);
+        var arr = subsDone[t.id] || [];
+        var at = arr.indexOf(i);
+        if(at === -1) arr.push(i); else arr.splice(at, 1);
+        subsDone[t.id] = arr;
+        saveSubs(subsDone);
+        openDetail(t);     // re-render
+        renderBoard();     // refresh the progress bar on the card
+      });
+    });
   }
+
   function closeDetail(){ document.getElementById('detailOverlay').hidden = true; }
   document.getElementById('detailOverlay').addEventListener('click', function(e){
     if(e.target.id === 'detailOverlay') closeDetail();
   });
 
+  safeRun('export button', function(){
+    var btn = document.getElementById('exportBtn');
+    if(btn) btn.addEventListener('click', openExport);
+  });
   safeRun('shared state', initSharedState);
   safeRun('stats', renderStats);
   safeRun('filters', renderFilters);
