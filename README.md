@@ -1,0 +1,265 @@
+# V-PCC EnergyMap
+
+Profilage énergétique et modèle de coût du pipeline V-PCC (MPEG TMC2).
+
+**Sujet S1** · Master S3 — Traitement de Données Multimédia Avancé · **Groupe G9**
+
+| | Rôle | Plateforme |
+|---|---|---|
+| **Moussaid Mohamed** | Génération des mesures — instrumentation TMC2, mesure d'énergie | Fedora 44 |
+| **Abdelaali ER-Rafik** | Traitement des mesures — validation, statistiques, figures | Windows 11 |
+
+---
+
+## La question de recherche
+
+> Quelles étapes du pipeline V-PCC dominent réellement l'énergie et le temps,
+> et peut-on prédire leur coût à partir de variables de contenu et de paramètres d'exécution ?
+
+**Aucun gain algorithmique n'est requis.** Le livrable est une cartographie mesurée, avec
+intervalles de confiance et un modèle de coût validé sur une séquence tenue à l'écart.
+
+---
+
+## Démarrage rapide
+
+### 1. Cloner ce dépôt
+
+```bash
+git clone <URL-du-dépôt>
+cd vpcc-energymap-project
+```
+
+### 2. Environnement Python (les deux)
+
+```bash
+python -m venv .venv
+# Linux / macOS
+source .venv/bin/activate
+# Windows
+.venv\Scripts\activate
+
+pip install -r requirements.txt
+```
+
+### 3. TMC2 — cloné séparément, PAS dans ce dépôt
+
+Le code de TMC2 (74 Mo) n'est pas versionné ici. Chacun le clone à côté, **au même commit** :
+
+```bash
+git clone https://github.com/MPEGGroup/mpeg-pcc-tmc2.git
+cd mpeg-pcc-tmc2
+git checkout d47e6ce879206b8a7881ecabce9e1ad2e8254a38
+```
+
+> ⚠️ **Cloner en entier, sans `--depth` ni sparse-checkout.** Le `CMakeLists.txt` appelle
+> `ADD_SUBDIRECTORY(dependencies)` sans condition — un clone partiel casse la configuration.
+
+**Fedora :**
+```bash
+sudo dnf install gcc-c++ cmake
+mkdir build && cd build && cmake .. && make -j$(nproc)
+```
+
+**Windows :** CMake **3.31.x** (pas 4.x — incompatible avec ce projet) + Visual Studio Build Tools
+avec le workload VCTools.
+
+### 4. Appliquer notre patch d'instrumentation
+
+> ⏳ **Pas encore disponible** — c'est la tâche A3 (Mohamed).
+> [`instrumentation/README.md`](instrumentation/README.md) spécifie ce que le patch doit
+> produire, où poser les sondes, et les quatre pièges à éviter.
+
+Une fois le patch écrit :
+
+```bash
+cd mpeg-pcc-tmc2
+git apply ../vpcc-energymap-project/instrumentation/stage-timers.patch
+```
+
+**En attendant**, un premier profil temporel est déjà possible sans recompiler :
+
+```bash
+python harness/stage_probe.py --run "./PccAppEncoder --config=..." \
+                              --run-id R001 --platform fedora
+```
+
+---
+
+## Structure du dépôt
+
+```
+vpcc-energymap-project/
+├── README.md                  ← vous êtes ici
+├── requirements.txt           dépendances Python
+├── .gitignore                 exclut TMC2, .ply, builds
+│
+├── docs/                      documentation du projet
+│   ├── PLAN_EQUIPE_ENERGYMAPPING.md   ← LE plan de référence
+│   ├── PLAN_EXECUTION_S1.md            plan détaillé, risques
+│   ├── PREP_SUIVI_LUNDI.md             préparation orale
+│   ├── DATA_SCHEMA.md                  contrat CSV entre nous deux
+│   ├── sujet-TNV-2627.pdf              énoncé officiel
+│   └── research/                       recherche technique par thème
+│
+├── instrumentation/           [Mohamed] patch C++ pour TMC2
+│   ├── README.md                  spécification des sondes + pièges
+│   └── stage-timers.patch         (à produire — tâche A3)
+│
+├── harness/                   [Mohamed] scripts de mesure
+│   ├── rapl_linux.py              lecture RAPL via powercap
+│   ├── stage_probe.py             profil temporel sans recompiler
+│   └── runner.py                  plan d'exécution randomisé
+│
+├── analysis/                  [Abdelaali] traitement des données
+│   ├── schema.py                  le contrat, en un seul endroit
+│   ├── validate.py                validateur CSV (9 contrôles)
+│   ├── stats.py                   moyennes, IC 95 %, classement
+│   ├── palette.py                 couleurs validées (CVD)
+│   ├── figures.py                 les 4 figures EnergyMap
+│   └── compare_platforms.py       Fedora vs Windows
+│
+├── scripts/
+│   └── make_synthetic_data.py     données de test (mode --broken)
+│
+├── configs/                   configurations d'encodage épinglées
+├── data/
+│   ├── raw/                       mesures brutes (CSV versionnés)
+│   └── processed/                 données consolidées
+├── figures/                   sorties graphiques
+├── results/                   tableaux de synthèse
+├── paper/                     rapport final (12 sections)
+├── web/                       pages de suivi du projet
+└── scripts/                   utilitaires
+```
+
+---
+
+## Les deux fichiers de données
+
+Le **contrat** entre nos deux chaînes de travail. Détail complet : [`docs/DATA_SCHEMA.md`](docs/DATA_SCHEMA.md).
+
+**`data/raw/stage_measurements.csv`**
+```csv
+run_id,platform,gof_id,stage,wall_ms,user_ms,energy_j,energy_domain
+R001,fedora,0,patch_generation,31042.5,118330.1,412.8,pkg
+W014,windows,0,patch_generation,98221.7,372118.3,,
+```
+
+**`data/raw/run_metadata.csv`**
+```csv
+run_id,platform,sequence,config_id,frame_count,gof_size,threads,repeat,run_index,seed,tmc2_commit,compiler,cpu,os,ac_power,notes
+```
+
+### Règles non négociables
+
+- `energy_j` **vide** = non mesuré ou non attribuable. **Jamais `0`.**
+- **Ne jamais fabriquer** une énergie par étape en répartissant l'énergie totale au prorata du temps.
+- `wall_ms` et `user_ms` sont distincts : avec plusieurs threads, Σ(user) > wall est **attendu**.
+- Une ligne = **un (run × gof × étape)**. Ne jamais mélanger les niveaux d'agrégation.
+
+### Noms d'étapes — liste fermée
+
+```
+patch_generation · packing · occupancy · geometry_image
+attribute_image · video_encoding · reconstruction
+```
+
+Tout autre nom est rejeté par le validateur. Un regroupement d'étapes s'ajoute ici explicitement,
+avec sa justification documentée.
+
+---
+
+## Travailler ensemble
+
+### Branches
+
+```
+main          toujours fonctionnel
+mohamed/*     instrumentation, mesures
+abdelaali/*   analyse, figures
+```
+
+Exemple :
+```bash
+git checkout -b abdelaali/validateur-csv
+# ... travail ...
+git add analysis/validate.py
+git commit -m "Ajout du validateur CSV avec détection des energy_j vides"
+git push -u origin abdelaali/validateur-csv
+```
+
+Puis Pull Request sur GitHub, relue par l'autre avant fusion.
+
+### Qui touche à quoi
+
+| Dossier | Propriétaire | L'autre peut |
+|---|---|---|
+| `instrumentation/`, `harness/` | Mohamed | lire, commenter en PR |
+| `analysis/`, `figures/` | Abdelaali | lire, commenter en PR |
+| `docs/DATA_SCHEMA.md` | **les deux** | ⚠️ tout changement se discute avant |
+| `data/raw/` | qui mesure | ne jamais réécrire les données de l'autre |
+
+---
+
+## Reproductibilité (Annexe C du sujet)
+
+Toute mesure publiée doit être accompagnée de :
+
+- [ ] Machine de référence : CPU, RAM, OS, compilateur, versions logicielles
+- [ ] Commit TMC2 exact + configuration effective **entièrement résolue**
+- [ ] Périmètre énergétique explicite (« domaine RAPL PKG seul — exclut écran, SSD, Wi-Fi, DRAM »)
+- [ ] Répétitions en **ordre randomisé**, graine consignée
+- [ ] Moyenne ± IC 95 %, **valeurs brutes conservées**
+- [ ] Échecs et mesures incomplètes consignés, jamais supprimés silencieusement
+
+---
+
+## Pièges vérifiés dans le code source
+
+Trouvés en lisant le code réel de TMC2 — à ne pas réapprendre à nos dépens :
+
+1. **Le pipeline n'est pas frame-par-frame.** `PCCEncoder.cpp:71` — TMC2 exécute une étape sur
+   les **32 frames d'un GOF**, puis passe à la suivante. Conséquence : **n = 1 par étape et par
+   exécution**. Les intervalles de confiance reposent sur les répétitions *entre* exécutions.
+
+2. **Configuration qui s'écrase en cascade.** `longdress_vox10.cfg` force
+   `iterationCountRefineSegmentation` à **50**, Owlii à **20**, le commun est à **10**.
+   Comparer longdress à loot sans épingler cette valeur compare des *configurations*, pas des
+   contenus — **facteur 5×** sur l'étape supposée dominante.
+
+3. **L'ordre des exécutions doit être randomisé.** Sur un CPU qui throttle, un ordre groupé
+   (tout A puis tout B) produit jusqu'à **84 % de faux positifs** à n=10.
+
+4. **Chronomètre déjà présent.** `PCCChrono.h` est inclus dans `PCCEncoder.cpp:45` avec
+   `Stopwatch` et `StopwatchUserTime` — ne rien importer d'autre.
+
+5. **RAPL : Linux ≠ Windows.** Sous Linux, `/sys/class/powercap/intel-rapl:0/energy_uj` se lit
+   sans droits admin. Sous Windows, il faut un pilote noyau signé et une élévation — d'où
+   l'absence de mesure d'énergie côté Windows dans ce projet.
+
+---
+
+## Référence pour la comparaison
+
+**Alexiou et al. (2019)** — *A comprehensive study of the rate-distortion performance in MPEG
+point cloud compression*, APSIPA Trans. SIP, vol. 8, e27. DOI `10.1017/ATSIP.2019.20`
+
+Mêmes séquences, mêmes numéros de frame, mêmes 5 points de débit CTC que nous.
+
+> ⚠️ **Limite** : cet article publie des courbes MOS et des corrélations, **pas** un tableau
+> chiffré bitrate/PSNR. La comparaison est donc une **validation méthodologique** (notre
+> configuration est conforme à une étude publiée), pas un diff chiffre-à-chiffre.
+
+Bibliographie complète : [`web/articles.html`](web/articles.html)
+
+---
+
+## Suivi du projet
+
+| Page | Contenu |
+|---|---|
+| [`web/taches.html`](web/taches.html) | Board des tâches (glisser-déposer, partagé) |
+| [`web/plan.html`](web/plan.html) | Planning S1 → S7 |
+| [`web/articles.html`](web/articles.html) | Bibliographie vérifiée |
+| [`web/vpcc-energymap.html`](web/vpcc-energymap.html) | Explorateur interactif du pipeline |

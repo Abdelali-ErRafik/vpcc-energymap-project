@@ -1,0 +1,1595 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>V-PCC EnergyMap</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500;600;700&display=swap');
+
+:root{
+  color-scheme: dark;
+  --bg: #0b1220;
+  --panel: #121b2e;
+  --panel-2: #0e1829;
+  --border: #223049;
+  --border-soft: #1a2538;
+  --ink: #e8edf6;
+  --ink-soft: #aab6cc;
+  --ink-mute: #6e7b94;
+
+  --geom: #5eb3f0;
+  --tex: #f0a35e;
+  --occ: #8a7cf0;
+  --energy: #f0d95e;
+  --time: #5ef0b3;
+  --danger: #f06565;
+
+  --font-display: 'Space Grotesk', 'Segoe UI', sans-serif;
+  --font-body: 'Inter', 'Segoe UI', sans-serif;
+  --font-mono: 'JetBrains Mono', 'Consolas', monospace;
+}
+:root[data-theme="light"]{
+  color-scheme: light;
+  --bg:#f3f5fa; --panel:#ffffff; --panel-2:#eef1f7; --border:#d8dfeb; --border-soft:#e4e9f2;
+  --ink:#17202f; --ink-soft:#44506a; --ink-mute:#808da6;
+}
+
+*{box-sizing:border-box}
+body{
+  margin:0;
+  background:var(--bg);
+  color:var(--ink);
+  font-family:var(--font-body);
+  padding-inline:16px;
+  -webkit-font-smoothing:antialiased;
+}
+.wrap{max-width:980px;margin:0 auto}
+
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-0.01em;text-wrap:balance;margin:0}
+.mono{font-family:var(--font-mono)}
+.tabular{font-variant-numeric:tabular-nums}
+
+/* ---------- Header ---------- */
+.topbar{
+  position:sticky; top:env(safe-area-inset-top,0px); z-index:50;
+  background:color-mix(in srgb, var(--bg) 88%, transparent);
+  backdrop-filter:blur(10px);
+  border-bottom:1px solid var(--border-soft);
+  margin-inline:-16px; padding-inline:16px;
+}
+.topbar-inner{max-width:980px;margin:0 auto;display:flex;align-items:center;gap:18px;padding-block:12px;flex-wrap:wrap}
+.brand{display:flex;align-items:center;gap:10px;font-family:var(--font-display);font-weight:700;font-size:15px;white-space:nowrap}
+.brand-dot{width:9px;height:9px;border-radius:50%;background:var(--geom);box-shadow:0 0 0 3px color-mix(in srgb, var(--geom) 25%, transparent)}
+.nav{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none;flex:1}
+.nav::-webkit-scrollbar{display:none}
+.nav button{
+  font-family:var(--font-body); font-weight:600; font-size:12.5px;
+  color:var(--ink-mute); background:transparent; border:1px solid transparent;
+  padding:7px 11px; border-radius:7px; cursor:pointer; white-space:nowrap;
+  transition:color .15s, background .15s, border-color .15s;
+}
+.nav button:hover{color:var(--ink)}
+.nav button.active{color:var(--geom); background:color-mix(in srgb, var(--geom) 12%, transparent); border-color:color-mix(in srgb, var(--geom) 30%, transparent)}
+.theme-btn{
+  width:30px;height:30px;border-radius:8px;border:1px solid var(--border);
+  background:var(--panel); color:var(--ink-soft); cursor:pointer; flex:none;
+  display:flex;align-items:center;justify-content:center; font-size:14px;
+}
+
+/* ---------- Sections ---------- */
+section{padding-block:38px; scroll-margin-top:70px}
+section.hero{padding-block:30px 20px}
+.eyebrow{
+  font-family:var(--font-mono); font-size:11px; font-weight:600; letter-spacing:.08em;
+  text-transform:uppercase; color:var(--geom); margin-bottom:8px;
+}
+h1.title{font-size:clamp(26px,5vw,38px); line-height:1.12}
+.subtitle{color:var(--ink-soft); font-size:15.5px; line-height:1.6; max-width:640px; margin-top:12px}
+h2.sec-title{font-size:clamp(20px,3.4vw,26px); margin-bottom:6px}
+.sec-desc{color:var(--ink-soft); font-size:14px; line-height:1.6; max-width:620px; margin-bottom:22px}
+
+.pill{
+  display:inline-flex; align-items:center; gap:6px; font-family:var(--font-mono); font-size:11.5px;
+  font-weight:600; padding:4px 10px; border-radius:100px; border:1px solid var(--border);
+  background:var(--panel); color:var(--ink-soft);
+}
+.pill b{color:var(--ink);font-weight:700}
+
+.card{background:var(--panel); border:1px solid var(--border); border-radius:14px}
+.grid2{display:grid; grid-template-columns:1fr 1fr; gap:14px}
+@media(max-width:700px){.grid2{grid-template-columns:1fr}}
+
+/* ---------- ACT 1 : pipeline ---------- */
+.pipe-stage{
+  display:flex; justify-content:space-between; gap:4px; margin-bottom:18px; overflow-x:auto; padding-bottom:4px;
+}
+.pipe-step{
+  flex:1; min-width:64px; text-align:center; cursor:pointer; padding:8px 2px; border-radius:10px;
+  border:1px solid transparent; transition:background .15s, border-color .15s;
+}
+.pipe-step:hover{background:var(--panel-2)}
+.pipe-step.on{background:color-mix(in srgb, var(--geom) 14%, transparent); border-color:color-mix(in srgb, var(--geom) 40%, transparent)}
+.pipe-step .num{font-family:var(--font-mono); font-size:10px; color:var(--ink-mute)}
+.pipe-step .lbl{font-size:10.5px; font-weight:600; color:var(--ink-soft); margin-top:3px; line-height:1.25}
+.pipe-step.on .lbl{color:var(--geom)}
+
+.stage-stripe{height:3px; border-radius:3px; background:var(--border-soft); position:relative; margin:-14px 0 18px; overflow:hidden}
+.stage-stripe i{position:absolute; top:0; bottom:0; left:0; background:var(--geom); border-radius:3px; transition:width .4s ease}
+
+canvas#pipeCanvas{width:100%; display:block; border-radius:12px; background:var(--panel-2)}
+.pipe-caption{font-size:13.5px; color:var(--ink-soft); line-height:1.6; margin-top:14px; min-height:60px}
+.pipe-caption b{color:var(--ink); font-weight:600}
+.pipe-controls{display:flex; gap:8px; margin-top:14px; align-items:center}
+.btn{
+  font-family:var(--font-body); font-weight:600; font-size:13px; padding:8px 14px; border-radius:8px;
+  border:1px solid var(--border); background:var(--panel-2); color:var(--ink); cursor:pointer;
+}
+.btn:hover{border-color:var(--geom)}
+.btn.primary{background:var(--geom); border-color:var(--geom); color:#081018}
+.btn:disabled{opacity:.35; cursor:default}
+.btn-icon{width:34px; display:flex; align-items:center; justify-content:center; padding:8px}
+
+/* ---------- ACT 2 : modules table ---------- */
+.mod-row{
+  display:grid; grid-template-columns:40px 1fr auto; gap:14px; align-items:center;
+  padding:13px 14px; border-radius:10px; cursor:pointer; border:1px solid transparent;
+}
+.mod-row:hover{background:var(--panel-2)}
+.mod-row.expanded{background:var(--panel-2); border-color:var(--border)}
+.mod-chip{
+  width:40px; height:40px; border-radius:10px; display:flex; align-items:center; justify-content:center;
+  font-family:var(--font-mono); font-weight:700; font-size:13px; color:#081018;
+}
+.mod-name{font-weight:600; font-size:14.5px}
+.mod-sub{font-size:12px; color:var(--ink-mute); margin-top:2px; font-family:var(--font-mono)}
+.mod-bar-wrap{width:100px; height:6px; background:var(--border-soft); border-radius:3px; overflow:hidden}
+.mod-bar{height:100%; border-radius:3px}
+.mod-detail{
+  grid-column:1/-1; font-size:13.5px; color:var(--ink-soft); line-height:1.65;
+  padding:0 14px 14px 68px; display:none;
+}
+.mod-row.expanded + .mod-detail{display:block}
+.mod-detail code{font-family:var(--font-mono); font-size:12px; background:var(--panel); border:1px solid var(--border); padding:1px 6px; border-radius:5px; color:var(--geom)}
+.mod-xref{
+  font-family:var(--font-mono); font-weight:700; color:var(--geom); text-decoration:none;
+  border-bottom:1.5px solid color-mix(in srgb, var(--geom) 50%, transparent); padding:0 1px;
+}
+.mod-xref:hover{background:color-mix(in srgb, var(--geom) 16%, transparent); border-radius:3px}
+
+/* ---------- ACT 3 : RAPL ---------- */
+.gate-flow{display:flex; flex-direction:column; gap:8px; margin-top:18px}
+.gate{
+  display:grid; grid-template-columns:52px 1fr auto; gap:14px; align-items:center;
+  padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--panel);
+}
+.gate-id{font-family:var(--font-mono); font-weight:700; font-size:13px; color:var(--ink-mute); text-align:center}
+.gate-name{font-weight:600; font-size:13.5px}
+.gate-test{font-size:12px; color:var(--ink-mute); font-family:var(--font-mono); margin-top:2px}
+.gate-status{
+  font-family:var(--font-mono); font-size:11px; font-weight:700; padding:4px 10px; border-radius:100px;
+  white-space:nowrap;
+}
+.gate-status.fail{background:color-mix(in srgb, var(--danger) 18%, transparent); color:var(--danger)}
+.gate-status.pass{background:color-mix(in srgb, var(--time) 18%, transparent); color:var(--time)}
+.gate-status.unknown{background:var(--panel-2); color:var(--ink-mute); border:1px dashed var(--border)}
+
+.pow-energy-viz{position:relative; height:140px; margin-top:20px}
+#powCanvas{width:100%; height:140px; display:block}
+
+/* ---------- ACT 4 : simulator ---------- */
+.sim-layout{display:grid; grid-template-columns:260px 1fr; gap:22px}
+@media(max-width:760px){.sim-layout{grid-template-columns:1fr}}
+.sim-controls{display:flex; flex-direction:column; gap:18px}
+.slider-group label{display:flex; justify-content:space-between; font-size:12.5px; font-weight:600; color:var(--ink-soft); margin-bottom:7px}
+.slider-group label span{font-family:var(--font-mono); color:var(--geom); font-weight:700}
+input[type=range]{
+  -webkit-appearance:none; width:100%; height:4px; border-radius:3px; background:var(--border-soft); outline:none;
+}
+input[type=range]::-webkit-slider-thumb{
+  -webkit-appearance:none; width:16px; height:16px; border-radius:50%; background:var(--geom);
+  border:2px solid var(--panel); cursor:pointer; box-shadow:0 0 0 1px var(--geom);
+}
+.seg-toggle{display:flex; gap:6px}
+.seg-toggle button{
+  flex:1; padding:7px 4px; border-radius:7px; border:1px solid var(--border); background:var(--panel-2);
+  color:var(--ink-soft); font-size:12px; font-weight:600; cursor:pointer; font-family:var(--font-mono);
+}
+.seg-toggle button.active{background:color-mix(in srgb, var(--geom) 16%, transparent); border-color:var(--geom); color:var(--geom)}
+
+.bars{display:flex; flex-direction:column; gap:10px; margin-top:4px}
+.bar-row{display:grid; grid-template-columns:118px 1fr 76px; gap:10px; align-items:center}
+.bar-row .mod-lbl{font-size:12px; font-weight:600; color:var(--ink-soft); font-family:var(--font-mono)}
+.bar-track{height:20px; background:var(--panel-2); border-radius:5px; overflow:hidden; position:relative}
+.bar-fill{height:100%; border-radius:5px; transition:width .35s cubic-bezier(.4,0,.2,1)}
+.bar-val{font-size:12px; text-align:right; font-family:var(--font-mono); color:var(--ink-mute)}
+
+.total-row{
+  display:flex; justify-content:space-between; align-items:baseline; margin-top:18px; padding-top:16px;
+  border-top:1px solid var(--border-soft);
+}
+.total-row .big{font-family:var(--font-mono); font-size:28px; font-weight:700; color:var(--energy)}
+.total-row .lbl{font-size:12px; color:var(--ink-mute); text-transform:uppercase; letter-spacing:.06em}
+
+.callout{
+  display:flex; gap:10px; padding:13px 15px; border-radius:10px; font-size:13px; line-height:1.55;
+  border:1px solid color-mix(in srgb, var(--energy) 35%, var(--border)); background:color-mix(in srgb, var(--energy) 8%, var(--panel));
+  color:var(--ink-soft); margin-top:16px;
+}
+.callout b{color:var(--ink)}
+
+/* ---------- Sources ---------- */
+.src-card{
+  display:grid; grid-template-columns:40px 1fr; gap:14px; padding:16px; border-radius:12px;
+  border:1px solid var(--border); background:var(--panel);
+}
+.src-num{
+  width:40px; height:40px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border);
+  display:flex; align-items:center; justify-content:center; font-family:var(--font-mono); font-weight:700;
+  font-size:13px; color:var(--ink-mute); flex:none;
+}
+.src-title{font-weight:600; font-size:14.5px; line-height:1.4}
+.src-meta{font-size:12px; color:var(--ink-mute); font-family:var(--font-mono); margin-top:3px}
+.src-why{font-size:13px; color:var(--ink-soft); line-height:1.55; margin-top:8px}
+.src-tag{
+  display:inline-block; font-family:var(--font-mono); font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.04em; padding:2px 8px; border-radius:100px; margin-top:8px;
+}
+.src-link{
+  display:inline-flex; align-items:center; gap:5px; font-size:12.5px; font-weight:600; color:var(--geom);
+  text-decoration:none; margin-top:10px;
+}
+.src-link:hover{text-decoration:underline}
+
+/* ---------- Questions au prof ---------- */
+.qfilter-btn{
+  font-family:var(--font-mono); font-weight:600; font-size:12px; padding:6px 12px; border-radius:100px;
+  border:1px solid var(--border); background:var(--panel); color:var(--ink-soft); cursor:pointer;
+}
+.qfilter-btn.active{ border-color:var(--geom); color:var(--geom); background:color-mix(in srgb, var(--geom) 12%, transparent) }
+.prof-q{
+  display:flex; gap:14px; padding:15px 16px; border-radius:12px; border:1px solid var(--border);
+  background:var(--panel); align-items:flex-start;
+}
+.prof-q.asked{ opacity:.55 }
+.prof-q.asked .pq-text{ text-decoration:line-through; text-decoration-color:var(--ink-mute) }
+.pq-check{
+  flex:none; width:22px; height:22px; margin-top:1px; border-radius:6px; border:1.5px solid var(--border);
+  background:var(--panel-2); cursor:pointer; display:flex; align-items:center; justify-content:center;
+  color:var(--bg); font-size:13px; font-weight:700;
+}
+.prof-q.asked .pq-check{ background:var(--time); border-color:var(--time) }
+.pq-tag{
+  display:inline-block; font-family:var(--font-mono); font-size:10px; font-weight:700; text-transform:uppercase;
+  letter-spacing:.04em; padding:2px 8px; border-radius:100px; margin-bottom:6px;
+}
+.pq-num{ font-family:var(--font-mono); font-size:11px; color:var(--ink-mute); margin-right:6px }
+.pq-text{ font-size:14px; font-weight:600; line-height:1.5; color:var(--ink) }
+.pq-why{ font-size:12.5px; color:var(--ink-soft); line-height:1.55; margin-top:7px }
+.pq-why b{ color:var(--ink-soft) }
+
+/* ---------- Quiz ---------- */
+.quiz-q{font-size:15px; font-weight:600; line-height:1.5; margin-bottom:16px}
+.quiz-opts{display:flex; flex-direction:column; gap:8px}
+.quiz-opt{
+  text-align:left; padding:12px 14px; border-radius:10px; border:1px solid var(--border); background:var(--panel-2);
+  color:var(--ink); font-size:13.5px; font-family:var(--font-body); cursor:pointer; line-height:1.5;
+}
+.quiz-opt:hover:not(:disabled){border-color:var(--geom)}
+.quiz-opt:disabled{cursor:default}
+.quiz-opt.correct{border-color:var(--time); background:color-mix(in srgb, var(--time) 14%, var(--panel-2)); color:var(--time)}
+.quiz-opt.wrong{border-color:var(--danger); background:color-mix(in srgb, var(--danger) 14%, var(--panel-2)); color:var(--danger)}
+.quiz-explain{
+  margin-top:14px; padding:12px 14px; border-radius:10px; background:var(--panel-2); border:1px solid var(--border);
+  font-size:13px; color:var(--ink-soft); line-height:1.6; display:none;
+}
+.quiz-explain.show{display:block}
+.quiz-explain b{color:var(--ink)}
+.quiz-next{margin-top:16px; width:100%}
+
+/* ---------- ACT 5 : status timeline ---------- */
+.timeline{display:flex; flex-direction:column; gap:0; margin-top:8px}
+.tl-item{display:grid; grid-template-columns:28px 1fr; gap:14px}
+.tl-rail{display:flex; flex-direction:column; align-items:center}
+.tl-dot{width:13px; height:13px; border-radius:50%; margin-top:5px; flex:none; border:2px solid var(--panel)}
+.tl-line{width:2px; flex:1; background:var(--border-soft); margin:2px 0}
+.tl-item:last-child .tl-line{display:none}
+.tl-body{padding-bottom:22px}
+.tl-status{font-family:var(--font-mono); font-size:10.5px; font-weight:700; letter-spacing:.05em; text-transform:uppercase}
+.tl-title{font-weight:600; font-size:14px; margin-top:3px}
+.tl-desc{font-size:13px; color:var(--ink-soft); margin-top:4px; line-height:1.55}
+
+.legend{display:flex; flex-wrap:wrap; gap:14px; margin-top:4px}
+.legend-item{display:flex; align-items:center; gap:6px; font-size:11.5px; color:var(--ink-soft); font-family:var(--font-mono)}
+.legend-sw{width:10px; height:10px; border-radius:3px; flex:none}
+
+footer{padding-block:30px 50px; border-top:1px solid var(--border-soft); margin-top:10px; color:var(--ink-mute); font-size:12px; text-align:center}
+
+/* ---------- Glossary term (hover/tap-to-explain) ---------- */
+.gloss{
+  position:relative; cursor:help; color:inherit;
+  border-bottom:1.5px dotted var(--geom);
+  text-decoration:none;
+}
+.gloss:hover, .gloss.gloss-active{ background:color-mix(in srgb, var(--geom) 14%, transparent); border-radius:3px }
+.gloss-icon{
+  display:inline-flex; align-items:center; justify-content:center; width:14px; height:14px;
+  border-radius:50%; background:var(--geom); color:#081018; font-size:9px; font-weight:700;
+  margin-left:2px; vertical-align:super; line-height:1;
+}
+.gloss-pop{
+  position:fixed; z-index:200; max-width:300px; padding:12px 14px; border-radius:10px;
+  background:var(--panel); border:1px solid var(--geom); color:var(--ink-soft); font-size:12.5px;
+  line-height:1.55; box-shadow:0 8px 24px rgba(0,0,0,.35);
+  opacity:0; transform:translateY(4px); pointer-events:none; transition:opacity .12s, transform .12s;
+}
+.gloss-pop.show{opacity:1; transform:translateY(0); pointer-events:auto}
+.gloss-pop .gp-title{font-family:var(--font-mono); font-weight:700; color:var(--geom); font-size:11.5px; text-transform:uppercase; letter-spacing:.04em; margin-bottom:5px}
+.gloss-pop .gp-img{width:100%; border-radius:6px; margin-top:8px; display:block; background:var(--panel-2)}
+.gloss-pop .gp-close{
+  position:absolute; top:6px; right:6px; width:18px; height:18px; border-radius:50%; border:none;
+  background:var(--panel-2); color:var(--ink-mute); font-size:11px; cursor:pointer; display:none;
+  align-items:center; justify-content:center;
+}
+@media (hover:none){ .gloss-pop .gp-close{display:flex} }
+
+@media (prefers-reduced-motion: reduce){ *{transition-duration:0.01ms !important; animation-duration:0.01ms !important} }
+</style>
+</head>
+<body>
+
+<div class="topbar">
+  <div class="topbar-inner">
+    <div class="brand"><span class="brand-dot"></span>V-PCC EnergyMap</div>
+    <div class="nav" id="navTabs">
+      <button data-target="sec-mission" class="active">Mission</button>
+      <button data-target="sec-pipeline">Pipeline</button>
+      <button data-target="sec-modules">Modules</button>
+      <button data-target="sec-energy">Mesurer l’énergie</button>
+      <button data-target="sec-sim">Simulateur</button>
+      <button data-target="sec-sources">Sources</button>
+      <button data-target="sec-quiz">QCM</button>
+      <button data-target="sec-questions">Questions au prof</button>
+      <button data-target="sec-status">Où on en est</button>
+    </div>
+    <button class="theme-btn" id="themeBtn" title="Changer de thème">◐</button>
+  </div>
+</div>
+
+<div class="wrap">
+
+  <section class="hero">
+    <div class="eyebrow">S1 — Groupe G9 · Mohamed Moussaaif & Abdelaali ER-Rafik</div>
+    <h1 class="title">Où part l'énergie quand on compresse<br>un humain en 3D ?</h1>
+    <p class="subtitle">V-PCC transforme un nuage de points en trois vidéos 2D pour réutiliser un codec classique.
+    Cette page explore, en direct, chaque étape du pipeline — et pourquoi mesurer son coût réel est plus
+    difficile qu'il n'y paraît.</p>
+    <div style="display:flex; gap:8px; margin-top:16px; flex-wrap:wrap">
+      <span class="pill">CPU <b>i5-1145G7</b> · 4C/8T · 15W</span>
+      <span class="pill">Codec <b>TMC2 (MPEG)</b></span>
+      <span class="pill">7 modules mesurés</span>
+    </div>
+  </section>
+
+  <!-- ============ ACT 0 — MISSION DU PROF ============ -->
+  <section id="sec-mission">
+    <div class="eyebrow">Avant tout</div>
+    <h2 class="sec-title">La consigne du prof</h2>
+    <div class="card" style="padding:20px 22px; border-color:color-mix(in srgb, var(--energy) 35%, var(--border))">
+      <p style="font-size:14.5px; line-height:1.7; color:var(--ink); margin:0">
+        « Allez chercher, lisez des articles, et <b>comprenez le projet</b> — parce que je vous ferai un
+        <b style="color:var(--energy)">suivi lundi</b>, et je vous poserai des questions dessus. »
+      </p>
+      <div style="display:flex; gap:8px; margin-top:14px; flex-wrap:wrap">
+        <span class="pill">🎯 Comprendre, pas encore coder</span>
+        <span class="pill">📅 Suivi lundi</span>
+        <span class="pill">🗣️ Questions à l'oral</span>
+      </div>
+    </div>
+    <p class="sec-desc" style="margin-top:18px">
+      Cette page est faite pour ça. Elle couvre, dans l'ordre : <b>le pipeline V-PCC</b> (comment ça marche),
+      <b>les 7 modules</b> qu'on va mesurer, <b>pourquoi mesurer l'énergie est difficile</b>, un
+      <b>simulateur</b> pour sentir d'où vient le coût, de <b>vrais articles</b> à lire, et un
+      <b>QCM</b> pour se tester soi-même avant lundi.
+    </p>
+  </section>
+
+  <!-- ============ ACT 1 — PIPELINE ANIMÉ ============ -->
+  <section id="sec-pipeline">
+    <div class="eyebrow">Acte 1</div>
+    <h2 class="sec-title">Le pipeline, étape par étape</h2>
+    <p class="sec-desc">Un nuage de points n'est pas compressé directement : il est d'abord transformé en
+    trois images 2D (géométrie, texture, occupancy), puis ces images sont encodées comme une vidéo classique.
+    Cliquez sur une étape ou utilisez ▶ pour voir la transformation.</p>
+
+    <div class="card" style="padding:20px">
+      <div class="pipe-stage" id="pipeStage"></div>
+      <div class="stage-stripe"><i id="stageProgress"></i></div>
+      <canvas id="pipeCanvas" width="900" height="360"></canvas>
+      <div class="pipe-caption" id="pipeCaption"></div>
+      <div class="pipe-controls">
+        <button class="btn btn-icon" id="pipePrev">‹</button>
+        <button class="btn primary" id="pipePlay" style="flex:1">▶ Lancer l'animation</button>
+        <button class="btn btn-icon" id="pipeNext">›</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACT 2 — MODULES G1-G7 ============ -->
+  <section id="sec-modules">
+    <div class="eyebrow">Acte 2</div>
+    <h2 class="sec-title">Les 7 modules qu'on va mesurer</h2>
+    <p class="sec-desc">Chaque groupe correspond à une vraie frontière dans le code source de TMC2, et chacun
+    est piloté par une variable de coût différente — ce qui rend le modèle statistique interprétable.
+    Dépliez un module pour voir le détail.</p>
+
+    <div class="card" id="modList" style="padding:6px"></div>
+  </section>
+
+  <!-- ============ ACT 3 — MESURER L'ÉNERGIE ============ -->
+  <section id="sec-energy">
+    <div class="eyebrow">Acte 3</div>
+    <h2 class="sec-title">Pourquoi mesurer l'énergie est difficile</h2>
+    <p class="sec-desc">Puissance (W) et énergie (J) ne sont pas la même chose : l'énergie est la puissance
+    <i>intégrée dans le temps</i>. Et sous Windows, lire les compteurs d'énergie du CPU (RAPL) suppose de
+    franchir plusieurs portes — pas garanties sur notre machine.</p>
+
+    <div class="card" style="padding:20px">
+      <div class="pow-energy-viz"><canvas id="powCanvas" width="900" height="140"></canvas></div>
+      <div style="display:flex; gap:20px; margin-top:10px; flex-wrap:wrap">
+        <label style="font-size:12px; color:var(--ink-soft); display:flex; align-items:center; gap:6px">
+          <input type="checkbox" id="powScenario"> Étape courte &amp; puissante (G6-like) au lieu de longue &amp; sobre (G1-like)
+        </label>
+      </div>
+      <p style="font-size:13px; color:var(--ink-soft); line-height:1.6; margin-top:10px">
+        La zone <span style="color:var(--energy);font-weight:600">jaune</span> sous la courbe, c'est l'énergie — elle peut être
+        identique pour une étape <b style="color:var(--ink)">courte et puissante</b> ou <b style="color:var(--ink)">longue et sobre</b>.
+        C'est l'erreur n°1 à éviter : confondre puissance instantanée et énergie totale.
+      </p>
+    </div>
+
+    <h3 style="font-size:16px; margin-top:28px; margin-bottom:4px">Les portes de validation (Jour 1)</h3>
+    <p class="sec-desc" style="margin-top:6px">Avant d'installer quoi que ce soit de lourd, on teste si la chaîne de mesure fonctionne du tout.</p>
+    <div class="gate-flow" id="gateFlow"></div>
+  </section>
+
+  <!-- ============ ACT 4 — SIMULATEUR ============ -->
+  <section id="sec-sim">
+    <div class="eyebrow">Acte 4</div>
+    <h2 class="sec-title">Simulateur : d'où vient le coût ?</h2>
+    <p class="sec-desc">Change les caractéristiques du nuage de points et regarde comment le coût estimé
+    se redistribue entre les 7 modules. <i>(Modèle illustratif basé sur les variables de coût identifiées —
+    pas encore calibré sur de vraies mesures.)</i></p>
+
+    <div class="card" style="padding:20px">
+      <div class="sim-layout">
+        <div class="sim-controls">
+          <div class="slider-group">
+            <label>Nombre de points <span id="vPoints">800K</span></label>
+            <input type="range" id="sPoints" min="200" max="1200" value="800" step="10">
+          </div>
+          <div class="slider-group">
+            <label>Nombre de patches <span id="vPatches">180</span></label>
+            <input type="range" id="sPatches" min="40" max="400" value="180" step="5">
+          </div>
+          <div class="slider-group">
+            <label>Résolution d'atlas <span id="vRes">1024px</span></label>
+            <input type="range" id="sRes" min="512" max="2048" value="1024" step="64">
+          </div>
+          <div class="slider-group">
+            <label>QP vidéo (qualité) <span id="vQp">32</span></label>
+            <input type="range" id="sQp" min="16" max="48" value="32" step="1">
+          </div>
+          <div class="slider-group">
+            <label style="margin-bottom:9px">Threads</label>
+            <div class="seg-toggle" id="threadToggle">
+              <button data-v="1">1</button>
+              <button data-v="4" class="active">4</button>
+              <button data-v="8">8</button>
+            </div>
+          </div>
+        </div>
+
+        <div>
+          <div class="bars" id="simBars"></div>
+          <div class="total-row">
+            <div><div class="lbl">Temps estimé total</div><div class="big tabular" id="totalTime">—</div></div>
+            <div style="text-align:right"><div class="lbl">Énergie estimée (indicatif)</div><div class="big tabular" id="totalEnergy">—</div></div>
+          </div>
+          <div class="callout" id="simCallout">—</div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACT — SOURCES À LIRE ============ -->
+  <section id="sec-sources">
+    <div class="eyebrow">Lectures</div>
+    <h2 class="sec-title">Articles à lire avant lundi</h2>
+    <p class="sec-desc">7 sources réelles et vérifiées (titres et auteurs confirmés), classées du plus
+    général au plus spécifique à notre question de recherche. Compter ~2h30 pour les 3 premiers
+    (essentiels), le reste en approfondissement.</p>
+
+    <div id="sourceList" style="display:flex; flex-direction:column; gap:10px"></div>
+  </section>
+
+  <!-- ============ ACT — QCM ============ -->
+  <section id="sec-quiz">
+    <div class="eyebrow">Auto-test</div>
+    <h2 class="sec-title">QCM — teste ta compréhension</h2>
+    <p class="sec-desc">10 questions, à faire après lecture. Chaque réponse est expliquée, que tu te trompes
+    ou non — c'est fait pour apprendre, pas juste scorer.</p>
+
+    <div class="card" style="padding:20px 22px">
+      <div id="quizProgress" style="display:flex; justify-content:space-between; align-items:center; margin-bottom:16px">
+        <div class="mono" style="font-size:12px; color:var(--ink-mute)">Question <span id="qCurrent">1</span>/<span id="qTotal">10</span></div>
+        <div class="mono" style="font-size:12px; color:var(--energy)" id="qScoreLive"></div>
+      </div>
+      <div class="stage-stripe" style="margin:-4px 0 18px"><i id="quizProgressBar" style="background:var(--energy)"></i></div>
+
+      <div id="quizBody"></div>
+
+      <div id="quizResult" hidden style="text-align:center; padding:20px 0">
+        <div class="mono" style="font-size:42px; font-weight:700; color:var(--energy)" id="finalScore"></div>
+        <div style="color:var(--ink-soft); font-size:14px; margin-top:6px" id="finalMsg"></div>
+        <button class="btn primary" id="quizRestart" style="margin-top:16px">↺ Recommencer</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- ============ ACT — QUESTIONS AU PROF ============ -->
+  <section id="sec-questions">
+    <div class="eyebrow">Préparation suivi</div>
+    <h2 class="sec-title">Questions à poser lundi</h2>
+    <p class="sec-desc">9 questions concrètes, groupées par type. Chacune a un contexte qui explique
+    pourquoi elle se pose — pour pouvoir la reformuler à l'oral sans la lire mot à mot.
+    Coche celles posées pendant le suivi.</p>
+
+    <div style="display:flex; gap:8px; margin-bottom:16px; flex-wrap:wrap" id="qFilterBar"></div>
+    <div id="profQList" style="display:flex; flex-direction:column; gap:10px"></div>
+  </section>
+
+  <!-- ============ ACT 5 — STATUT ============ -->
+  <section id="sec-status">
+    <div class="eyebrow">Acte 5</div>
+    <h2 class="sec-title">Où on en est, honnêtement</h2>
+    <p class="sec-desc">Statut réel du projet à date — ce qui est fait, ce qui ne l'est pas encore.</p>
+    <div class="card" style="padding:20px 22px">
+      <div class="timeline" id="statusTimeline"></div>
+    </div>
+  </section>
+
+  <footer>V-PCC EnergyMap — préparation suivi · Master S3, Traitement de Données Multimédia Avancé</footer>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // Isolation boundary: one broken section (e.g. a Canvas 2D context unavailable in some
+  // locked-down browser/extension setup) must never take the rest of the page down with it.
+  function safeRun(label, fn){
+    try { fn(); } catch(e){ console.error('[V-PCC EnergyMap] "'+label+'" failed, rest of the page continues:', e); }
+  }
+
+  /* ---------------- Theme toggle ---------------- */
+  var root = document.documentElement;
+  var themeBtn = document.getElementById('themeBtn');
+  function applyStoredTheme(){
+    try{
+      var t = localStorage.getItem('vpcc-theme');
+      if(t==='light' || t==='dark') root.setAttribute('data-theme', t);
+    }catch(e){}
+  }
+  applyStoredTheme();
+  themeBtn.addEventListener('click', function(){
+    var cur = root.getAttribute('data-theme');
+    var next = cur === 'light' ? 'dark' : 'light';
+    root.setAttribute('data-theme', next);
+    try{ localStorage.setItem('vpcc-theme', next); }catch(e){}
+    drawPipeline(pipeIdx); drawPower();
+  });
+
+  /* ---------------- Nav scroll-spy ---------------- */
+  var navButtons = Array.prototype.slice.call(document.querySelectorAll('#navTabs button'));
+  var sections = navButtons.map(function(b){ return document.getElementById(b.dataset.target); });
+  navButtons.forEach(function(b){
+    b.addEventListener('click', function(){
+      var el = document.getElementById(b.dataset.target);
+      if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+    });
+  });
+  function updateActiveNav(){
+    var y = window.scrollY + 90;
+    var activeIdx = 0;
+    sections.forEach(function(s, i){ if(s && s.offsetTop <= y) activeIdx = i; });
+    navButtons.forEach(function(b,i){ b.classList.toggle('active', i===activeIdx); });
+  }
+  window.addEventListener('scroll', updateActiveNav, {passive:true});
+
+  /* ================================================================
+     GLOSSAIRE — survol/tap pour expliquer un terme technique
+     ================================================================ */
+  // Tiny inline-SVG diagrams for glossary terms where a picture earns its place.
+  // Kept as functions (not fetched images) — no external link to break, no licensing question.
+  var GSVG = {
+    codec: '<svg viewBox="0 0 260 90" width="100%" height="90"><rect x="4" y="30" width="60" height="30" rx="5" fill="var(--panel-2)" stroke="var(--geom)"/><text x="34" y="49" text-anchor="middle" font-family="monospace" font-size="10" fill="var(--ink)">données</text><path d="M68 45 L108 45" stroke="var(--ink-mute)" stroke-width="1.5"/><path d="M101 40 L108 45 L101 50" stroke="var(--ink-mute)" stroke-width="1.5" fill="none"/><rect x="112" y="24" width="52" height="42" rx="6" fill="color-mix(in srgb, var(--energy) 25%, var(--panel-2))" stroke="var(--energy)"/><text x="138" y="40" text-anchor="middle" font-family="monospace" font-size="9" fill="var(--energy)" font-weight="700">CODEC</text><text x="138" y="54" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--ink-soft)">compresse</text><path d="M168 45 L208 45" stroke="var(--ink-mute)" stroke-width="1.5"/><path d="M201 40 L208 45 L201 50" stroke="var(--ink-mute)" stroke-width="1.5" fill="none"/><rect x="212" y="33" width="44" height="24" rx="5" fill="var(--panel-2)" stroke="var(--time)"/><text x="234" y="49" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--time)">fichier léger</text></svg>',
+    "nuage de points": '<svg viewBox="0 0 220 90" width="100%" height="90"><text x="110" y="14" text-anchor="middle" font-family="monospace" font-size="9" fill="var(--ink-mute)">position (x,y,z) + couleur, point par point</text>' + Array.from({length:40}).map(function(_,i){ var x=20+((i*53)%180); var y=25+((i*31)%55); var c=['--geom','--tex','--occ'][i%3]; return '<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="var('+c+')"/>'; }).join('') + '</svg>',
+    patch: '<svg viewBox="0 0 240 90" width="100%" height="90"><g>' + Array.from({length:14}).map(function(_,i){ var x=20+((i*17)%80); var y=20+((i*23)%50); return '<circle cx="'+x+'" cy="'+y+'" r="2" fill="var(--geom)"/>'; }).join('') + '<ellipse cx="55" cy="45" rx="48" ry="32" fill="none" stroke="var(--geom)" stroke-dasharray="3,3"/><text x="55" y="84" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--ink-mute)">surface connexe</text></g><path d="M118 45 L148 45" stroke="var(--ink-mute)" stroke-width="1.5"/><path d="M141 40 L148 45 L141 50" stroke="var(--ink-mute)" stroke-width="1.5" fill="none"/><rect x="156" y="22" width="68" height="46" rx="4" fill="color-mix(in srgb, var(--geom) 25%, var(--panel-2))" stroke="var(--geom)"/><text x="190" y="80" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--ink-mute)">patch aplati</text></svg>',
+    atlas: '<svg viewBox="0 0 220 90" width="100%" height="90"><rect x="4" y="4" width="212" height="82" rx="4" fill="var(--panel-2)" stroke="var(--border)"/>' + [[10,10,60,36,'--geom'],[74,10,50,50,'--tex'],[128,10,40,30,'--occ'],[10,50,55,32,'--tex'],[172,10,40,70,'--geom'],[68,64,96,18,'--occ']].map(function(r){ return '<rect x="'+r[0]+'" y="'+r[1]+'" width="'+r[2]+'" height="'+r[3]+'" fill="color-mix(in srgb, var('+r[4]+') 55%, transparent)" stroke="var('+r[4]+')" stroke-width="1"/>'; }).join('') + '<text x="110" y="86" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--ink-mute)" transform="translate(0,-2)">patches rangés comme un Tetris</text></svg>',
+    occupancy: '<svg viewBox="0 0 180 90" width="100%" height="90">' + Array.from({length:8}).map(function(_,row){ return Array.from({length:14}).map(function(_,col){ var on = (Math.sin(row*2.1+col*1.3)+1)/2 > 0.45; var x=4+col*12.5, y=4+row*10; return '<rect x="'+x+'" y="'+y+'" width="11" height="9" fill="'+(on?'var(--occ)':'var(--panel-2)')+'" stroke="var(--border)" stroke-width="0.5"/>'; }).join(''); }).join('') + '</svg>',
+
+    HEVC: '<svg viewBox="0 0 230 90" width="100%" height="90">' +
+      ['--geom','--tex','--occ'].map(function(c,i){ var y=8+i*27; return '<rect x="6" y="'+y+'" width="70" height="20" rx="4" fill="color-mix(in srgb, var('+c+') 30%, var(--panel-2))" stroke="var('+c+')"/>'; }).join('') +
+      '<path d="M80 45 L112 45" stroke="var(--ink-mute)" stroke-width="1.5"/><path d="M105 40 L112 45 L105 50" stroke="var(--ink-mute)" stroke-width="1.5" fill="none"/>' +
+      '<rect x="116" y="22" width="54" height="46" rx="6" fill="color-mix(in srgb, var(--energy) 22%, var(--panel-2))" stroke="var(--energy)"/><text x="143" y="40" text-anchor="middle" font-family="monospace" font-size="9" fill="var(--energy)" font-weight="700">HEVC</text><text x="143" y="54" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-soft)">codec vidéo</text>' +
+      '<path d="M174 45 L206 45" stroke="var(--ink-mute)" stroke-width="1.5"/><path d="M199 40 L206 45 L199 50" stroke="var(--ink-mute)" stroke-width="1.5" fill="none"/>' +
+      '<rect x="210" y="33" width="18" height="24" rx="3" fill="var(--panel-2)" stroke="var(--time)"/>' +
+      '<text x="42" y="92" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">3 flux 2D</text></svg>',
+
+    RAPL: '<svg viewBox="0 0 220 90" width="100%" height="90"><text x="6" y="12" font-family="monospace" font-size="8" fill="var(--ink-mute)">Énergie (J) — compteur RAPL</text>' +
+      '<polyline points="10,70 30,62 50,52 70,45 90,40 110,36 130,33 150,31 170,29 190,27" fill="none" stroke="var(--energy)" stroke-width="2"/>' +
+      Array.from({length:10}).map(function(_,i){ var x=10+i*20; var y=[70,62,52,45,40,36,33,31,29,27][i]; return '<circle cx="'+x+'" cy="'+y+'" r="2" fill="var(--energy)"/>'; }).join('') +
+      '<line x1="10" y1="80" x2="210" y2="80" stroke="var(--border)"/><text x="110" y="90" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">temps — compteur monte toujours, ~1ms</text></svg>',
+
+    MSR: '<svg viewBox="0 0 220 80" width="100%" height="80"><rect x="4" y="18" width="212" height="40" rx="6" fill="var(--panel-2)" stroke="var(--geom)"/><text x="110" y="34" text-anchor="middle" font-family="monospace" font-size="9" fill="var(--geom)" font-weight="700">CPU</text>' +
+      '<rect x="20" y="40" width="60" height="14" rx="3" fill="color-mix(in srgb, var(--energy) 30%, var(--panel))" stroke="var(--energy)"/><text x="50" y="50" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--energy)">0x611 PKG</text>' +
+      '<rect x="88" y="40" width="60" height="14" rx="3" fill="color-mix(in srgb, var(--occ) 30%, var(--panel))" stroke="var(--occ)"/><text x="118" y="50" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--occ)">0x639 PP0</text>' +
+      '<rect x="156" y="40" width="48" height="14" rx="3" fill="color-mix(in srgb, var(--tex) 30%, var(--panel))" stroke="var(--tex)"/><text x="180" y="50" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--tex)">0x641 PP1</text>' +
+      '<text x="110" y="72" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">registres internes, lus un par un</text></svg>',
+
+    GOF: '<svg viewBox="0 0 230 86" width="100%" height="86"><text x="6" y="12" font-family="monospace" font-size="8" fill="var(--ink-mute)">groupe de 32 frames</text>' +
+      '<rect x="6" y="18" width="218" height="16" rx="3" fill="color-mix(in srgb, var(--geom) 35%, var(--panel-2))" stroke="var(--geom)"/><text x="115" y="30" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--geom)">étape 1 — frames 1→32</text>' +
+      '<rect x="6" y="38" width="218" height="16" rx="3" fill="color-mix(in srgb, var(--tex) 35%, var(--panel-2))" stroke="var(--tex)"/><text x="115" y="50" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--tex)">étape 2 — frames 1→32</text>' +
+      '<rect x="6" y="58" width="218" height="16" rx="3" fill="color-mix(in srgb, var(--occ) 35%, var(--panel-2))" stroke="var(--occ)"/><text x="115" y="70" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--occ)">étape 3 — frames 1→32</text>' +
+      '<text x="115" y="84" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--ink-mute)">pas frame par frame !</text></svg>',
+
+    "IC 95 %": '<svg viewBox="0 0 220 90" width="100%" height="90"><line x1="20" y1="70" x2="200" y2="70" stroke="var(--border)"/>' +
+      Array.from({length:5}).map(function(_,i){ var x=40+i*35; var y=70-[18,32,28,24,30][i]; return '<circle cx="'+x+'" cy="'+y+'" r="3" fill="var(--ink-mute)"/>'; }).join('') +
+      '<line x1="10" y1="42" x2="10" y2="58" stroke="var(--time)" stroke-width="2"/><line x1="5" y1="42" x2="15" y2="42" stroke="var(--time)" stroke-width="2"/><line x1="5" y1="58" x2="15" y2="58" stroke="var(--time)" stroke-width="2"/>' +
+      '<line x1="10" y1="50" x2="210" y2="50" stroke="var(--time)" stroke-dasharray="2,3"/>' +
+      '<line x1="210" y1="38" x2="210" y2="62" stroke="var(--time)" stroke-width="2"/>' +
+      '<text x="110" y="14" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--time)">valeur moyenne ± intervalle (95% de chances que la vraie valeur soit dedans)</text></svg>',
+
+    LOSO: '<svg viewBox="0 0 220 90" width="100%" height="90"><text x="110" y="12" text-anchor="middle" font-family="monospace" font-size="8" fill="var(--ink-mute)">4 séquences connues → 1 tenue à l’écart</text>' +
+      ['loot','longdress','soldier','Gymnast'].map(function(n,i){ var x=8+i*52; return '<rect x="'+x+'" y="24" width="46" height="28" rx="4" fill="color-mix(in srgb, var(--geom) 25%, var(--panel-2))" stroke="var(--geom)"/><text x="'+(x+23)+'" y="41" text-anchor="middle" font-family="monospace" font-size="6.5" fill="var(--geom)">'+n+'</text>'; }).join('') +
+      '<text x="110" y="64" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">↓ entraînement du modèle</text>' +
+      '<rect x="68" y="70" width="84" height="16" rx="4" fill="color-mix(in srgb, var(--energy) 30%, var(--panel-2))" stroke="var(--energy)"/><text x="110" y="82" text-anchor="middle" font-family="monospace" font-size="7" fill="var(--energy)">séquence test (jamais vue)</text></svg>',
+
+    throttling: '<svg viewBox="0 0 220 90" width="100%" height="90"><text x="6" y="12" font-family="monospace" font-size="8" fill="var(--ink-mute)">fréquence CPU dans le temps</text>' +
+      '<polyline points="10,30 50,30 60,58 210,62" fill="none" stroke="var(--danger)" stroke-width="2"/>' +
+      '<line x1="10" y1="30" x2="50" y2="30" stroke="var(--time)" stroke-width="2"/>' +
+      '<text x="25" y="24" font-family="monospace" font-size="7" fill="var(--time)">turbo</text>' +
+      '<text x="130" y="76" font-family="monospace" font-size="7" fill="var(--danger)">ralenti (chauffe)</text>' +
+      '<line x1="10" y1="80" x2="210" y2="80" stroke="var(--border)"/></svg>',
+
+    kNN: '<svg viewBox="0 0 200 90" width="100%" height="90">' + Array.from({length:18}).map(function(_,i){ var x=20+((i*37)%160); var y=15+((i*53)%60); return '<circle cx="'+x+'" cy="'+y+'" r="2.2" fill="var(--ink-mute)"/>'; }).join('') +
+      '<circle cx="100" cy="45" r="3" fill="var(--energy)"/>' +
+      '<circle cx="100" cy="45" r="26" fill="none" stroke="var(--energy)" stroke-dasharray="3,3"/>' +
+      '<text x="100" y="80" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--energy)">k plus proches voisins du point</text></svg>',
+
+    bitstream: '<svg viewBox="0 0 220 70" width="100%" height="70"><rect x="4" y="10" width="212" height="38" rx="6" fill="var(--panel-2)" stroke="var(--border)"/>' +
+      Array.from({length:40}).map(function(_,i){ var x=10+i*5.1; var h=4+((i*7)%14); return '<rect x="'+x+'" y="'+(46-h)+'" width="3" height="'+h+'" fill="'+(i%4===0?'var(--geom)':'var(--ink-mute)')+'"/>'; }).join('') +
+      '<text x="110" y="62" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">0101 1100 1001 01... (fichier binaire final)</text></svg>',
+
+    normale: '<svg viewBox="0 0 200 90" width="100%" height="90"><path d="M20 70 Q 100 20 180 65" fill="none" stroke="var(--geom)" stroke-width="2"/>' +
+      Array.from({length:5}).map(function(_,i){ var t=i/4; var x=20+t*160; var y=70-Math.sin(t*Math.PI)*45; var ny=y-18; return '<circle cx="'+x+'" cy="'+y+'" r="2.3" fill="var(--geom)"/><line x1="'+x+'" y1="'+y+'" x2="'+x+'" y2="'+ny+'" stroke="var(--energy)" stroke-width="1.5"/><path d="M'+(x-3)+' '+(ny+5)+' L '+x+' '+ny+' L '+(x+3)+' '+(ny+5)+'" stroke="var(--energy)" stroke-width="1.5" fill="none"/>'; }).join('') +
+      '<text x="100" y="86" text-anchor="middle" font-family="monospace" font-size="7.5" fill="var(--ink-mute)">vecteur perpendiculaire à la surface</text></svg>'
+  };
+
+  var GLOSSARY = [
+    { term:"codec", def:"Abréviation de « codeur-décodeur ». C'est un programme qui compresse des données (image, vidéo, nuage de points...) pour les rendre plus légères à stocker ou transmettre, puis sait les décompresser pour les restituer. HEVC est un codec vidéo ; TMC2 est un codec de nuages de points.", svg:GSVG.codec },
+    { term:"nuage de points", def:"Une façon de représenter un objet 3D comme une liste de points, chacun avec une position (x,y,z) et souvent une couleur (RGB) — sans triangles ni surfaces, contrairement à un maillage 3D classique.", svg:GSVG["nuage de points"] },
+    { term:"patch", def:"Un morceau de surface du nuage 3D, regroupé parce que ses points sont connectés et orientés de façon similaire. Chaque patch est ensuite « aplati » pour être rangé dans une image 2D.", svg:GSVG.patch },
+    { term:"atlas", def:"L'image 2D où sont rangés tous les patches d'une frame, comme les pièces d'un Tetris bien compactées pour ne pas gâcher d'espace.", svg:GSVG.atlas },
+    { term:"occupancy", def:"Un masque binaire (0 ou 1) qui indique, pour chaque pixel de l'atlas, s'il contient vraiment un point du nuage 3D ou s'il s'agit juste d'espace vide/de remplissage.", svg:GSVG.occupancy },
+    { term:"HEVC", def:"High Efficiency Video Coding — un codec vidéo très répandu (successeur du H.264), utilisé ici pour compresser les 3 flux 2D générés par V-PCC (géométrie, texture, occupancy).", svg:GSVG.HEVC },
+    { term:"RAPL", def:"Running Average Power Limit — des compteurs intégrés aux processeurs Intel qui mesurent directement, en joules, l'énergie réellement consommée par le CPU (et parfois l'iGPU/la mémoire).", svg:GSVG.RAPL },
+    { term:"MSR", def:"Model Specific Register — un petit registre interne du processeur, propre à son modèle, qu'on peut lire pour accéder à des informations bas niveau comme les compteurs RAPL.", svg:GSVG.MSR },
+    { term:"GOF", def:"Group Of Frames — un bloc de plusieurs frames consécutives (32 par défaut dans TMC2) traité ensemble, étape par étape, plutôt que frame par frame.", svg:GSVG.GOF },
+    { term:"IC 95 %", def:"Intervalle de confiance à 95 % : la plage de valeurs dans laquelle on estime, avec 95 % de certitude statistique, que la vraie valeur se trouve — calculé à partir de plusieurs répétitions d'une même mesure.", svg:GSVG["IC 95 %"] },
+    { term:"LOSO", def:"Leave-One-Sequence-Out — une méthode de validation où on exclut complètement une séquence du jeu d'entraînement pour la garder uniquement comme test, afin d'éviter que le modèle « triche » en ayant déjà vu les données.", svg:GSVG.LOSO },
+    { term:"throttling", def:"Le ralentissement automatique d'un processeur quand il chauffe trop, pour rester sous sa limite thermique — un phénomène important sur un portable 15W qui tourne longtemps.", svg:GSVG.throttling },
+    { term:"kNN", def:"k-Nearest Neighbors (k plus proches voisins) — une recherche qui, pour chaque point, trouve ses k voisins les plus proches dans l'espace. Utilisé ici pour calculer les normales et segmenter le nuage.", svg:GSVG.kNN },
+    { term:"bitstream", def:"Le flux de données binaires final, compressé, qui sort de l'encodeur — c'est le fichier qu'on stocke ou transmet réellement.", svg:GSVG.bitstream },
+    { term:"normale", def:"Un vecteur qui indique l'orientation locale d'une petite portion de surface — utile pour décider sur quelle face du cube englobant projeter chaque point.", svg:GSVG.normale },
+
+    { term:"cube englobant", def:"Le plus petit cube qui contient tout le nuage de points. V-PCC projette chaque point sur l'une des 6 faces de ce cube, selon l'orientation de sa normale." },
+    { term:"composantes connexes", def:"Des points qui se touchent ou sont proches les uns des autres forment une seule « composante » — un groupe d'un seul tenant. Chaque composante connexe devient un patch." },
+    { term:"voxel", def:"L'équivalent 3D d'un pixel : un petit cube de l'espace, utilisé pour « quantifier » la position des points sur une grille régulière (ex: une grille de 1024×1024×1024 voxels)." },
+    { term:"voxelisation", def:"L'étape qui force chaque point du nuage à se placer sur la grille régulière de voxels la plus proche, au lieu de garder des coordonnées en virgule flottante libres." },
+    { term:"segmentation", def:"Le fait de découper le nuage de points en groupes (segments), généralement selon l'orientation de leur surface — première étape avant de former les patches." },
+    { term:"géométrie", def:"Dans V-PCC, le flux qui encode la profondeur (la position 3D) de chaque point du patch, sous forme d'image en niveaux de gris." },
+    { term:"texture", def:"Dans V-PCC, le flux qui encode la couleur (RGB) de chaque point du patch, sous forme d'image classique." },
+    { term:"métadonnées", def:"Des informations qui décrivent les données elles-mêmes plutôt que leur contenu — ici, où se trouve chaque patch dans l'atlas, nécessaires pour reconstruire le nuage 3D au décodage." },
+    { term:"Tetris", def:"Référence au jeu vidéo : comme les pièces de Tetris qu'on empile pour ne pas laisser de trous, le packing range les patches dans l'atlas en minimisant l'espace perdu." },
+    { term:"TMC2", def:"Test Model Category 2 — le nom du logiciel de référence officiel de MPEG qui implémente V-PCC. C'est ce codec qu'on va profiler et instrumenter dans ce projet." },
+    { term:"bottleneck", def:"Un goulot d'étranglement : l'étape du pipeline qui consomme le plus de temps ou d'énergie, et qui limite donc la performance globale." },
+    { term:"baseline", def:"Un point de référence auquel on compare ses résultats. Une baseline « naïve » est la version la plus simple possible (ex: pipeline non instrumenté) ; une baseline « forte » est plus sérieuse (ex: mesures détaillées par module)." },
+    { term:"QP", def:"Quantization Parameter (paramètre de quantification) — un réglage du codec vidéo qui contrôle le compromis qualité/débit : QP bas = meilleure qualité mais plus de données ; QP élevé = l'inverse." },
+    { term:"débit", def:"La quantité de données par seconde (ou par frame) après compression — plus le débit est bas, plus le fichier est léger, mais potentiellement au prix de la qualité." },
+    { term:"PKG", def:"Le domaine RAPL qui mesure l'énergie de tout le package CPU (cœurs + cache partagé + contrôleurs), par opposition aux domaines plus spécifiques comme PP0 (cœurs seuls) ou PP1 (iGPU)." },
+    { term:"PP0", def:"Le domaine RAPL qui mesure l'énergie des cœurs du processeur uniquement, sans compter le reste du package (cache, contrôleur mémoire, iGPU)." },
+    { term:"PP1", def:"Le domaine RAPL qui mesure l'énergie de la partie graphique intégrée (iGPU) du processeur, quand ce domaine est disponible sur la plateforme." },
+    { term:"iGPU", def:"Integrated GPU — la puce graphique intégrée directement dans le processeur (ex: Intel Iris Xe), par opposition à une carte graphique dédiée séparée (ex: NVIDIA)." },
+    { term:"joule", def:"L'unité physique de l'énergie (symbole J). 1 watt pendant 1 seconde = 1 joule. C'est l'unité que RAPL rapporte directement, contrairement à la puissance en watts qui est instantanée." },
+    { term:"padding", def:"Le fait de remplir les zones vides autour des patches dans l'atlas (au lieu de les laisser noires ou aléatoires). Sans padding, les bords nets entre patches coûteraient cher à compresser pour le codec vidéo — le padding lisse ces transitions." }
+  ];
+  // Longest terms first, so "IC 95 %" matches before a shorter overlapping term would.
+  GLOSSARY.sort(function(a,b){ return b.term.length - a.term.length; });
+
+  var glossPopEl = null;
+  function ensureGlossPop(){
+    if(glossPopEl) return glossPopEl;
+    glossPopEl = document.createElement('div');
+    glossPopEl.className = 'gloss-pop';
+    glossPopEl.innerHTML = '<button class="gp-close" aria-label="Fermer">✕</button><div class="gp-title"></div><div class="gp-body"></div>';
+    document.body.appendChild(glossPopEl);
+    glossPopEl.querySelector('.gp-close').addEventListener('click', hideGlossPop);
+    return glossPopEl;
+  }
+  var glossHideTimer = null;
+  function showGlossPop(anchorEl, item){
+    var pop = ensureGlossPop();
+    clearTimeout(glossHideTimer);
+    pop.querySelector('.gp-title').textContent = item.term;
+    pop.querySelector('.gp-body').textContent = item.def;
+    var hasImg = !!item.svg;
+    pop.style.maxWidth = hasImg ? '280px' : '300px';
+    var existingImg = pop.querySelector('.gp-img');
+    if(existingImg) existingImg.remove();
+    if(hasImg){
+      var imgWrap = document.createElement('div');
+      imgWrap.className = 'gp-img';
+      imgWrap.innerHTML = item.svg;
+      pop.appendChild(imgWrap);
+    }
+    pop.classList.add('show');
+    document.querySelectorAll('.gloss').forEach(function(g){ g.classList.remove('gloss-active'); });
+    anchorEl.classList.add('gloss-active');
+
+    var r = anchorEl.getBoundingClientRect();
+    var popW = hasImg ? 280 : 300;
+    var popH = hasImg ? 220 : 140;
+    var left = Math.min(Math.max(8, r.left), window.innerWidth - popW - 8);
+    var top = r.bottom + 8;
+    if(top + popH > window.innerHeight) top = Math.max(8, r.top - popH);
+    pop.style.left = left + 'px';
+    pop.style.top = top + 'px';
+  }
+  function hideGlossPop(){
+    if(glossPopEl) glossPopEl.classList.remove('show');
+    document.querySelectorAll('.gloss').forEach(function(g){ g.classList.remove('gloss-active'); });
+  }
+
+  function applyGlossary(root){
+    // Walk text nodes inside readable copy only — skip script/style/canvas/inputs and anything already tagged.
+    var SKIP_TAGS = {SCRIPT:1, STYLE:1, CANVAS:1, INPUT:1, TEXTAREA:1, BUTTON:1};
+    var SEL = '.subtitle, .sec-desc, .pipe-caption, .mod-sub, .mod-detail, .src-why, .quiz-q, .quiz-explain, .tl-desc, .callout, .pq-text, .pq-why';
+    var containers = Array.prototype.slice.call(root.querySelectorAll(SEL));
+    // root itself may already be the target container (e.g. applyGlossary(explainEl))
+    if(root.nodeType === 1 && root.matches && root.matches(SEL)) containers.unshift(root);
+    containers.forEach(function(container){
+      var seenInThisContainer = {};
+      var walker = document.createTreeWalker(container, NodeFilter.SHOW_TEXT, null);
+      var textNodes = [];
+      var n;
+      while((n = walker.nextNode())) {
+        if(SKIP_TAGS[n.parentNode.tagName]) continue;
+        if(n.parentNode.classList && n.parentNode.classList.contains('gloss')) continue;
+        textNodes.push(n);
+      }
+      textNodes.forEach(function(node){
+        var text = node.nodeValue;
+        var frag = null;
+        var lastIndex = 0;
+        var pieces = [];
+        var lowerText = text;
+        GLOSSARY.forEach(function(item){
+          if(seenInThisContainer[item.term]) return;
+          var idx = lowerText.indexOf(item.term);
+          if(idx === -1) return;
+          seenInThisContainer[item.term] = true;
+          pieces.push({ idx:idx, len:item.term.length, item:item });
+        });
+        if(!pieces.length) return;
+        pieces.sort(function(a,b){ return a.idx - b.idx; });
+        // resolve overlaps: keep first, drop any piece starting before previous ends
+        var clean = [];
+        var cursor = -1;
+        pieces.forEach(function(p){
+          if(p.idx >= cursor){ clean.push(p); cursor = p.idx + p.len; }
+        });
+        if(!clean.length) return;
+
+        frag = document.createDocumentFragment();
+        clean.forEach(function(p){
+          if(p.idx > lastIndex) frag.appendChild(document.createTextNode(text.slice(lastIndex, p.idx)));
+          var span = document.createElement('span');
+          span.className = 'gloss';
+          span.textContent = text.slice(p.idx, p.idx + p.len);
+          span.tabIndex = 0;
+          span.setAttribute('role','button');
+          span.setAttribute('aria-label', 'Définition : '+p.item.term);
+          (function(it){
+            span.addEventListener('mouseenter', function(){ showGlossPop(span, it); });
+            span.addEventListener('focus', function(){ showGlossPop(span, it); });
+            span.addEventListener('click', function(e){ e.stopPropagation(); showGlossPop(span, it); });
+          })(p.item);
+          frag.appendChild(span);
+          lastIndex = p.idx + p.len;
+        });
+        if(lastIndex < text.length) frag.appendChild(document.createTextNode(text.slice(lastIndex)));
+        node.parentNode.replaceChild(frag, node);
+      });
+    });
+  }
+
+  document.addEventListener('mouseover', function(e){
+    if(!e.target.closest || !e.target.closest('.gloss, .gloss-pop')) { /* handled via mouseenter on spans */ }
+  });
+  document.addEventListener('click', function(e){
+    if(!e.target.closest('.gloss, .gloss-pop')) hideGlossPop();
+  });
+  document.addEventListener('scroll', hideGlossPop, {passive:true, capture:true});
+
+  /* ================================================================
+     ACT 1 — PIPELINE
+     ================================================================ */
+  var STAGES = [
+    { name:"Nuage 3D", short:"Nuage", desc:"On part d'un nuage de points brut : des centaines de milliers de points (x,y,z) + couleur, sans aucune structure 2D." },
+    { name:"Normales + segmentation", short:"Segment.", desc:"Chaque point reçoit une normale (orientation de surface), puis est assigné à l'une des 6 faces d'un cube englobant selon l'angle de cette normale." },
+    { name:"Patch generation", short:"Patches", desc:"Les points assignés à une même face sont regroupés par connectivité spatiale : chaque groupe connexe devient un <b>patch</b> — un morceau de surface projetable à plat." },
+    { name:"Packing", short:"Packing", desc:"Tous les patches de la frame sont rangés dans une seule image 2D rectangulaire, comme un Tetris, en minimisant l'espace perdu : c'est l'<b>atlas</b>." },
+    { name:"Génération des 3 images", short:"3 images", desc:"Trois flux sont écrits dans l'atlas : <b>géométrie</b> (profondeur en niveaux de gris), <b>texture</b> (couleur), <b>occupancy</b> (masque binaire : pixel utile ou non)." },
+    { name:"Encodage vidéo (HEVC)", short:"HEVC", desc:"Les 3 flux sont encodés comme des vidéos classiques par HEVC. C'est le suspect n°1 pour dominer le coût — à vérifier, pas à supposer." },
+    { name:"Bitstream + métadonnées", short:"Bitstream", desc:"Le flux compressé final inclut aussi l'<b>atlas de métadonnées</b> : où se trouve chaque patch, pour permettre la reconstruction 3D au décodage." }
+  ];
+  var pipeIdx = 0, pipePlaying = false, pipeTimer = null;
+  var stageWrap = document.getElementById('pipeStage');
+  var progressBar = document.getElementById('stageProgress');
+  var caption = document.getElementById('pipeCaption');
+  var canvas = document.getElementById('pipeCanvas');
+  var ctx = canvas.getContext('2d');
+
+  STAGES.forEach(function(s, i){
+    var d = document.createElement('div');
+    d.className = 'pipe-step';
+    d.innerHTML = '<div class="num">'+(i+1)+'</div><div class="lbl">'+s.short+'</div>';
+    d.addEventListener('click', function(){ stopPlay(); setStage(i); });
+    stageWrap.appendChild(d);
+  });
+
+  function cssVar(name){ return getComputedStyle(root).getPropertyValue(name).trim(); }
+
+  // deterministic pseudo-random layout (no Math.random dependency on reload-sensitive state, but fine here since this is static demo data)
+  function seeded(i){ var x = Math.sin(i*999.123)*10000; return x - Math.floor(x); }
+
+  function setStage(i){
+    pipeIdx = ((i % STAGES.length) + STAGES.length) % STAGES.length;
+    document.querySelectorAll('.pipe-step').forEach(function(el, idx){ el.classList.toggle('on', idx===pipeIdx); });
+    progressBar.style.width = ((pipeIdx+1)/STAGES.length*100) + '%';
+    caption.innerHTML = '<b>'+(pipeIdx+1)+'. '+STAGES[pipeIdx].name+'.</b> '+STAGES[pipeIdx].desc;
+    safeRun('glossary (pipeline caption)', function(){ applyGlossary(caption); });
+    safeRun('pipeline draw', function(){ drawPipeline(pipeIdx); });
+    document.getElementById('pipePrev').disabled = false;
+    document.getElementById('pipeNext').disabled = false;
+  }
+
+  function drawPipeline(stage){
+    if(!ctx) return; // Canvas 2D unavailable in this browser/extension setup — caption text still works.
+    var W = canvas.width, H = canvas.height;
+    ctx.clearRect(0,0,W,H);
+    ctx.fillStyle = cssVar('--panel-2'); ctx.fillRect(0,0,W,H);
+
+    var geom = cssVar('--geom'), tex = cssVar('--tex'), occ = cssVar('--occ'), ink = cssVar('--ink'), inkMute = cssVar('--ink-mute');
+
+    // Generate a stable synthetic point cloud silhouette (a simple humanoid blob) once.
+    var N = 260;
+    if(!drawPipeline._pts){
+      var pts = [];
+      for(var i=0;i<N;i++){
+        var t = seeded(i);
+        var t2 = seeded(i+500);
+        // humanoid-ish blob: head+torso+legs via layered gaussians
+        var region = t < 0.18 ? 'head' : (t < 0.62 ? 'torso' : 'legs');
+        var x,y;
+        if(region==='head'){ x = 0.5+(t2-0.5)*0.22; y = 0.12+(seeded(i+999)-0.5)*0.16; }
+        else if(region==='torso'){ x = 0.5+(t2-0.5)*0.42; y = 0.38+(seeded(i+999)-0.5)*0.42; }
+        else { x = 0.5+(t2-0.5)*0.30; y = 0.78+(seeded(i+999)-0.5)*0.4; }
+        var face = Math.floor(seeded(i+1234)*6); // 0..5 cube face assignment
+        pts.push({x:x, y:Math.min(Math.max(y,0.02),0.98), face:face});
+      }
+      drawPipeline._pts = pts;
+    }
+    var pts = drawPipeline._pts;
+    var faceColors = [geom, tex, occ, '#5ef0b3', '#f06565', '#e8c15e'];
+
+    function plotArea(x0,y0,w,h){ return {x0:x0,y0:y0,w:w,h:h}; }
+
+    if(stage===0){
+      // raw point cloud
+      var A = plotArea(W*0.3, 20, W*0.4, H-40);
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('nuage de points (x,y,z,RGB)', W/2, 16);
+      pts.forEach(function(p){
+        ctx.beginPath();
+        ctx.arc(A.x0+p.x*A.w, A.y0+p.y*A.h, 2.1, 0, 7);
+        ctx.fillStyle = color_mix(ink, 0.75);
+        ctx.fill();
+      });
+    } else if(stage===1){
+      var A = plotArea(W*0.3, 20, W*0.4, H-40);
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('normales calculées → assignation à 1 des 6 faces', W/2, 16);
+      pts.forEach(function(p){
+        ctx.beginPath();
+        ctx.arc(A.x0+p.x*A.w, A.y0+p.y*A.h, 2.3, 0, 7);
+        ctx.fillStyle = faceColors[p.face];
+        ctx.fill();
+      });
+    } else if(stage===2){
+      var A = plotArea(W*0.3, 20, W*0.4, H-40);
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('composantes connexes → patches', W/2, 16);
+      // group points by face+region to fake 'patches' with convex-ish hull circles
+      var groups = {};
+      pts.forEach(function(p){
+        var key = p.face+'_'+(p.y<0.3?0:(p.y<0.65?1:2));
+        if(!groups[key]) groups[key]=[];
+        groups[key].push(p);
+      });
+      Object.keys(groups).forEach(function(k){
+        var g = groups[k];
+        var cx=0,cy=0; g.forEach(function(p){cx+=p.x;cy+=p.y;}); cx/=g.length; cy/=g.length;
+        var maxR=0; g.forEach(function(p){ var d=Math.hypot(p.x-cx,p.y-cy); if(d>maxR)maxR=d; });
+        ctx.beginPath();
+        ctx.arc(A.x0+cx*A.w, A.y0+cy*A.h, Math.max(maxR*A.w*1.15, 14), 0, 7);
+        ctx.strokeStyle = color_mix(faceColors[g[0].face], 0.9);
+        ctx.lineWidth=1.5; ctx.setLineDash([3,3]); ctx.stroke(); ctx.setLineDash([]);
+        g.forEach(function(p){
+          ctx.beginPath(); ctx.arc(A.x0+p.x*A.w, A.y0+p.y*A.h, 2.3, 0, 7);
+          ctx.fillStyle = faceColors[p.face]; ctx.fill();
+        });
+      });
+    } else if(stage===3){
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('packing : les patches rangés dans l\’atlas 2D', W/2, 16);
+      var gridX=6, gridY=4, pad=18;
+      var cw=(W-pad*2)/gridX, ch=(H-50)/gridY;
+      var order=[];
+      for(var i=0;i<gridX*gridY;i++) order.push(i);
+      var filled = Math.round((STAGES.length>0?1:1) * 18);
+      for(var i=0;i<18;i++){
+        var cxp = i % gridX, cyp = Math.floor(i/gridX);
+        var w = cw*(0.55+seeded(i)*0.4), h = ch*(0.55+seeded(i+77)*0.4);
+        var x = pad + cxp*cw + (cw-w)/2, y = 30 + cyp*ch + (ch-h)/2;
+        ctx.fillStyle = color_mix(faceColors[i%6], 0.85);
+        roundRect(ctx, x, y, w, h, 4); ctx.fill();
+      }
+    } else if(stage===4){
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('3 flux générés à partir du même atlas', W/2, 16);
+      var labels=['GÉOMÉTRIE','TEXTURE','OCCUPANCY'];
+      var cols=[geom, tex, occ];
+      var cw=(W-40)/3;
+      for(var c=0;c<3;c++){
+        var x0=20+c*cw;
+        ctx.fillStyle = color_mix(cols[c],0.18);
+        roundRect(ctx, x0+6, 30, cw-12, H-60, 8); ctx.fill();
+        ctx.strokeStyle = cols[c]; ctx.lineWidth=1.3;
+        roundRect(ctx, x0+6, 30, cw-12, H-60, 8); ctx.stroke();
+        // mini atlas pattern inside
+        for(var i=0;i<14;i++){
+          var w = (cw-30)*(0.3+seeded(i+c*50)*0.3), h=(H-90)*(0.15+seeded(i+c*50+10)*0.2);
+          var px = x0+14+seeded(i+c*20)*(cw-30-w);
+          var py = 44+seeded(i+c*20+5)*(H-90-h);
+          ctx.fillStyle = color_mix(cols[c], 0.65);
+          roundRect(ctx, px, py, w, h, 3); ctx.fill();
+        }
+        ctx.fillStyle = ink; ctx.font='bold 11px monospace'; ctx.textAlign='center';
+        ctx.fillText(labels[c], x0+cw/2, H-14);
+      }
+    } else if(stage===5){
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('encodage HEVC : les 3 flux deviennent des vidéos compressées', W/2, 16);
+      var cols=[geom, tex, occ];
+      var labels=['GEO.265','TEX.265','OCC.265'];
+      for(var c=0;c<3;c++){
+        var y = 40+c*70;
+        roundRect(ctx, 40, y, 160, 46, 6); ctx.fillStyle=color_mix(cols[c],0.2); ctx.fill();
+        ctx.strokeStyle=cols[c]; roundRect(ctx,40,y,160,46,6); ctx.stroke();
+        ctx.fillStyle=ink; ctx.font='11px monospace'; ctx.textAlign='left'; ctx.fillText('atlas', 54, y+28);
+
+        // arrow
+        ctx.strokeStyle = inkMute; ctx.beginPath(); ctx.moveTo(210,y+23); ctx.lineTo(330,y+23); ctx.stroke();
+        ctx.beginPath(); ctx.moveTo(322,y+18); ctx.lineTo(330,y+23); ctx.lineTo(322,y+28); ctx.stroke();
+        ctx.fillStyle = inkMute; ctx.font='10px monospace'; ctx.textAlign='center'; ctx.fillText('HEVC', 270, y+14);
+
+        roundRect(ctx, 340, y, 170, 46, 6); ctx.fillStyle = color_mix(cols[c],0.5); ctx.fill();
+        ctx.fillStyle='#081018'; ctx.font='bold 11px monospace'; ctx.textAlign='left'; ctx.fillText(labels[c], 354, y+28);
+      }
+      ctx.fillStyle=cssVar('--energy'); ctx.font='bold 11px monospace'; ctx.textAlign='left';
+      ctx.fillText('⚡ suspect n°1 pour dominer le coût', 540, 100);
+    } else if(stage===6){
+      ctx.fillStyle = inkMute; ctx.font = '11px monospace'; ctx.textAlign='center';
+      ctx.fillText('bitstream final : vidéos + métadonnées atlas', W/2, 16);
+      var items = ['geometry.265','texture.265','occupancy.265','atlas_metadata.bin'];
+      var colsA = [geom, tex, occ, inkMute];
+      items.forEach(function(it,i){
+        var y = 46+i*58;
+        roundRect(ctx, 60, y, 200, 38, 6); ctx.fillStyle=color_mix(colsA[i],0.25); ctx.fill();
+        ctx.strokeStyle=colsA[i]; roundRect(ctx,60,y,200,38,6); ctx.stroke();
+        ctx.fillStyle=ink; ctx.font='11px monospace'; ctx.textAlign='left'; ctx.fillText(it, 74, y+23);
+        ctx.strokeStyle=inkMute; ctx.beginPath(); ctx.moveTo(264,y+19); ctx.lineTo(420,y+19); ctx.stroke();
+      });
+      roundRect(ctx, 430, 46, 200, 58*4-20, 8); ctx.fillStyle=color_mix(cssVar('--energy'),0.18); ctx.fill();
+      ctx.strokeStyle=cssVar('--energy'); roundRect(ctx,430,46,200,58*4-20,8); ctx.stroke();
+      ctx.fillStyle=ink; ctx.font='bold 12px monospace'; ctx.textAlign='center';
+      ctx.fillText('V-PCC bitstream', 530, 46+(58*4-20)/2);
+    }
+  }
+
+  function color_mix(hex, alphaLike){
+    // emulate a lighter/translucent variant without relying on color-mix() inside canvas
+    return hex;
+  }
+  function roundRect(ctx,x,y,w,h,r){
+    ctx.beginPath();
+    ctx.moveTo(x+r,y);
+    ctx.arcTo(x+w,y,x+w,y+h,r);
+    ctx.arcTo(x+w,y+h,x,y+h,r);
+    ctx.arcTo(x,y+h,x,y,r);
+    ctx.arcTo(x,y,x+w,y,r);
+    ctx.closePath();
+  }
+
+  document.getElementById('pipePrev').addEventListener('click', function(){ stopPlay(); setStage(pipeIdx-1); });
+  document.getElementById('pipeNext').addEventListener('click', function(){ stopPlay(); setStage(pipeIdx+1); });
+
+  var playBtn = document.getElementById('pipePlay');
+  function stopPlay(){
+    pipePlaying = false;
+    if(pipeTimer){ clearInterval(pipeTimer); pipeTimer=null; }
+    playBtn.textContent = '▶ Lancer l\’animation';
+  }
+  playBtn.addEventListener('click', function(){
+    if(pipePlaying){ stopPlay(); return; }
+    pipePlaying = true;
+    playBtn.textContent = '⏸ Pause';
+    pipeTimer = setInterval(function(){
+      var nextIdx = pipeIdx+1;
+      if(nextIdx >= STAGES.length){ stopPlay(); return; }
+      setStage(nextIdx);
+    }, 1800);
+  });
+
+  safeRun('pipeline init', function(){ setStage(0); });
+
+  /* ================================================================
+     ACT 2 — MODULES G1-G7
+     ================================================================ */
+  var MODULES = [
+    { id:'G1', name:'Génération de patches', sub:'voxelisation · normales · segmentation', color:'--geom', cost:'N × kNN × itérations', w:0.30,
+      detail:'Couvre la voxelisation, le calcul des normales par point, la segmentation initiale (assignation aux 6 faces) et son raffinement. Sonde posée sur <code>generateSegments</code>. Variable de coût dominante : le nombre de points, la taille du voisinage (kNN) et le nombre d\’itérations de raffinement.' },
+    { id:'G2', name:'Packing & placement', sub:'rangement des patches dans l\’atlas', color:'--tex', cost:'nombre de patches', w:0.12,
+      detail:'Range tous les patches générés à l\’étape précédente dans une image 2D rectangulaire en minimisant l\’espace perdu. Sonde posée sur <code>placeSegments</code>. Coût piloté quasi exclusivement par le <b>nombre de patches</b>, pas leur contenu.' },
+    { id:'G3', name:'Génération occupancy', sub:'masque binaire + sous-échantillonnage', color:'--occ', cost:'aire de l\’atlas', w:0.08,
+      detail:'Construit le masque indiquant quels pixels de l\’atlas contiennent un vrai point, puis le sous-échantillonne. Sonde posée sur <code>generateOccupancyMap</code>. Probablement sous le plancher de 10ms de résolution — à vérifier avec l\’histogramme réel.' },
+    { id:'G4', name:'Image géométrie + padding', sub:'profondeur + remplissage des trous', color:'--geom', cost:'aire atlas × nb cartes', w:0.14,
+      detail:'Écrit la profondeur de chaque patch dans l\’atlas, puis remplit les trous entre patches (padding) pour que HEVC ne soit pas perturbé par des bords nets. Sonde sur <code>generateGeometryVideo</code>.' },
+    { id:'G5', name:'Image attribut + padding', sub:'couleur + remplissage', color:'--tex', cost:'aire atlas × nb cartes, mode remplissage', w:0.14,
+      detail:'Équivalent de G4 pour la couleur/texture. Le mode de remplissage (push-pull, harmonique...) influence fortement le coût. Sonde sur <code>generateAttributeVideo</code>.' },
+    { id:'G6', name:'Encodage vidéo HEVC', sub:'les 3 flux : géométrie, texture, occupancy', color:'--energy', cost:'aire atlas × frames × QP', w:0.18,
+      detail:'<b>Suspect n°1</b> pour dominer le coût total, par analogie avec la littérature sur d\’autres plateformes — à confirmer, pas à supposer. Sonde unique sur <code>PCCVideoEncoder::compress</code>, à discriminer par type de flux.' },
+    { id:'G7', name:'Reconstruction + bitstream', sub:'nuage reconstruit + écriture finale', color:'--time', cost:'N, nombre de patches', w:0.04,
+      detail:'Reconstruit le nuage 3D à partir des images décodées (pour vérification qualité) et écrit le bitstream final avec les métadonnées d\’atlas. Sonde sur la boucle de reconstruction + <code>createPatchFrameDataStructure</code>.' }
+  ];
+  var modList = document.getElementById('modList');
+  var MOD_BY_ID = {};
+  MODULES.forEach(function(m){ MOD_BY_ID[m.id] = m; });
+
+  // Turn a bare "G1".."G7" mention inside module detail text into a clickable cross-reference
+  // that opens and scrolls to that other module's row. Done with a regex pass, not manual
+  // markup in MODULES, so every module benefits automatically and consistently.
+  function linkModuleRefs(html, ownId){
+    return html.replace(/\bG([1-7])\b/g, function(whole, n){
+      var refId = 'G'+n;
+      if(refId === ownId) return whole; // don't link a module to itself
+      return '<a href="#" class="mod-xref" data-ref="'+refId+'">'+whole+'</a>';
+    });
+  }
+
+  MODULES.forEach(function(m){
+    var row = document.createElement('div');
+    row.className = 'mod-row';
+    row.id = 'modrow-'+m.id;
+    row.innerHTML =
+      '<div class="mod-chip" style="background:var('+m.color+')">'+m.id+'</div>'+
+      '<div><div class="mod-name">'+m.name+'</div><div class="mod-sub">'+m.sub+'</div></div>'+
+      '<div style="text-align:right"><div class="mod-bar-wrap"><div class="mod-bar" style="width:'+(m.w*100)+'%; background:var('+m.color+')"></div></div>'+
+      '<div style="font-size:10.5px;color:var(--ink-mute);margin-top:4px;font-family:var(--font-mono)">~'+Math.round(m.w*100)+'% (hyp.)</div></div>';
+    var detail = document.createElement('div');
+    detail.className = 'mod-detail';
+    detail.innerHTML = '<b style="color:var(--ink)">Variable de coût : </b><span class="mono" style="color:var('+m.color+')">'+m.cost+'</span><br><br>'+linkModuleRefs(m.detail, m.id);
+    row.addEventListener('click', function(){
+      var wasOpen = row.classList.contains('expanded');
+      modList.querySelectorAll('.mod-row').forEach(function(r){ r.classList.remove('expanded'); });
+      if(!wasOpen) row.classList.add('expanded');
+    });
+    modList.appendChild(row);
+    modList.appendChild(detail);
+  });
+
+  // Clicking a G1..G7 cross-reference opens that module's row and scrolls it into view —
+  // delegated on modList since .mod-xref links are created dynamically above.
+  modList.addEventListener('click', function(e){
+    var link = e.target.closest ? e.target.closest('.mod-xref') : null;
+    if(!link) return;
+    e.preventDefault();
+    e.stopPropagation(); // don't also toggle the row the link happens to sit inside
+    var targetRow = document.getElementById('modrow-'+link.dataset.ref);
+    if(!targetRow) return;
+    modList.querySelectorAll('.mod-row').forEach(function(r){ r.classList.remove('expanded'); });
+    targetRow.classList.add('expanded');
+    if(typeof targetRow.scrollIntoView === 'function') targetRow.scrollIntoView({behavior:'smooth', block:'center'});
+  });
+
+  /* ================================================================
+     ACT 3 — POWER vs ENERGY viz + gates
+     ================================================================ */
+  var powCanvas = document.getElementById('powCanvas');
+  var pctx = powCanvas.getContext('2d');
+  var powScenario = document.getElementById('powScenario');
+  function drawPower(){
+    if(!pctx) return; // Canvas 2D unavailable in this browser/extension setup.
+    var W = powCanvas.width, H = powCanvas.height;
+    pctx.clearRect(0,0,W,H);
+    var ink = cssVar('--ink'), inkMute = cssVar('--ink-mute'), energy = cssVar('--energy'), timeC = cssVar('--time');
+    var pad = {l:46, r:20, t:14, b:26};
+    var plotW = W-pad.l-pad.r, plotH = H-pad.t-pad.b;
+
+    // axes
+    pctx.strokeStyle = cssVar('--border'); pctx.lineWidth=1;
+    pctx.beginPath(); pctx.moveTo(pad.l, pad.t); pctx.lineTo(pad.l, H-pad.b); pctx.lineTo(W-pad.r, H-pad.b); pctx.stroke();
+    pctx.fillStyle = inkMute; pctx.font='10px monospace'; pctx.textAlign='right';
+    pctx.fillText('P (W)', pad.l-6, pad.t+8);
+    pctx.textAlign='center';
+    pctx.fillText('t (s)', W/2, H-6);
+
+    var short = powScenario.checked;
+    // two curves plotted on same time axis (0..10)
+    var N=200;
+    function powAt(x, isShort){
+      if(isShort){
+        // short burst: power spikes then drops after ~2.5s (out of 10)
+        if(x<2.5) return 26 + 2*Math.sin(x*6);
+        return 2 + Math.sin(x*2)*0.6;
+      } else {
+        // long low: sustained till ~8s
+        if(x<8) return 7 + Math.sin(x*3)*1.2;
+        return 1.5;
+      }
+    }
+    var pts = [];
+    var maxP = 30;
+    for(var i=0;i<=N;i++){
+      var x = i/N*10;
+      var y = powAt(x, short);
+      pts.push([x,y]);
+    }
+    // area fill = energy
+    pctx.beginPath();
+    pts.forEach(function(p,i){
+      var px = pad.l + (p[0]/10)*plotW;
+      var py = H-pad.b - (p[1]/maxP)*plotH;
+      if(i===0) pctx.moveTo(px, H-pad.b);
+      pctx.lineTo(px, py);
+    });
+    pctx.lineTo(pad.l+plotW, H-pad.b);
+    pctx.closePath();
+    pctx.fillStyle = color_mix(energy, 1);
+    pctx.globalAlpha = 0.28;
+    pctx.fill();
+    pctx.globalAlpha = 1;
+
+    // line
+    pctx.beginPath();
+    pts.forEach(function(p,i){
+      var px = pad.l + (p[0]/10)*plotW;
+      var py = H-pad.b - (p[1]/maxP)*plotH;
+      if(i===0) pctx.moveTo(px,py); else pctx.lineTo(px,py);
+    });
+    pctx.strokeStyle = energy; pctx.lineWidth=2; pctx.stroke();
+
+    // compute approx energy (trapezoid)
+    var E=0;
+    for(var i=1;i<pts.length;i++){ E += (pts[i][1]+pts[i-1][1])/2 * (pts[i][0]-pts[i-1][0]); }
+    pctx.fillStyle = ink; pctx.font='bold 12px monospace'; pctx.textAlign='left';
+    pctx.fillText('E ≈ '+E.toFixed(1)+' J', pad.l+10, pad.t+16);
+    pctx.fillStyle = inkMute; pctx.font='10.5px monospace';
+    pctx.fillText(short ? 'scénario : courte & puissante (type G6)' : 'scénario : longue & sobre (type G1)', pad.l+10, pad.t+32);
+  }
+  powScenario.addEventListener('change', function(){ safeRun('power viz redraw', drawPower); });
+  safeRun('power viz init', drawPower);
+
+  var GATES = [
+    { id:'G0', name:'Élévation admin', test:"whoami /priv → SeLoadDriverPrivilege", status:'fail' },
+    { id:'G1', name:'PawnIO installé', test:"Test-Path HKLM:...\\\\Uninstall\\\\PawnIO", status:'fail' },
+    { id:'G2', name:'MSR unité (0x606)', test:"ESU non nul", status:'unknown' },
+    { id:'G3', name:'MSR PKG avance (0x611)', test:"sous charge soutenue", status:'unknown' },
+    { id:'G4', name:'MSR cœurs (0x639)', test:"PP0 sous charge", status:'unknown' },
+    { id:'G5', name:'MSR iGPU (0x641)', test:"PP1 sous charge iGPU dédiée", status:'unknown' }
+  ];
+  var statusLabel = {fail:'À refaire', pass:'OK', unknown:'Non testé'};
+  var gateFlow = document.getElementById('gateFlow');
+  GATES.forEach(function(g){
+    var el = document.createElement('div');
+    el.className='gate';
+    el.innerHTML =
+      '<div class="gate-id">'+g.id+'</div>'+
+      '<div><div class="gate-name">'+g.name+'</div><div class="gate-test">'+g.test+'</div></div>'+
+      '<div class="gate-status '+g.status+'">'+statusLabel[g.status]+'</div>';
+    gateFlow.appendChild(el);
+  });
+
+  /* ================================================================
+     ACT 4 — SIMULATOR
+     ================================================================ */
+  var sPoints = document.getElementById('sPoints'), vPoints = document.getElementById('vPoints');
+  var sPatches = document.getElementById('sPatches'), vPatches = document.getElementById('vPatches');
+  var sRes = document.getElementById('sRes'), vRes = document.getElementById('vRes');
+  var sQp = document.getElementById('sQp'), vQp = document.getElementById('vQp');
+  var threadToggle = document.getElementById('threadToggle');
+  var threads = 4;
+
+  threadToggle.querySelectorAll('button').forEach(function(b){
+    b.addEventListener('click', function(){
+      threadToggle.querySelectorAll('button').forEach(function(x){x.classList.remove('active');});
+      b.classList.add('active');
+      threads = parseFloat(b.dataset.v);
+      renderSim();
+    });
+  });
+
+  var SIM_MODS = [
+    { id:'G1', label:'G1 Patches', color:'--geom', fn:function(p){ return p.N * Math.log2(p.N/50+2) * 0.9 / 150000; }, threadSpeedup:0.85 },
+    { id:'G2', label:'G2 Packing', color:'--tex', fn:function(p){ return p.patches * 1.6; }, threadSpeedup:0.2 },
+    { id:'G3', label:'G3 Occupancy', color:'--occ', fn:function(p){ return (p.res*p.res)/90000; }, threadSpeedup:0.3 },
+    { id:'G4', label:'G4 Géométrie', color:'--geom', fn:function(p){ return (p.res*p.res)/42000 * 1.4; }, threadSpeedup:0.7 },
+    { id:'G5', label:'G5 Attribut', color:'--tex', fn:function(p){ return (p.res*p.res)/38000 * 1.5; }, threadSpeedup:0.7 },
+    { id:'G6', label:'G6 HEVC', color:'--energy', fn:function(p){ return (p.res*p.res)/16000 * (1+ (48-p.qp)/24); }, threadSpeedup:0.9 },
+    { id:'G7', label:'G7 Reconstruct.', color:'--time', fn:function(p){ return p.N*0.00006 + p.patches*0.3; }, threadSpeedup:0.5 }
+  ];
+  var simBars = document.getElementById('simBars');
+  SIM_MODS.forEach(function(m){
+    var row = document.createElement('div');
+    row.className='bar-row';
+    row.innerHTML =
+      '<div class="mod-lbl">'+m.label+'</div>'+
+      '<div class="bar-track"><div class="bar-fill" id="fill-'+m.id+'" style="background:var('+m.color+')"></div></div>'+
+      '<div class="bar-val" id="val-'+m.id+'">—</div>';
+    simBars.appendChild(row);
+  });
+
+  function renderSim(){
+    var N = parseFloat(sPoints.value)*1000;
+    var patches = parseFloat(sPatches.value);
+    var res = parseFloat(sRes.value);
+    var qp = parseFloat(sQp.value);
+    vPoints.textContent = Math.round(N/1000)+'K';
+    vPatches.textContent = patches;
+    vRes.textContent = res+'px';
+    vQp.textContent = qp;
+
+    var params = {N:N, patches:patches, res:res, qp:qp};
+    var raw = SIM_MODS.map(function(m){
+      var base = m.fn(params);
+      var speedup = 1 - (m.threadSpeedup * (1 - 1/Math.sqrt(threads)));
+      return base * speedup;
+    });
+    var maxVal = Math.max.apply(null, raw);
+    var totalTime = raw.reduce(function(a,b){return a+b;},0);
+
+    // indicative power per module (W) — G6 hottest, G2/G7 cold
+    var powerW = {G1:9, G2:5, G3:6, G4:10, G5:10.5, G6:13.5, G7:6.5};
+    var totalEnergy = 0;
+    SIM_MODS.forEach(function(m,i){
+      totalEnergy += raw[i]*(powerW[m.id]||8);
+    });
+
+    SIM_MODS.forEach(function(m,i){
+      var pct = maxVal>0 ? (raw[i]/maxVal*100) : 0;
+      var fillEl = document.getElementById('fill-'+m.id);
+      var valEl = document.getElementById('val-'+m.id);
+      fillEl.style.width = pct+'%';
+      valEl.textContent = raw[i].toFixed(2)+'s';
+    });
+
+    document.getElementById('totalTime').textContent = totalTime.toFixed(1)+'s';
+    document.getElementById('totalEnergy').textContent = Math.round(totalEnergy)+'J';
+
+    // find current bottleneck
+    var maxIdx=0; raw.forEach(function(v,i){ if(v>raw[maxIdx]) maxIdx=i; });
+    var bottleneck = SIM_MODS[maxIdx];
+    document.getElementById('simCallout').innerHTML =
+      '⚡ Avec ces réglages, <b>'+bottleneck.label+'</b> domine le temps estimé ('+
+      Math.round(raw[maxIdx]/totalTime*100)+'% du total). '+
+      (bottleneck.id==='G6' ? "Conforme à l'hypothèse de départ — mais ce sera à confirmer par la mesure réelle." :
+       "Intéressant : ce n'est pas l'encodage vidéo qui domine ici — un résultat de ce type serait à creuser, pas à écarter.");
+  }
+  [sPoints,sPatches,sRes,sQp].forEach(function(el){ el.addEventListener('input', function(){ safeRun('simulator render', renderSim); }); });
+  safeRun('simulator init', renderSim);
+
+  /* ================================================================
+     SOURCES — vérifiées (titre/auteurs confirmés avant publication)
+     ================================================================ */
+  var SOURCES = [
+    { tag:'VUE D’ENSEMBLE', tagColor:'--geom', title:'MPEG-I — Point Cloud Compression (V-PCC, G-PCC & branches)', meta:'mpeg.expert — page de référence', why:'Le meilleur point de départ : explique en une page la différence V-PCC / G-PCC, et où se classent les variantes récentes (E-G-PCC, GeS, L3C2). À lire en premier, 10 minutes.', url:'https://mpeg.expert/v-g-pcc/index.html' },
+    { tag:'ESSENTIEL', tagColor:'--energy', title:'A Comprehensive Study and Comparison of Core Technologies for MPEG 3D Point Cloud Compression', meta:'Liu, Yuan, Liu, Hou, Liu — arXiv:1912.09674', why:'Explique l’architecture de TMC2 (V-PCC) et TMC13 (G-PCC) étape par étape, avec les performances débit-distorsion. C’est la base technique du pipeline qu’on va profiler.', url:'https://arxiv.org/abs/1912.09674' },
+    { tag:'ESSENTIEL', tagColor:'--energy', title:'uvgVPCCenc: Practical Open-Source Encoder for Fast V-PCC Compression', meta:'Fréneau, Gautier, Mercat, Vanne — ACM MMSys 2025', why:'Explique précisément pourquoi TMC2 est si lent et quelles étapes dominent le temps de calcul. Confirme que la génération des images de patch est l’étape la plus coûteuse en temps dans TMC2 — directement lié à notre hypothèse.', url:'https://dl.acm.org/doi/10.1145/3712676.3718336' },
+    { tag:'MÉTHODE', tagColor:'--occ', title:'Modeling the HEVC Encoding Energy Using the Encoder Processing Time', meta:'Ramasubbu, Kaup, Herglotz — arXiv:2207.02676', why:'Teste précisément notre piste de repli : si on ne peut mesurer que le temps, peut-on en déduire l’énergie ? Leur modèle atteint ~11% d’erreur — une preuve que la relation temps→énergie est exploitable.', url:'https://arxiv.org/abs/2207.02676' },
+    { tag:'MÉTHODE', tagColor:'--occ', title:'Modeling the Energy Consumption of the HEVC Software Encoding Process using Processor Events', meta:'Ramasubbu, Kaup, Herglotz — arXiv:2410.01158', why:'Décompose l’énergie HEVC par sous-étape d’encodage — exactement la méthodologie qu’on applique à V-PCC, mais sur le codec vidéo seul. Bon modèle pour structurer notre propre décomposition.', url:'https://arxiv.org/abs/2410.01158' },
+    { tag:'INSTRUMENTATION', tagColor:'--tex', title:'Measuring Energy Consumption for Short Code Paths Using RAPL', meta:'Hähnel, Döbel, Völp, Härtig — GreenMetrics 2012', why:'Le papier fondateur sur les limites de RAPL : résolution temporelle, bruit de mesure, ce qui arrive quand on mesure un bout de code trop court. C’est exactement notre problème de granularité des modules G3/G7.', url:'https://os.inf.tu-dresden.de/papers_ps/greenmetrics2012-rapl.pdf' },
+    { tag:'INSTRUMENTATION', tagColor:'--tex', title:'RAPL in Action: Experiences in Using RAPL for Power Measurements', meta:'Khan, Hirki, Niemi, Nurminen, Ou — ACM TOMPECS, 2018', why:'Catalogue des pièges pratiques de RAPL sur du matériel réel (dérive, domaines qui ne s’additionnent pas, plateformes où certains domaines sont absents). À lire avant de se fier à un chiffre RAPL.', url:'https://dl.acm.org/doi/10.1145/3177754' }
+  ];
+  var sourceList = document.getElementById('sourceList');
+  SOURCES.forEach(function(s, i){
+    var el = document.createElement('div');
+    el.className = 'src-card';
+    el.innerHTML =
+      '<div class="src-num">'+(i+1)+'</div>'+
+      '<div>'+
+        '<div class="src-title">'+s.title+'</div>'+
+        '<div class="src-meta">'+s.meta+'</div>'+
+        '<div class="src-why">'+s.why+'</div>'+
+        '<span class="src-tag" style="background:color-mix(in srgb, var('+s.tagColor+') 20%, transparent); color:var('+s.tagColor+')">'+s.tag+'</span><br>'+
+        '<a class="src-link" href="'+s.url+'" target="_blank" rel="noopener">Lire l’article ↗</a>'+
+      '</div>';
+    sourceList.appendChild(el);
+  });
+
+  /* ================================================================
+     QCM
+     ================================================================ */
+  var QUIZ = [
+    { q:"V-PCC compresse un nuage de points en le transformant en quoi ?",
+      opts:["Un maillage 3D (triangles)", "Trois flux vidéo 2D (géométrie, texture, occupancy)", "Un fichier audio compressé", "Une base de données relationnelle"],
+      correct:1,
+      explain:"V-PCC projette le nuage 3D sur les 6 faces d’un cube englobant, range les morceaux de surface (patches) dans une image 2D (l’atlas), puis encode trois flux — géométrie, texture, occupancy — avec un codec vidéo classique (HEVC)." },
+    { q:"Pourquoi V-PCC réutilise-t-il un codec vidéo 2D comme HEVC au lieu d’inventer une compression 3D ?",
+      opts:["Parce que HEVC est gratuit", "Pour profiter de 20 ans de R&D en codecs vidéo, déjà très optimisés", "Parce que la 3D ne peut pas être compressée directement", "Pour réduire la taille du code source de TMC2"],
+      correct:1,
+      explain:"C’est l’idée centrale et maline de V-PCC : au lieu de réinventer une compression 3D, on réutilise un codec vidéo mature et déjà très optimisé matériellement. Le prix à payer, c’est tout le travail de projection en amont (segmentation, patches, packing)." },
+    { q:"Dans TMC2, comment le pipeline traite-t-il les frames d’une séquence ?",
+      opts:["Frame par frame, une étape après l’autre pour chaque frame", "Étape par étape, sur tout un groupe de frames (GOF) à la fois", "Toutes les frames en parallèle sur le GPU", "Une frame sur deux seulement, par souci d’énergie"],
+      correct:1,
+      explain:"Fait vérifié dans le code source (PCCEncoder::encode) : le pipeline traite une étape pour les 32 frames d’un groupe (GOF), PUIS passe à l’étape suivante pour les 32 frames — pas l’inverse. Conséquence : une seule mesure par étape par exécution (n=1 intra-run)." },
+    { q:"Quelle est la question de recherche exacte du projet S1 ?",
+      opts:["Comment rendre V-PCC plus rapide à tout prix ?", "Quelles étapes dominent l’énergie/le temps, et peut-on prédire ce coût à partir de variables de contenu ?", "V-PCC est-il meilleur que G-PCC en qualité d’image ?", "Peut-on remplacer HEVC par un codec neuronal ?"],
+      correct:1,
+      explain:"Le sujet est explicite : « aucun gain algorithmique n’est obligatoire ». L’objectif est une cartographie énergétique fiable + un modèle de coût prédictif, pas une optimisation." },
+    { q:"Pourquoi ne peut-on pas confondre 'puissance' et 'énergie' dans ce projet ?",
+      opts:["Ce sont en fait la même unité physique", "L’énergie est la puissance intégrée dans le temps (E = ∫P dt) — une étape peut être brève et puissante ou longue et sobre pour la même énergie", "La puissance ne se mesure que sur batterie", "L’énergie ne concerne que le GPU, la puissance que le CPU"],
+      correct:1,
+      explain:"C’est l’erreur n°1 listée dans l’Annexe B du sujet. Une étape très puissante mais courte peut consommer autant d’énergie qu’une étape peu puissante mais longue — il faut toujours regarder l’aire sous la courbe de puissance, pas juste son pic." },
+    { q:"Que mesurent concrètement les compteurs Intel RAPL ?",
+      opts:["La température du CPU en degrés", "L’énergie consommée par domaine (PKG, cœurs, iGPU...) en microjoules, via des registres matériels", "Le débit réseau du Wi-Fi", "Le nombre d’instructions exécutées par seconde"],
+      correct:1,
+      explain:"RAPL (Running Average Power Limit) est un ensemble de compteurs matériels intégrés aux CPU Intel, mis à jour environ toutes les millisecondes, qui accumulent l’énergie consommée en joules par domaine (PKG = package entier, PP0 = cœurs, PP1 = iGPU, DRAM = mémoire)." },
+    { q:"Quel est le problème concret pour lire RAPL sous Windows (par rapport à Linux) ?",
+      opts:["RAPL n’existe que sous Linux", "Il n’y a pas d’interface standard comme le sysfs Linux (/sys/class/powercap) ; il faut un pilote tiers nécessitant les droits admin", "Windows bloque tous les CPU Intel", "RAPL est payant sous licence Microsoft"],
+      correct:1,
+      explain:"Sous Linux, le Power Capping Framework expose RAPL via /sys/class/powercap/intel-rapl, lisible sans droits admin. Sous Windows, il n’existe aucun équivalent standard : il faut un outil tiers (ex. LibreHardwareMonitor) qui s’appuie sur un pilote noyau signé, nécessitant des droits administrateur." },
+    { q:"Pourquoi la randomisation de l’ordre des exécutions est-elle cruciale sur un portable 15W ?",
+      opts:["Par pure convention académique, sans impact réel", "Parce que le CPU chauffe et throttle progressivement : un ordre groupé (tout A puis tout B) peut créer jusqu’à ~84% de fausses différences significatives", "Pour que le code soit plus joli", "Parce que randomiser économise de la batterie"],
+      correct:1,
+      explain:"Sur une puce bridée à 15W qui chauffe au fil d’une session, enchaîner toutes les mesures d’une config A puis toutes celles de B confond la dérive thermique avec un vrai effet de configuration. Simulé : jusqu’à 84% de faux positifs à n=10 avec un ordre groupé, contre ~1-2% avec un ordre randomisé." },
+    { q:"Si l’instrumentation énergétique par module échoue complètement, que devient le projet ?",
+      opts:["Le projet est annulé, il faut changer de sujet", "Le temps par étape devient la mesure primaire ; c’est un repli prévu et scientifiquement valide, pas un échec", "On invente des chiffres d’énergie plausibles", "On copie les résultats d’un autre papier"],
+      correct:1,
+      explain:"Le sujet prévoit explicitement ce cas : « si la granularité de mesure est insuffisante, regrouper les étapes et documenter ». Le temps d’exécution reste une mesure scientifiquement valide, et ‘aucun gain algorithmique n’est obligatoire’ — un profilage temporel rigoureux reste un livrable complet." },
+    { q:"Comment le modèle de coût prédictif est-il validé, selon le protocole du sujet ?",
+      opts:["On le teste sur les mêmes séquences qui ont servi à l’ajuster", "On l’ajuste sur plusieurs séquences puis on le teste sur une séquence tenue à l’écart, jamais vue pendant l’ajustement", "On ne le valide pas, on fait confiance au modèle", "On compare seulement à une autre équipe"],
+      correct:1,
+      explain:"C’est l’étape 5 du plan expérimental du sujet : « validation sur une séquence tenue à l’écart ». Tester sur les données d’entraînement mesurerait du sur-apprentissage, pas la vraie capacité de généralisation du modèle." }
+  ];
+
+  var quizIdx = 0, quizScore = 0, quizAnswered = [];
+  var quizBody = document.getElementById('quizBody');
+  var quizResult = document.getElementById('quizResult');
+  var qCurrent = document.getElementById('qCurrent');
+  var qTotal = document.getElementById('qTotal');
+  var qScoreLive = document.getElementById('qScoreLive');
+  var quizProgressBar = document.getElementById('quizProgressBar');
+  qTotal.textContent = QUIZ.length;
+
+  function renderQuiz(){
+    var item = QUIZ[quizIdx];
+    qCurrent.textContent = quizIdx+1;
+    quizProgressBar.style.width = ((quizIdx)/QUIZ.length*100)+'%';
+    qScoreLive.textContent = quizIdx>0 ? ('score : '+quizScore+'/'+quizIdx) : '';
+
+    var html = '<div class="quiz-q">'+item.q+'</div><div class="quiz-opts">';
+    item.opts.forEach(function(opt, i){
+      html += '<button class="quiz-opt" data-i="'+i+'">'+opt+'</button>';
+    });
+    html += '</div><div class="quiz-explain" id="quizExplain"></div>';
+    html += '<button class="btn primary quiz-next" id="quizNextBtn" hidden>'+(quizIdx===QUIZ.length-1 ? 'Voir le score' : 'Question suivante →')+'</button>';
+    quizBody.innerHTML = html;
+    applyGlossary(quizBody);
+
+    var buttons = quizBody.querySelectorAll('.quiz-opt');
+    buttons.forEach(function(btn){
+      btn.addEventListener('click', function(){
+        var chosen = parseInt(btn.dataset.i, 10);
+        buttons.forEach(function(b){ b.disabled = true; });
+        buttons[item.correct].classList.add('correct');
+        if(chosen !== item.correct) btn.classList.add('wrong');
+        else quizScore++;
+        qScoreLive.textContent = 'score : '+quizScore+'/'+(quizIdx+1);
+
+        var explainEl = document.getElementById('quizExplain');
+        explainEl.innerHTML = '<b>'+(chosen===item.correct ? '✓ Correct. ' : '✗ Pas tout à fait. ')+'</b>'+item.explain;
+        explainEl.classList.add('show');
+        applyGlossary(explainEl);
+        document.getElementById('quizNextBtn').hidden = false;
+      });
+    });
+
+    document.getElementById('quizNextBtn').addEventListener('click', function(){
+      if(quizIdx < QUIZ.length-1){
+        quizIdx++;
+        renderQuiz();
+      } else {
+        showQuizResult();
+      }
+    });
+  }
+
+  function showQuizResult(){
+    quizBody.hidden = true;
+    document.getElementById('quizProgress').hidden = true;
+    quizProgressBar.style.width='100%';
+    quizResult.hidden = false;
+    var pct = Math.round(quizScore/QUIZ.length*100);
+    document.getElementById('finalScore').textContent = quizScore+' / '+QUIZ.length;
+    var msg;
+    if(pct>=90) msg = "Excellent — tu es prêt pour le suivi de lundi.";
+    else if(pct>=70) msg = "Bien — relis les questions ratées avant lundi.";
+    else if(pct>=50) msg = "Les bases sont là, mais relis les sources essentielles avant lundi.";
+    else msg = "Relis la section Pipeline et les sources essentielles, puis retente le QCM.";
+    document.getElementById('finalMsg').textContent = msg;
+  }
+
+  document.getElementById('quizRestart').addEventListener('click', function(){
+    quizIdx = 0; quizScore = 0;
+    quizBody.hidden = false;
+    document.getElementById('quizProgress').hidden = false;
+    quizResult.hidden = true;
+    renderQuiz();
+  });
+
+  safeRun('quiz init', renderQuiz);
+
+  /* ================================================================
+     QUESTIONS AU PROF
+     ================================================================ */
+  var Q_CATS = {
+    clarif: { label:'Clarification S1', color:'--geom' },
+    blocage: { label:'Blocage technique', color:'--danger' },
+    methodo: { label:'Méthodologie', color:'--energy' }
+  };
+  var PROF_QUESTIONS = [
+    { cat:'clarif', text:"Le sujet demande « 4 séquences » comme noyau minimal — est-ce que 4 séquences + 1 tenue à l'écart suffit pour valider le modèle de coût, ou en attendez-vous davantage ?",
+      why:"On a fixé le plan sur 4+1 pour tenir le budget de calcul sur notre machine — on veut confirmer que ce n'est pas trop juste avant de s'y engager pour de bon." },
+    { cat:'clarif', text:"« Aucun gain algorithmique n'est obligatoire » — si on ne trouve aucune optimisation, le profilage + modèle de coût suffit-il pour la note maximale ?",
+      why:"On veut être sûrs de ne pas chercher une optimisation « pour faire bien » si ce n'est pas ce qui est noté — et à l'inverse, ne pas sous-livrer si une proposition (même non testée) est attendue." },
+    { cat:'clarif', text:"Pour le « périmètre énergétique », est-il acceptable de ne mesurer que le package CPU (PKG), sans mémoire ni iGPU, si c'est tout ce que le matériel permet de façon fiable ?",
+      why:"Sur notre portable, seul PKG est garanti exploitable (PP0/PP1/DRAM dépendent du firmware OEM, pas vérifiable à l'avance)." },
+    { cat:'blocage', text:"Sans droits admin stables pour installer le pilote de lecture RAPL, un profilage uniquement temporel (sans joules du tout) reste-t-il un livrable complet ?",
+      why:"C'est notre risque n°1 : la lecture d'énergie sous Windows nécessite un pilote signé + élévation, qu'on n'est pas sûrs d'obtenir durablement." },
+    { cat:'blocage', text:"Compiler TMC2 nécessite CMake + un compilateur C++ absents par défaut — existe-t-il une machine de référence du labo qu'on pourrait utiliser à la place ?",
+      why:"Installer ~8 Go d'outils (Visual Studio Build Tools, CMake) prend du temps et de la place — une machine déjà équipée nous ferait gagner les 2 premiers jours." },
+    { cat:'blocage', text:"Si TMC2 ne compile toujours pas après 1,5 jour d'essais, peut-on basculer sur un pipeline de substitution (ex: script Python reproduisant les mêmes étapes) en gardant la méthodologie ?",
+      why:"On préfère annoncer ce plan de repli maintenant plutôt que de découvrir le problème en semaine 4 sans solution validée." },
+    { cat:'methodo', text:"Notre découpage en 7 modules (patches, packing, occupancy, géométrie, attribut, HEVC, reconstruction) est-il le bon niveau de granularité, ou trop fin / trop grossier ?",
+      why:"Chaque groupe correspond à une frontière réelle dans le code source de TMC2 — on veut confirmer que ce découpage a du sens avant d'y poser les sondes de mesure." },
+    { cat:'methodo', text:"Combien de répétitions par configuration jugez-vous nécessaires pour un intervalle de confiance défendable ici (on vise 5, avec 10 sur les cas critiques) ?",
+      why:"Sur un portable qui chauffe et throttle, la variance inter-exécutions peut être importante — on veut un nombre de répétitions qu'on puisse vraiment défendre dans le rapport." },
+    { cat:'methodo', text:"Un résultat négatif (ex: pas de différence significative entre deux configurations) compte-t-il autant qu'un résultat positif dans la notation ?",
+      why:"Le sujet valorise explicitement les résultats négatifs bien caractérisés — on veut confirmer que ça vaut aussi pour la note, pas juste pour la forme du rapport." }
+  ];
+
+  var ASKED_KEY = 'vpcc-prof-questions-asked';
+  function loadAsked(){
+    try { return JSON.parse(localStorage.getItem(ASKED_KEY) || '{}'); } catch(e){ return {}; }
+  }
+  function saveAsked(state){
+    try { localStorage.setItem(ASKED_KEY, JSON.stringify(state)); } catch(e){ /* private window / blocked storage — ignore */ }
+  }
+  var askedState = loadAsked();
+  var qFilter = 'all';
+
+  function renderProfQuestions(){
+    var list = document.getElementById('profQList');
+    if(!list) return;
+    list.innerHTML = '';
+    PROF_QUESTIONS.forEach(function(q, i){
+      if(qFilter !== 'all' && q.cat !== qFilter) return;
+      var cat = Q_CATS[q.cat];
+      var isAsked = !!askedState[i];
+      var card = document.createElement('div');
+      card.className = 'prof-q' + (isAsked ? ' asked' : '');
+      card.innerHTML =
+        '<button class="pq-check" aria-label="Marquer comme posée">'+(isAsked ? '✓' : '')+'</button>'+
+        '<div style="flex:1">'+
+          '<span class="pq-tag" style="background:color-mix(in srgb, var('+cat.color+') 20%, transparent); color:var('+cat.color+')">'+cat.label+'</span><br>'+
+          '<span class="pq-num">Q'+(i+1)+'.</span><span class="pq-text">'+q.text+'</span>'+
+          '<div class="pq-why"><b>Pourquoi je demande ça : </b>'+q.why+'</div>'+
+        '</div>';
+      card.querySelector('.pq-check').addEventListener('click', function(){
+        askedState[i] = !askedState[i];
+        saveAsked(askedState);
+        renderProfQuestions();
+      });
+      list.appendChild(card);
+    });
+    safeRun('glossary (prof questions)', function(){ applyGlossary(list); });
+  }
+
+  safeRun('prof questions filter bar', function(){
+    var bar = document.getElementById('qFilterBar');
+    var filters = [{ key:'all', label:'Toutes (9)' }]
+      .concat(Object.keys(Q_CATS).map(function(k){
+        var count = PROF_QUESTIONS.filter(function(q){ return q.cat===k; }).length;
+        return { key:k, label:Q_CATS[k].label+' ('+count+')' };
+      }));
+    filters.forEach(function(f){
+      var btn = document.createElement('button');
+      btn.className = 'qfilter-btn' + (f.key==='all' ? ' active' : '');
+      btn.textContent = f.label;
+      btn.addEventListener('click', function(){
+        qFilter = f.key;
+        bar.querySelectorAll('.qfilter-btn').forEach(function(b){ b.classList.remove('active'); });
+        btn.classList.add('active');
+        renderProfQuestions();
+      });
+      bar.appendChild(btn);
+    });
+  });
+
+  safeRun('prof questions init', renderProfQuestions);
+
+  /* ================================================================
+     ACT 5 — STATUS TIMELINE
+     ================================================================ */
+  var STATUS = [
+    { status:'FAIT', color:'--time', title:'Sujet compris, pipeline V-PCC étudié dans le code source réel', desc:'Lecture directe de TMC2 (PCCEncoder.cpp, PCCPatchSegmenter.cpp) — pas seulement la doc MPEG.' },
+    { status:'FAIT', color:'--time', title:'Machine de référence caractérisée', desc:'CPU, RAM, OS, contraintes identifiées : pas de compilateur installé, droits admin à vérifier, WSL non installé.' },
+    { status:'FAIT', color:'--time', title:'Plan expérimental chiffré', desc:'4 séquences (8i + Owlii), découpage en 7 modules, ~100 exécutions prévues, risques anticipés avec plans de repli écrits.' },
+    { status:'EN COURS', color:'--energy', title:'Porte de validation énergie (G0–G5)', desc:'Tester si on peut obtenir les droits admin et installer l\’outil de lecture RAPL — décide du périmètre exact du projet.' },
+    { status:'À FAIRE', color:'--ink-mute', title:'Build de TMC2', desc:'Compiler le codec de référence — aucune mesure acquise pour l\’instant.' },
+    { status:'À FAIRE', color:'--ink-mute', title:'Campagne de mesures + modèle de coût', desc:'~100 exécutions randomisées, ajustement du modèle, validation sur séquence tenue à l\’écart.' }
+  ];
+  safeRun('status timeline', function(){
+    var tl = document.getElementById('statusTimeline');
+    STATUS.forEach(function(s, i){
+      var item = document.createElement('div');
+      item.className='tl-item';
+      item.innerHTML =
+        '<div class="tl-rail"><div class="tl-dot" style="background:var('+s.color+')"></div><div class="tl-line"></div></div>'+
+        '<div class="tl-body"><div class="tl-status" style="color:var('+s.color+')">'+s.status+'</div>'+
+        '<div class="tl-title">'+s.title+'</div><div class="tl-desc">'+s.desc+'</div></div>';
+      tl.appendChild(item);
+    });
+  });
+
+  // The glossary runs LAST and independently of everything above on purpose: even if a
+  // canvas, the simulator, or any other section fails, the glossary must still apply.
+  safeRun('glossary', function(){ applyGlossary(document.body); });
+  safeRun('nav scroll-spy', updateActiveNav);
+})();
+</script>
+</body>
+</html>

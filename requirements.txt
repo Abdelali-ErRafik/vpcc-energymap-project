@@ -1,0 +1,25 @@
+# V-PCC EnergyMap — dépendances Python
+# Installation : pip install -r requirements.txt
+
+# Données
+pandas>=2.0
+numpy>=1.24
+
+# Statistiques : IC, bootstrap, tests
+scipy>=1.11
+statsmodels>=0.14
+
+# Modèle de coût et validation croisée
+scikit-learn>=1.3
+
+# Figures
+matplotlib>=3.7
+
+# Lecture des en-têtes PLY (nombre de points par séquence)
+plyfile>=1.0
+
+# Mesure système (CPU, mémoire) pendant les exécutions
+psutil>=5.9
+
+# Notebooks d'analyse
+jupyter>=1.0

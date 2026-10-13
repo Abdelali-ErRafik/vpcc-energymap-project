@@ -1,0 +1,68 @@
+# ─────────────────────────────────────────────────────────────
+#  Gros fichiers : JAMAIS dans Git
+# ─────────────────────────────────────────────────────────────
+
+# Code source TMC2 — chacun le clone de son côté (voir README).
+# On ne versionne QUE notre patch d'instrumentation.
+tmc2/
+mpeg-pcc-tmc2/
+external/
+
+# Nuages de points : plusieurs Go par séquence
+*.ply
+*.bin
+
+# Sorties d'encodage
+*.265
+*.h265
+*.hevc
+*.yuv
+*.rgb
+*.vpcc
+bitstreams/
+
+# Build
+build/
+cmake-build-*/
+*.o
+*.obj
+*.exe
+*.dll
+*.so
+*.dylib
+*.a
+*.lib
+CMakeCache.txt
+CMakeFiles/
+
+# ─────────────────────────────────────────────────────────────
+#  Python
+# ─────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+.venv/
+venv/
+env/
+.ipynb_checkpoints/
+.pytest_cache/
+*.egg-info/
+
+# ─────────────────────────────────────────────────────────────
+#  Système / éditeurs
+# ─────────────────────────────────────────────────────────────
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+*.swp
+*~
+
+# ─────────────────────────────────────────────────────────────
+#  Ce qui NE doit PAS être ignoré
+# ─────────────────────────────────────────────────────────────
+# Les mesures CSV sont le cœur du projet : petites, en texte, et
+# essentielles à la reproductibilité. Elles RESTENT versionnées.
+# (Aucune règle ci-dessus ne les exclut — vérifié avec
+#  `git check-ignore`. Ne pas ajouter de règle large type
+#  `data/**` : elle les avalerait silencieusement.)

@@ -1,0 +1,25 @@
+# Normalise les fins de ligne : indispensable, l'équipe travaille sur
+# Linux (Mohamed) et Windows (Abdelaali). Sans ça, chaque commit
+# réécrirait des fichiers entiers et les diffs deviendraient illisibles.
+* text=auto eol=lf
+
+# Scripts qui doivent rester en LF même sur Windows
+*.sh    text eol=lf
+*.py    text eol=lf
+*.patch text eol=lf
+
+# Scripts Windows : CRLF
+*.bat text eol=crlf
+*.ps1 text eol=crlf
+
+# Binaires : jamais touchés
+*.pdf   binary
+*.png   binary
+*.jpg   binary
+*.ply   binary
+*.bin   binary
+*.265   binary
+*.yuv   binary
+
+# Les CSV de mesures sont du texte, mais on évite les diffs de fin de ligne
+*.csv text eol=lf
