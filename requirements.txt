@@ -23,3 +23,6 @@ psutil>=5.9
 
 # Notebooks d'analyse
 jupyter>=1.0
+
+# Tests du validateur (tache B2)
+pytest>=8.0
