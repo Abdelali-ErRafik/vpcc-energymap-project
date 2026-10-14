@@ -1,9 +1,16 @@
 # Schéma de données — le contrat
 
-> **Tâche B1 du plan d'équipe.** À geler ensemble, avant tout développement.
-> Une fois figé, aucun des deux ne bloque l'autre.
+> ## ✅ GELÉ — 15 octobre 2026
 >
-> Tout changement de ce fichier se discute **avant** d'être commité.
+> **Tâche B1 close.** Schéma validé par **Mohamed Moussaid** et **Abdelaali ER-Rafik**.
+> Les trois divergences au plan initial ont été acceptées sans réserve — trace et
+> justifications dans [`SCHEMA_A_VALIDER.md`](SCHEMA_A_VALIDER.md).
+>
+> Ce fichier est le **contrat de référence** : l'instrumentation l'émet, l'analyse le lit.
+> Aucun des deux ne bloque l'autre désormais.
+>
+> ⚠️ **Tout changement se discute avant d'être commité**, et met à jour `DATA_SCHEMA.md`
+> et `analysis/schema.py` **dans le même commit**.
 
 ---
 

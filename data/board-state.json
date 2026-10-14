@@ -1,14 +1,30 @@
 {
   "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Exporter) ou a la main, puis commiter.",
   "_format": "taskId -> { status, by, at, note }",
-  "_statuses": ["todo", "doing", "blocked", "done"],
-  "updated": "2026-10-13",
+  "_statuses": [
+    "todo",
+    "doing",
+    "blocked",
+    "done"
+  ],
+  "updated": "2026-10-15",
   "tasks": {
+    "B1": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-15",
+      "note": "Schema gele : Mohamed a valide les trois divergences (gof_id, 7 etapes, wall_ms+user_ms) sans reserve. Contrat = docs/DATA_SCHEMA.md ; trace = docs/SCHEMA_A_VALIDER.md."
+    },
     "C1": {
       "status": "doing",
       "by": "AE",
       "at": "2026-10-13",
       "note": "CMake 3.31.8 portable installe. Build Tools en attente (admin requis)."
+    },
+    "B2": {
+      "status": "doing",
+      "by": "AE",
+      "at": "2026-10-14"
     }
   }
 }
