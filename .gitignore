@@ -66,3 +66,8 @@ desktop.ini
 # (Aucune règle ci-dessus ne les exclut — vérifié avec
 #  `git check-ignore`. Ne pas ajouter de règle large type
 #  `data/**` : elle les avalerait silencieusement.)
+
+# Clone accidentel du depot dans lui-meme (+ son .venv).
+# Le depot ne doit jamais se contenir lui-meme : cela casse le clone
+# pour l'autre coequipier (sous-module fantome).
+vpcc-energymap-project/
