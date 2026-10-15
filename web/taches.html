@@ -80,6 +80,34 @@ h1.title{font-size:clamp(24px,4.5vw,32px)}
 .card-moved{font-family:var(--font-mono);font-size:9.5px;color:var(--ink-mute);margin-top:6px}
 .card-pending{font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;background:color-mix(in srgb,var(--doing) 22%,transparent);color:var(--doing);margin-left:auto}
 .card-sub{font-family:var(--font-mono);font-size:10px;color:var(--ink-mute);margin-top:7px;display:flex;align-items:center;gap:5px}
+/* Dependances */
+.card.locked{opacity:.58}
+.card.locked:hover{opacity:.85}
+.dep-badge{font-family:var(--font-mono);font-size:9px;font-weight:700;padding:2px 6px;border-radius:100px;white-space:nowrap}
+.dep-badge.wait{background:color-mix(in srgb,var(--blocked) 20%,transparent);color:var(--blocked)}
+.dep-badge.ready{background:color-mix(in srgb,var(--done) 20%,transparent);color:var(--done)}
+.dep-chip{font-family:var(--font-mono);font-size:9.5px;font-weight:700;padding:1px 6px;border-radius:4px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink-soft);cursor:pointer}
+.dep-chip:hover{border-color:var(--accent);color:var(--accent)}
+.dep-chip.done{color:var(--done);border-color:color-mix(in srgb,var(--done) 40%,var(--border))}
+.dep-chip.wait{color:var(--blocked);border-color:color-mix(in srgb,var(--blocked) 40%,var(--border))}
+
+
+/* Bouton Enregistrer */
+#saveBtn{transition:border-color .15s,color .15s,background .15s}
+#saveBtn.dirty{border-color:var(--doing);color:var(--doing);background:color-mix(in srgb,var(--doing) 12%,transparent)}
+#saveBtn.saved{border-color:var(--done);color:var(--done);background:color-mix(in srgb,var(--done) 12%,transparent)}
+#saveBtn.failed{border-color:var(--blocked);color:var(--blocked);background:color-mix(in srgb,var(--blocked) 12%,transparent)}
+#saveBtn:disabled{opacity:.45;cursor:default}
+
+/* Bandeau : la page est ouverte sans le serveur d'ecriture */
+.server-banner{display:flex;align-items:flex-start;gap:11px;padding:12px 15px;border-radius:11px;
+  border:1px solid color-mix(in srgb,var(--doing) 42%,var(--border));
+  background:color-mix(in srgb,var(--doing) 9%,var(--panel));margin-bottom:16px;font-size:13px;line-height:1.55}
+.server-banner[hidden]{display:none}
+.server-banner .sb-ico{color:var(--doing);font-weight:700;flex:none}
+.server-banner code{font-family:var(--font-mono);font-size:12px;background:var(--panel-2);
+  border:1px solid var(--border);padding:1px 6px;border-radius:5px;color:var(--ink)}
+.server-banner a{color:var(--accent)}
 .sub-bar{flex:1;height:3px;border-radius:2px;background:var(--border-soft);overflow:hidden}
 .sub-bar i{display:block;height:100%;background:var(--accent);border-radius:2px}
 .detail-desc{font-size:13.5px;color:var(--ink-soft);line-height:1.65;margin-top:12px}
@@ -119,7 +147,8 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   <div class="topbar-inner">
     <div class="brand"><span class="brand-dot"></span>V-PCC EnergyMap — Board</div>
     <span class="sync-pill" id="syncPill"><span class="sync-dot"></span><span id="syncLabel">Chargement...</span></span>
-    <button class="filter-btn" id="exportBtn" title="Exporter les statuts vers Git">Exporter</button>
+    <button class="filter-btn" id="saveBtn" title="Enregistrer dans data/board-state.json">Enregistrer</button>
+    <button class="filter-btn" id="exportBtn" title="Copier le JSON a la main">Exporter</button>
     <button class="theme-btn" id="themeBtn" title="Changer de thème">◐</button>
   </div>
 </div>
@@ -133,6 +162,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
 
     <div class="stat-row" id="statRow"></div>
     <div class="filter-row" id="filterRow"></div>
+    <div class="server-banner" id="serverBanner" hidden><span class="sb-ico">!</span><div><b>Enregistrement indisponible.</b> Cette page est ouverte sans <code>board_server.py</code> — un serveur de fichiers comme Live Server ne peut pas ecrire sur le disque.<br>Lance <code>python scripts/board_server.py</code> puis ouvre <a href="http://127.0.0.1:8750/web/taches.html">127.0.0.1:8750/web/taches.html</a>. Sinon, le bouton <b>Exporter</b> donne le JSON a copier a la main.</div></div>
     <div class="drag-hint" id="dragHint">↔ Glisse une carte d'une colonne à l'autre pour changer son statut.</div>
     <div class="board" id="board"></div>
   </section>
@@ -449,6 +479,64 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
       ] }
   ];
 
+
+  // Dependances entre taches, tirees de docs/PLAN_EQUIPE_ENERGYMAPPING.md.
+  //
+  //   needs : ne peut pas demarrer avant que celles-ci soient finies
+  //   soft  : peut demarrer, mais aura besoin de celle-ci pour aboutir
+  //
+  // Volontairement SANS blocage : B2, B3 et B4 n'attendent pas les mesures
+  // de Mohamed. Tout le plan repose sur le fait de les developper des le
+  // premier jour sur des donnees synthetiques.
+  var DEPS = {
+    B1: { needs: [],               soft: [],          note: "Point de depart commun. Rien ne le bloque, et il debloque presque tout." },
+    A1: { needs: [],               soft: [],          note: "Independant : Mohamed peut cloner et compiler sans attendre le schema." },
+    A2: { needs: ['A1'],           soft: [],          note: "Il faut un TMC2 qui compile avant de cartographier son code." },
+    A3: { needs: ['A2','B1'],      soft: [],          note: "Les sondes ont besoin des frontieres (A2) ET du format de sortie (B1)." },
+    A4: { needs: ['A1'],           soft: [],          note: "Independant des sondes : peut se faire en parallele de A2 et A3." },
+    A5: { needs: ['A3','A4'],      soft: [],          note: "Produire des mesures suppose des sondes qui marchent et RAPL valide." },
+    A6: { needs: ['A1'],           soft: [],          note: "Verification de configuration : des que TMC2 est la." },
+
+    B2: { needs: ['B1'],           soft: [],          note: "Se developpe sur donnees SYNTHETIQUES. N'attend pas Mohamed." },
+    B3: { needs: ['B1'],           soft: ['B2'],      note: "Idem : donnees synthetiques. Mieux vaut valider avant d'analyser." },
+    B4: { needs: ['B1'],           soft: ['B3'],      note: "Idem. Les figures se construisent sur des donnees d'exemple." },
+    B5: { needs: ['B2','B3','B4'], soft: [],          note: "Enchaine les trois : il ne peut exister qu'une fois qu'ils existent." },
+
+    C1: { needs: [],               soft: [],          note: "Installation locale : independante de tout le reste." },
+    C2: { needs: ['C1'],           soft: [],          note: "Compiler suppose un compilateur installe." },
+    C3: { needs: [],               soft: [],          note: "Reglages machine : a faire avant toute mesure, independant du code." },
+    C4: { needs: ['C2','C3'],      soft: ['A6'],      note: "Encoder suppose TMC2 compile et la machine reglee. A6 evite de comparer des configurations au lieu de contenus." },
+
+    D1: { needs: [],               soft: ['B3'],      note: "La lecture de l'article peut commencer tout de suite." },
+    D2: { needs: [],               soft: [],          note: "Verification bibliographique : a tout moment." },
+
+    W1: { needs: ['A5'],           soft: [],          note: "On ne redige la methode de mesure qu'une fois les mesures faites." },
+    W2: { needs: ['B5'],           soft: ['C4','D1'], note: "La redaction de l'analyse suppose l'analyse terminee." },
+    W3: { needs: ['W1','W2'],      soft: [],          note: "La relecture croisee vient en dernier, par construction." }
+  };
+
+  /* Dependances dures non encore terminees. */
+  function blockedBy(t){
+    var d = DEPS[t.id];
+    if(!d) return [];
+    return d.needs.filter(function(id){
+      var dep = TASKS.filter(function(x){ return x.id === id; })[0];
+      return dep && statusOf(dep) !== 'done';
+    });
+  }
+
+  /* Taches que celle-ci debloquera une fois terminee. */
+  function unlocks(taskId){
+    return Object.keys(DEPS).filter(function(id){
+      return DEPS[id].needs.indexOf(taskId) !== -1;
+    });
+  }
+
+  /* Prete a demarrer : pas encore faite, et rien ne la bloque. */
+  function isReady(t){
+    return statusOf(t) !== 'done' && blockedBy(t).length === 0;
+  }
+
   var STATUS_META = {
     todo:{ label:'À faire', color:'--todo' },
     doing:{ label:'En cours', color:'--doing' },
@@ -622,6 +710,114 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     });
   }
 
+
+
+
+  /* ---------------------------------------------------------------
+     Enregistrement direct dans data/board-state.json.
+
+     Un navigateur ne peut pas ecrire sur le disque. L'ecriture passe
+     donc par scripts/board_server.py, un petit serveur local qui expose
+     POST /api/board-state et ne fait rien d'autre.
+
+     Si la page est ouverte autrement (Live Server, double-clic), il n'y
+     a pas de serveur a l'autre bout : le bouton le dit et renvoie vers
+     l'export manuel plutot que de laisser croire a une sauvegarde.
+     --------------------------------------------------------------- */
+  var saveAvailable = null;   // null = pas encore teste
+
+  function setSaveState(cls, label, disabled){
+    var btn = document.getElementById('saveBtn');
+    if(!btn) return;
+    btn.className = 'filter-btn' + (cls ? ' ' + cls : '');
+    btn.textContent = label;
+    btn.disabled = !!disabled;
+  }
+
+  function refreshSaveButton(){
+    var n = Object.keys(pending).length;
+    var btn = document.getElementById('saveBtn');
+    var banner = document.getElementById('serverBanner');
+    if(banner) banner.hidden = (saveAvailable !== false);
+    if(saveAvailable === false){
+      setSaveState('', 'Enregistrer', true);
+      if(btn) btn.title = "Page ouverte sans board_server.py (Live Server n'ecrit pas de fichiers). "
+                        + "Lance `python scripts/board_server.py` puis ouvre "
+                        + "http://127.0.0.1:8750/web/taches.html — ou utilise Exporter.";
+      return;
+    }
+    if(btn) btn.title = "Enregistrer dans data/board-state.json";
+    if(n === 0){
+      setSaveState('', 'Enregistre', true);
+    } else {
+      setSaveState('dirty', 'Enregistrer (' + n + ')', false);
+    }
+  }
+
+  function saveToFile(){
+    if(Object.keys(pending).length === 0) return;
+    setSaveState('', 'Enregistrement...', true);
+
+    fetch('/api/board-state', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: buildStateJson()
+    })
+    .then(function(r){
+      return r.json()
+        .catch(function(){ throw new Error('reponse illisible'); })
+        .then(function(body){
+          if(!r.ok || !body.saved) throw new Error(body.error || ('erreur ' + r.status));
+          return body;
+        });
+    })
+    .then(function(){
+      // Ce qui etait en attente est desormais dans le fichier.
+      Object.keys(pending).forEach(function(k){ committed[k] = pending[k]; });
+      pending = {};
+      savePending();
+      saveAvailable = true;
+      refreshSyncPill();
+      renderStats();
+      renderBoard();
+      setSaveState('saved', 'Enregistre', true);
+      setTimeout(refreshSaveButton, 2000);
+    })
+    .catch(function(err){
+      saveAvailable = false;
+      setSaveState('failed', 'Echec', false);
+      var btn = document.getElementById('saveBtn');
+      if(btn) btn.title = String(err && err.message ? err.message : err);
+      console.error('[board] enregistrement impossible :', err);
+      setTimeout(refreshSaveButton, 2500);
+    });
+  }
+
+  /* Le bon serveur repond-il ?
+
+     Attention : Live Server repond lui aussi sur cette URL, mais par un
+     405 (methode non autorisee) ou un 404 — il sert des fichiers, il
+     n'ecrit rien. Se contenter de "quelque chose a repondu" afficherait
+     un bouton Enregistrer qui ne peut pas fonctionner.
+
+     On interroge donc une route de sante que SEUL board_server.py
+     connait, et on exige la reponse exacte qu'il renvoie. */
+  function probeServer(){
+    fetch('/api/board-state/ping', { method: 'GET', cache: 'no-store' })
+      .then(function(r){
+        if(!r.ok) throw new Error('status ' + r.status);
+        return r.json();
+      })
+      .then(function(body){
+        saveAvailable = !!(body && body.boardServer === true);
+        refreshSaveButton();
+      })
+      .catch(function(){
+        saveAvailable = false;
+        refreshSaveButton();
+      });
+  }
+
   function renderStats(){
     var row = document.getElementById('statRow');
     row.innerHTML = '';
@@ -686,8 +882,11 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         var person = PEOPLE[t.assignee];
         var st = statusOf(t);
         var ov = moveInfo(t);
+        var blockers = blockedBy(t);
+        var locked = blockers.length > 0 && st !== 'done';
         var card = document.createElement('div');
-        card.className = 'card' + (st==='blocked' ? ' blocked' : '') + (canWrite ? '' : ' readonly');
+        card.className = 'card' + (st==='blocked' ? ' blocked' : '') + (canWrite ? '' : ' readonly')
+                       + (locked ? ' locked' : '');
         card.draggable = canWrite;
         card.dataset.taskId = t.id;
         card.innerHTML =
@@ -695,6 +894,8 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
             '<span class="pill-sprint">'+t.sprint+'</span>'+
             '<span class="pill-prio" style="background:var('+PRIO_META[t.prio]+')" title="priorite '+t.prio+'"></span>'+
             (isPending(t) ? '<span class="card-pending">a exporter</span>' : '')+
+            (locked ? '<span class="dep-badge wait" style="margin-left:auto">attend '+blockers.join(', ')+'</span>'
+                    : (st !== 'done' ? '<span class="dep-badge ready" style="margin-left:auto">pret</span>' : ''))+
           '</div>'+
           '<div class="card-title">'+t.title+'</div>'+
           subtaskBar(t)+
@@ -748,6 +949,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         persistMove(taskId, target);
         renderStats();
         renderBoard();
+        refreshSaveButton();
       });
 
       board.appendChild(colEl);
@@ -814,6 +1016,41 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         '</ul></div>';
     }
 
+    // Bloc dependances : ce qui bloque cette tache, et ce qu'elle debloquera.
+    var d = DEPS[t.id] || { needs: [], soft: [], note: '' };
+    var blockers = blockedBy(t);
+    var willUnlock = unlocks(t.id);
+    var depHtml = '';
+    if(d.needs.length || d.soft.length || willUnlock.length){
+      var rows = '';
+      if(d.needs.length){
+        rows += '<div style="margin-bottom:7px"><b style="color:var(--ink)">Ne peut pas demarrer avant :</b> ' +
+          d.needs.map(function(id){
+            var dep = TASKS.filter(function(x){ return x.id === id; })[0];
+            var ok = dep && statusOf(dep) === 'done';
+            return '<span class="dep-chip ' + (ok ? 'done' : 'wait') + '" data-goto="' + id + '">' +
+                   id + (ok ? ' fait' : ' en attente') + '</span>';
+          }).join(' ') + '</div>';
+      }
+      if(d.soft.length){
+        rows += '<div style="margin-bottom:7px"><b style="color:var(--ink)">Utile avant d\u2019aboutir :</b> ' +
+          d.soft.map(function(id){
+            return '<span class="dep-chip" data-goto="' + id + '">' + id + '</span>';
+          }).join(' ') + '</div>';
+      }
+      if(willUnlock.length){
+        rows += '<div style="margin-bottom:7px"><b style="color:var(--ink)">Debloquera :</b> ' +
+          willUnlock.map(function(id){
+            return '<span class="dep-chip" data-goto="' + id + '">' + id + '</span>';
+          }).join(' ') + '</div>';
+      }
+      if(d.note) rows += '<div style="color:var(--ink-mute);font-size:12.5px;margin-top:8px">' + d.note + '</div>';
+      depHtml = '<div class="detail-why"><div class="detail-section-lbl">Dependances' +
+                (blockers.length ? ' &mdash; <span style="color:var(--blocked)">bloquee</span>'
+                                 : ' &mdash; <span style="color:var(--done)">prete</span>') +
+                '</div>' + rows + '</div>';
+    }
+
     card.innerHTML =
       '<button class="detail-close" id="detailCloseBtn">x</button>' +
       '<span class="pill-sprint">' + t.sprint + '</span> ' +
@@ -828,6 +1065,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
       '</div>' +
       (t.desc ? '<div class="detail-desc">' + t.desc + '</div>' : '') +
       (t.deliverable ? '<div class="detail-deliverable"><b>Livrable :</b> ' + t.deliverable + '</div>' : '') +
+      depHtml +
       subsHtml +
       '<div class="detail-why"><div class="detail-section-lbl">Pourquoi cette tache compte</div>' + t.why + '</div>' +
       (ov ? '<div style="font-family:var(--font-mono);font-size:10.5px;color:var(--ink-mute);margin-top:12px">' +
@@ -836,6 +1074,13 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
 
     overlay.hidden = false;
     document.getElementById('detailCloseBtn').addEventListener('click', closeDetail);
+
+    card.querySelectorAll('.dep-chip[data-goto]').forEach(function(chip){
+      chip.addEventListener('click', function(){
+        var target = TASKS.filter(function(x){ return x.id === chip.dataset.goto; })[0];
+        if(target) openDetail(target);
+      });
+    });
 
     card.querySelectorAll('.sub-item').forEach(function(li){
       li.addEventListener('click', function(){
@@ -856,6 +1101,11 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     if(e.target.id === 'detailOverlay') closeDetail();
   });
 
+  safeRun('save button', function(){
+    var btn = document.getElementById('saveBtn');
+    if(btn) btn.addEventListener('click', saveToFile);
+    probeServer();
+  });
   safeRun('export button', function(){
     var btn = document.getElementById('exportBtn');
     if(btn) btn.addEventListener('click', openExport);

@@ -1,10 +1,17 @@
-# Schéma CSV — à valider ensemble
+# Schéma CSV — validé
 
-> **Pour Mohamed.** Trois points où notre proposition s'écarte de ton plan initial.
-> Chacun vient de la lecture du code source de TMC2, pas d'une préférence de style.
+> ## ✅ Contrat gelé — 15 octobre 2026
 >
-> Réponds par **OK** ou **pas d'accord** sous chaque point, puis commite ce fichier.
-> Une fois les trois tranchés, le contrat est gelé et on travaille chacun de son côté.
+> **Mohamed a accepté les trois divergences sans réserve.** Le schéma décrit dans
+> [`DATA_SCHEMA.md`](DATA_SCHEMA.md) est désormais le contrat de référence entre
+> l'instrumentation (Mohamed) et l'analyse (Abdelaali).
+>
+> Aucune modification n'a été nécessaire : les trois propositions sont retenues telles quelles.
+>
+> **Toute évolution ultérieure du schéma se discute avant d'être commitée**, et met à jour
+> `DATA_SCHEMA.md` et `analysis/schema.py` ensemble, dans le même commit.
+>
+> *Ce document conserve les trois divergences et leur résolution — c'est la trace de la décision.*
 
 ---
 
@@ -55,7 +62,8 @@ peut venir que des répétitions **entre** exécutions — d'où le plan randomi
 > dis-le tout de suite.** Cette divergence est la plus structurante des trois : elle change
 > ton patch C++ et tout mon code d'analyse.
 
-**Ta réponse :** _(OK / pas d'accord — pourquoi)_
+**Réponse de Mohamed : OK.** Accepté sans réserve — le pipeline est stage-major sur le GOF,
+`frame_id` ne serait pas remplissable honnêtement. Le patch d'instrumentation (A3) émettra `gof_id`.
 
 ---
 
@@ -89,7 +97,8 @@ variable de coût différente — ce qui rend le modèle de coût interprétable
 documente la raison — c'est prévu dans `DATA_SCHEMA.md`, section « Si une étape ne peut pas
 être isolée ».
 
-**Ta réponse :** _(OK / pas d'accord — pourquoi)_
+**Réponse de Mohamed : OK.** Accepté sans réserve — les sept frontières correspondent à des
+fonctions réelles de `PCCEncoder::encode`. Le regroupement reste possible s'il est documenté.
 
 ---
 
@@ -110,7 +119,8 @@ Bonne nouvelle pour toi : `PCCChrono.h` est **déjà inclus** dans `PCCEncoder.c
 fournit les deux — `Stopwatch` pour le temps horloge, `StopwatchUserTime` pour le temps CPU.
 Rien à importer.
 
-**Ta réponse :** _(OK / pas d'accord — pourquoi)_
+**Réponse de Mohamed : OK.** Accepté sans réserve — `PCCChrono.h` fournit déjà `Stopwatch`
+et `StopwatchUserTime`. Les deux colonnes seront émises séparément.
 
 ---
 
@@ -133,9 +143,10 @@ telles quelles. Je les rappelle pour qu'elles soient actées :
 
 ## Une fois les trois points tranchés
 
-- [ ] Mohamed répond aux trois divergences ci-dessus et commite ce fichier
-- [ ] Si un point change, `DATA_SCHEMA.md` et `analysis/schema.py` sont mis à jour **ensemble**
-- [ ] B1 est cochée sur le board, et chacun avance sans plus dépendre de l'autre
+- [x] Mohamed répond aux trois divergences ci-dessus et commite ce fichier
+- [x] Si un point change, `DATA_SCHEMA.md` et `analysis/schema.py` sont mis à jour **ensemble**
+      → *aucun point n'a changé : les trois divergences sont acceptées telles quelles.*
+- [x] B1 est cochée sur le board, et chacun avance sans plus dépendre de l'autre
 
 Pour vérifier que le schéma fonctionne de bout en bout, cette commande produit des données
 synthétiques au format proposé et les valide :

@@ -255,11 +255,52 @@ Bibliographie complète : [`web/articles.html`](web/articles.html)
 
 ---
 
+## Utiliser le board
+
+Le board affiche les tâches, leurs dépendances, et ce que chacun peut démarrer maintenant.
+Les **statuts** sont partagés via Git ; les sous-tâches cochées restent locales à ton navigateur.
+
+### Lancer le board
+
+```bash
+python scripts/board_server.py
+```
+
+La page s'ouvre sur <http://127.0.0.1:8750/web/taches.html>.
+
+Ce petit serveur local existe pour une raison précise : **un navigateur ne peut pas écrire dans
+un fichier du disque**. Avec Live Server ou un double-clic, le bouton *Enregistrer* reste
+désactivé et il faut passer par *Exporter* pour copier le JSON à la main.
+
+### Le cycle de travail
+
+```
+  Déplacer une carte      → badge « à exporter » sur la carte
+  Cliquer Enregistrer     → écrit data/board-state.json
+  git commit && git push  → l'autre le reçoit
+  git pull + recharger    → tu vois ses changements
+```
+
+Le serveur refuse tout JSON invalide ou tout statut inconnu plutôt que d'écraser le fichier
+partagé, et conserve la version précédente dans `board-state.json.bak`.
+
+### Ce que les couleurs disent
+
+| Indice | Signification |
+|---|---|
+| Badge **prêt** | Rien ne bloque cette tâche, elle peut démarrer |
+| Badge **attend A2, B1** | Ces tâches doivent être finies d'abord |
+| Carte grisée | Bloquée par une dépendance |
+| Pastille **A jour avec Git** | Le board correspond au fichier versionné |
+| Pastille **N à exporter** | N déplacements pas encore enregistrés |
+
+---
+
 ## Suivi du projet
 
 | Page | Contenu |
 |---|---|
-| [`web/taches.html`](web/taches.html) | Board des tâches (glisser-déposer, partagé) |
+| [`web/taches.html`](web/taches.html) | Board des tâches (glisser-déposer, dépendances, statuts partagés) |
 | [`web/plan.html`](web/plan.html) | Planning S1 → S7 |
 | [`web/articles.html`](web/articles.html) | Bibliographie vérifiée |
 | [`web/vpcc-energymap.html`](web/vpcc-energymap.html) | Explorateur interactif du pipeline |
