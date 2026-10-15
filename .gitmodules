@@ -1,0 +1,3 @@
+[submodule "external/mpeg-pcc-tmc2"]
+	path = external/mpeg-pcc-tmc2
+	url = https://github.com/MohamedMoussaaif/mpeg-pcc-tmc2.git
