@@ -1,0 +1,4 @@
+- run_metadata.csv does not currently contain a dedicated field for total run-level energy. If energy is measured for the whole execution, consider adding a separate run-level energy record or explicitly agreed fields before freezing the schema. Do not distribute total energy across stages based on their runtime and label it as directly measured energy.
+- ![image.png](../assets/image_1792089812400_0.png)
+- ![image.png](../assets/image_1792089872981_0.png)
+-

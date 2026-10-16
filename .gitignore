@@ -5,8 +5,8 @@
 # Code source TMC2 — chacun le clone de son côté (voir README).
 # On ne versionne QUE notre patch d'instrumentation.
 tmc2/
-mpeg-pcc-tmc2/
-external/
+/mpeg-pcc-tmc2/
+
 
 # Nuages de points : plusieurs Go par séquence
 *.ply

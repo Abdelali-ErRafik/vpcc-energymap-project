@@ -1,0 +1,33 @@
+- longdress_vox10.cfg : a configuration file that describe the input ( .ply )
+- ![image.png](../assets/image_1792080841271_0.png)
+-
+- ![image.png](../assets/image_1792081034083_0.png)
+- ![image.png](../assets/image_1792081704705_0.png)
+- Your research aims to measure the time and energy consumed by stages such as voxelization, segmentation, packing, and atlas encoding.
+- TMC2 encoder is designed to integrate the HM video encoder as a library
+- ![image.png](../assets/image_1792084070948_0.png)
+-
+- ![image.png](../assets/image_1792084137120_0.png)
+-
+- ![image.png](../assets/image_1792084711416_0.png)
+- the encoder’s main flow: it parses your options, creates a PCCEncoder, processes the point-cloud frames, and writes the compressed bitstream to compressedStreamPath_.
+- ![image.png](../assets/image_1792085739604_0.png)
+-
+- the configuration order: common → condition → sequence → rate, with later files overriding earlier ones.
+- ![image.png](../assets/image_1792086641210_0.png)
+- ![image.png](../assets/image_1792086698005_0.png)
+- sed -n '65,240p' ../source/lib/PccLibEncoder/source/PCCEncoder.cpp ( The encoder function source code )
+- Stage one: segmentation
+- ![image.png](../assets/image_1792086913259_0.png)
+- Stage two: segment placement and packing
+- Stage three: occupancy map generation and encoding
+- ![image.png](../assets/image_1792086989490_0.png)
+- Stage four: geometry image generation and encoding
+- Stage five: attribute generation and encoding
+- ![image.png](../assets/image_1792087089914_0.png)
+-
+- ![image.png](../assets/image_1792087572114_0.png)
+- ![image.png](../assets/image_1792088193227_0.png)
+- ![image.png](../assets/image_1792088265938_0.png)
+- ![image.png](../assets/image_1792088279113_0.png)
+-
