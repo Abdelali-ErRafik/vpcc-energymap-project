@@ -1,11 +1,17 @@
-# Tests — tâche B2
+# Tests — tâches B2 et B3
 
 ```bash
 pip install -r requirements.txt     # pytest est inclus
 pytest tests/ -v
 ```
 
-Attendu : **19 tests passés**.
+Attendu : **34 tests passés** — 19 pour le validateur (B2), 15 pour les
+statistiques (B3).
+
+| Fichier | Couvre |
+|---|---|
+| [`test_validate.py`](test_validate.py) | [`analysis/validate.py`](../analysis/validate.py) — les 9 contrôles |
+| [`test_stats.py`](test_stats.py) | [`analysis/stats.py`](../analysis/stats.py) — IC 95 %, agrégation, énergie |
 
 ---
 
@@ -70,4 +76,53 @@ FAILED tests/test_validate.py::test_energie_zero_est_rejetee
 
 Le validateur saboté affiche `RESULTAT : valide.` sur des données contenant `energy_j = 0` —
 c'est précisément la panne silencieuse que ces tests rendent impossible. **Rétablir le code
+ensuite.**
+
+---
+
+## B3 — les statistiques
+
+### Pourquoi ces tests sont encore plus critiques
+
+Un validateur cassé affiche « valide » à tort : c'est grave, mais visible si on le cherche.
+
+Une statistique cassée produit des nombres **d'apparence parfaitement normale**. Un
+intervalle de confiance deux fois trop étroit ne se voit pas à l'œil nu — il se voit à la
+soutenance, quand quelqu'un refait le calcul.
+
+### Ce qui est vérifié
+
+| Propriété | Test |
+|---|---|
+| Valeurs identiques → intervalle nul | `test_ci95_valeurs_identiques_donne_zero` |
+| **n=1 → NaN, jamais 0** | `test_ci95_une_seule_mesure_donne_nan_pas_zero` |
+| Plus de dispersion → intervalle plus large | `test_ci95_plus_de_dispersion_...` |
+| Plus d'exécutions → intervalle plus étroit | `test_ci95_plus_de_mesures_...` |
+| Calcul exact, vérifié à la main | `test_ci95_encadre_bien_la_moyenne` |
+| **Les GOF d'une exécution = 1 observation** | `test_les_gof_d_une_execution_comptent_pour_une_seule_observation` |
+| **`energy_j` vide ne baisse pas la moyenne** | `test_energie_vide_ne_tire_pas_la_moyenne_vers_le_bas` |
+| Exécution sans énergie → NaN, pas 0 | `test_execution_entierement_non_mesuree_reste_nan` |
+| Fedora et Windows jamais mélangés | `test_les_plateformes_ne_sont_jamais_melangees` |
+| Les parts totalisent 100 % | `test_les_parts_totalisent_cent_pour_cent` |
+
+### Le même sabotage, côté statistiques
+
+Dans [`analysis/stats.py`](../analysis/stats.py), retirer `min_count=1` :
+
+```python
+.sum())            # au lieu de : .sum(min_count=1))
+```
+
+`pytest tests/ -q` affiche alors :
+
+```
+FAILED test_energie_vide_ne_tire_pas_la_moyenne_vers_le_bas
+FAILED test_execution_entierement_non_mesuree_reste_nan
+2 failed, 32 passed
+```
+
+**Le plus instructif :** `python analysis/stats.py --metric energy_j` continue d'afficher un
+tableau d'apparence normale, avec les mêmes chiffres et aucun avertissement. Sans `min_count=1`,
+une somme entièrement vide vaut `0` en pandas — et chaque exécution Windows apparaîtrait avec
+0 J, écrasant les moyennes d'énergie. Seuls les tests voient la différence. **Rétablir le code
 ensuite.**

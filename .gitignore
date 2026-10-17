@@ -11,6 +11,8 @@ tmc2/
 # Nuages de points : plusieurs Go par séquence
 *.ply
 *.bin
+# Archives de séquences téléchargées (longdress.zip fait 1,6 Go)
+*.zip
 
 # Sorties d'encodage
 *.265

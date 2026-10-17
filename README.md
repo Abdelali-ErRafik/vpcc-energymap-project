@@ -213,6 +213,31 @@ Toute mesure publiée doit être accompagnée de :
 - [ ] Moyenne ± IC 95 %, **valeurs brutes conservées**
 - [ ] Échecs et mesures incomplètes consignés, jamais supprimés silencieusement
 
+### Régénérer toute l'analyse — une seule commande
+
+```bash
+python analysis/pipeline.py
+```
+
+Enchaîne, dans cet ordre forcé : plan d'exécutions → métadonnées → **validation** →
+consolidation → tableaux → figures → rapport des échecs.
+
+**Si la validation échoue, la chaîne s'arrête avant de produire la moindre figure**
+(code de sortie `1`). Il n'existe pas d'option `--skip-validation`, et c'est volontaire :
+des données invalides ne doivent jamais atteindre une image. Sans ce verrou, oublier une
+étape un jour de fatigue produirait des figures fausses — et rien ne planterait.
+
+Sorties : `data/processed/`, `results/summary_*.csv`, `results/run_report.md`, `figures/`.
+
+À ne pas confondre avec [`harness/runner.py`](harness/runner.py), qui produit l'**ordre
+randomisé** dans lequel lancer les encodages — donc *avant* toute mesure.
+
+### Vérifier la chaîne
+
+```bash
+pytest tests/ -v        # 40 tests
+```
+
 ---
 
 ## Pièges vérifiés dans le code source
