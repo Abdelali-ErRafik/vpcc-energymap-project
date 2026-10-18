@@ -16,7 +16,7 @@
 | 2 | **Piège de configuration inter-séquences** | `cfg/sequence/*.cfg` vérifiés | `longdress_vox10.cfg` écrase `iterationCountRefineSegmentation` à **50**, Owlii à **20**, commun = **10**. Comparer longdress à loot sans le savoir compare des *configurations*, pas des contenus — facteur **5×** sur l'étape supposée dominante. |
 | 3 | **Randomiser l'ordre des exécutions** | Simulation dérive thermique | Ordre groupé (tout A puis tout B) sur CPU qui throttle = jusqu'à **84 % de faux positifs** à n=10. Randomisation obligatoire, graine consignée. |
 | 4 | **Colonne `platform` dans le CSV** | Nouveau périmètre | Permet la comparaison Fedora / Windows. |
-| 5 | **Article de référence vérifié** | Lecture PDF intégrale | Alexiou et al. 2019 (APSIPA SIP e27, DOI 10.1017/ATSIP.2019.20) — mêmes séquences, mêmes frames, mêmes 5 points CTC. **Limite** : publie des courbes MOS, pas un tableau PSNR plat → validation méthodologique, pas diff chiffre-à-chiffre. |
+| 5 | **Article de référence vérifié** | Lecture PDF intégrale | Alexiou et al. 2019 (APSIPA SIP e27, DOI 10.1017/ATSIP.2019.20) — mêmes séquences, mêmes identités de frame, V-PCC réglé CTC. Notre R3 est l'un des cinq points CTC de l'article (il en mesure 5, nous 1). **Limites** : l'article publie des courbes MOS et des corrélations, **aucun temps ni énergie** ; il encode des modèles **statiques** (1 frame) en **v5.1**, nous 8–16 frames en v25.0 → validation méthodologique, jamais un diff chiffré. Détail : [`docs/D1_COMPARAISON_ALEXIOU_2019.md`](D1_COMPARAISON_ALEXIOU_2019.md). |
 
 ---
 
@@ -184,7 +184,7 @@ Elles figurent sur le board au même titre que les autres.
 | Tâche | Qui | Effort | Contenu |
 |---|---|---|---|
 | **A6 — Épingler `iterationCountRefineSegmentation: 10`** | Mohamed | 0,5 j | Piège vérifié : `longdress_vox10.cfg` l'écrase à **50**, Owlii à **20**, le commun est à **10**. Sans épinglage, comparer longdress à loot compare des *configurations*, pas des contenus — **facteur 5×** sur l'étape supposée dominante. Garder 10-vs-50 sur longdress comme **ablation contrôlée** (expérience quasi gratuite). |
-| **D1 — Comparer à Alexiou et al. 2019** | Abdelaali | 1 j | APSIPA SIP e27, DOI `10.1017/ATSIP.2019.20`. Mêmes séquences, mêmes numéros de frame, mêmes 5 points CTC. **Limite** : l'article publie des courbes MOS, pas un tableau PSNR plat → validation **méthodologique**, jamais un diff chiffre-à-chiffre. |
+| **D1 — Comparer à Alexiou et al. 2019** | Abdelaali | 1 j | APSIPA SIP e27, DOI `10.1017/ATSIP.2019.20`. **FAIT le 18/10** → [`docs/D1_COMPARAISON_ALEXIOU_2019.md`](D1_COMPARAISON_ALEXIOU_2019.md), PDF archivé dans `docs/articles/`. Mêmes séquences et identités de frame ; notre R3 est l'un de ses cinq points CTC. **Trois écarts** : 1 point de débit contre 5, modèles statiques (1 frame) contre 8–16 frames, V-PCC v5.1 contre v25.0. **Limite majeure** : l'article ne mesure **ni temps ni énergie** → validation **méthodologique** uniquement. |
 | **D2 — Vérifier chaque référence** | Abdelaali | 0,5 j | Une citation précédemment proposée portait un identifiant arXiv impossible (année 2604). Toute référence doit être **lue**, pas supposée, avant d'entrer dans la bibliographie. |
 
 ### Rédaction — partagée, chacun écrit ce qu'il a fait

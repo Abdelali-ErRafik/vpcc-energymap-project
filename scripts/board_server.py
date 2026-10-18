@@ -142,6 +142,20 @@ def validate_state(data):
         if status not in VALID_STATUSES:
             return False, (f"{task_id} : statut '{status}' inconnu "
                            f"(attendus : {sorted(VALID_STATUSES)})")
+
+        # "subs" = indices des sous-taches cochees. On refuse d'ecrire une
+        # forme invalide plutot que de corrompre l'etat partage en silence.
+        subs = entry.get("subs")
+        if subs is not None:
+            if not isinstance(subs, list):
+                return False, f"{task_id} : 'subs' doit etre une liste d'indices"
+            for v in subs:
+                if isinstance(v, bool) or not isinstance(v, int):
+                    return False, f"{task_id} : indice de sous-tache non entier ({v!r})"
+                if v < 0:
+                    return False, f"{task_id} : indice de sous-tache negatif ({v})"
+            if len(set(subs)) != len(subs):
+                return False, f"{task_id} : indices de sous-taches en doublon"
     return True, ""
 
 

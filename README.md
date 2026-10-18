@@ -283,7 +283,8 @@ Bibliographie complète : [`web/articles.html`](web/articles.html)
 ## Utiliser le board
 
 Le board affiche les tâches, leurs dépendances, et ce que chacun peut démarrer maintenant.
-Les **statuts** sont partagés via Git ; les sous-tâches cochées restent locales à ton navigateur.
+Les **statuts et les sous-tâches cochées** sont partagés via Git : les deux vivent dans
+`data/board-state.json`, donc chacun voit l'avancement fin de l'autre après un `git pull`.
 
 ### Lancer le board
 
@@ -306,8 +307,28 @@ désactivé et il faut passer par *Exporter* pour copier le JSON à la main.
   git pull + recharger    → tu vois ses changements
 ```
 
-Le serveur refuse tout JSON invalide ou tout statut inconnu plutôt que d'écraser le fichier
-partagé, et conserve la version précédente dans `board-state.json.bak`.
+Le serveur refuse tout JSON invalide, tout statut inconnu ou tout `subs` malformé plutôt que
+d'écraser le fichier partagé, et conserve la version précédente dans `board-state.json.bak`.
+
+### Le format de `data/board-state.json`
+
+```json
+"B2": {
+  "status": "done",          // todo | doing | blocked | done
+  "by": "AE",                // AE = Abdelaali, MM = Mohamed
+  "at": "2026-10-18",
+  "note": "…",               // contexte libre, lu par l'autre
+  "subs": [0,1,2,3,4,5,6,7,8]  // indices des sous-tâches cochées
+}
+```
+
+`subs` contient les **indices** des sous-tâches cochées, `0` étant la première de la liste
+affichée sur la carte. Les cocher dans le board est le plus simple, mais le fichier reste
+modifiable à la main.
+
+> **Attention** : ces indices renvoient à l'ordre du tableau `TASKS` dans `web/taches.html`.
+> Si on réordonne ou supprime une sous-tâche, les `subs` déjà enregistrés désignent la
+> mauvaise ligne et doivent être réajustés. Un indice hors bornes est ignoré à l'affichage.
 
 ### Ce que les couleurs disent
 
@@ -317,7 +338,8 @@ partagé, et conserve la version précédente dans `board-state.json.bak`.
 | Badge **attend A2, B1** | Ces tâches doivent être finies d'abord |
 | Carte grisée | Bloquée par une dépendance |
 | Pastille **A jour avec Git** | Le board correspond au fichier versionné |
-| Pastille **N à exporter** | N déplacements pas encore enregistrés |
+| Pastille **N à exporter** | N changements pas encore enregistrés |
+| Barre **3/5** sur une carte | 3 sous-tâches cochées sur 5 |
 
 ---
 

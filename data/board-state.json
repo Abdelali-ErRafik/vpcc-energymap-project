@@ -1,30 +1,196 @@
 {
-  "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Exporter) ou a la main, puis commiter.",
-  "_format": "taskId -> { status, by, at, note }",
+  "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Enregistrer) ou a la main, puis commiter.",
+  "_format": "taskId -> { status, by, at, note, subs }  |  subs = indices des sous-taches cochees (0 = la premiere de la liste dans web/taches.html)",
   "_statuses": [
     "todo",
     "doing",
     "blocked",
     "done"
   ],
-  "updated": "2026-10-15",
+  "updated": "2026-10-18",
   "tasks": {
     "B1": {
       "status": "done",
       "by": "AE",
       "at": "2026-10-15",
-      "note": "Schema gele : Mohamed a valide les trois divergences (gof_id, 7 etapes, wall_ms+user_ms) sans reserve. Contrat = docs/DATA_SCHEMA.md ; trace = docs/SCHEMA_A_VALIDER.md."
-    },
-    "C1": {
-      "status": "doing",
-      "by": "AE",
-      "at": "2026-10-13",
-      "note": "CMake 3.31.8 portable installe. Build Tools en attente (admin requis)."
+      "note": "Schema gele : Mohamed a valide les trois divergences (gof_id, 7 etapes, wall_ms+user_ms) sans reserve. Contrat = docs/DATA_SCHEMA.md ; trace = docs/SCHEMA_A_VALIDER.md. A REOUVRIR si le point 2 de docs/A_REGLER_AVEC_MOHAMED.md est accepte (colonnes energie au niveau execution).",
+      "subs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
     },
     "B2": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "analysis/validate.py : 9 controles, exit 0/1 pour la CI. 40 tests passent (tests/test_validate.py). Verifie sur donnees synthetiques propres ET volontairement cassees. Reste a confronter aux premieres vraies mesures.",
+      "subs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6,
+        7,
+        8
+      ]
+    },
+    "B3": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "analysis/stats.py : moyennes, medianes, ecart-type, IC 95 %, parts, classement des goulots. Agrege par execution AVANT de calculer l'incertitude (les GOF d'un meme run ne sont pas independants). Refuse de trancher quand deux intervalles se chevauchent. APPORT de D2 (18/10) : data/reference/liu2019_coding_times.csv fournit une borne externe de plausibilite (160-220 s par frame sur nos 4 sequences, i7-8700K, TMC2 V5). Utilisable comme garde-fou au niveau de l'execution, jamais par etape.",
+      "subs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5
+      ]
+    },
+    "B4": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "analysis/figures.py : 4 figures. Palette validee CVD en clair et en sombre. La figure energie n'est PAS produite s'il n'existe aucune mesure, plutot que d'afficher des zeros trompeurs.",
+      "subs": [
+        0,
+        1,
+        2,
+        3,
+        4,
+        5,
+        6
+      ]
+    },
+    "B5": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "analysis/pipeline.py : une commande enchaine 9 etapes (plan, metadonnees, validation, consolidation, completude, tableaux, figures, rapport). S'arrete avant les figures si la validation echoue. Avertissements non bloquants listes en fin.",
+      "subs": [
+        0,
+        1,
+        2,
+        3,
+        4
+      ]
+    },
+    "D1": {
+      "status": "done",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "FAIT : docs/D1_COMPARAISON_ALEXIOU_2019.md, apres lecture integrale du PDF (27 p., archive dans docs/articles/). Resultat principal : l'article ne mesure NI TEMPS NI ENERGIE (runtime/complexity/CPU absents du texte integral), donc aucune comparaison chiffree n'est possible — seule la conformite du protocole est validee. Confirme textuellement : memes 4 sequences et memes identites de frame (p.7), V-PCC v5.1 regle CTC (p.8), cinq points R1-R5 pour V-PCC et six R1-R6 pour G-PCC (p.8). TROIS ECARTS a reporter dans W2 : (1) 1 point de debit chez nous contre 5, (2) modeles STATIQUES 1 frame chez eux contre nos 8-16 frames, (3) v5.1 contre v25.0. A CORRIGE une erreur de nos propres notes qui affirmait 'memes 5 points CTC'. Sous-tache 5 (Graziosi) : VERIFIEE le 18/10 dans D2 -> la piste echoue, Graziosi ne publie aucun temps non plus. Non cochee car le resultat est negatif : il n'existe pas d'ordre de grandeur externe a recouper. Voir docs/D2_VERIFICATION_REFERENCES.md.",
+      "subs": [
+        0,
+        1,
+        2,
+        3
+      ]
+    },
+    "C1": {
+      "status": "todo",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "REPORTE. Build Tools (8 Go + droits admin) ne sert qu'aux encodages Windows C2/C4, donc uniquement a la comparaison 2-plateformes. Tout le role principal (B2-B5, D1, D2, W2) fonctionne sans.",
+      "subs": []
+    },
+    "C2": {
+      "status": "todo",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "REPORTE avec C1 : depend du compilateur.",
+      "subs": []
+    },
+    "C3": {
+      "status": "todo",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "REPORTE avec C1 : reglages machine utiles seulement si on encode sur Windows.",
+      "subs": []
+    },
+    "C4": {
+      "status": "todo",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "REPORTE avec C1 : sans encodage Windows, pas de comparaison 2-plateformes. Si la piste est abandonnee, retirer cet angle du plan ET des menaces a la validite.",
+      "subs": []
+    },
+    "A1": {
+      "status": "doing",
+      "by": "MM",
+      "at": "2026-10-15",
+      "note": "TMC2 ajoute en sous-module (commit d299264) et notes de premier test poussees. ATTENTION : le sous-module pointe sur 7e79331a, introuvable dans les 56 tags du depot officiel MPEG — le contrat dit d47e6ce8 (= release-v25.0). A clarifier : voir docs/A_REGLER_AVEC_MOHAMED.md point 1.",
+      "subs": []
+    },
+    "A2": {
+      "status": "doing",
+      "by": "MM",
+      "at": "2026-10-15",
+      "note": "Notes Logseq poussees (commit 98c6543) : a identifie les memes frontieres d'etapes que nous en lisant le code, et releve seul la cascade de configuration common -> condition -> sequence -> rate. Reste a produire le document de cartographie formel.",
+      "subs": []
+    },
+    "A3": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Attend A2. Specification prete : instrumentation/README.md (ou poser les sondes, format attendu, 4 pieges).",
+      "subs": []
+    },
+    "A4": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Peut demarrer des que TMC2 compile : harness/rapl_linux.py --probe fait deja le releve des domaines RAPL. APPORT de D2 (18/10, lecture de Hahnel et al. 2012, archive dans docs/articles/) : (1) la mise a jour RAPL annoncee a 1 ms N'EST PAS REGULIERE, c'est de la gigue — pour une etape courte, aligner le debut et la fin de mesure sur un changement de compteur plutot que de lire a l'aveugle ; (2) controle de coherence recommande : comparer la somme des mesures par etape a une mesure englobante, Hahnel obtient 1,13 % d'erreur moyenne (max 3,6 %) par cette methode, ce qui donne un repere realiste ; (3) le domaine DRAM n'existe pas sur tous les processeurs — relever les domaines presents, ne jamais les supposer.",
+      "subs": []
+    },
+    "A5": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Attend A3 et A4. C'est cette tache qui produira les premieres VRAIES mesures — tout l'aval cote Abdelaali est deja pret a les recevoir.",
+      "subs": []
+    },
+    "A6": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Epingler iterationCountRefineSegmentation a 10 partout. Mohamed a deja identifie la cascade de configuration dans ses notes, donc le piege est compris de son cote.",
+      "subs": []
+    },
+    "D2": {
       "status": "doing",
       "by": "AE",
-      "at": "2026-10-14"
+      "at": "2026-10-18",
+      "note": "EN COURS : docs/D2_VERIFICATION_REFERENCES.md. 4 references sur 9 lues INTEGRALEMENT et archivees dans docs/articles/ (Alexiou 27 p., Graziosi 17 p., Liu 17 p., Hahnel 5 p.). Khan 2018 : citation confirmee par le portail Aalto mais TEXTE NON LU (ACM en 403). REPONSE A 'avec quel article comparer nos mesures ?' : Liu et al. 2019 (arXiv:1912.09674) est LE SEUL a publier de vrais temps mesures, sur un i7-8700K a 3,7 GHz avec TMC2 V5. MESURES EXTRAITES dans data/reference/liu2019_coding_times.csv (34 lignes, Tables II et VIII ; moyennes de l'article recalculees a 0,00 % d'ecart, donc extraction fidele). BORNE POUR NOS 4 SEQUENCES : 160 a 220 s PAR FRAME, mediane 170 s (longdress 177,9 / loot 159,7 / redandblack 161,1 / soldier 219,9 en sans perte). PIEGE EVITE : la moyenne de 7443 s publiee par l'article porte sur 16 contenus dont des vox12 montant a 33 465 s — la citer pour nos sequences serait FAUX d'un facteur 40. Les temps varient peu entre sans perte et avec perte (mediane 169,5 vs 163,8 s), donc le cout depend surtout du contenu. Prediction verifiable sur nos mesures : soldier > longdress > redandblack ~ loot. Granularite = EXECUTION ENTIERE, PAS par etape. CONCLUSION DE FOND : aucun des 3 articles V-PCC lus ne publie de decomposition du temps par etape, ce qui justifie le projet au lieu de l'affaiblir. RESTE : n6 et n7 (Ramasubbu, sur arXiv donc accessibles) et n3. Note pratique : arXiv livre le texte integral immediatement, MDPI/ACM/IEEE repondent 403.",
+      "subs": []
+    },
+    "W1": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Pas encore demarre.",
+      "subs": []
+    },
+    "W2": {
+      "status": "todo",
+      "by": "AE",
+      "at": "2026-10-18",
+      "note": "Les menaces a la validite sont documentees par D1 : trois ecarts avec l'article de reference (1 point de debit contre 5 ; contenu statique 1 frame contre 8-16 frames ; V-PCC v5.1 contre v25.0). Le second est le plus structurant : sur une frame isolee, le codage inter-frames et l'appariement de patchs sont absents ou degeneres, donc les poids relatifs des etapes ne sont pas transposables. COMPARAISON CHIFFREE (etabli par D2) : la seule possible est un controle de plausibilite au niveau de l'execution, via Liu et al. 2019 (7443 s pour TMC2, i7-8700K, sans perte, TMC2 V5). Aucune comparaison par etape n'existe dans la litterature verifiee. A presenter comme l'argument central du projet. Voir docs/D1_COMPARAISON_ALEXIOU_2019.md et docs/D2_VERIFICATION_REFERENCES.md.",
+      "subs": []
+    },
+    "W3": {
+      "status": "todo",
+      "by": "MM",
+      "at": "2026-10-18",
+      "note": "Pas encore demarre. Depend des vraies mesures (A5).",
+      "subs": []
     }
-  }
+  },
+  "_subs_note": "Les indices renvoient a l'ordre du tableau TASKS de web/taches.html. Si on reordonne ou supprime une sous-tache, il faut reajuster ces indices."
 }

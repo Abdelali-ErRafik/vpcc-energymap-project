@@ -1,12 +1,12 @@
 # Rapport des executions
 
-> Genere par `analysis/pipeline.py` le 2026-10-17.
+> Genere par `analysis/pipeline.py` le 2026-10-18.
 > Les echecs sont consignes, jamais supprimes silencieusement.
 
 ## Resume
 
-- mesures : **196** ligne(s)
-- executions mesurees : **28**
+- mesures : **20** ligne(s)
+- executions mesurees : **3**
 
 ## Executions prevues mais jamais mesurees
 
@@ -20,4 +20,5 @@ Aucune.
 
 Une etape manquante est signalee ici, **jamais traitee comme ayant dure 0 ms**.
 
-Aucune : toutes portent les 7 etapes.
+**1** (execution x GOF) incomplete(s) :
+- `R000` gof=0 : manque occupancy

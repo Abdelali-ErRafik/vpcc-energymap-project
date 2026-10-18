@@ -136,6 +136,9 @@ h1.title{font-size:clamp(24px,4.5vw,32px)}
 @media(min-width:640px){.detail-card{border-radius:16px}}
 .detail-close{float:right;width:28px;height:28px;border-radius:8px;border:1px solid var(--border);background:var(--panel-2);color:var(--ink-soft);cursor:pointer}
 .detail-why{font-size:13.5px;color:var(--ink-soft);line-height:1.6;margin-top:14px;padding-top:14px;border-top:1px solid var(--border-soft)}
+.detail-docs{display:flex;flex-wrap:wrap;gap:8px;margin-top:11px}
+.doc-link{display:inline-block;font-size:12px;font-weight:600;text-decoration:none;color:var(--done);background:color-mix(in srgb,var(--done) 10%,transparent);border:1px solid color-mix(in srgb,var(--done) 32%,var(--border));border-radius:7px;padding:5px 10px}
+.doc-link:hover{background:color-mix(in srgb,var(--done) 18%,transparent)}
 .detail-section-lbl{font-family:var(--font-mono);font-size:10.5px;text-transform:uppercase;letter-spacing:.05em;color:var(--ink-mute);margin-bottom:5px}
 
 footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-top:20px;color:var(--ink-mute);font-size:12px;text-align:center}
@@ -205,7 +208,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   // ../data/board-state.json, which is versioned in Git - the only channel
   // both teammates share (Mohamed has no Claude account).
   var TASKS = [
-    { id:'B1', sprint:'S1', prio:'high', status:'todo', assignee:'AE',
+    { id:'B1', docs:[{l:"Contrat de donnees",h:"../docs/DATA_SCHEMA.md"},{l:"Trace de validation",h:"../docs/SCHEMA_A_VALIDER.md"}], sprint:'S1', prio:'high', status:'todo', assignee:'AE',
       title:"Geler le schema CSV + metadonnees (AVEC Mohamed)",
       why:"Seul point de synchronisation obligatoire du projet. Une fois fige, plus aucun blocage mutuel.",
       desc:"Definir ensemble le format exact des deux fichiers de mesures, puis le figer. Tant que ce contrat n'est pas arrete, ni l'instrumentation ni l'analyse ne peuvent avancer sans risquer de diverger. Trois regles ne sont pas negociables : energy_j vide signifie \u00ab non mesure \u00bb et jamais zero ; wall_ms et user_ms restent distincts ; une ligne represente un (run x gof x etape) et jamais un melange de niveaux.",
@@ -218,7 +221,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         "Faire relire et accepter par Mohamed"
       ] },
 
-    { id:'A1', sprint:'S1', prio:'high', status:'todo', assignee:'MM',
+    { id:'A1', docs:[{l:"A regler avec Mohamed",h:"../docs/A_REGLER_AVEC_MOHAMED.md"}], sprint:'S1', prio:'high', status:'todo', assignee:'MM',
       title:"Baseline reproductible sur Fedora",
       why:"Avant de mesurer quoi que ce soit, pouvoir relancer deux fois le meme encodage et obtenir le meme resultat.",
       desc:"Cloner TMC2 au commit d47e6ce8 (le meme qu'Abdelaali, sinon la comparaison de plateformes perd son sens), compiler, puis encoder une sequence courte avec une configuration connue. Noter la commande complete, le fichier de configuration, les fichiers produits et le code de sortie. Relancer a l'identique pour verifier que rien n'est laisse au hasard.",
@@ -261,10 +264,10 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         "Generer le patch avec git diff"
       ] },
 
-    { id:'A4', sprint:'S4', prio:'high', status:'todo', assignee:'MM',
+    { id:'A4', docs:[{l:"Hahnel 2012 — RAPL (PDF)",h:"../docs/articles/hahnel2012_rapl_short_code_paths.pdf"},{l:"Verification des references",h:"../docs/D2_VERIFICATION_REFERENCES.md"}], sprint:'S4', prio:'high', status:'todo', assignee:'MM',
       title:"Investiguer et valider RAPL sur Linux",
       why:"C'est la seule plateforme des deux ou la mesure d'energie est possible.",
-      desc:"Sous Linux, le noyau expose les compteurs RAPL comme de simples fichiers sous /sys/class/powercap/, lisibles sans droits administrateur. Documenter les domaines disponibles, l'unite, la valeur a laquelle le compteur revient a zero, et l'intervalle de rafraichissement. Attention : le domaine package ne mesure pas la machine entiere, il exclut l'ecran, le SSD et le Wi-Fi. Le script harness/rapl_linux.py --probe fait deja ce releve.",
+      desc:"Sous Linux, le noyau expose les compteurs RAPL comme de simples fichiers sous /sys/class/powercap/, lisibles sans droits administrateur. Documenter les domaines disponibles, l'unite, la valeur a laquelle le compteur revient a zero, et l'intervalle de rafraichissement. Attention : le domaine package ne mesure pas la machine entiere, il exclut l'ecran, le SSD et le Wi-Fi. Le script harness/rapl_linux.py --probe fait deja ce releve. APPORT de la lecture de Hahnel et al. 2012 (D2, archive dans docs/articles/) : la mise a jour des registres RAPL annoncee a 1 ms N-EST PAS REGULIERE, c-est de la gigue — pour une etape courte, aligner le debut et la fin de la mesure sur un changement de compteur plutot que de lire a l-aveugle. Controle de coherence recommande : comparer la somme des mesures par etape a une mesure englobante ; par cette methode Hahnel obtient 1,13 % d-erreur moyenne et 3,6 % au maximum, ce qui donne un repere realiste. Enfin le domaine DRAM n-existe pas sur tous les processeurs : relever les domaines presents, ne jamais les supposer.",
       deliverable:"Domaines documentes et lectures demontrees repetables",
       subtasks:[
         "Lancer harness/rapl_linux.py --probe",
@@ -416,11 +419,11 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         "Noter la reduction dans le champ notes"
       ] },
 
-    { id:'D1', sprint:'S7', prio:'med', status:'todo', assignee:'AE',
+    { id:'D1', docs:[{l:"Comparaison Alexiou 2019",h:"../docs/D1_COMPARAISON_ALEXIOU_2019.md"},{l:"PDF archive (27 p.)",h:"../docs/articles/alexiou2019_rd_performance_mpeg_pcc.pdf"}], sprint:'S7', prio:'med', status:'todo', assignee:'AE',
       title:"Comparer a Alexiou et al. 2019",
       why:"Le sujet demande de confronter nos resultats a un article de reference.",
-      desc:"APSIPA Trans. SIP vol. 8 e27, DOI 10.1017/ATSIP.2019.20. Memes sequences, memes numeros de frame, memes cinq points de debit CTC que nous. Limite importante verifiee par lecture integrale du PDF : cet article publie des courbes MOS et des correlations, pas un tableau chiffre debit/PSNR. La comparaison est donc une validation methodologique, pas un rapprochement chiffre a chiffre.",
-      deliverable:"Section de comparaison dans le rapport",
+      desc:"FAIT le 18/10 : docs/D1_COMPARAISON_ALEXIOU_2019.md, apres lecture integrale du PDF (27 p., archive dans docs/articles/). APSIPA Trans. SIP vol. 8 e27, DOI 10.1017/ATSIP.2019.20. CE QUI CORRESPOND (cite p.7 et p.8) : les 4 memes sequences avec les memes identites de frame (longdress_vox10_1300, loot_vox10_1200, redandblack_vox10_1550, soldier_vox10_0690), 10 bits, V-PCC regle selon les Common Test Conditions. TROIS ECARTS : nous mesurons UN seul point de debit (R3) quand l-article en couvre cinq (R1-R5 pour V-PCC, R1-R6 pour G-PCC) ; l-article encode des modeles STATIQUES d-une seule frame quand nous encodons 8 a 16 frames ; sa version est V-PCC v5.1 contre notre v25.0. LIMITE DECISIVE : l-article ne mesure NI TEMPS NI ENERGIE (les termes runtime, complexity, CPU sont absents du texte integral), donc aucun rapprochement chiffre n-est possible — seule la conformite du protocole est validee. Cette lecture a corrige une erreur de nos propres notes qui affirmaient -memes 5 points CTC-.",
+      deliverable:"docs/D1_COMPARAISON_ALEXIOU_2019.md (fait) + section du rapport",
       subtasks:[
         "Verifier que nos sequences correspondent",
         "Verifier que nos points de debit correspondent",
@@ -429,10 +432,10 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         "Recouper l'ordre de grandeur avec Graziosi 2020"
       ] },
 
-    { id:'D2', sprint:'S7', prio:'high', status:'todo', assignee:'AE',
+    { id:'D2', docs:[{l:"Verification des references",h:"../docs/D2_VERIFICATION_REFERENCES.md"},{l:"Liu 2019 — temps mesures (PDF)",h:"../docs/articles/liu2019_comprehensive_study_mpeg_pcc.pdf"},{l:"Temps extraits (CSV)",h:"../data/reference/liu2019_coding_times.csv"},{l:"Page articles",h:"articles.html"}], sprint:'S7', prio:'high', status:'todo', assignee:'AE',
       title:"Verifier chaque reference avant depot",
       why:"Une citation inventee detruit la credibilite de tout le rapport.",
-      desc:"Une reference proposee en cours de projet portait un identifiant arXiv impossible, avec une annee 2604. Toute reference doit etre ouverte et lue, jamais supposee a partir d'un resume de recherche. Verifier titre, auteurs, annee, lieu de publication et identifiant pour chacune.",
+      desc:"EN COURS depuis le 18/10 : docs/D2_VERIFICATION_REFERENCES.md. Une reference proposee en cours de projet portait un identifiant arXiv impossible, avec une annee 2604 — et elle reapparait toujours en tete des resultats de recherche, ce qui montre que la regle n-est pas theorique. Toute reference doit etre OUVERTE ET LUE, jamais supposee a partir d-un resume. ETAT : 3 references sur 9 lues integralement et archivees dans docs/articles/ (Alexiou 27 p., Graziosi 17 p., Hahnel 5 p.). Khan 2018 : citation confirmee par le portail Aalto mais TEXTE NON LU (ACM en 403) — ne rien lui attribuer techniquement. TROIS RESULTATS : (1) Graziosi ne publie aucun temps non plus, donc nos deux articles de reference ne mesurent pas le cout de calcul et aucun recoupement chiffre externe n-est possible ; (2) Hahnel 2012 fournit une methode d-alignement sur les mises a jour RAPL et une borne d-erreur de 1,13 %, directement utiles a A3 et A4 ; (3) Liu et al. 2019 (arXiv:1912.09674, lu integralement) est LE SEUL article verifie qui publie de vrais temps mesures, extraits dans data/reference/liu2019_coding_times.csv : 160 a 220 s PAR FRAME sur nos 4 sequences (mediane 170 s, i7-8700K, TMC2 V5). NE PAS citer la moyenne de 7443 s de l-article, gonflee par des contenus vox12 a 33 465 s — ce serait faux d-un facteur 40 pour nous. Granularite = EXECUTION ENTIERE, pas par etape.",
       deliverable:"Bibliographie dont chaque entree a ete ouverte",
       subtasks:[
         "Ouvrir chaque reference, pas seulement son resume",
@@ -456,7 +459,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     { id:'W2', sprint:'S7', prio:'high', status:'todo', assignee:'AE',
       title:"Rediger : protocole statistique, resultats, limites",
       why:"Meme principe : chacun redige la partie qu'il a produite.",
-      desc:"Abdelaali redige le protocole statistique, les resultats, la comparaison de plateformes, et les menaces a la validite. Cette derniere section doit dire explicitement que les deux plateformes different par le systeme, le processeur et le compilateur simultanement, et qu'aucun ecart ne peut donc etre attribue a l'un des trois isolement.",
+      desc:"Abdelaali redige le protocole statistique, les resultats, la comparaison de plateformes, et les menaces a la validite. Cette derniere section doit dire explicitement que les deux plateformes different par le systeme, le processeur et le compilateur simultanement, et qu'aucun ecart ne peut donc etre attribue a l'un des trois isolement. POINT ETABLI PAR D1 et D2 : la section resultats ne pourra PAS comparer nos temps a la litterature, car ni Alexiou 2019 ni Graziosi 2020 ne publient de temps d-encodage (verifie sur les deux textes integraux). Seule exception trouvee : Liu et al. 2019 publie des temps GLOBAUX par execution, extraits dans data/reference/liu2019_coding_times.csv — 160 a 220 s par frame sur nos 4 sequences (i7-8700K, TMC2 V5) : utilisable pour un controle de plausibilite, jamais pour comparer une etape. A presenter comme l-argument central du projet et non comme une lacune : si les couts PAR ETAPE etaient deja publies, le sujet S1 n-aurait pas d-objet. Les trois ecarts releves par D1 (1 point de debit contre 5, contenu statique contre multi-frames, v5.1 contre v25.0) sont a reporter ici comme menaces explicites a la validite.",
       deliverable:"Sections protocole, resultats et limites du rapport",
       subtasks:[
         "Decrire le protocole statistique et les IC",
@@ -635,9 +638,12 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         committed = (data && data.tasks) ? data.tasks : {};
         // Un deplacement local devenu identique au fichier n'a plus lieu d'etre.
         Object.keys(pending).forEach(function(id){
-          if(committed[id] && committed[id].status === pending[id].status){
-            delete pending[id];
-          }
+          var c = committed[id], pd = pending[id];
+          if(!c || c.status !== pd.status) return;
+          // Un pending ne disparait que si les sous-taches concordent
+          // aussi, sinon on perdrait des coches non encore enregistrees.
+          if(pd.subs && !sameSubs(c.subs || [], pd.subs)) return;
+          delete pending[id];
         });
         savePending();
         refreshSyncPill();
@@ -652,11 +658,33 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   /* Exporte l'etat complet au format du fichier versionne. */
   function buildStateJson(){
     var merged = {};
-    Object.keys(committed).forEach(function(k){ merged[k] = committed[k]; });
-    Object.keys(pending).forEach(function(k){ merged[k] = pending[k]; });
+    Object.keys(committed).forEach(function(k){
+      var src = committed[k], copy = {};
+      Object.keys(src).forEach(function(f){ copy[f] = src[f]; });
+      merged[k] = copy;
+    });
+    // Fusion CHAMP PAR CHAMP, pas entree par entree : un deplacement
+    // local ne porte que status/by/at, donc remplacer l'entree entiere
+    // effacerait "note" et "subs" du fichier versionne.
+    Object.keys(pending).forEach(function(k){
+      var dst = merged[k] || (merged[k] = {});
+      var src = pending[k];
+      Object.keys(src).forEach(function(f){ dst[f] = src[f]; });
+    });
+    // Toute tache ayant des sous-taches expose "subs", meme vide, pour
+    // que le champ soit visible et modifiable a la main par Mohamed.
+    // Une tache encore absente du fichier recoit une entree complete :
+    // sinon elle resterait invisible pour le coequipier.
+    TASKS.forEach(function(t){
+      if(!t.subtasks || !t.subtasks.length) return;
+      var e = merged[t.id];
+      if(!e){ e = merged[t.id] = { status: t.status, by: t.assignee, at: '' }; }
+      if(!e.subs){ e.subs = []; }
+    });
     return JSON.stringify({
-      "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Exporter) ou a la main, puis commiter.",
-      "_format": "taskId -> { status, by, at, note }",
+      "_comment": "Etat des taches du board, versionne dans Git. C'est le SEUL canal partage entre Mohamed (sans Claude) et Abdelaali. Modifier via le board (bouton Enregistrer) ou a la main, puis commiter.",
+      "_format": "taskId -> { status, by, at, note, subs }  |  subs = indices des sous-taches cochees (0 = la premiere de la liste dans web/taches.html)",
+      "_subs_note": "Les indices renvoient a l'ordre du tableau TASKS de web/taches.html. Si on reordonne ou supprime une sous-tache, il faut reajuster ces indices.",
       "_statuses": ["todo", "doing", "blocked", "done"],
       "updated": new Date().toISOString().slice(0, 10),
       "tasks": merged
@@ -964,21 +992,58 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     } catch(e){ return ''; }
   }
 
-  /* Sous-taches cochees : purement local (confort de travail), pas
-     partage par Git. Seul le STATUT d'une tache transite entre les deux
-     coequipiers ; le detail de l'avancement reste personnel. */
-  var SUB_KEY = 'vpcc-board-subtasks';
-  function loadSubs(){
-    try { return JSON.parse(localStorage.getItem(SUB_KEY) || '{}'); } catch(e){ return {}; }
+  /* Sous-taches cochees : partagees par Git, comme le statut. Elles
+     vivent dans le champ "subs" de data/board-state.json (un tableau
+     d'indices par tache), donc Mohamed voit l'avancement fin apres un
+     git pull. Meme cascade de lecture que statusOf() : le fichier
+     versionne d'abord, puis une coche locale pas encore enregistree. */
+  function subsOf(t){
+    var id = (typeof t === 'string') ? t : t.id;
+    if(pending[id] && pending[id].subs) return pending[id].subs;
+    if(committed[id] && committed[id].subs) return committed[id].subs;
+    return [];
   }
-  function saveSubs(s){
-    try { localStorage.setItem(SUB_KEY, JSON.stringify(s)); } catch(e){}
+
+  /* Coche ou decoche une sous-tache. On ecrit dans "pending" en
+     reportant le statut courant, pour que buildStateJson() n'ait pas a
+     deviner : une entree pending est toujours complete. */
+  function toggleSub(t, i){
+    var cur = subsOf(t).slice();
+    var at = cur.indexOf(i);
+    if(at === -1) cur.push(i); else cur.splice(at, 1);
+    cur.sort(function(a, b){ return a - b; });
+
+    var today = new Date().toISOString().slice(0, 10);
+    var entry = pending[t.id] || {};
+    entry.status = statusOf(t);
+    entry.subs = cur;
+    entry.by = 'AE';
+    entry.at = today;
+    pending[t.id] = entry;
+
+    // Si la coche ramene la tache exactement a l'etat commite, ce n'est
+    // plus un changement en attente (meme logique que persistMove).
+    var c = committed[t.id];
+    if(c && c.status === entry.status && sameSubs(c.subs || [], cur)){
+      delete pending[t.id];
+    }
+    savePending();
+    refreshSyncPill();
+    refreshSaveButton();
   }
-  var subsDone = loadSubs();
+
+  function sameSubs(a, b){
+    if(a.length !== b.length) return false;
+    for(var i = 0; i < a.length; i++){ if(a[i] !== b[i]) return false; }
+    return true;
+  }
 
   function subCount(t){
     if(!t.subtasks || !t.subtasks.length) return null;
-    var done = (subsDone[t.id] || []).length;
+    var arr = subsOf(t);
+    // Un indice hors bornes (sous-tache renommee ou supprimee) ne doit
+    // pas gonfler le compteur au-dela du total affiche.
+    var done = arr.filter(function(i){ return i >= 0 && i < t.subtasks.length; }).length;
     return { done: done, total: t.subtasks.length };
   }
 
@@ -998,7 +1063,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     var person = PEOPLE[t.assignee];
     var statusMeta = STATUS_META[statusOf(t)];
     var ov = moveInfo(t);
-    var done = subsDone[t.id] || [];
+    var done = subsOf(t);
 
     var subsHtml = '';
     if(t.subtasks && t.subtasks.length){
@@ -1065,6 +1130,14 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
       '</div>' +
       (t.desc ? '<div class="detail-desc">' + t.desc + '</div>' : '') +
       (t.deliverable ? '<div class="detail-deliverable"><b>Livrable :</b> ' + t.deliverable + '</div>' : '') +
+      (t.docs && t.docs.length
+        ? '<div class="detail-docs">' +
+            t.docs.map(function(x){
+              return '<a class="doc-link" href="' + x.h + '" target="_blank" rel="noopener">' +
+                     x.l + ' \u2197</a>';
+            }).join('') +
+          '</div>'
+        : '') +
       depHtml +
       subsHtml +
       '<div class="detail-why"><div class="detail-section-lbl">Pourquoi cette tache compte</div>' + t.why + '</div>' +
@@ -1084,14 +1157,9 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
 
     card.querySelectorAll('.sub-item').forEach(function(li){
       li.addEventListener('click', function(){
-        var i = parseInt(li.dataset.sub, 10);
-        var arr = subsDone[t.id] || [];
-        var at = arr.indexOf(i);
-        if(at === -1) arr.push(i); else arr.splice(at, 1);
-        subsDone[t.id] = arr;
-        saveSubs(subsDone);
+        toggleSub(t, parseInt(li.dataset.sub, 10));
         openDetail(t);     // re-render
-        renderBoard();     // refresh the progress bar on the card
+        renderBoard();     // rafraichit la barre d'avancement de la carte
       });
     });
   }

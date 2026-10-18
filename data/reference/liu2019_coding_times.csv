@@ -1,0 +1,49 @@
+# Temps d'encodage publies par Liu et al. 2019 (IEEE TBC, arXiv:1912.09674)
+# Extraits a la main des Tables II (p.9, cas 1) et VIII (p.15, cas 3) du PDF
+# archive dans docs/articles/liu2019_comprehensive_study_mpeg_pcc.pdf
+#
+# USAGE : controle de plausibilite au niveau de l'EXECUTION ENTIERE uniquement.
+# L'article ne publie AUCUN temps par etape -> ne jamais comparer une etape a ces valeurs.
+#
+# Materiel de l'article (p.8) : Intel Core i7-8700K @ 3,7 GHz, 64 Go RAM, Windows 10.
+# Logiciel : TMC2 V5 (repli sur V6 pour certains contenus sparse) -- notre contrat = v25.0.
+# case1 = geometrie ET couleur sans perte
+# case3 = geometrie ET couleur avec perte (le plus proche de notre point CTC R3, sans y etre egal)
+#
+# Les colonnes de debit ne sont reprises que pour le cas 1, seul tableau qui les donne
+# cote a cote avec les temps. Vide = non publie pour ce cas.
+sequence,voxel_depth,case,tmc2_coding_time_s,tmc2_total_rate_bpp,tmc13_coding_time_s,source_table
+longdress_vox10_1300,10,case1,177.87,15.20,7.10,Table II
+loot_vox10_1200,10,case1,159.74,9.30,6.44,Table II
+redandblack_vox10_1550,10,case1,161.09,13.25,6.13,Table II
+soldier_vox10_0690,10,case1,219.87,10.45,8.73,Table II
+queen_0200,10,case1,186.66,9.86,8.00,Table II
+andrew,9,case1,50.98,15.74,2.30,Table II
+ricardo,9,case1,38.24,9.55,1.66,Table II
+david,9,case1,58.09,11.73,2.64,Table II
+phil,9,case1,67.40,15.61,3.03,Table II
+sarah,9,case1,51.16,8.64,2.40,Table II
+arco_valentino_dense_vox12,12,case1,33309.60,67.13,14.91,Table II
+facade_00009_vox12,12,case1,13938.20,44.09,15.83,Table II
+egyptian_mask_vox12,12,case1,4598.19,87.21,2.80,Table II
+shiva_00035_vox12,12,case1,33465.60,66.92,10.37,Table II
+frog_00067_vox12,12,case1,21472.60,41.11,35.07,Table II
+staue_klimt_vox12,12,case1,11143.30,69.34,5.07,Table II
+AVERAGE_ALL,mixed,case1,7443.66,30.95,8.28,Table II
+longdress_vox10_1300,10,case3,159.19,,,Table VIII
+loot_vox10_1200,10,case3,162.63,,,Table VIII
+redandblack_vox10_1550,10,case3,165.00,,,Table VIII
+soldier_vox10_0690,10,case3,202.92,,,Table VIII
+queen_vox10_0200,10,case3,189.36,,,Table VIII
+andrew,9,case3,60.03,,,Table VIII
+ricardo,9,case3,64.27,,,Table VIII
+david,9,case3,61.11,,,Table VIII
+phil,9,case3,67.51,,,Table VIII
+sarah,9,case3,63.82,,,Table VIII
+arco_valentino_dense_vox12,12,case3,2254.24,,,Table VIII
+facade_00009_vox12,12,case3,1366.22,,,Table VIII
+egyptian_mask_vox12,12,case3,3255.60,,,Table VIII
+shiva_00035_vox12,12,case3,1963.06,,,Table VIII
+frog_00067_vox12,12,case3,1593.47,,,Table VIII
+staue_klimt_vox12,12,case3,835.25,,,Table VIII
+AVERAGE_ALL,mixed,case3,778.98,,,Table VIII

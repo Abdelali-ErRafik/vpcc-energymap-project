@@ -62,6 +62,18 @@ h1.title{font-size:clamp(24px,4.5vw,32px)}
 .read-toggle.read{color:var(--ink-mute);text-decoration:line-through}
 .art-link{font-size:12px;font-weight:600;color:var(--geom);text-decoration:none}
 .art-link:hover{text-decoration:underline}
+.art-access{font-size:12.5px;color:var(--ink-soft);line-height:1.55;margin-top:9px;padding:9px 11px;border-radius:8px;background:var(--panel-2);border:1px solid var(--border)}
+.art-access b{color:var(--ink)}
+.art-link.alt{color:var(--ink-mute);font-weight:500;margin-left:14px}
+.art-link.alt:hover{color:var(--ink-soft)}
+.art-verif{display:flex;align-items:center;gap:6px;font-size:11.5px;font-weight:600;margin-top:5px}
+.art-verif .vi{font-size:13px;line-height:1}
+.art-link.pdf{color:var(--time);font-weight:600;margin-left:14px}
+.art-link.pdf:hover{text-decoration:underline}
+.verif-bar{display:flex;flex-wrap:wrap;gap:16px;align-items:center;background:var(--panel-2);border:1px solid var(--border);border-radius:11px;padding:11px 14px;margin-bottom:14px;font-size:12.5px}
+.verif-bar b{color:var(--ink)}
+.verif-bar .vb{display:flex;align-items:center;gap:6px;font-weight:600}
+.verif-bar .note{color:var(--ink-soft);font-weight:400;flex:1;min-width:220px;line-height:1.5}
 
 footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-top:20px;color:var(--ink-mute);font-size:12px;text-align:center}
 </style>
@@ -114,44 +126,70 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   // Union of: the 7 sources already vetted in the interactive explorer, plus the 2 new ones
   // the research agent verified today (full PDF read, not abstract-only) for the numeric
   // comparison task (point 9/10 of the teacher's notes).
+  /* Etat de verification de chaque reference (tache D2).
+     Regle : une reference n'est "verifiee" qu'apres lecture du texte
+     INTEGRAL. Confirmer le DOI ne suffit pas — une citation peut exister
+     et ne pas dire ce qu'on lui prete. Detail et citations a l'appui :
+     docs/D2_VERIFICATION_REFERENCES.md
+       full = PDF lu integralement (+ pdf: copie archivee dans le depot)
+       meta = citation et resume confirmes a la source, TEXTE NON LU
+       todo = pas encore ouvert : ne rien lui attribuer */
+  var VERIF = {
+    full: { label:'Lu intégralement', icon:'✓', color:'--time' },
+    meta: { label:'Citation vérifiée, texte non lu', icon:'◐', color:'--energy' },
+    todo: { label:'Non vérifié', icon:'○', color:'--ink-mute' }
+  };
+
   var ARTICLES = [
-    { tag:'primaire', title:"A comprehensive study of the rate-distortion performance in MPEG point cloud compression",
+    { tag:'primaire', verif:"full", pdf:"../docs/articles/alexiou2019_rd_performance_mpeg_pcc.pdf", title:"A comprehensive study of the rate-distortion performance in MPEG point cloud compression",
       meta:"Alexiou, Viola, Borges, Fonseca, de Queiroz, Ebrahimi — APSIPA Trans. SIP, vol.8, e27, 2019 · DOI 10.1017/ATSIP.2019.20",
-      why:"RÉFÉRENCE PRINCIPALE pour la comparaison numérique. Utilise TMC2 v5.1, exactement nos 4 séquences avec les mêmes identités de frame (longdress_vox10_1300, loot_vox10_1200, redandblack_vox10_1550, soldier_vox10_0690), et les 5 points de débit officiels R1–R5. Valide que notre configuration CTC est conforme à une étude publiée.",
-      caveat:"Limite importante : l'article publie des courbes MOS-vs-débit et des corrélations PLCC/SROCC, PAS un tableau chiffré plat bitrate/PSNR. On ne peut donc pas faire un diff chiffre-à-chiffre — seulement valider que notre méthodologie (séquences, frames, points de débit) est conforme à la littérature.",
-      url:"https://www.cambridge.org/core/services/aop-cambridge-core/content/view/F19A11FE3B121968BB5C6890CAA3B525/S2048770319000209a.pdf/comprehensive_study_of_the_ratedistortion_performance_in_mpeg_point_cloud_compression.pdf" },
-    { tag:'primaire', title:"An overview of ongoing point cloud compression standardization activities: video-based (V-PCC) and geometry-based (G-PCC)",
+      why:"RÉFÉRENCE PRINCIPALE pour la validation MÉTHODOLOGIQUE (pas numérique). Utilise V-PCC v5.1, exactement nos 4 séquences avec les mêmes identités de frame (longdress_vox10_1300, loot_vox10_1200, redandblack_vox10_1550, soldier_vox10_0690), réglé selon les Common Test Conditions MPEG. Valide que notre configuration est conforme à une étude revue par les pairs.",
+      caveat:"LU INTÉGRALEMENT le 18/10 (27 p.). Aucune comparaison chiffrée possible, pour une raison plus forte que prévu : l’article ne mesure NI TEMPS NI ÉNERGIE (les termes runtime, complexity, CPU sont absents du texte intégral) — il publie des courbes MOS et des corrélations PLCC/SROCC. Trois écarts avec notre protocole : il encode des modèles STATIQUES (1 frame) contre nos 8–16 frames ; il couvre 5 points de débit R1–R5 quand nous n’en mesurons qu’UN (R3) ; et c’est V-PCC v5.1 (2019) contre notre v25.0. Détail : docs/D1_COMPARAISON_ALEXIOU_2019.md",
+      access:"Le PDF Cambridge ci-dessous a livré l’article COMPLET (27 p.) le 18/10/2026, et il est désormais archivé dans le dépôt : docs/articles/alexiou2019_rd_performance_mpeg_pcc.pdf. Un téléchargement antérieur avait été tronqué, donc vérifier que le fichier finit bien par %%EOF avant de s’y fier. La revue a quitté Cambridge pour Emerald et le DOI y redirige : utiliser l’accès institutionnel si les liens directs échouent.",
+      url:"https://www.nowpublishers.com/article/Details/SIP-132",
+      alt:[
+        { label:"DOI (→ Emerald)", href:"https://doi.org/10.1017/ATSIP.2019.20" },
+        { label:"PDF Cambridge (complet, 27 p.)", href:"https://www.cambridge.org/core/services/aop-cambridge-core/content/view/F19A11FE3B121968BB5C6890CAA3B525/S2048770319000209a.pdf/comprehensive_study_of_the_ratedistortion_performance_in_mpeg_point_cloud_compression.pdf" }
+      ] },
+    { tag:'primaire', verif:"full", pdf:"../docs/articles/graziosi2020_overview_vpcc_gpcc.pdf", title:"An overview of ongoing point cloud compression standardization activities: video-based (V-PCC) and geometry-based (G-PCC)",
       meta:"Graziosi, Nakagami, Kuma, Zaghetto, Suzuki, Tabatabai — APSIPA Trans. SIP, vol.9, e13, 2020 · DOI 10.1017/ATSIP.2020.12",
-      why:"Référence secondaire de recoupement. Donne des courbes R-D (D1, D2, PSNR luma) pour TMC2 v1.0 vs v8.0 sur longdress/redandblack/soldier — sert de borne d'ordre de grandeur pour vérifier que nos résultats sont plausibles.",
-      caveat:"Données en graphique seulement (pas de tableau), configuration Random Access, et versions TMC2 (v1.0/v8.0) différentes de notre commit — à utiliser pour un contrôle de plausibilité, jamais pour une valeur exacte.",
-      url:"https://www.cambridge.org/core/services/aop-cambridge-core/content/view/56FCAF660DD44348BCB1BCA9B5EC56CF/S2048770320000128a.pdf/an-overview-of-ongoing-point-cloud-compression-standardization-activities-video-based-v-pcc-and-geometry-based-g-pcc.pdf" },
-    { tag:'vue', title:"MPEG-I — Point Cloud Compression (V-PCC, G-PCC & branches)",
+      why:"Référence secondaire pour le CONTEXTE du standard (description des deux codecs, historique des outils). Donne des courbes R-D — distorsion D1/D2 et PSNR luma — pour TMC2 v1.0 contre v8.0 sur longdress/redandblack/soldier, plus des gains BD-rate.",
+      caveat:"LU INTÉGRALEMENT le 18/10 (17 p.). NE PUBLIE AUCUNE MESURE DE TEMPS : les termes encoding time, runtime, execution time, GHz, CPU sont ABSENTS du texte intégral (la seule mention de complexité est qualitative, p.8, sur le choix RAHT/Lifting). Donc cet article ne peut PAS servir de borne d’ordre de grandeur pour nos temps, contrairement à ce qui était supposé. Données R-D en graphique seulement, et versions TMC2 v1.0/v8.0 loin de notre v25.0. Voir docs/D2_VERIFICATION_REFERENCES.md.",
+      access:"PDF complet récupéré et archivé le 18/10/2026 dans le dépôt : docs/articles/graziosi2020_overview_vpcc_gpcc.pdf (17 p., %%EOF vérifié). La revue a quitté Cambridge pour Emerald ; utiliser le DOI ou l’accès institutionnel si les liens directs échouent.",
+      url:"https://www.cambridge.org/core/services/aop-cambridge-core/content/view/56FCAF660DD44348BCB1BCA9B5EC56CF/S2048770320000128a.pdf/an-overview-of-ongoing-point-cloud-compression-standardization-activities-video-based-v-pcc-and-geometry-based-g-pcc.pdf",
+      alt:[
+        { label:"DOI (→ Emerald)", href:"https://doi.org/10.1017/ATSIP.2020.12" }
+      ] },
+    { tag:'vue', verif:"todo", title:"MPEG-I — Point Cloud Compression (V-PCC, G-PCC & branches)",
       meta:"mpeg.expert — page de référence",
       why:"Le meilleur point de départ : explique en une page la différence V-PCC / G-PCC, et où se classent les variantes récentes (E-G-PCC, GeS, L3C2).",
       url:"https://mpeg.expert/v-g-pcc/index.html" },
-    { tag:'vue', title:"A Comprehensive Study and Comparison of Core Technologies for MPEG 3D Point Cloud Compression",
+    { tag:'vue', verif:"full", pdf:"../docs/articles/liu2019_comprehensive_study_mpeg_pcc.pdf", title:"A Comprehensive Study and Comparison of Core Technologies for MPEG 3D Point Cloud Compression",
       meta:"Liu, Yuan, Liu, Hou, Liu — arXiv:1912.09674",
-      why:"Explique l'architecture de TMC2 (V-PCC) et TMC13 (G-PCC) étape par étape, avec les performances débit-distorsion — base technique du pipeline qu'on profile.",
+      why:"LE SEUL article vérifié qui publie de VRAIS TEMPS D’ENCODAGE mesurés, en tableaux chiffrés et avec le matériel précisé (Intel Core i7-8700K à 3,7 GHz, p.8). Valeurs extraites dans data/reference/liu2019_coding_times.csv. POUR NOS 4 SÉQUENCES : 160 à 220 s par frame, médiane 170 s (longdress 177,9 / loot 159,7 / redandblack 161,1 / soldier 219,9 en sans perte). ATTENTION : ne PAS citer la moyenne de 7443 s publiée par l’article — elle porte sur 16 contenus dont des vox12 qui montent à 33 465 s, soit un facteur 40 au-dessus de nos séquences.",
+      caveat:"TROIS LIMITES. 1) Les temps sont GLOBAUX par exécution, PAS par étape : les tableaux donnent une colonne « Coding times (s) » par séquence et par codec, rien par module. L’article décrit les étapes mais ne les chronomètre pas séparément, donc il ne peut PAS valider notre classement des goulots. 2) TMC2 V5/V6 contre notre v25.0. 3) Configuration SANS PERTE, alors que nous mesurons au point CTC R3. USAGE LÉGITIME : contrôle de plausibilité de l’ordre de grandeur au niveau de l’exécution entière, rien de plus. Voir docs/D2_VERIFICATION_REFERENCES.md.",
       url:"https://arxiv.org/abs/1912.09674" },
-    { tag:'vue', title:"uvgVPCCenc: Practical Open-Source Encoder for Fast V-PCC Compression",
+    { tag:'vue', verif:"todo", title:"uvgVPCCenc: Practical Open-Source Encoder for Fast V-PCC Compression",
       meta:"Fréneau, Gautier, Mercat, Vanne — ACM MMSys 2025",
       why:"Explique pourquoi TMC2 est si lent et quelles étapes dominent le temps de calcul — confirme que la génération des images de patch est l'étape la plus coûteuse en temps, lié à notre hypothèse.",
       url:"https://dl.acm.org/doi/10.1145/3712676.3718336" },
-    { tag:'methode', title:"Modeling the HEVC Encoding Energy Using the Encoder Processing Time",
+    { tag:'methode', verif:"todo", title:"Modeling the HEVC Encoding Energy Using the Encoder Processing Time",
       meta:"Ramasubbu, Kaup, Herglotz — arXiv:2207.02676",
       why:"Teste notre piste de repli : si on ne peut mesurer que le temps, peut-on en déduire l'énergie ? Leur modèle atteint ~11% d'erreur — preuve que la relation temps→énergie est exploitable.",
       url:"https://arxiv.org/abs/2207.02676" },
-    { tag:'methode', title:"Modeling the Energy Consumption of the HEVC Software Encoding Process using Processor Events",
+    { tag:'methode', verif:"todo", title:"Modeling the Energy Consumption of the HEVC Software Encoding Process using Processor Events",
       meta:"Ramasubbu, Kaup, Herglotz — arXiv:2410.01158",
       why:"Décompose l'énergie HEVC par sous-étape d'encodage — exactement la méthodologie qu'on applique à V-PCC.",
       url:"https://arxiv.org/abs/2410.01158" },
-    { tag:'instru', title:"Measuring Energy Consumption for Short Code Paths Using RAPL",
+    { tag:'instru', verif:"full", pdf:"../docs/articles/hahnel2012_rapl_short_code_paths.pdf", title:"Measuring Energy Consumption for Short Code Paths Using RAPL",
       meta:"Hähnel, Döbel, Völp, Härtig — GreenMetrics 2012",
-      why:"Le papier fondateur sur les limites de RAPL : résolution temporelle, bruit de mesure — exactement notre problème de granularité des modules G3/G7.",
+      why:"VALIDÉ : PDF intégral lu le 18/10 (5 p.), archivé dans docs/articles/hahnel2012_rapl_short_code_paths.pdf. Papier fondateur sur les limites de RAPL, et PLUS UTILE que prévu : il donne une méthode pour mesurer des blocs plus courts que la fenêtre RAPL — attendre activement un changement de compteur avant de démarrer la mesure (framework HAECER, p.4). Son cas d’usage est le décodage vidéo PAR SLICE, très proche de nos étapes d’encodage.",
+      caveat:"Point clé vérifié p.2 : Intel annonce une mise à jour des registres RAPL toutes les 1 ms, mais « updates of RAPL counters do not occur accurately every millisecond » — c’est de la GIGUE, pas seulement une limite de résolution. Mesuré sur Core i5-2400S à 2,5 GHz. Utile aussi comme borne : en comparant mesures par slice et par frame, ils obtiennent 1,13 % d’erreur relative moyenne (max 3,6 %) — un repère réaliste pour juger nos propres écarts. NB p.3 : le domaine DRAM n’était disponible que sur les Xeon en 2012, donc relever les domaines présents au lieu de les supposer.",
       url:"https://os.inf.tu-dresden.de/papers_ps/greenmetrics2012-rapl.pdf" },
-    { tag:'instru', title:"RAPL in Action: Experiences in Using RAPL for Power Measurements",
+    { tag:'instru', verif:"meta", title:"RAPL in Action: Experiences in Using RAPL for Power Measurements",
       meta:"Khan, Hirki, Niemi, Nurminen, Ou — ACM TOMPECS, 2018",
-      why:"Catalogue des pièges pratiques de RAPL sur du matériel réel (dérive, domaines non additifs) — à lire avant de se fier à un chiffre RAPL.",
+      why:"Référence sur les pièges pratiques de RAPL en conditions réelles. MÉTADONNÉES VÉRIFIÉES le 18/10 auprès du portail institutionnel d’Aalto : ACM TOMPECS vol.3 n°2 article 9, 26 p., avril 2018, DOI 10.1145/3177754 — la citation est sûre et peut figurer dans la bibliographie.",
+      caveat:"TEXTE INTÉGRAL NON LU : ACM et le portail Helsinki répondent 403, aucun PDF en accès ouvert. Les 26 pages restent inaccessibles sans accès institutionnel. CONSÉQUENCE : ne lui attribuer AUCUNE affirmation technique précise avant lecture — en particulier la mention « domaines non additifs » qui figurait dans cette fiche n’est PAS vérifiée. Des notes de lecture tierces évoquent un débordement du registre 32 bits, une sensibilité à la température de 8–12 % et une gigue de 1 ms, mais c’est de la seconde main et ça ne vaut pas lecture. Voir docs/D2_VERIFICATION_REFERENCES.md.",
       url:"https://dl.acm.org/doi/10.1145/3177754" }
   ];
 
@@ -195,9 +233,34 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     });
   }
 
+  /* Bandeau : ou en est la verification des references (tache D2).
+     Les compteurs sont calcules depuis VERIF, donc ils restent justes
+     quand on fait progresser une fiche. */
+  function verifBar(){
+    var n = { full:0, meta:0, todo:0 };
+    ARTICLES.forEach(function(a){ n[a.verif || 'todo']++; });
+    var part = function(k){
+      var v = VERIF[k];
+      return '<span class="vb" style="color:var('+v.color+')">'+
+               '<span class="vi">'+v.icon+'</span>'+n[k]+' '+v.label.toLowerCase()+
+             '</span>';
+    };
+    return '<div class="verif-bar">'+
+             '<b>Vérification des sources</b>'+
+             part('full') + part('meta') + part('todo')+
+             '<span class="note">Une référence ne compte comme vérifiée qu\u2019après lecture du '+
+             'texte intégral : confirmer un DOI ne suffit pas, une citation peut exister sans dire '+
+             'ce qu\u2019on lui prête. Détail et citations à l\u2019appui dans '+
+             '<code>docs/D2_VERIFICATION_REFERENCES.md</code>.</span>'+
+           '</div>';
+  }
+
   function renderList(){
     var list = document.getElementById('artList');
     list.innerHTML = '';
+    var bar = document.createElement('div');
+    bar.innerHTML = verifBar();
+    list.appendChild(bar);
     ARTICLES.forEach(function(a, i){
       if(activeFilter!=='all' && a.tag!==activeFilter) return;
       var tagMeta = TAGS[a.tag];
@@ -210,11 +273,22 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
           '<div style="flex:1">'+
             '<div class="art-title">'+a.title+'</div>'+
             '<div class="art-meta">'+a.meta+'</div>'+
+            (function(){
+              var v = VERIF[a.verif] || VERIF.todo;
+              return '<div class="art-verif" style="color:var('+v.color+')">'+
+                       '<span class="vi">'+v.icon+'</span>'+v.label+
+                     '</div>';
+            })()+
             '<div class="art-why">'+a.why+'</div>'+
             (a.caveat ? '<div class="art-caveat">⚠️ '+a.caveat+'</div>' : '')+
+            (a.access ? '<div class="art-access"><b>Accès :</b> '+a.access+'</div>' : '')+
             '<div class="art-foot">'+
               '<span class="art-tag" style="background:color-mix(in srgb, var('+tagMeta.color+') 20%, transparent); color:var('+tagMeta.color+')">'+tagMeta.label+'</span>'+
               '<a class="art-link" href="'+a.url+'" target="_blank" rel="noopener">Lire l’article ↗</a>'+
+              (a.alt ? a.alt.map(function(x){
+                return '<a class="art-link alt" href="'+x.href+'" target="_blank" rel="noopener">'+x.label+' ↗</a>';
+              }).join('') : '')+
+              (a.pdf ? '<a class="art-link pdf" href="'+a.pdf+'" target="_blank" rel="noopener">PDF archive ↓</a>' : '')+
               '<div class="read-toggle'+(isRead?' read':'')+'" data-idx="'+i+'"><span class="read-check">'+(isRead?'✓':'')+'</span>'+(isRead?'Lu':'Marquer comme lu')+'</div>'+
             '</div>'+
           '</div>'+
