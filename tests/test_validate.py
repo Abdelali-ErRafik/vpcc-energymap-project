@@ -177,23 +177,25 @@ def test_energie_vide_est_acceptee(tmp_path):
     """Le pendant indispensable du test précédent.
 
     Vide signifie « non mesuré » : c'est une information légitime, pas un
-    trou à combler. Sans ce test, le validateur pourrait rejeter toutes les
-    mesures Windows — et personne ne s'en apercevrait avant la soutenance.
+    trou à combler. Le cas d'origine (mesures Windows sans RAPL) n'existe
+    plus depuis l'abandon de la comparaison 2-plateformes le 24/10 — mais
+    la règle reste vraie pour toute étape trop courte pour être mesurée
+    sur Fedora (compteur RAPL trop lent), donc le test reste nécessaire.
     """
     lignes = [
-        "W001,windows,0,patch_generation,98221.7,372118.3,,",
-        "W001,windows,0,packing,5912.0,6033.8,,",
-        "W001,windows,0,occupancy,2100.4,2200.1,,",
-        "W001,windows,0,geometry_image,8300.2,25100.5,,",
-        "W001,windows,0,attribute_image,9100.8,27300.2,,",
-        "W001,windows,0,video_encoding,88400.1,290200.7,,",
-        "W001,windows,0,reconstruction,4200.6,4400.3,,",
+        "R099,fedora,0,patch_generation,98221.7,372118.3,,",
+        "R099,fedora,0,packing,5912.0,6033.8,,",
+        "R099,fedora,0,occupancy,2100.4,2200.1,,",
+        "R099,fedora,0,geometry_image,8300.2,25100.5,,",
+        "R099,fedora,0,attribute_image,9100.8,27300.2,,",
+        "R099,fedora,0,video_encoding,88400.1,290200.7,,",
+        "R099,fedora,0,reconstruction,4200.6,4400.3,,",
     ]
-    meta_w = [
-        "W001,windows,loot,ctc-r3-ai,8,32,4,1,0,20261013,d47e6ce8,"
-        "msvc-19.4x,i5-1145G7,Win11,yes,RAPL indisponible",
+    meta_r = [
+        "R099,fedora,loot,ctc-r3-ai,8,32,4,1,0,20261013,d47e6ce8,"
+        "gcc-14.2,i7-placeholder,Fedora 44,yes,RAPL trop lent pour cette etape",
     ]
-    mesures, meta = ecrire(tmp_path, lignes, meta_w)
+    mesures, meta = ecrire(tmp_path, lignes, meta_r)
     assert validate(mesures, meta) is True
 
 
@@ -269,21 +271,27 @@ def test_run_id_orphelin_est_rejete(tmp_path):
 
 
 def test_plateforme_incoherente_est_rejetee(tmp_path):
-    """R001 est `fedora` dans les métadonnées : il ne peut pas être `windows` ici.
+    """R001 est `fedora` dans les métadonnées : il ne peut pas être `ubuntu` ici.
 
-    Une incohérence signale un mélange de fichiers — le genre d'erreur qui
-    invalide la comparaison entre plateformes.
+    Une incohérence signale un mélange de fichiers.
     """
     lignes = list(LIGNES_OK)
-    lignes[0] = "R001,windows,0,patch_generation,31042.5,118330.1,412.8,pkg"
+    lignes[0] = "R001,ubuntu,0,patch_generation,31042.5,118330.1,412.8,pkg"
     mesures, meta = ecrire(tmp_path, lignes)
     assert validate(mesures, meta) is False
 
 
 def test_plateforme_inconnue_est_rejetee(tmp_path):
-    """Seules `fedora` et `windows` existent dans ce projet."""
+    """Seule `fedora` existe dans ce projet.
+
+    `windows` était valide avant le 24/10 ; depuis l'abandon de la
+    comparaison 2-plateformes (RAPL bloqué sans droits admin), c'est
+    désormais une plateforme inconnue comme une autre — ce test vérifie
+    que le validateur la rejette bien, pour ne pas laisser passer une
+    mesure Windows réintroduite par erreur.
+    """
     lignes = list(LIGNES_OK)
-    lignes[0] = "R001,ubuntu,0,patch_generation,31042.5,118330.1,412.8,pkg"
+    lignes[0] = "R001,windows,0,patch_generation,31042.5,118330.1,412.8,pkg"
     mesures, meta = ecrire(tmp_path, lignes)
     assert validate(mesures, meta) is False
 

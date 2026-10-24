@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "updated": "2026-10-18",
+  "updated": "2026-10-24",
   "tasks": {
     "B1": {
       "status": "done",
@@ -43,7 +43,7 @@
       "status": "done",
       "by": "AE",
       "at": "2026-10-18",
-      "note": "analysis/stats.py : moyennes, medianes, ecart-type, IC 95 %, parts, classement des goulots. Agrege par execution AVANT de calculer l'incertitude (les GOF d'un meme run ne sont pas independants). Refuse de trancher quand deux intervalles se chevauchent. APPORT de D2 (18/10) : data/reference/liu2019_coding_times.csv fournit une borne externe de plausibilite (160-220 s par frame sur nos 4 sequences, i7-8700K, TMC2 V5). Utilisable comme garde-fou au niveau de l'execution, jamais par etape.",
+      "note": "analysis/stats.py : moyennes, medianes, ecart-type, IC 95 %, parts, classement des goulots. Agrege par execution AVANT de calculer l'incertitude (les GOF d'un meme run ne sont pas independants). Refuse de trancher quand deux intervalles se chevauchent. APPORT de D2 (18/10) : data/reference/liu2019_coding_times.csv fournit une borne externe de plausibilite (160-220 s par frame sur nos 4 sequences, i7-8700K, TMC2 V5). Utilisable comme garde-fou au niveau de l'execution, jamais par etape. PREMIERE APPLICATION REELLE le 24/10 : stats.py tourne sur les mesures converties de Mohamed (5 runs longdress), produit un classement coherent (video_encoding 70,5%, patch_generation 24,8%). Chaine mesure->conversion->validation->stats confirmee fonctionnelle de bout en bout, meme si ce lot pilote n'est pas encore un resultat final.",
       "subs": [
         0,
         1,
@@ -57,15 +57,14 @@
       "status": "done",
       "by": "AE",
       "at": "2026-10-18",
-      "note": "analysis/figures.py : 4 figures. Palette validee CVD en clair et en sombre. La figure energie n'est PAS produite s'il n'existe aucune mesure, plutot que d'afficher des zeros trompeurs.",
+      "note": "analysis/figures.py : 4 figures. Palette validee CVD en clair et en sombre. La figure energie n'est PAS produite s'il n'existe aucune mesure, plutot que d'afficher des zeros trompeurs. MAJ 24/10 : B4 n-a plus que 6 sous-taches (figure comparaison 2-plateformes retiree, abandon de la comparaison).",
       "subs": [
         0,
         1,
         2,
         3,
         4,
-        5,
-        6
+        5
       ]
     },
     "B5": {
@@ -93,34 +92,6 @@
         3
       ]
     },
-    "C1": {
-      "status": "todo",
-      "by": "AE",
-      "at": "2026-10-18",
-      "note": "REPORTE. Build Tools (8 Go + droits admin) ne sert qu'aux encodages Windows C2/C4, donc uniquement a la comparaison 2-plateformes. Tout le role principal (B2-B5, D1, D2, W2) fonctionne sans.",
-      "subs": []
-    },
-    "C2": {
-      "status": "todo",
-      "by": "AE",
-      "at": "2026-10-18",
-      "note": "REPORTE avec C1 : depend du compilateur.",
-      "subs": []
-    },
-    "C3": {
-      "status": "todo",
-      "by": "AE",
-      "at": "2026-10-18",
-      "note": "REPORTE avec C1 : reglages machine utiles seulement si on encode sur Windows.",
-      "subs": []
-    },
-    "C4": {
-      "status": "todo",
-      "by": "AE",
-      "at": "2026-10-18",
-      "note": "REPORTE avec C1 : sans encodage Windows, pas de comparaison 2-plateformes. Si la piste est abandonnee, retirer cet angle du plan ET des menaces a la validite.",
-      "subs": []
-    },
     "A1": {
       "status": "doing",
       "by": "MM",
@@ -143,17 +114,17 @@
       "subs": []
     },
     "A4": {
-      "status": "todo",
+      "status": "doing",
       "by": "MM",
-      "at": "2026-10-18",
-      "note": "Peut demarrer des que TMC2 compile : harness/rapl_linux.py --probe fait deja le releve des domaines RAPL. APPORT de D2 (18/10, lecture de Hahnel et al. 2012, archive dans docs/articles/) : (1) la mise a jour RAPL annoncee a 1 ms N'EST PAS REGULIERE, c'est de la gigue — pour une etape courte, aligner le debut et la fin de mesure sur un changement de compteur plutot que de lire a l'aveugle ; (2) controle de coherence recommande : comparer la somme des mesures par etape a une mesure englobante, Hahnel obtient 1,13 % d'erreur moyenne (max 3,6 %) par cette methode, ce qui donne un repere realiste ; (3) le domaine DRAM n'existe pas sur tous les processeurs — relever les domaines presents, ne jamais les supposer.",
+      "at": "2026-10-24",
+      "note": "EN COURS, pas juste 'peut demarrer' : RAPL fonctionne reellement sur sa machine (package-0, /sys/devices/virtual/powercap/intel-rapl/intel-rapl:0, energy_before_uj / energy_after_uj captures). 5 mesures recues le 24/10 confirment la lecture, puissance moyenne stable 12,17-12,41 W sur 5 repetitions. Les 3 apports de Hahnel et al. 2012 restent a transmettre (voir note precedente et docs/D2_VERIFICATION_REFERENCES.md).",
       "subs": []
     },
     "A5": {
-      "status": "todo",
+      "status": "doing",
       "by": "MM",
-      "at": "2026-10-18",
-      "note": "Attend A3 et A4. C'est cette tache qui produira les premieres VRAIES mesures — tout l'aval cote Abdelaali est deja pret a les recevoir.",
+      "at": "2026-10-24",
+      "note": "PREMIER PILOTE RECU le 24/10 (hors Git, canal direct) : energymap_runs.csv, 5 executions sur longdress/ctc-r3-ai/10 frames, archive dans data/incoming/energymap_runs_mohamed_20261024.csv. BON : TMC2 compile et tourne, mesures stables sur 5 repetitions (elapsed 357,7-362,8 s, aucune derive visible), 92% du temps total explique par la somme des sous-etapes instrumentees. Convertit et VALIDE par analysis/validate.py (0 echec) via le nouveau scripts/convert_mohamed_format.py. analysis/stats.py tourne dessus : video_encoding 70,5%, patch_generation 24,8% des 2 goulots. Coherent avec Liu et al. 2019 qui attribue la lenteur de TMC2 au cout HEVC (docs/D2_VERIFICATION_REFERENCES.md). BLOQUANT avant de valider ce pilote comme un vrai resultat : (1) commit TMC2 toujours 7e79331a, introuvable dans les tags officiels, NON RESOLU depuis le 18/10 malgre le message envoye ; (2) son format (colonnes larges, 19 sous-etapes) ne correspond pas au contrat --- table de correspondance proposee mais NON CONFIRMEE par lui ; (3) aucun cooldown entre repetitions (~0,1 s au lieu des 120 s requis) --- sans consequence visible sur ce lot d'1 seule config, mais a corriger avant le lot complet a 4 sequences x 2 conditions. Voir docs/A_REGLER_AVEC_MOHAMED.md point 3 pour le detail complet et les questions posees.",
       "subs": []
     },
     "A6": {
@@ -167,7 +138,7 @@
       "status": "doing",
       "by": "AE",
       "at": "2026-10-18",
-      "note": "EN COURS : docs/D2_VERIFICATION_REFERENCES.md. 4 references sur 9 lues INTEGRALEMENT et archivees dans docs/articles/ (Alexiou 27 p., Graziosi 17 p., Liu 17 p., Hahnel 5 p.). Khan 2018 : citation confirmee par le portail Aalto mais TEXTE NON LU (ACM en 403). REPONSE A 'avec quel article comparer nos mesures ?' : Liu et al. 2019 (arXiv:1912.09674) est LE SEUL a publier de vrais temps mesures, sur un i7-8700K a 3,7 GHz avec TMC2 V5. MESURES EXTRAITES dans data/reference/liu2019_coding_times.csv (34 lignes, Tables II et VIII ; moyennes de l'article recalculees a 0,00 % d'ecart, donc extraction fidele). BORNE POUR NOS 4 SEQUENCES : 160 a 220 s PAR FRAME, mediane 170 s (longdress 177,9 / loot 159,7 / redandblack 161,1 / soldier 219,9 en sans perte). PIEGE EVITE : la moyenne de 7443 s publiee par l'article porte sur 16 contenus dont des vox12 montant a 33 465 s — la citer pour nos sequences serait FAUX d'un facteur 40. Les temps varient peu entre sans perte et avec perte (mediane 169,5 vs 163,8 s), donc le cout depend surtout du contenu. Prediction verifiable sur nos mesures : soldier > longdress > redandblack ~ loot. Granularite = EXECUTION ENTIERE, PAS par etape. CONCLUSION DE FOND : aucun des 3 articles V-PCC lus ne publie de decomposition du temps par etape, ce qui justifie le projet au lieu de l'affaiblir. RESTE : n6 et n7 (Ramasubbu, sur arXiv donc accessibles) et n3. Note pratique : arXiv livre le texte integral immediatement, MDPI/ACM/IEEE repondent 403.",
+      "note": "EN COURS : docs/D2_VERIFICATION_REFERENCES.md. 4 references sur 9 lues INTEGRALEMENT et archivees dans docs/articles/ (Alexiou 27 p., Graziosi 17 p., Liu 17 p., Hahnel 5 p.). Khan 2018 : citation confirmee par le portail Aalto mais TEXTE NON LU (ACM en 403). REPONSE A 'avec quel article comparer nos mesures ?' : Liu et al. 2019 (arXiv:1912.09674) est LE SEUL a publier de vrais temps mesures, sur un i7-8700K a 3,7 GHz avec TMC2 V5. MESURES EXTRAITES dans data/reference/liu2019_coding_times.csv (34 lignes, Tables II et VIII ; moyennes de l'article recalculees a 0,00 % d'ecart, donc extraction fidele). BORNE POUR NOS 4 SEQUENCES : 160 a 220 s PAR FRAME, mediane 170 s (longdress 177,9 / loot 159,7 / redandblack 161,1 / soldier 219,9 en sans perte). PIEGE EVITE : la moyenne de 7443 s publiee par l'article porte sur 16 contenus dont des vox12 montant a 33 465 s — la citer pour nos sequences serait FAUX d'un facteur 40. Les temps varient peu entre sans perte et avec perte (mediane 169,5 vs 163,8 s), donc le cout depend surtout du contenu. Prediction verifiable sur nos mesures : soldier > longdress > redandblack ~ loot. Granularite = EXECUTION ENTIERE, PAS par etape. CONCLUSION DE FOND : aucun des 3 articles V-PCC lus ne publie de decomposition du temps par etape, ce qui justifie le projet au lieu de l'affaiblir. RESTE : n6 et n7 (Ramasubbu, sur arXiv donc accessibles) et n3. Note pratique : arXiv livre le texte integral immediatement, MDPI/ACM/IEEE repondent 403. Synthese pour le suivi du 26/10 : docs/SUIVI_26_10_2026.md. MAJ 24/10 : docs/SUIVI_26_10_2026.md inclut maintenant 3 figures reelles (temps par etape, variabilite, comparaison plausibilite avec Liu 2019) generees sur le pilote de Mohamed via analysis/figures.py et le nouveau analysis/fig_compare_liu.py.",
       "subs": []
     },
     "W1": {

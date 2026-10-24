@@ -58,7 +58,7 @@ setTimeout(() => {
   console.log('=== 1. Les sous-taches sont lues depuis le fichier versionne ===');
   const b = bars();
   console.log('  barres rendues :', b.join(' '));
-  [['B1', '5/5'], ['B2', '9/9'], ['B3', '6/6'], ['B4', '7/7'], ['B5', '5/5'], ['D1', '4/5']].forEach(([id, exp]) => {
+  [['B1', '5/5'], ['B2', '9/9'], ['B3', '6/6'], ['B4', '6/6'], ['B5', '5/5'], ['D1', '4/5']].forEach(([id, exp]) => {
     const bar = cardOf(id) && cardOf(id).querySelector('.card-sub');
     const got = bar ? bar.textContent.trim().split(/\s+/)[0] : '(aucune)';
     ok(got === exp, `${id} affiche ${exp}`, got);

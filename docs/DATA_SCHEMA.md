@@ -11,6 +11,12 @@
 >
 > ⚠️ **Tout changement se discute avant d'être commité**, et met à jour `DATA_SCHEMA.md`
 > et `analysis/schema.py` **dans le même commit**.
+>
+> **Mise à jour du 24 octobre 2026** : la comparaison 2-plateformes (Fedora vs Windows) est
+> abandonnée. RAPL est bloqué sur Windows sans droits administrateur, et compiler TMC2 sous
+> Windows n'aurait servi qu'à cette comparaison. `PLATFORMS` ne contient plus que `fedora` —
+> voir [`A_REGLER_AVEC_MOHAMED.md`](A_REGLER_AVEC_MOHAMED.md) et
+> [`SUIVI_26_10_2026.md`](SUIVI_26_10_2026.md) pour le raisonnement complet.
 
 ---
 
@@ -30,7 +36,7 @@ Une ligne = **un (run × gof × étape)**.
 | Colonne | Type | Obligatoire | Description |
 |---|---|---|---|
 | `run_id` | texte | ✅ | Identifiant unique de l'exécution. Lie à `run_metadata.csv`. |
-| `platform` | `fedora` \| `windows` | ✅ | Plateforme de mesure. |
+| `platform` | `fedora` | ✅ | Plateforme de mesure (une seule, voir note du 24/10 ci-dessus). |
 | `gof_id` | entier ≥ 0 | ✅ | Index du Group-Of-Frames. **Pas un numéro de frame.** |
 | `stage` | voir liste fermée | ✅ | Nom de l'étape mesurée. |
 | `wall_ms` | décimal > 0 | ✅ | Temps horloge (wall-clock), en millisecondes. |
@@ -49,13 +55,12 @@ R001,fedora,0,geometry_image,4120.7,15330.8,54.2,pkg
 R001,fedora,0,attribute_image,4890.3,18112.6,64.7,pkg
 R001,fedora,0,video_encoding,52310.8,201447.2,701.3,pkg
 R001,fedora,0,reconstruction,2210.4,2302.1,28.9,pkg
-W014,windows,0,patch_generation,98221.7,372118.3,,
-W014,windows,0,packing,5912.0,6033.8,,
 ```
 
-Les lignes `windows` ont `energy_j` et `energy_domain` **vides** : la mesure d'énergie est
-impossible sans droits administrateur sur Windows. Ce vide est une information, pas une absence
-de données à combler.
+`energy_j` et `energy_domain` restent **vides** chaque fois que l'énergie n'a pas été mesurée
+pour cette étape (compteur RAPL trop lent pour la durée de l'étape, par exemple). Ce vide est
+une information, pas une absence de données à combler — voir la règle de repli au niveau
+exécution dans [`A_REGLER_AVEC_MOHAMED.md`](A_REGLER_AVEC_MOHAMED.md).
 
 ---
 
@@ -66,7 +71,7 @@ Une ligne = **une exécution**.
 | Colonne | Type | Description |
 |---|---|---|
 | `run_id` | texte | Clé primaire, référencée par `stage_measurements.csv`. |
-| `platform` | `fedora` \| `windows` | Doit correspondre aux lignes de mesure. |
+| `platform` | `fedora` | Doit correspondre aux lignes de mesure. |
 | `sequence` | texte | `loot`, `longdress`, `soldier`, … |
 | `config_id` | texte | Ex. `ctc-r3-ai` (rate point + condition). |
 | `frame_count` | entier | Nombre de frames encodées. |
@@ -87,7 +92,6 @@ Une ligne = **une exécution**.
 ```csv
 run_id,platform,sequence,config_id,frame_count,gof_size,threads,repeat,run_index,seed,tmc2_commit,compiler,cpu,os,ac_power,notes
 R001,fedora,loot,ctc-r3-ai,16,32,4,1,7,20261013,d47e6ce8,gcc-14.2,i7-XXXX,Fedora 44,yes,
-W014,windows,loot,ctc-r3-ai,8,32,4,1,3,20261013,d47e6ce8,msvc-19.4x,i5-1145G7,Win11 26300,yes,frameCount réduit (machine 15W)
 ```
 
 ---

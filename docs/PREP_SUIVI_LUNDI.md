@@ -1,3 +1,10 @@
+> **Suivi passé** — ce document préparait le suivi du 12/10/2026, avant les résultats et avant
+> l'abandon de la comparaison 2-plateformes le 24/10. Pour le suivi à jour, voir
+> [`SUIVI_26_10_2026.md`](SUIVI_26_10_2026.md). Conservé pour la trace, notamment le contexte
+> applicatif (section 2) et l'explication de V-PCC (section 3), toujours valables.
+
+---
+
 # Préparation suivi — Lundi 12/10/2026
 ### G9 — Mohamed Moussaaif, Abdelaali ER-Rafik — S1 : V-PCC EnergyMap
 

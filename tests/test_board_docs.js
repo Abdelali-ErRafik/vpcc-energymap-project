@@ -27,7 +27,7 @@ setTimeout(() => {
   const cardOf = id => Array.from(d.querySelectorAll('[data-task-id]')).find(e => e.dataset.taskId === id);
 
   console.log('=== Cartes rendues ===');
-  ok(d.querySelectorAll('[data-task-id]').length === 20, '20 cartes', d.querySelectorAll('[data-task-id]').length);
+  ok(d.querySelectorAll('[data-task-id]').length === 16, '16 cartes (C1-C4 retirees le 24/10)', d.querySelectorAll('[data-task-id]').length);
 
   console.log('\n=== Bloc Documents dans le detail ===');
   const expect = { B1: 2, D1: 2, D2: 4, A1: 1, A4: 2 };

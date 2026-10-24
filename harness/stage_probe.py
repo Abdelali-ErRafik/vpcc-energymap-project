@@ -112,7 +112,8 @@ def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--run", required=True, help="commande d'encodage complete")
     ap.add_argument("--run-id", required=True)
-    ap.add_argument("--platform", required=True, choices=["fedora", "windows"])
+    # Comparaison 2-plateformes abandonnee le 24/10 -- voir schema.PLATFORMS.
+    ap.add_argument("--platform", required=True, choices=["fedora"])
     ap.add_argument("--gof-id", type=int, default=0)
     ap.add_argument("--out", default="data/raw/stage_measurements.csv")
     ap.add_argument("--quiet", action="store_true", help="ne pas reafficher la sortie de TMC2")

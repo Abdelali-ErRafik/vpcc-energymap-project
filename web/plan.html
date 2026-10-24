@@ -127,8 +127,9 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
   });
 
   // Team roles follow docs/PLAN_EQUIPE_ENERGYMAPPING.md: Mohamed owns measurement GENERATION
-  // (Fedora, where RAPL energy works without admin), Abdelaali owns measurement PROCESSING
-  // (Windows) plus a second platform-comparison track.
+  // (Fedora, where RAPL energy works without admin), Abdelaali owns measurement PROCESSING.
+  // Platform comparison (Fedora vs Windows) was ABANDONED on 2026-10-24: RAPL is blocked on
+  // Windows without admin rights, and compiling TMC2 there only ever served that comparison.
   var TEAM = {
     MM: {
       initials:'MM', full:'Moussaid Mohamed', color:'--accent', isMe:false,
@@ -137,12 +138,12 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     },
     AE: {
       initials:'AE', full:'Abdelaali ER-Rafik', color:'--geom', isMe:true,
-      os:'Windows 11', role:"Possède le traitement des mesures : si les données sont valides, comment l'incertitude est calculée, comment la preuve est présentée. Encode aussi sur Windows pour la comparaison plateforme.",
-      chips:[ {t:'Énergie bloquée', ok:false}, {t:'Validateur + stats + figures', ok:null}, {t:'MSVC', ok:null} ]
+      os:'Windows 11', role:"Possède le traitement des mesures : si les données sont valides, comment l'incertitude est calculée, comment la preuve est présentée. Ne compile pas TMC2 — seule plateforme de mesure : Fedora.",
+      chips:[ {t:'Validateur + stats + figures', ok:null}, {t:'Pas de compilation TMC2', ok:null} ]
     }
   };
 
-  // Seven weeks. mm = Mohamed (Fedora / generation), ae = Abdelaali (Windows / processing).
+  // Seven weeks. mm = Mohamed (Fedora / generation), ae = Abdelaali (processing).
   var WEEKS = [
     { tag:'S1', done:false, title:"Geler le contrat CSV + démarrer les deux chaînes",
       mm:"Cloner TMC2 au commit d47e6ce8, compiler sur Fedora, exécuter une baseline reproductible (A1). Noter compilateur, options de build, specs machine.",
@@ -158,20 +159,20 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
       gate:"L'encodeur instrumenté produit des temps valides ET termine normalement. Le notebook sort un tableau avec incertitude sans édition manuelle." },
     { tag:'S4', done:false, title:"Énergie RAPL + figures",
       mm:"Investiguer RAPL (A4) : /sys/class/powercap/intel-rapl:0/energy_uj. Documenter domaines, unité, valeur de wraparound, intervalle de rafraîchissement, droits de lecture.",
-      ae:"Figures EnergyMap (B4) : temps par étape avec barres d'erreur, énergie seulement si attribution valide, variabilité. Lancer l'installation de Build Tools en tâche de fond (C1).",
+      ae:"Figures EnergyMap (B4) : temps par étape avec barres d'erreur, énergie seulement si attribution valide, variabilité.",
       gate:"Domaines d'énergie documentés + lectures plausibles et répétables. Les figures se régénèrent depuis les fichiers validés." },
-    { tag:'S5', done:false, title:"Pilote de mesures + compilation Windows",
+    { tag:'S5', done:false, title:"Pilote de mesures + vérification bibliographique",
       mm:"Exécutions pilotes (A5) : ~5 répétitions, procédure de préchauffe, ordre randomisé avec graine. Mesurer le surcoût de l'instrumentation. Consigner les échecs au lieu de les supprimer.",
-      ae:"Compiler TMC2 sur Windows au même commit (C2). Optimiser la machine (C3) : secteur, plan Performances élevées — le CPU tourne à 1,1 GHz sur 2,6 max — exclure C:\\pcc de Defender.",
-      gate:"Premier lot de mesures réelles côté Fedora. TMC2 compile des deux côtés, au même commit." },
-    { tag:'S6', done:false, title:"Lot de mesures + encodages Windows",
+      ae:"Vérifier chaque référence avant dépôt (D2) : ouvrir et lire chaque article, jamais sur la foi d'un résumé. Comparer à Alexiou et al. 2019 (D1).",
+      gate:"Premier lot de mesures réelles côté Fedora. Bibliographie vérifiée intégralement." },
+    { tag:'S6', done:false, title:"Lot de mesures complet",
       mm:"Étendre aux autres séquences une fois le flux stable. Épingler iterationCountRefineSegmentation à 10 partout (sinon contenu et configuration sont confondus — facteur 5× sur longdress).",
-      ae:"Encodages Windows (C4) avec frameCount = 4 ou 8, jamais 16 : compter 3 à 5 h par exécution sinon. Même séquence, même config. energy_j laissé vide.",
-      gate:"Deux jeux de mesures comparables, produits au même commit et à la même configuration effective." },
-    { tag:'S7', done:false, title:"Analyse croisée + rapport EnergyMap",
+      ae:"Vérifier le lot complet avec le validateur (B2) au fur et à mesure qu'il arrive. Régénérer les figures et les tableaux de synthèse.",
+      gate:"Lot de mesures complet, validé, au même commit et à la même configuration effective." },
+    { tag:'S7', done:false, title:"Analyse + rapport EnergyMap",
       mm:"Exporter le lot validé avec toutes les métadonnées. Relire les statistiques produites par Abdelaali et confirmer qu'elles reflètent ce qui a été mesuré.",
-      ae:"Runner d'expériences (B5) + rapport final. Comparaison 2 plateformes en parts relatives. Relire avec Mohamed les limites de la mesure d'énergie.",
-      gate:"Rapport EnergyMap livré : classement des goulots, incertitude honnête, et réponse à « le classement dépend-il de la plateforme ? »." }
+      ae:"Runner d'expériences (B5) + rapport final. Rédiger les menaces à la validité (W2). Relire avec Mohamed les limites de la mesure d'énergie.",
+      gate:"Rapport EnergyMap livré : classement des goulots et incertitude honnête sur la plateforme Fedora." }
   ];
 
   var activeWeek = 0;

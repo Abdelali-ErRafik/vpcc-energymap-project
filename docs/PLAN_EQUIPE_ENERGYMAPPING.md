@@ -1,10 +1,18 @@
 # Plan d'équipe — Phase EnergyMapping
-### G9 · Mohamed Moussaaif (Fedora 44) + Abdelaali ER-Rafik (Windows 11)
+### G9 · Mohamed Moussaaif (Fedora 44) + Abdelaali ER-Rafik (traitement, PC Windows 11)
 
 > **Base** : le plan rédigé par Mohamed, conservé dans sa structure (deux responsabilités
 > d'ingénierie réelles, travail parallèle dès le jour 1).
-> **Ajouts** : la comparaison 2-plateformes comme contribution, et 5 corrections issues de la
-> lecture du code source réel de TMC2 (commit `d47e6ce879206b8a7881ecabce9e1ad2e8254a38`).
+> **Ajouts** : 5 corrections issues de la lecture du code source réel de TMC2
+> (commit `d47e6ce879206b8a7881ecabce9e1ad2e8254a38`).
+>
+> **Mise à jour du 24 octobre 2026** : la comparaison 2-plateformes (Fedora vs Windows) est
+> **abandonnée**. RAPL est bloqué sur Windows sans droits administrateur, et compiler TMC2 sous
+> Windows n'aurait servi qu'à cette comparaison — un coût (compilateur C++ ~8 Go) sans rapport
+> avec le reste du travail. On mesure uniquement sur Fedora. Abdelaali continue le traitement
+> des données sur son PC Windows ; ça n'a jamais exigé que Windows exécute TMC2. Détail complet :
+> [`A_REGLER_AVEC_MOHAMED.md`](A_REGLER_AVEC_MOHAMED.md) et
+> [`SUIVI_26_10_2026.md`](SUIVI_26_10_2026.md).
 
 ---
 
@@ -15,7 +23,7 @@
 | 1 | **Le pipeline n'est PAS frame-par-frame** | `PCCEncoder.cpp:71` vérifié | TMC2 exécute une étape sur les **32 frames d'un GOF**, puis passe à la suivante. Le schéma CSV doit utiliser `gof_id`, pas `frame_id` par étape. |
 | 2 | **Piège de configuration inter-séquences** | `cfg/sequence/*.cfg` vérifiés | `longdress_vox10.cfg` écrase `iterationCountRefineSegmentation` à **50**, Owlii à **20**, commun = **10**. Comparer longdress à loot sans le savoir compare des *configurations*, pas des contenus — facteur **5×** sur l'étape supposée dominante. |
 | 3 | **Randomiser l'ordre des exécutions** | Simulation dérive thermique | Ordre groupé (tout A puis tout B) sur CPU qui throttle = jusqu'à **84 % de faux positifs** à n=10. Randomisation obligatoire, graine consignée. |
-| 4 | **Colonne `platform` dans le CSV** | Nouveau périmètre | Permet la comparaison Fedora / Windows. |
+| 4 | **Colonne `platform` dans le CSV** | Nouveau périmètre | Une seule valeur (`fedora`) depuis le 24/10 — conservée pour que le schéma reste explicite, pas pour comparer des machines. |
 | 5 | **Article de référence vérifié** | Lecture PDF intégrale | Alexiou et al. 2019 (APSIPA SIP e27, DOI 10.1017/ATSIP.2019.20) — mêmes séquences, mêmes identités de frame, V-PCC réglé CTC. Notre R3 est l'un des cinq points CTC de l'article (il en mesure 5, nous 1). **Limites** : l'article publie des courbes MOS et des corrélations, **aucun temps ni énergie** ; il encode des modèles **statiques** (1 frame) en **v5.1**, nous 8–16 frames en v25.0 → validation méthodologique, jamais un diff chiffré. Détail : [`docs/D1_COMPARAISON_ALEXIOU_2019.md`](D1_COMPARAISON_ALEXIOU_2019.md). |
 
 ---
@@ -24,13 +32,12 @@
 
 Pas « l'un cherche, l'autre documente ». Deux rôles d'ingénierie :
 
-| | **Mohamed — Fedora 44** | **Abdelaali — Windows 11** |
+| | **Mohamed — Fedora 44** | **Abdelaali — traitement** |
 |---|---|---|
 | **Possède** | La génération des mesures | Le traitement des mesures |
 | **Garantit** | Que les valeurs sont justes et bien placées dans le code | Que les données sont valides, l'incertitude correcte, les figures honnêtes |
-| **Énergie** | ✅ RAPL via `/sys/class/powercap/` — sans admin | ❌ bloqué (pas de droits admin) → temps seulement |
+| **Énergie** | ✅ RAPL via `/sys/class/powercap/` — sans admin | — (ne génère pas de mesure) |
 | **Livrables** | TMC2 instrumenté, CSV bruts, métadonnées machine | Validateur, statistiques, figures, rapport EnergyMap |
-| **Second rôle** | — | Encodages Windows → **comparaison plateforme** |
 
 **Les deux relisent les résultats.** Abdelaali doit comprendre les limites de la mesure d'énergie ;
 Mohamed doit comprendre comment les statistiques sont calculées.
@@ -52,8 +59,6 @@ R001,fedora,0,geometry_image,4120.7,15330.8,54.2,pkg
 R001,fedora,0,attribute_image,4890.3,18112.6,64.7,pkg
 R001,fedora,0,video_encoding,52310.8,201447.2,701.3,pkg
 R001,fedora,0,reconstruction,2210.4,2302.1,28.9,pkg
-W014,windows,0,patch_generation,98221.7,372118.3,,
-W014,windows,0,packing,5912.0,6033.8,,
 ```
 
 **Règles non négociables :**
@@ -71,7 +76,6 @@ W014,windows,0,packing,5912.0,6033.8,,
 ```csv
 run_id,platform,sequence,config_id,frame_count,gof_size,threads,repeat,run_index,seed,tmc2_commit,compiler,cpu,os,ac_power,notes
 R001,fedora,loot,ctc-r3-ai,16,32,4,1,7,20261013,d47e6ce8,gcc-14.2,i7-XXXX,Fedora 44,yes,
-W014,windows,loot,ctc-r3-ai,8,32,4,1,3,20261013,d47e6ce8,msvc-19.4x,i5-1145G7,Win11 26300,yes,frameCount réduit (machine 15W)
 ```
 
 `run_index` = position dans l'ordre **randomisé** (pas l'ordre de saisie) — sert à détecter la dérive thermique.
@@ -90,8 +94,8 @@ granularité mesurable, il le documente et on ajoute le nom groupé **à cette l
 
 ## 2bis. Décision tranchée : qui écrit le patch C++
 
-**Question posée :** Abdelaali peut écrire le code C++ sur Windows et Mohamed l'exécuter sur
-Fedora — faut-il faire ainsi ?
+**Question posée :** Abdelaali peut-il écrire le code C++ et Mohamed l'exécuter sur Fedora —
+faut-il faire ainsi ?
 
 **Décision : non. Mohamed écrit le patch d'instrumentation (A3). Abdelaali le relit en PR.**
 
@@ -117,14 +121,13 @@ Fedora — faut-il faire ainsi ?
   implémente le format qui y est défini.
 - **Il relit le patch en PR**, en vérifiant notamment les deux pièges connus : la structure par
   GOF (et non par frame) et l'écrasement de `iterationCountRefineSegmentation`.
-- **Il compile quand même TMC2 sur Windows** (C1-C2), pour la comparaison 2-plateformes et pour
-  pouvoir vérifier le patch localement.
 
 ### Quand cette décision devrait être revue
 
 Si Mohamed n'est pas à l'aise en C++ et qu'Abdelaali l'est nettement plus : un code juste écrit
-lentement vaut mieux qu'un code faux écrit vite. Dans ce cas, réassigner A3 à Abdelaali et
-prioriser l'installation de Build Tools (C1).
+lentement vaut mieux qu'un code faux écrit vite. Dans ce cas, réassigner A3 à Abdelaali — ce qui
+suppose de pouvoir compiler et exécuter TMC2 quelque part (machine Linux, VM, WSL), ce que le
+PC Windows d'Abdelaali ne permet pas nativement pour RAPL de toute façon.
 
 ---
 
@@ -132,7 +135,7 @@ prioriser l'installation de Build Tools (C1).
 
 | Tâche | Effort | Contenu | Fait quand |
 |---|---|---|---|
-| **A1 — Baseline reproductible** | 0,5–1,5 j | Cloner TMC2 (**commit `d47e6ce8`**, le même qu'Abdelaali), compiler, encoder une séquence courte, noter commande + config + statut. Lancer 2 fois. | On peut rejouer la même exécution sans deviner la commande |
+| **A1 — Baseline reproductible** | 0,5–1,5 j | Cloner TMC2 au **commit `d47e6ce8`** (le commit du contrat, voir `A_REGLER_AVEC_MOHAMED.md`), compiler, encoder une séquence courte, noter commande + config + statut. Lancer 2 fois. | On peut rejouer la même exécution sans deviner la commande |
 | **A2 — Cartographier le pipeline** | 1–2 j | Trouver les frontières réelles dans le code. **Point de départ déjà vérifié** : `generateSegments` → `placeSegments` → `generateOccupancyMap` → `generateGeometryVideo` → `generateAttributeVideo` → `PCCVideoEncoder::compress` → `createPatchFrameDataStructure` | Document listant fichiers, fonctions, frontières, dépendances |
 | **A3 — Sondes de temps** | 1–3 j | **Ne rien importer** : `PCCChrono.h` est déjà inclus (`PCCEncoder.cpp:45`), avec `Stopwatch` et `StopwatchUserTime`. Émettre une ligne CSV par (gof, étape). Instrumentation activable/désactivable. | L'encodeur instrumenté produit des temps valides ET termine normalement |
 | **A4 — Énergie RAPL** | 1–2 j | `/sys/class/powercap/intel-rapl:0/energy_uj`. Vérifier : domaines disponibles, unité, **valeur de wraparound**, intervalle de rafraîchissement, droits de lecture. | Domaines documentés + lectures plausibles et répétables |
@@ -151,26 +154,20 @@ prioriser l'installation de Build Tools (C1).
 
 ---
 
-## 4. Tâches — Abdelaali (Windows)
-
-### Rôle principal — traitement des données
+## 4. Tâches — Abdelaali (traitement des données)
 
 | Tâche | Effort | Contenu | Fait quand |
 |---|---|---|---|
 | **B1 — Schéma CSV + métadonnées** | 0,5–1 j | Section 2 de ce document, **validée avec Mohamed** | Les deux sont d'accord : son instrumentation peut le produire, mes scripts peuvent le lire |
 | **B2 — Validateur** | 1–2 j | Script Python détectant : colonnes manquantes, noms d'étapes inconnus, durées négatives, doublons, métadonnées absentes, **`energy_j` vide traité comme 0**, exécutions incomplètes | Une commande valide un dossier et dit : complet / incomplet / invalide |
 | **B3 — Statistiques** | 1–2 j | Par étape : n, moyenne, médiane, écart-type, **IC 95 %**, part du total. **Ne pas traiter des GOF corrélés d'une même séquence comme des répétitions indépendantes.** | Tableau de synthèse avec incertitude, sans édition manuelle |
-| **B4 — Figures EnergyMap** | 1–2 j | (1) temps par étape + barres d'erreur, (2) énergie par étape **seulement si attribution valide**, sinon énergie totale par exécution, (3) variabilité (boîtes à moustaches), (4) **comparaison Fedora/Windows en parts relatives** | Les figures se régénèrent depuis les fichiers validés, unités et n affichés |
+| **B4 — Figures EnergyMap** | 1–2 j | (1) temps par étape + barres d'erreur, (2) énergie par étape **seulement si attribution valide**, sinon énergie totale par exécution, (3) variabilité (boîtes à moustaches) | Les figures se régénèrent depuis les fichiers validés, unités et n affichés |
 | **B5 — Runner d'expériences** | 1–2 j | Lire un manifeste, vérifier les métadonnées, importer, valider, combiner, produire tableaux + figures + rapport des exécutions ratées | Une commande documentée régénère toute l'analyse |
 
-### Second rôle — encodages Windows (comparaison plateforme)
-
-| Tâche | Effort | Contenu |
-|---|---|---|
-| **C1 — Installer Build Tools** | 0,5 j | `winget install Microsoft.VisualStudio.2022.BuildTools` en **PowerShell admin**, workload VCTools. ⚠️ ~8 Go. CMake 3.31.8 déjà installé (portable, `C:\pcc\tools`). |
-| **C2 — Compiler TMC2** | 0,5 j | Même commit `d47e6ce8` que Mohamed. Noter la version MSVC. |
-| **C3 — Optimiser la machine** | 0,5 j | Secteur + plan « Performances élevées » (**le CPU tourne actuellement à 1,1 GHz sur 2,6 max**), exclure `C:\pcc` de Defender, fermer OneDrive/navigateur, surélever le portable. |
-| **C4 — Encodages réduits** | 2–3 j | **frameCount = 4 ou 8** (pas 16 — compter 3 à 5 h par exécution sinon). Même séquence, même config que Mohamed. Ordre randomisé. `energy_j` laissé **vide**. |
+> Il n'y a plus de second rôle d'encodage côté Abdelaali : les tâches C1–C4 (installer un
+> compilateur C++ sur Windows, compiler TMC2, optimiser la machine, encoder en frameCount
+> réduit) sont supprimées depuis le 24/10, puisqu'elles ne servaient qu'à la comparaison
+> 2-plateformes abandonnée.
 
 ---
 
@@ -196,22 +193,22 @@ bien que ce qu'on a mesuré soi-même.
 | Tâche | Qui | Sections du rapport |
 |---|---|---|
 | **W1 — Rédiger la mesure** | Mohamed | Instrumentation, frontières de mesure, protocole énergétique RAPL, limites d'attribution de l'énergie |
-| **W2 — Rédiger l'analyse** | Abdelaali | Protocole statistique, résultats, comparaison 2 plateformes, menaces à la validité |
+| **W2 — Rédiger l'analyse** | Abdelaali | Protocole statistique, résultats, menaces à la validité |
 | **W3 — Relecture croisée** | Mohamed | **Non négociable** : Abdelaali doit comprendre les limites de la mesure d'énergie, Mohamed doit comprendre comment les statistiques ont été calculées. Chacun relit et conteste la moitié de l'autre. |
 
 ---
 
 ## 6. Déroulé en parallèle — 7 jours
 
-| Jour | Mohamed (Fedora) | Abdelaali (Windows) |
+| Jour | Mohamed (Fedora) | Abdelaali (traitement) |
 |---|---|---|
 | **1** | Cloner TMC2, vérifier prérequis, choisir la séquence | **Geler le schéma CSV avec Mohamed** · générer des CSV synthétiques |
 | **2** | Compiler, exécuter la baseline, noter commit + specs | Validateur B2 sur données synthétiques |
 | **3** | Cartographier les fonctions C++ (A2) | Notebook statistiques B3 |
-| **4** | Premières sondes de temps (A3) | Figures B4 sur données d'exemple · lancer l'install Build Tools en tâche de fond |
-| **5** | Tester l'instrumentation, exporter de vrais temps | Tester l'analyse sur **ses premiers vrais logs** · compiler TMC2 côté Windows |
-| **6** | Investiguer RAPL (A4), exécutions pilotes | Optimiser la machine, premiers encodages Windows (frameCount=4) |
-| **7** | Exporter un lot validé | **Premier rapport EnergyMap** incluant la comparaison 2 plateformes |
+| **4** | Premières sondes de temps (A3) | Figures B4 sur données d'exemple |
+| **5** | Tester l'instrumentation, exporter de vrais temps | Tester l'analyse sur **ses premiers vrais logs** |
+| **6** | Investiguer RAPL (A4), exécutions pilotes | Vérifier chaque référence bibliographique (D2) |
+| **7** | Exporter un lot validé | **Premier rapport EnergyMap** |
 
 Ce sont des cibles, pas des échéances. Si la compilation traîne côté Fedora, Abdelaali continue
 l'infrastructure sans être bloqué — et inversement.
@@ -225,36 +222,32 @@ l'infrastructure sans être bloqué — et inversement.
 - [ ] **Mesures d'énergie validées** — domaines, unités et **limites d'attribution** documentés
 - [ ] **Synthèse temps + énergie** — moyennes, variabilité, incertitude, classement des goulots
 - [ ] **Figures EnergyMap** — temps par étape, énergie selon périmètre valide, variabilité
-- [ ] **Comparaison 2 plateformes** — le classement des goulots dépend-il de la plateforme ?
 - [ ] **Méthodologie de mesure** — procédure, limites, reproductibilité
 
 ---
 
-## 8. Ce que la comparaison 2-plateformes peut et ne peut pas dire
+## 8. Pourquoi la comparaison 2-plateformes a été abandonnée
 
-### ✅ Ce qu'on peut affirmer
+Elle était envisagée au départ comme contribution secondaire : comparer le classement des
+goulots entre Fedora et Windows, en parts relatives plutôt qu'en temps absolus, pour voir si
+ce classement dépend de la plateforme.
 
-- Les **parts relatives** (% du temps total par étape) se comparent entre plateformes
-- Le **classement des goulots** se compare → est-il stable ou dépendant de la plateforme ?
-- La **forme** du modèle de coût (les exposants) se compare
+**Décision du 24 octobre 2026 : abandon.** Deux raisons, l'une bloquante et l'une de coût :
 
-### ❌ Ce qu'on ne peut PAS affirmer
+1. **L'énergie est bloquée sur Windows sans droits administrateur.** RAPL y exige un pilote en
+   mode noyau. La moitié de la cartographie (l'énergie) aurait été absente d'un des deux côtés
+   de la comparaison — ce qui l'aurait réduite à une comparaison de temps seuls.
+2. **Compiler TMC2 sous Windows coûte un compilateur C++ (~8 Go, droits admin) qui ne sert qu'à
+   cette comparaison.** Tout le reste du travail — schéma, validation, statistiques, figures,
+   rédaction — n'en a jamais eu besoin.
 
-- **Les temps absolus** — la machine de Mohamed est plus rapide, c'est tout, ça ne dit rien du codec
-- **L'énergie sur Windows** — non mesurée, et un `energy_j` vide ne devient jamais un zéro
-- **L'origine d'un écart** — OS, CPU et compilateur (GCC vs MSVC) sont **trois variables confondues**.
-  On ne peut pas les séparer avec deux machines seulement.
+De plus, OS, CPU et compilateur (GCC sur Fedora, MSVC sur Windows) auraient été trois variables
+confondues : un écart observé n'aurait pu être attribué à aucune des trois isolément, ce qui
+aurait limité la portée de la conclusion même en cas de succès technique.
 
-### Texte pour *Menaces à la validité*
-
-> Les deux plateformes diffèrent simultanément par le système d'exploitation, le processeur et le
-> compilateur (GCC sur Fedora, MSVC sur Windows). Un écart observé dans les parts relatives ne peut
-> donc être attribué à aucun de ces trois facteurs isolément. Nous rapportons la comparaison comme
-> un test de **stabilité du classement** des goulots, et non comme une mesure de l'effet du système
-> d'exploitation. Par ailleurs, l'énergie n'a pu être mesurée que sur la plateforme Linux : sous
-> Windows, la lecture des compteurs RAPL exige un pilote en mode noyau et des droits administrateur
-> dont nous ne disposions pas. Les champs d'énergie des exécutions Windows sont vides, et ne doivent
-> en aucun cas être interprétés comme nuls.
+**Conséquence pour le rapport** : une seule plateforme de mesure (Fedora). Le travail porte
+entièrement sur la cartographie du coût par étape sur cette plateforme — ce qui reste l'objet
+principal du sujet S1, indépendamment de cette décision.
 
 ---
 

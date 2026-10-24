@@ -8,7 +8,10 @@ Produit :
   fig1_time_by_stage      temps moyen par etape, avec IC 95 %
   fig2_energy_by_stage    energie par etape — UNIQUEMENT si attribuable
   fig3_variability        dispersion entre executions (boite a moustaches)
-  fig4_platform_compare   parts relatives Fedora vs Windows
+
+Comparaison 2-plateformes (Fedora vs Windows) abandonnee le 24/10 : RAPL est
+bloque sur Windows sans droits admin, et ce n'etait utile qu'a cette
+comparaison. Voir docs/A_REGLER_AVEC_MOHAMED.md.
 
 Regles appliquees (voir le skill dataviz) :
   - une seule echelle par figure, jamais deux axes y
@@ -204,75 +207,6 @@ def fig_variability(stages, out, dark, platform=None):
     return p
 
 
-def fig_platform_compare(stages, out, dark):
-    """Parts relatives par plateforme.
-
-    On compare des POURCENTAGES, jamais des temps absolus : les deux
-    machines n'ont pas la meme puissance, et cela ne dit rien du codec.
-    """
-    t, colors = theme(dark), stage_colors(dark)
-    plats = sorted(stages["platform"].unique())
-    if len(plats) < 2:
-        print("  fig4 : une seule plateforme — comparaison impossible.")
-        return None
-
-    summary = summarise(stages, "wall_ms")
-    pivot = summary.pivot(index="stage", columns="platform", values="share_pct")
-    pivot = pivot.reindex([s for s in STAGES if s in pivot.index])
-
-    fig, ax = plt.subplots(figsize=(8.4, 4.4))
-    y = np.arange(len(pivot))
-    h = 0.36
-    offsets = {plats[0]: +h / 2, plats[1]: -h / 2}
-    hatches = {plats[0]: "", plats[1]: "///"}
-
-    for p in plats[:2]:
-        ax.barh(y + offsets[p], pivot[p], height=h - 0.03,
-                color=[colors[s] for s in pivot.index],
-                hatch=hatches[p], edgecolor=t["surface"], linewidth=1.2,
-                label=p)
-
-    ax.set_yticks(y)
-    ax.set_yticklabels(pivot.index, color=t["ink_soft"])
-    ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
-    ax.set_axisbelow(True)
-
-    span = float(np.nanmax(pivot.values))
-    for yi, stage in enumerate(pivot.index):
-        for p in plats[:2]:
-            v = pivot.loc[stage, p]
-            if np.isfinite(v):
-                ax.text(v + span * 0.015, yi + offsets[p], f"{v:.0f} %",
-                        va="center", fontsize=7.5, color=t["ink"])
-    ax.set_xlim(0, span * 1.22)
-
-    # Legende au-dessus du trace : a l'interieur elle recouvrait la barre
-    # la plus longue.
-    leg = ax.legend(loc="lower left", bbox_to_anchor=(0, 1.02), ncol=2,
-                    frameon=False, fontsize=8.5)
-    for txt in leg.get_texts():
-        txt.set_color(t["ink_soft"])
-
-    ax.set_title("Part du temps total par etape — comparaison de plateformes",
-                 loc="left", pad=34)
-    # Note sur deux lignes : en une seule elle depassait la largeur de la figure.
-    fig.text(0.012, 0.055,
-             "Parts relatives uniquement : les temps absolus ne se comparent pas "
-             "(machines de puissances differentes).",
-             fontsize=7.5, color=t["muted"])
-    fig.text(0.012, 0.018,
-             "OS, CPU et compilateur varient ensemble — un ecart ne s'attribue a "
-             "aucun des trois isolement.",
-             fontsize=7.5, color=t["muted"])
-    style_axes(ax, t, xlabel="% du temps total de l'execution")
-    fig.tight_layout(rect=(0, 0.09, 1, 1))
-
-    p = out / "fig4_platform_compare.png"
-    fig.savefig(p, facecolor=t["surface"])
-    plt.close(fig)
-    return p
-
-
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("--stages", default=DEFAULT_STAGE_FILE)
@@ -290,7 +224,6 @@ def main():
         fig_time_by_stage(stages, out, args.dark, platform="fedora"),
         fig_energy_by_stage(stages, out, args.dark),
         fig_variability(stages, out, args.dark, platform="fedora"),
-        fig_platform_compare(stages, out, args.dark),
     ]
     for p in produced:
         if p:

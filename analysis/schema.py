@@ -26,7 +26,12 @@ STAGES = (
     "reconstruction",
 )
 
-PLATFORMS = ("fedora", "windows")
+# Décision du 24/10 : comparaison 2-plateformes abandonnée. RAPL est bloqué
+# sur Windows sans droits admin (voir docs/A_REGLER_AVEC_MOHAMED.md et
+# docs/SUIVI_26_10_2026.md) ; compiler TMC2 sous Windows n'aurait servi qu'à
+# cette comparaison, pour un coût (compilateur ~8 Go) sans rapport avec le
+# reste du travail. On mesure uniquement sur Fedora/Linux.
+PLATFORMS = ("fedora",)
 
 # Domaines RAPL. Vide est permis (= énergie non mesurée).
 ENERGY_DOMAINS = ("pkg", "pp0", "pp1", "dram")

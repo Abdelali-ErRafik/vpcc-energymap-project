@@ -224,7 +224,7 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     { id:'A1', docs:[{l:"A regler avec Mohamed",h:"../docs/A_REGLER_AVEC_MOHAMED.md"}], sprint:'S1', prio:'high', status:'todo', assignee:'MM',
       title:"Baseline reproductible sur Fedora",
       why:"Avant de mesurer quoi que ce soit, pouvoir relancer deux fois le meme encodage et obtenir le meme resultat.",
-      desc:"Cloner TMC2 au commit d47e6ce8 (le meme qu'Abdelaali, sinon la comparaison de plateformes perd son sens), compiler, puis encoder une sequence courte avec une configuration connue. Noter la commande complete, le fichier de configuration, les fichiers produits et le code de sortie. Relancer a l'identique pour verifier que rien n'est laisse au hasard.",
+      desc:"Cloner TMC2 au commit d47e6ce8 (celui du contrat, docs/DATA_SCHEMA.md), compiler, puis encoder une sequence courte avec une configuration connue. Noter la commande complete, le fichier de configuration, les fichiers produits et le code de sortie. Relancer a l'identique pour verifier que rien n'est laisse au hasard.",
       deliverable:"Fiche de baseline : commit, CPU, RAM, OS, compilateur, commande, duree",
       subtasks:[
         "git clone complet (surtout pas --depth ni sparse-checkout)",
@@ -340,13 +340,12 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     { id:'B4', sprint:'S4', prio:'high', status:'todo', assignee:'AE',
       title:"Figures EnergyMap",
       why:"Une figure trompeuse fait plus de degats qu'une figure absente.",
-      desc:"Quatre figures : temps par etape avec barres d'erreur, energie par etape uniquement si l'attribution est valide, variabilite entre executions, et comparaison des parts relatives entre plateformes. La figure d'energie ne doit pas etre produite s'il n'existe aucune mesure, plutot que d'afficher des zeros. Palette validee pour les daltonismes, et etiquette directe sur chaque barre afin que la couleur ne porte jamais seule l'information.",
-      deliverable:"analysis/figures.py + 4 PNG dans figures/",
+      desc:"Trois figures : temps par etape avec barres d'erreur, energie par etape uniquement si l'attribution est valide, variabilite entre executions. La figure d'energie ne doit pas etre produite s'il n'existe aucune mesure, plutot que d'afficher des zeros. Palette validee pour les daltonismes, et etiquette directe sur chaque barre afin que la couleur ne porte jamais seule l'information. (La comparaison de plateformes prevue initialement est abandonnee le 24/10 : une seule plateforme de mesure, Fedora.)",
+      deliverable:"analysis/figures.py + 3 PNG dans figures/",
       subtasks:[
         "Figure 1 : temps par etape avec IC",
         "Figure 2 : energie, seulement si attribuable",
         "Figure 3 : variabilite (boites a moustaches)",
-        "Figure 4 : comparaison de plateformes en %",
         "Valider la palette avec le script",
         "Etiqueter chaque barre directement",
         "Afficher unites, n et perimetre de mesure"
@@ -363,60 +362,6 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
         "Importer et consolider les mesures",
         "Enchainer validation, stats et figures",
         "Produire le rapport des executions ratees"
-      ] },
-
-    { id:'C1', sprint:'S4', prio:'med', status:'doing', assignee:'AE',
-      title:"Installer Visual Studio Build Tools",
-      why:"Sans compilateur, impossible de verifier le patch de Mohamed ni d'encoder cote Windows.",
-      desc:"CMake confirme que CMAKE_CXX_COMPILER n'est pas defini : aucun compilateur C++ n'est installe. L'installation necessite un PowerShell administrateur et environ 8 Go. CMake 3.31.8 portable est deja en place dans C:\\pcc\\tools, version choisie volontairement car CMake 4.x casse sur ce projet dont le cmake_minimum_required est a 3.17.",
-      deliverable:"cl.exe disponible, cmake .. aboutit",
-      subtasks:[
-        "Ouvrir PowerShell en administrateur",
-        "winget install Microsoft.VisualStudio.2022.BuildTools",
-        "Inclure le workload VCTools avec --includeRecommended",
-        "Verifier que cl.exe repond",
-        "Relancer cmake .. et confirmer la configuration"
-      ] },
-
-    { id:'C2', sprint:'S5', prio:'med', status:'todo', assignee:'AE',
-      title:"Compiler TMC2 sur Windows au meme commit",
-      why:"La comparaison de plateformes n'a de sens que si le code compare est identique.",
-      desc:"Meme commit d47e6ce8 que Mohamed. Noter la version exacte de MSVC : GCC et MSVC n'optimisent pas de la meme maniere, c'est un facteur confondu a documenter et non a ignorer. Utiliser le CMake 3.31.8 portable, pas la version 4.x.",
-      deliverable:"PccAppEncoder.exe produit un bitstream",
-      subtasks:[
-        "Cloner TMC2 au commit d47e6ce8",
-        "Configurer avec CMake 3.31.8 portable",
-        "Compiler avec --parallel 4 (coeurs physiques)",
-        "Noter la version exacte de MSVC",
-        "Encoder une frame pour verifier"
-      ] },
-
-    { id:'C3', sprint:'S5', prio:'high', status:'todo', assignee:'AE',
-      title:"Optimiser la machine pour la mesure",
-      why:"Le processeur tourne actuellement a 1,1 GHz sur 2,6 maximum : les mesures seraient doublement degradees.",
-      desc:"Brancher sur secteur et passer en plan Performances elevees. Exclure C:\\pcc de Windows Defender, dont l'analyse en temps reel de milliers de fichiers PLY apparaitrait dans les mesures. Fermer OneDrive et le navigateur pendant les executions. Sureleverer le portable : un chassis 15 W limite sur la temperature, pas sur la charge.",
-      deliverable:"Conditions de mesure documentees et relues",
-      subtasks:[
-        "Brancher sur secteur",
-        "Plan d'alimentation Performances elevees",
-        "Exclure C:\\pcc de Defender",
-        "Fermer OneDrive et le navigateur",
-        "Sureleverer le portable",
-        "Relire les reglages appliques et les consigner"
-      ] },
-
-    { id:'C4', sprint:'S6', prio:'med', status:'todo', assignee:'AE',
-      title:"Encodages Windows avec frameCount reduit",
-      why:"Sur un processeur 15 W, 16 frames representent 3 a 5 heures par execution.",
-      desc:"Utiliser frameCount de 4 ou 8, jamais 16. Meme sequence et meme configuration que Mohamed, sinon la comparaison perd son sens. Suivre l'ordre randomise. Laisser energy_j vide : la mesure d'energie est impossible sous Windows sans droits administrateur, et une cellule vide est une information, pas une donnee manquante a combler.",
-      deliverable:"Mesures Windows au format du schema, energy_j vide",
-      subtasks:[
-        "Generer le plan randomise pour Windows",
-        "Fixer frameCount a 4 ou 8",
-        "Utiliser la meme configuration que Mohamed",
-        "Respecter le refroidissement entre executions",
-        "Laisser energy_j et energy_domain vides",
-        "Noter la reduction dans le champ notes"
       ] },
 
     { id:'D1', docs:[{l:"Comparaison Alexiou 2019",h:"../docs/D1_COMPARAISON_ALEXIOU_2019.md"},{l:"PDF archive (27 p.)",h:"../docs/articles/alexiou2019_rd_performance_mpeg_pcc.pdf"}], sprint:'S7', prio:'med', status:'todo', assignee:'AE',
@@ -459,12 +404,12 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     { id:'W2', sprint:'S7', prio:'high', status:'todo', assignee:'AE',
       title:"Rediger : protocole statistique, resultats, limites",
       why:"Meme principe : chacun redige la partie qu'il a produite.",
-      desc:"Abdelaali redige le protocole statistique, les resultats, la comparaison de plateformes, et les menaces a la validite. Cette derniere section doit dire explicitement que les deux plateformes different par le systeme, le processeur et le compilateur simultanement, et qu'aucun ecart ne peut donc etre attribue a l'un des trois isolement. POINT ETABLI PAR D1 et D2 : la section resultats ne pourra PAS comparer nos temps a la litterature, car ni Alexiou 2019 ni Graziosi 2020 ne publient de temps d-encodage (verifie sur les deux textes integraux). Seule exception trouvee : Liu et al. 2019 publie des temps GLOBAUX par execution, extraits dans data/reference/liu2019_coding_times.csv — 160 a 220 s par frame sur nos 4 sequences (i7-8700K, TMC2 V5) : utilisable pour un controle de plausibilite, jamais pour comparer une etape. A presenter comme l-argument central du projet et non comme une lacune : si les couts PAR ETAPE etaient deja publies, le sujet S1 n-aurait pas d-objet. Les trois ecarts releves par D1 (1 point de debit contre 5, contenu statique contre multi-frames, v5.1 contre v25.0) sont a reporter ici comme menaces explicites a la validite.",
+      desc:"Abdelaali redige le protocole statistique, les resultats, et les menaces a la validite. La comparaison 2-plateformes prevue initialement est ABANDONNEE le 24/10 (RAPL bloque sur Windows sans droits admin, compilation TMC2 inutile sans elle) : une seule plateforme de mesure, Fedora. POINT ETABLI PAR D1 et D2 : la section resultats ne pourra PAS comparer nos temps a la litterature, car ni Alexiou 2019 ni Graziosi 2020 ne publient de temps d-encodage (verifie sur les deux textes integraux). Seule exception trouvee : Liu et al. 2019 publie des temps GLOBAUX par execution, extraits dans data/reference/liu2019_coding_times.csv — 160 a 220 s par frame sur nos 4 sequences (i7-8700K, TMC2 V5) : utilisable pour un controle de plausibilite, jamais pour comparer une etape. A presenter comme l-argument central du projet et non comme une lacune : si les couts PAR ETAPE etaient deja publies, le sujet S1 n-aurait pas d-objet. Les trois ecarts releves par D1 (1 point de debit contre 5, contenu statique contre multi-frames, v5.1 contre v25.0) sont a reporter ici comme menaces explicites a la validite, de meme que l'abandon de la comparaison 2-plateformes.",
       deliverable:"Sections protocole, resultats et limites du rapport",
       subtasks:[
         "Decrire le protocole statistique et les IC",
         "Presenter les resultats et le classement",
-        "Presenter la comparaison de plateformes",
+        "Justifier l'abandon de la comparaison de plateformes",
         "Ecrire les menaces a la validite sans les adoucir",
         "Rapporter les resultats negatifs"
       ] },
@@ -505,16 +450,11 @@ footer{padding-block:30px 50px;border-top:1px solid var(--border-soft);margin-to
     B4: { needs: ['B1'],           soft: ['B3'],      note: "Idem. Les figures se construisent sur des donnees d'exemple." },
     B5: { needs: ['B2','B3','B4'], soft: [],          note: "Enchaine les trois : il ne peut exister qu'une fois qu'ils existent." },
 
-    C1: { needs: [],               soft: [],          note: "Installation locale : independante de tout le reste." },
-    C2: { needs: ['C1'],           soft: [],          note: "Compiler suppose un compilateur installe." },
-    C3: { needs: [],               soft: [],          note: "Reglages machine : a faire avant toute mesure, independant du code." },
-    C4: { needs: ['C2','C3'],      soft: ['A6'],      note: "Encoder suppose TMC2 compile et la machine reglee. A6 evite de comparer des configurations au lieu de contenus." },
-
     D1: { needs: [],               soft: ['B3'],      note: "La lecture de l'article peut commencer tout de suite." },
     D2: { needs: [],               soft: [],          note: "Verification bibliographique : a tout moment." },
 
     W1: { needs: ['A5'],           soft: [],          note: "On ne redige la methode de mesure qu'une fois les mesures faites." },
-    W2: { needs: ['B5'],           soft: ['C4','D1'], note: "La redaction de l'analyse suppose l'analyse terminee." },
+    W2: { needs: ['B5'],           soft: ['D1'],      note: "La redaction de l'analyse suppose l'analyse terminee." },
     W3: { needs: ['W1','W2'],      soft: [],          note: "La relecture croisee vient en dernier, par construction." }
   };
 

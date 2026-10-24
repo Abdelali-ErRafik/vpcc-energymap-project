@@ -1,3 +1,20 @@
+> # ⚠️ DOCUMENT PÉRIMÉ — conservé comme trace historique, ne pas suivre
+>
+> Rédigé le 13/10/2026, **avant** la décision du 24/10 d'abandonner la comparaison
+> 2-plateformes. Tout ce document planifie la compilation de TMC2 et la mesure RAPL
+> **sous Windows** (pilote noyau signé, PawnIO, HardwareMonitor, repli WSL2…) — une piste
+> entièrement abandonnée. Ne contient donc plus le plan réel du projet.
+>
+> **Document à jour** : [`PLAN_EQUIPE_ENERGYMAPPING.md`](PLAN_EQUIPE_ENERGYMAPPING.md), section 8
+> pour le raisonnement de l'abandon. Voir aussi [`A_REGLER_AVEC_MOHAMED.md`](A_REGLER_AVEC_MOHAMED.md)
+> et [`SUIVI_26_10_2026.md`](SUIVI_26_10_2026.md).
+>
+> Conservé ici pour la traçabilité : il documente un travail de vérification réel (RAPL sur
+> Tiger Lake-UP3, pièges de LibreHardwareMonitorLib, etc.) qui a *mené* à la décision
+> d'abandon — la difficulté constatée ici est une des raisons du choix du 24/10.
+
+---
+
 Everything load-bearing is verified. Writing the plan now.
 
 # PLAN D'EXÉCUTION DÉFINITIF — S1 « V-PCC EnergyMap »

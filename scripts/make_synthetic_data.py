@@ -43,60 +43,49 @@ SEQUENCES = ["loot", "longdress", "soldier", "redandblack"]
 
 
 def build(rng, broken=False):
+    # Comparaison 2-plateformes abandonnée le 24/10 (RAPL bloqué sur Windows
+    # sans droits admin) — une seule plateforme, Fedora. Voir
+    # docs/A_REGLER_AVEC_MOHAMED.md.
     stage_rows, meta_rows = [], []
 
     plan = []
     for seq in SEQUENCES:
         for threads in (1, 4):
             for rep in range(1, 4):
-                plan.append(("fedora", seq, threads, rep))
-    for seq in SEQUENCES[:2]:
-        for rep in range(1, 3):
-            plan.append(("windows", seq, 4, rep))
+                plan.append((seq, threads, rep))
 
     # Ordre randomisé, comme le protocole l'exige.
     order = list(range(len(plan)))
     rng.shuffle(order)
 
     for position, plan_i in enumerate(order):
-        platform, seq, threads, rep = plan[plan_i]
-        prefix = "R" if platform == "fedora" else "W"
-        run_id = f"{prefix}{plan_i + 1:03d}"
-        frame_count = 16 if platform == "fedora" else 8
+        seq, threads, rep = plan[plan_i]
+        run_id = f"R{plan_i + 1:03d}"
+        frame_count = 16
 
-        # La machine Windows est plus lente ; la variabilité est plus forte
-        # sur un châssis 15 W qui throttle.
-        base_ms = 95_000 if platform == "fedora" else 290_000
-        jitter = 0.04 if platform == "fedora" else 0.11
+        base_ms = 95_000
+        jitter = 0.04
         run_total = base_ms * (frame_count / 16) * rng.uniform(1 - jitter, 1 + jitter)
         run_total *= 1.0 if threads == 4 else 2.3
 
         for stage in STAGES:
             wall = run_total * SHARE[stage] * rng.uniform(0.93, 1.07)
             user = wall * (threads * rng.uniform(0.72, 0.95) if threads > 1 else 1.0)
-
-            if platform == "fedora":
-                energy = f"{wall / 1000.0 * POWER_W[stage]:.1f}"
-                domain = "pkg"
-            else:
-                # Pas de mesure d'énergie possible sous Windows : cellules VIDES.
-                energy, domain = "", ""
+            energy = f"{wall / 1000.0 * POWER_W[stage]:.1f}"
+            domain = "pkg"
 
             stage_rows.append({
-                "run_id": run_id, "platform": platform, "gof_id": 0, "stage": stage,
+                "run_id": run_id, "platform": "fedora", "gof_id": 0, "stage": stage,
                 "wall_ms": f"{wall:.1f}", "user_ms": f"{user:.1f}",
                 "energy_j": energy, "energy_domain": domain,
             })
 
         meta_rows.append({
-            "run_id": run_id, "platform": platform, "sequence": seq,
+            "run_id": run_id, "platform": "fedora", "sequence": seq,
             "config_id": "ctc-r3-ai", "frame_count": frame_count, "gof_size": 32,
             "threads": threads, "repeat": rep, "run_index": position, "seed": 20261013,
-            "tmc2_commit": "d47e6ce8",
-            "compiler": "gcc-14.2" if platform == "fedora" else "msvc-19.4x",
-            "cpu": "i7-placeholder" if platform == "fedora" else "i5-1145G7",
-            "os": "Fedora 44" if platform == "fedora" else "Win11 26300",
-            "ac_power": "yes", "notes": "" if platform == "fedora" else "frameCount reduit (15W)",
+            "tmc2_commit": "d47e6ce8", "compiler": "gcc-14.2", "cpu": "i7-placeholder",
+            "os": "Fedora 44", "ac_power": "yes", "notes": "",
         })
 
     if broken:

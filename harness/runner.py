@@ -92,7 +92,9 @@ def main():
     ap.add_argument("--plan", action="store_true", help="generer un plan randomise")
     ap.add_argument("--show", metavar="FICHIER", help="afficher un plan existant")
     ap.add_argument("--seed", type=int, default=20261013)
-    ap.add_argument("--platform", default="fedora", choices=["fedora", "windows"])
+    # Comparaison 2-plateformes abandonnee le 24/10 (RAPL bloque sur Windows
+    # sans droits admin) -- une seule plateforme desormais, voir schema.PLATFORMS.
+    ap.add_argument("--platform", default="fedora", choices=["fedora"])
     ap.add_argument("--repeats", type=int, default=REPEATS)
     ap.add_argument("--out", default="data/run_plan.csv")
     args = ap.parse_args()
@@ -111,9 +113,8 @@ def main():
         ap.print_help()
         return 1
 
-    # Sur une machine Windows 15 W, le budget de calcul impose de reduire.
-    seqs = SEQUENCES if args.platform == "fedora" else SEQUENCES[:2]
-    conds = CONDITIONS if args.platform == "fedora" else CONDITIONS[:1]
+    seqs = SEQUENCES
+    conds = CONDITIONS
 
     rows = build_plan(args.seed, seqs, conds, THREADS, args.repeats, args.platform)
     switches, worst, best = check_interleaving(rows)

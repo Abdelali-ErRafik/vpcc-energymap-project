@@ -1,5 +1,10 @@
 # Schéma CSV — validé
 
+> **Note du 24/10** : la ligne d'exemple `W014,windows,...` ci-dessous date d'avant l'abandon
+> de la comparaison 2-plateformes. Conservée telle quelle, c'est une trace historique de la
+> décision du 15/10 — voir [`DATA_SCHEMA.md`](DATA_SCHEMA.md) pour le schéma à jour (une seule
+> plateforme, `fedora`).
+
 > ## ✅ Contrat gelé — 15 octobre 2026
 >
 > **Mohamed a accepté les trois divergences sans réserve.** Le schéma décrit dans

@@ -7,7 +7,12 @@ Profilage énergétique et modèle de coût du pipeline V-PCC (MPEG TMC2).
 | | Rôle | Plateforme |
 |---|---|---|
 | **Moussaid Mohamed** | Génération des mesures — instrumentation TMC2, mesure d'énergie | Fedora 44 |
-| **Abdelaali ER-Rafik** | Traitement des mesures — validation, statistiques, figures | Windows 11 |
+| **Abdelaali ER-Rafik** | Traitement des mesures — validation, statistiques, figures | Windows 11 (ne compile pas TMC2) |
+
+> Une seule plateforme de **mesure** : Fedora. La comparaison 2-plateformes a été abandonnée
+> le 24/10 — RAPL est bloqué sur Windows sans droits admin, et ça ne servait qu'à ça. Voir
+> [`docs/A_REGLER_AVEC_MOHAMED.md`](docs/A_REGLER_AVEC_MOHAMED.md). Abdelaali traite les
+> données reçues sur son poste Windows, sans y compiler ni exécuter TMC2.
 
 ---
 
@@ -42,9 +47,10 @@ source .venv/bin/activate
 pip install -r requirements.txt
 ```
 
-### 3. TMC2 — cloné séparément, PAS dans ce dépôt
+### 3. TMC2 — cloné séparément, PAS dans ce dépôt (côté Mohamed, Fedora uniquement)
 
-Le code de TMC2 (74 Mo) n'est pas versionné ici. Chacun le clone à côté, **au même commit** :
+Le code de TMC2 (74 Mo) n'est pas versionné ici. Il se clone sur la machine qui mesure,
+**au commit du contrat** :
 
 ```bash
 git clone https://github.com/MPEGGroup/mpeg-pcc-tmc2.git
@@ -60,9 +66,6 @@ git checkout d47e6ce879206b8a7881ecabce9e1ad2e8254a38
 sudo dnf install gcc-c++ cmake
 mkdir build && cd build && cmake .. && make -j$(nproc)
 ```
-
-**Windows :** CMake **3.31.x** (pas 4.x — incompatible avec ce projet) + Visual Studio Build Tools
-avec le workload VCTools.
 
 ### 4. Appliquer notre patch d'instrumentation
 
@@ -116,8 +119,8 @@ vpcc-energymap-project/
 │   ├── validate.py                validateur CSV (9 contrôles)
 │   ├── stats.py                   moyennes, IC 95 %, classement
 │   ├── palette.py                 couleurs validées (CVD)
-│   ├── figures.py                 les 4 figures EnergyMap
-│   └── compare_platforms.py       Fedora vs Windows
+│   ├── figures.py                 les 3 figures EnergyMap
+│   └── fig_compare_liu.py         controle de plausibilite vs Liu et al. 2019
 │
 ├── scripts/
 │   └── make_synthetic_data.py     données de test (mode --broken)
@@ -143,7 +146,6 @@ Le **contrat** entre nos deux chaînes de travail. Détail complet : [`docs/DATA
 ```csv
 run_id,platform,gof_id,stage,wall_ms,user_ms,energy_j,energy_domain
 R001,fedora,0,patch_generation,31042.5,118330.1,412.8,pkg
-W014,windows,0,patch_generation,98221.7,372118.3,,
 ```
 
 **`data/raw/run_metadata.csv`**
@@ -260,8 +262,9 @@ Trouvés en lisant le code réel de TMC2 — à ne pas réapprendre à nos dépe
    `Stopwatch` et `StopwatchUserTime` — ne rien importer d'autre.
 
 5. **RAPL : Linux ≠ Windows.** Sous Linux, `/sys/class/powercap/intel-rapl:0/energy_uj` se lit
-   sans droits admin. Sous Windows, il faut un pilote noyau signé et une élévation — d'où
-   l'absence de mesure d'énergie côté Windows dans ce projet.
+   sans droits admin. Sous Windows, il faut un pilote noyau signé et une élévation — c'est la
+   raison directe de la décision du 24/10 : une seule plateforme de mesure (Fedora), la
+   comparaison 2-plateformes étant abandonnée.
 
 ---
 

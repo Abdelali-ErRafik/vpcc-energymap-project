@@ -205,26 +205,26 @@ def test_execution_entierement_non_mesuree_reste_nan():
     série entièrement vide vaut 0. Le code utilise `min_count=1` pour
     qu'elle reste NaN — « non mesuré » et non « zéro joule ».
 
-    Sans cela, chaque exécution Windows apparaîtrait avec 0 J et
+    Sans cela, une exécution sans énergie mesurée apparaîtrait avec 0 J et
     écraserait toutes les moyennes d'énergie.
     """
     df = mesures([
-        ("W001", "windows", 0, "packing", 1000.0, float("nan")),
-        ("W001", "windows", 1, "packing", 1100.0, float("nan")),
+        ("W001", "fedora2", 0, "packing", 1000.0, float("nan")),
+        ("W001", "fedora2", 1, "packing", 1100.0, float("nan")),
     ])
     totaux = per_run_totals(df, "energy_j")
     assert np.isnan(totaux.iloc[0]["energy_j"])
 
 
 def test_le_temps_reste_mesure_quand_l_energie_est_absente():
-    """Les mesures Windows n'ont pas d'énergie, mais leurs temps sont valides.
+    """Une étape sans énergie mesurée garde quand même son temps valide.
 
-    L'absence d'énergie ne doit pas disqualifier la ligne entière : la
-    comparaison entre plateformes repose précisément sur ces temps-là.
+    L'absence d'énergie ne doit pas disqualifier la ligne entière : le
+    classement des goulots repose précisément sur ces temps-là.
     """
     lignes = [
-        ("W001", "windows", 0, "packing", 8000.0, float("nan")),
-        ("W002", "windows", 0, "packing", 8200.0, float("nan")),
+        ("W001", "fedora2", 0, "packing", 8000.0, float("nan")),
+        ("W002", "fedora2", 0, "packing", 8200.0, float("nan")),
     ]
     resume = summarise(mesures(lignes), "wall_ms")
     ligne = resume[resume["stage"] == "packing"].iloc[0]
@@ -237,27 +237,28 @@ def test_le_temps_reste_mesure_quand_l_energie_est_absente():
 # summarise — séparation des plateformes et parts
 # =====================================================================
 def test_les_plateformes_ne_sont_jamais_melangees():
-    """Fedora et Windows sont deux machines : jamais une moyenne commune.
-
-    Agréger un i7 de bureau et un i5 15 W produirait un chiffre qui ne
-    décrit aucune réalité.
+    """stats.py n'a pas de liste fermée de plateformes (contrairement à
+    schema.PLATFORMS) : la garantie à tester est générique, même si une
+    seule plateforme (Fedora) est active depuis l'abandon de la
+    comparaison 2-plateformes le 24/10. Deux machines quelconques ne
+    doivent jamais être moyennées ensemble.
     """
     lignes = [
         ("R001", "fedora", 0, "packing", 1000.0, 10.0),
         ("R002", "fedora", 0, "packing", 1100.0, 11.0),
-        ("W001", "windows", 0, "packing", 9000.0, float("nan")),
-        ("W002", "windows", 0, "packing", 9200.0, float("nan")),
+        ("W001", "fedora2", 0, "packing", 9000.0, float("nan")),
+        ("W002", "fedora2", 0, "packing", 9200.0, float("nan")),
     ]
     resume = summarise(mesures(lignes), "wall_ms")
 
-    assert set(resume["platform"]) == {"fedora", "windows"}
+    assert set(resume["platform"]) == {"fedora", "fedora2"}
     fedora = resume[resume["platform"] == "fedora"].iloc[0]
-    windows = resume[resume["platform"] == "windows"].iloc[0]
+    fedora2 = resume[resume["platform"] == "fedora2"].iloc[0]
 
     assert fedora["mean"] == pytest.approx(1050.0)
-    assert windows["mean"] == pytest.approx(9100.0)
+    assert fedora2["mean"] == pytest.approx(9100.0)
     # une moyenne commune vaudrait 5075 — un chiffre qui ne décrit rien
-    assert fedora["mean"] != windows["mean"]
+    assert fedora["mean"] != fedora2["mean"]
 
 
 def test_les_parts_totalisent_cent_pour_cent():
