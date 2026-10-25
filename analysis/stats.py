@@ -115,7 +115,7 @@ def summarise(stages, metric="wall_ms"):
     return out
 
 
-def bottleneck_ranking(summary):
+def bottleneck_ranking(summary, unit="ms"):
     """Classement des etapes par cout, par plateforme.
 
     Signale quand deux etapes voisines ont des intervalles qui se
@@ -127,7 +127,7 @@ def bottleneck_ranking(summary):
         lines.append(f"\n  {platform.upper()}")
         for i, r in grp.iterrows():
             ci = f" +/- {r['ci95_half']:.0f}" if np.isfinite(r["ci95_half"]) else ""
-            lines.append(f"    {i+1}. {r['stage']:<18} {r['mean']:>10.0f} ms{ci}"
+            lines.append(f"    {i+1}. {r['stage']:<18} {r['mean']:>10.0f} {unit}{ci}"
                          f"   ({r['share_pct']:.1f} %)   n={r['n_runs']}")
             if i + 1 < len(grp):
                 nxt = grp.iloc[i + 1]
@@ -171,7 +171,7 @@ def main():
     print()
     print("CLASSEMENT DES GOULOTS")
     print("=" * 78)
-    print(bottleneck_ranking(summary))
+    print(bottleneck_ranking(summary, "J" if args.metric == "energy_j" else "ms"))
     print()
     print("n_runs = nombre d'EXECUTIONS, pas de GOF : les GOF d'une meme execution")
     print("ne sont pas des repetitions independantes.")
