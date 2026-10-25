@@ -1,0 +1,5 @@
+platform,stage,n_runs,mean,median,std,ci95_half,ci95_method,share_pct
+fedora,video_encoding,20,5400.2,5390.0,76.2,35.7,t,74.2
+fedora,patch_generation,20,1564.6,1562.3,15.9,7.5,t,21.5
+fedora,attribute_image,20,251.3,249.3,10.0,4.7,t,3.5
+fedora,geometry_image,20,65.3,65.8,1.9,0.9,t,0.9

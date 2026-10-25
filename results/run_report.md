@@ -5,8 +5,8 @@
 
 ## Resume
 
-- mesures : **20** ligne(s)
-- executions mesurees : **3**
+- mesures : **140** ligne(s)
+- executions mesurees : **20**
 
 ## Executions prevues mais jamais mesurees
 
@@ -20,5 +20,4 @@ Aucune.
 
 Une etape manquante est signalee ici, **jamais traitee comme ayant dure 0 ms**.
 
-**1** (execution x GOF) incomplete(s) :
-- `R000` gof=0 : manque occupancy
+Aucune : toutes portent les 7 etapes.

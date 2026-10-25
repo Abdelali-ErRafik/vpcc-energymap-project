@@ -173,3 +173,30 @@ def test_real_file_converts_and_validates(tmp_path):
     import importlib
     validate = importlib.import_module("validate")
     assert validate.validate(str(dst), str(meta_path)) is True
+
+
+def test_stage_energy_kept_only_when_every_substage_is_reliable(tmp_path):
+    """energy_j par etape : somme des sous-etapes fiables, vide sinon (jamais 0)."""
+    import importlib.util, sys
+    spec = importlib.util.spec_from_file_location(
+        "conv", ROOT / "scripts" / "convert_mohamed_format.py")
+    conv = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(conv)
+
+    row = {
+        "stage_occupancy_video_encoding_wall_ms": "3000",
+        "stage_occupancy_video_encoding_package_energy_est_j": "37.5",
+        "stage_occupancy_video_encoding_energy_quality": "approximate_package_interval",
+        "stage_geometry_video_encoding_d0_wall_ms": "200000",
+        "stage_geometry_video_encoding_d0_package_energy_est_j": "2700",
+        "stage_geometry_video_encoding_d0_energy_quality": "approximate_package_interval",
+        "stage_geometry_video_encoding_d1_wall_ms": "",   # absent : ignore
+        "stage_patch_packing_wall_ms": "230",
+        "stage_patch_packing_package_energy_est_j": "0.8",
+        "stage_patch_packing_energy_quality": "short_interval_unreliable",
+    }
+    assert conv.sum_energy(row, ["occupancy_video_encoding",
+                                 "geometry_video_encoding_d0",
+                                 "geometry_video_encoding_d1"]) == 2737.5
+    assert conv.sum_energy(row, ["patch_packing"]) is None      # trop court
+    assert conv.sum_energy(row, ["attribute_video_generation"]) is None  # absent

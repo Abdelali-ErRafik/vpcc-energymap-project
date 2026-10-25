@@ -86,6 +86,31 @@ def sum_metric(row, prefixes, suffix):
     return total if any_present else None
 
 
+UNRELIABLE = "short_interval_unreliable"
+
+
+def sum_energy(row, prefixes):
+    """Energie (J) d'une etape du contrat, ou None si non attribuable.
+
+    Regle : on somme les sous-etapes PRESENTES, et on renvoie None des qu'une
+    seule est absente de l'energie, vide, ou marquee `short_interval_unreliable`
+    (intervalle trop court pour le compteur RAPL). Jamais de repartition au
+    prorata du temps, jamais de 0 invente.
+    """
+    total, seen = 0.0, False
+    for prefix in prefixes:
+        wall = row.get(f"stage_{prefix}_wall_ms", "")
+        if wall in ("", None):
+            continue                      # sous-etape absente (ex. d1) : ignoree
+        e = row.get(f"stage_{prefix}_package_energy_est_j", "")
+        q = row.get(f"stage_{prefix}_energy_quality", "")
+        if e in ("", None) or q == UNRELIABLE:
+            return None
+        total += float(e)
+        seen = True
+    return total if seen else None
+
+
 def convert(src_path, dst_path):
     dst_path = Path(dst_path)
     with io.open(src_path, encoding="utf-8", newline="") as f:
@@ -111,6 +136,7 @@ def convert(src_path, dst_path):
             prefixes = recon_prefixes if stage == "reconstruction" else STAGE_MAP[stage]
             wall = sum_metric(row, prefixes, "wall_ms")
             cpu = sum_metric(row, prefixes, "cpu_ms")
+            energy = sum_energy(row, prefixes)
             if wall is None:
                 # Sous-étape absente pour cette exécution (ex. pas de d1
                 # sans deuxième couche) -> on omet la ligne plutôt que
@@ -123,11 +149,8 @@ def convert(src_path, dst_path):
                 "stage": stage,
                 "wall_ms": round(wall, 3),
                 "user_ms": round(cpu, 3) if cpu is not None else "",
-                # Mohamed mesure l'énergie au niveau de l'EXÉCUTION
-                # (package_energy_j), pas par étape : conforme à la règle
-                # de repli du contrat -> energy_j reste vide ici.
-                "energy_j": "",
-                "energy_domain": "",
+                "energy_j": ("" if energy is None else round(energy, 3)),
+                "energy_domain": ("" if energy is None else "pkg"),
             })
 
     with io.open(dst_path, "w", encoding="utf-8", newline="\n") as f:
@@ -138,7 +161,10 @@ def convert(src_path, dst_path):
         w.writeheader()
         w.writerows(out_rows)
 
-    meta_rows = [convert_metadata_row(row) for row in rows]
+    order = {r["run_id"]: i for i, r in enumerate(
+        sorted(rows, key=lambda r: r.get("started_at_utc", "")))}
+    meta_rows = [convert_metadata_row(row, order.get(row["run_id"], ""))
+                 for row in rows]
     meta_path = dst_path.parent / (dst_path.stem.replace(
         "stage_measurements", "run_metadata") + ".csv")
     with io.open(meta_path, "w", encoding="utf-8", newline="\n") as f:
@@ -149,7 +175,7 @@ def convert(src_path, dst_path):
     return len(rows), len(out_rows), meta_path
 
 
-def convert_metadata_row(row):
+def convert_metadata_row(row, run_index=""):
     """Une ligne run_metadata.csv à partir d'une ligne de son fichier.
 
     threads/run_index/seed n'ont pas d'équivalent direct dans sa sortie :
@@ -166,7 +192,7 @@ def convert_metadata_row(row):
         "gof_size": "",  # non fourni par son harness — à lui demander
         "threads": "",   # idem (threads_label='configured-default' n'est pas un nombre)
         "repeat": row["repeat"],
-        "run_index": "",  # ordre réel = started_at_utc, pas un indice randomisé fourni
+        "run_index": run_index,  # ordre REEL d'execution (started_at_utc), pas un ordre randomise
         "seed": "",
         "tmc2_commit": row["tmc2_commit"],
         "compiler": "",

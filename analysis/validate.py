@@ -240,7 +240,8 @@ def check_randomisation(meta, rep):
         return
 
     ordered = meta.sort_values("run_index")
-    signature = ordered[group_cols].astype(str).agg("|".join, axis=1).tolist()
+    signature = (ordered[group_cols].fillna("").astype(str)
+                 .agg("|".join, axis=1).tolist())
 
     # Nombre de transitions entre configurations differentes.
     switches = sum(1 for a, b in zip(signature, signature[1:]) if a != b)
