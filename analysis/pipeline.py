@@ -81,17 +81,39 @@ class Etape:
         sys.exit(1)
 
 
-def lire_plan(e):
+def une_seule_configuration(chemin_meta):
+    """Vrai si le lot ne contient qu'UNE configuration (sequence, config, threads).
+
+    Le plan randomise sert a empecher que des configurations differentes soient
+    executees en blocs (derive thermique confondue avec un effet de config).
+    Avec une seule configuration, il n'y a rien a melanger : l'absence de plan
+    n'est pas un probleme de methode, juste un fait a mentionner.
+    """
+    try:
+        meta = pd.read_csv(chemin_meta, dtype=str)
+    except Exception:
+        return False
+    cols = [c for c in ("sequence", "config_id", "threads") if c in meta.columns]
+    if not cols or len(meta) == 0:
+        return False
+    return len(meta[cols].fillna("").drop_duplicates()) == 1
+
+
+def lire_plan(e, chemin_meta=None):
     """Le plan d'executions, s'il existe.
 
     Absent, ce n'est pas bloquant : on peut analyser des mesures sans
-    avoir conserve le plan. Mais on le signale, car sans lui on ne peut
-    pas savoir si des executions prevues manquent.
+    avoir conserve le plan. Avertissement seulement si le lot melange
+    plusieurs configurations (sinon il n'y a rien a randomiser).
     """
     e.titre("Plan d'executions")
     if not PLAN.exists():
-        e.warn(f"aucun plan trouve ({PLAN.name}) — impossible de detecter "
-               f"les executions prevues mais absentes.")
+        if chemin_meta and une_seule_configuration(chemin_meta):
+            e.ok("pas de plan (run_plan.csv), mais le lot ne contient qu'UNE configuration : "
+                 "rien a randomiser. A mentionner dans le rapport.")
+        else:
+            e.warn(f"aucun plan trouve ({PLAN.name}) — impossible de detecter "
+                   f"les executions prevues mais absentes.")
         return None
     plan = pd.read_csv(PLAN, dtype=str)
     e.ok(f"{len(plan)} execution(s) prevue(s) dans {PLAN.name}")
@@ -226,7 +248,27 @@ def produire(e, stage_path, meta_path, metriques):
     e.ok("figures regenerees")
 
 
-def rapport(e, plan, sans_mesure, incompletes, stages):
+def cles_executions(df):
+    """(sequence, config_id, repeat) de chaque ligne : cle de rapprochement
+    plan <-> mesures qui ne depend pas du run_id (le harness de Mohamed
+    genere des UUID, le plan des R001...)."""
+    return {(str(r["sequence"]), str(r["config_id"]), str(int(float(r["repeat"]))))
+            for _, r in df.iterrows()}
+
+
+def prevues_non_mesurees(plan, stages, meta):
+    """Executions du plan sans mesure. Rapproche par run_id si les identifiants
+    coincident, sinon par (sequence, config_id, repeat)."""
+    if set(plan["run_id"]) & set(stages["run_id"]):
+        return sorted(set(plan["run_id"]) - set(stages["run_id"]))
+    needed = {"sequence", "config_id", "repeat"}
+    if not needed <= set(plan.columns) or not needed <= set(meta.columns):
+        return sorted(plan["run_id"])
+    mesurees = cles_executions(meta[meta["run_id"].isin(set(stages["run_id"]))])
+    return sorted("|".join(k) for k in cles_executions(plan) - mesurees)
+
+
+def rapport(e, plan, sans_mesure, incompletes, stages, meta=None, une_config=False):
     """Le compte rendu des executions ratees ou incompletes.
 
     Ecrit sur disque pour etre versionne : les echecs se consignent,
@@ -250,8 +292,7 @@ def rapport(e, plan, sans_mesure, incompletes, stages):
 
     if plan is not None:
         prevues = set(plan["run_id"])
-        mesurees = set(stages["run_id"])
-        jamais = sorted(prevues - mesurees)
+        jamais = prevues_non_mesurees(plan, stages, meta if meta is not None else plan.iloc[0:0])
         lignes.append(f"- executions prevues au plan : **{len(prevues)}**")
         lignes += ["", "## Executions prevues mais jamais mesurees", ""]
         if jamais:
@@ -260,8 +301,13 @@ def rapport(e, plan, sans_mesure, incompletes, stages):
         else:
             lignes.append("Aucune : toutes les executions prevues ont ete mesurees.")
     else:
-        lignes += ["", "## Executions prevues mais jamais mesurees", "",
-                   "_Aucun plan (`data/run_plan.csv`) : comparaison impossible._"]
+        if une_config:
+            msg = ("_Aucun plan (`data/run_plan.csv`) : le lot ne contient qu'une seule "
+                   "configuration, executee en sequence (repetitions 1 a N). Il n'y a pas "
+                   "d'ordre randomise a verifier._")
+        else:
+            msg = "_Aucun plan (`data/run_plan.csv`) : comparaison impossible._"
+        lignes += ["", "## Executions prevues mais jamais mesurees", "", msg]
 
     lignes += ["", "## Executions decrites sans mesure", ""]
     if sans_mesure:
@@ -300,14 +346,15 @@ def main():
     print("=" * 70)
 
     e = Etape()
-    plan = lire_plan(e)
+    plan = lire_plan(e, args.metadata)
     stages, meta = charger(e, args.stages, args.metadata)
     sans_mesure = verifier_metadonnees(e, stages, meta)
     valider(e, args.stages, args.metadata)          # bloquant
     consolider(e, stages, meta)
     incompletes = executions_incompletes(e, stages)
     produire(e, args.stages, args.metadata, args.metrics)
-    rapport(e, plan, sans_mesure, incompletes, stages)
+    rapport(e, plan, sans_mesure, incompletes, stages, meta,
+            une_seule_configuration(args.metadata))
 
     print("\n" + "=" * 70)
     if e.avertissements:

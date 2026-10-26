@@ -176,3 +176,46 @@ def test_etape_manquante_est_signalee_sans_bloquer(tmp_path):
     assert "incomplete" in r.stdout.lower()
     rapport = (RACINE / "results" / "run_report.md").read_text(encoding="utf-8")
     assert "occupancy" in rapport
+
+
+# ---------------------------------------------------------------------
+# Plan d'executions : rapprochement par cle et cas "une seule configuration"
+# ---------------------------------------------------------------------
+
+def _charger_pipeline():
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("pipeline_mod", PIPELINE)
+    mod = importlib.util.module_from_spec(spec)
+    sys.path.insert(0, str(RACINE / "analysis"))
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def test_plan_rapproche_par_cle_quand_les_run_id_different():
+    """Le harness ecrit des UUID, le plan des R001 : on rapproche par
+    (sequence, config_id, repeat), et on detecte les executions manquantes."""
+    import pandas as pd
+    pl = _charger_pipeline()
+    plan = pd.DataFrame({"run_id": ["R001", "R002", "R003"],
+                         "sequence": ["longdress"] * 3,
+                         "config_id": ["ctc-r3-ai"] * 3,
+                         "repeat": ["1", "2", "3"]})
+    meta = pd.DataFrame({"run_id": ["uuid-a", "uuid-b"],
+                         "sequence": ["longdress"] * 2,
+                         "config_id": ["ctc-r3-ai"] * 2,
+                         "repeat": ["1", "2"]})
+    stages = pd.DataFrame({"run_id": ["uuid-a", "uuid-b"]})
+    assert pl.prevues_non_mesurees(plan, stages, meta) == ["longdress|ctc-r3-ai|3"]
+
+
+def test_une_seule_configuration(tmp_path):
+    pl = _charger_pipeline()
+    f = tmp_path / "meta.csv"
+    f.write_text(META_EN_TETE + "\n"
+                 "a,fedora,longdress,ctc-r3-ai,20,,,1,,,x,,,,,\n"
+                 "b,fedora,longdress,ctc-r3-ai,20,,,2,,,x,,,,,\n", encoding="utf-8")
+    assert pl.une_seule_configuration(f) is True
+    f.write_text(META_EN_TETE + "\n"
+                 "a,fedora,longdress,ctc-r3-ai,20,,,1,,,x,,,,,\n"
+                 "b,fedora,loot,ctc-r3-ai,20,,,1,,,x,,,,,\n", encoding="utf-8")
+    assert pl.une_seule_configuration(f) is False

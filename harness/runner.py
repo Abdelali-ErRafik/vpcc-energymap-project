@@ -96,6 +96,11 @@ def main():
     # sans droits admin) -- une seule plateforme desormais, voir schema.PLATFORMS.
     ap.add_argument("--platform", default="fedora", choices=["fedora"])
     ap.add_argument("--repeats", type=int, default=REPEATS)
+    ap.add_argument("--sequences", nargs="+", default=SEQUENCES,
+                    help="ex. --sequences longdress (defaut : les 4 sequences)")
+    ap.add_argument("--conditions", nargs="+", default=CONDITIONS,
+                    help="ex. --conditions ctc-r3-ai")
+    ap.add_argument("--threads", nargs="+", type=int, default=THREADS)
     ap.add_argument("--out", default="data/run_plan.csv")
     args = ap.parse_args()
 
@@ -113,16 +118,17 @@ def main():
         ap.print_help()
         return 1
 
-    seqs = SEQUENCES
-    conds = CONDITIONS
+    seqs = args.sequences
+    conds = args.conditions
+    thr = args.threads
 
-    rows = build_plan(args.seed, seqs, conds, THREADS, args.repeats, args.platform)
+    rows = build_plan(args.seed, seqs, conds, thr, args.repeats, args.platform)
     switches, worst, best = check_interleaving(rows)
 
     print(f"Plan pour {args.platform} : {len(rows)} executions")
     print(f"  sequences   : {', '.join(seqs)}")
     print(f"  conditions  : {', '.join(conds)}")
-    print(f"  threads     : {THREADS}")
+    print(f"  threads     : {thr}")
     print(f"  repetitions : {args.repeats}")
     print(f"  graine      : {args.seed}")
     print()
