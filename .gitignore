@@ -4,8 +4,30 @@
 
 # Code source TMC2 — chacun le clone de son côté (voir README).
 # On ne versionne QUE notre patch d'instrumentation.
-tmc2/
-/mpeg-pcc-tmc2/
+# ==================================================
+# TMC2: ignore generated build artifacts
+# ==================================================
+
+/mpeg-pcc-tmc2/build/
+/mpeg-pcc-tmc2/cmake-build-*/
+/mpeg-pcc-tmc2/CMakeFiles/
+/mpeg-pcc-tmc2/CMakeCache.txt
+/mpeg-pcc-tmc2/compile_commands.json
+/mpeg-pcc-tmc2/Testing/
+
+# Compiled binaries and libraries (if generated locally)
+/mpeg-pcc-tmc2/bin/
+/mpeg-pcc-tmc2/lib/
+
+# Generated V-PCC bitstreams and profiling outputs
+/mpeg-pcc-tmc2/energy_mapping/
+/mpeg-pcc-tmc2/*.bin
+/mpeg-pcc-tmc2/*.log
+
+# Local IDE and operating-system files
+/mpeg-pcc-tmc2/.vscode/
+**/.DS_Store
+**/Thumbs.db
 
 
 # Nuages de points : plusieurs Go par séquence
