@@ -6,7 +6,7 @@ Profilage énergétique et modèle de coût du pipeline V-PCC (MPEG TMC2).
 
 | | Rôle | Plateforme |
 |---|---|---|
-| **Moussaid Mohamed** | Génération des mesures — instrumentation TMC2, mesure d'énergie | Fedora 44 |
+| **Mohamed Moussaaif** | Génération des mesures — instrumentation TMC2, mesure d'énergie
 | **Abdelaali ER-Rafik** | Traitement des mesures — validation, statistiques, figures | Windows 11 (ne compile pas TMC2) |
 
 > Une seule plateforme de **mesure** : Fedora. La comparaison 2-plateformes a été abandonnée
