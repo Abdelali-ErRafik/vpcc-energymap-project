@@ -87,6 +87,26 @@ encoder's self-running time in TMC2 v13.0 »*.
 - MDPI a renvoyé **HTTP 403** ; ACM également **403**. Le PDF uvgVPCCenc n'a pas pu être lu.
 - **Ne pas citer ce chiffre avant d'avoir ouvert l'article qui le publie.**
 
+> **MISE À JOUR 30/10 — les deux sources sont en accès libre, seul le téléchargement
+> automatique est bloqué.** Vérifié par OpenAlex et Unpaywall :
+>
+> | Article | Statut | Où le lire |
+> |---|---|---|
+> | MDPI *Applied Sciences* 14(4):1405 | ✅ **Gold OA**, DOI `10.3390/app14041405` | [PDF direct](https://www.mdpi.com/2076-3417/14/4/1405/pdf?version=1707388178) |
+> | uvgVPCCenc, MMSys 2025 | ✅ **CC-BY (hybrid OA)** | [PDF Tampere](https://researchportal.tuni.fi/files/154197877/uvgVPCCenc_Practical_Open_Source_Encoder_for_Fast_V_PCC_Compression.pdf) · [dépôt](https://trepo.tuni.fi/handle/10024/230128) |
+>
+> Les 403 viennent de protections anti-robot (Cloudflare, Anubis), **pas** d'un paywall :
+> les deux s'ouvrent normalement dans un navigateur. Le n° 5 du tableau n'est donc plus
+> « inaccessible » mais « à lire ».
+>
+> ⚠️ Le chiffre des 70 % reste **non vérifié** tant que l'un des deux PDF n'a pas été lu
+> et la phrase exacte localisée. La règle ne change pas.
+>
+> Métadonnées MDPI confirmées par OpenAlex : Hao Luo, Yirong Chi, Shiyu Lu, Yang Ding,
+> Cheng Han — *Improved Patch Packing and Refining Segmentation for the V-PCC Standard*,
+> Applied Sciences 14(4):1405, 2024. Annonce −1,58 % BD-rate, **−31,86 % de temps
+> d'encodage** et −20,14 % sur la carte d'occupation.
+
 ### Piste 2 — « self-time 15,9 % en moyenne, 48,2 % au maximum »
 
 Vue dans un résumé de *Tool Space Exploration of the V-PCC Patch Generation for Practical
@@ -363,7 +383,7 @@ C'est tout ce que cet article permet. Il ne dit rien sur la répartition entre �
 
 ---
 
-## État de la vérification des 9 références
+## État de la vérification des 10 références
 
 | # | Référence | Statut | Vérifié comment |
 |---|---|---|---|
@@ -376,9 +396,58 @@ C'est tout ce que cet article permet. Il ne dit rien sur la répartition entre �
 | 7 | Ramasubbu et al. — arXiv:2410.01158 | ⬜ à vérifier | fonde la méthode énergie |
 | 8 | **Hähnel et al. 2012** — GreenMetrics / SIGMETRICS PER | ✅ **validé** | PDF intégral lu (5 p.), archivé. Fournit en prime une méthode d'alignement et une borne d'erreur de ~1 %. |
 | 9 | **Khan et al. 2018** — ACM TOMPECS 3(2):9 | ⚠️ **métadonnées validées, texte NON LU** | Citation et abstract confirmés par le portail Aalto. ACM/Helsinki en 403 — ne rien lui attribuer techniquement avant lecture. |
+| 10 | **Li, Gao & Gao 2024** — chapitre Springer | ⚠️ **métadonnées validées, texte NON LU** | Voir ci-dessous. **Aucune version libre n'existe** (vérifié). |
 
 **Priorité pour la suite** : les n° 6 et 7 (Ramasubbu et al., arXiv) — ils fondent le modèle
 de coût énergétique et sont sur arXiv, donc librement accessibles. Puis le n° 3.
+
+---
+
+### n° 10 — Li, Gao & Gao 2024 : métadonnées validées, aucune version libre
+
+*MPEG Video-Based Point Cloud Compression (V-PCC) Standard*, chapitre 9 de
+**Point Cloud Compression — Technologies and Standardization**, Springer Nature
+Singapore, 2024, p. 199–218. DOI `10.1007/978-981-97-1957-0_9`.
+ISBN 978-981-97-1956-3 (papier) / 978-981-97-1957-0 (électronique). 21 citations.
+
+**Métadonnées confirmées par Crossref**, indépendamment de la page Springer.
+
+**Texte intégral inaccessible, et aucune version libre n'existe.** Vérifié le 30/10 par
+quatre voies :
+
+| Voie | Résultat |
+|---|---|
+| Springer direct | redirection `303` vers `idp.springer.com` (portail d'authentification) |
+| **OpenAlex** | `is_oa: false`, `oa_status: "closed"`, `best_oa_location: null` |
+| **Unpaywall** | `is_oa: false`, `oa_locations` **vide** — aucun dépôt légal indexé |
+| arXiv / préprint auteurs | aucun préprint de ce chapitre |
+
+Unpaywall recense les dépôts institutionnels, les préprints et les versions auteur de
+~50 000 éditeurs. Un `oa_locations` vide signifie qu'**aucune copie légale et gratuite
+n'est publiée** — ce n'est pas un échec de recherche, c'est un fait vérifié.
+
+**Ce que ça ne change pas pour le projet.** C'est un chapitre *descriptif* : il explique
+le fonctionnement de V-PCC, ce que nous savons déjà par la lecture directe du code source
+de TMC2 et les notes d'étape de Mohamed. Il n'y a aucune raison d'attendre d'un chapitre de
+standardisation qu'il publie des temps d'encodage **par étape** — ce n'est pas son objet,
+et c'est précisément le vide que le sujet S1 vient combler.
+
+> Même règle que pour les n° 5 et 9 : **métadonnées citables, aucune affirmation technique
+> ne doit lui être attribuée** tant que le texte n'a pas été lu.
+
+**Si on veut vraiment le lire** : accès institutionnel via la bibliothèque universitaire,
+ou demande directe à l'auteur correspondant — **Wei Gao, `gaowei262@pku.edu.cn`**, adresse
+vérifiée sur la première page de Wang & Gao, *UniPCGC*, AAAI 2025 (arXiv:2503.18541), où il
+est désigné *« Corresponding Author »*. Brouillon de message prêt dans
+[`EMAIL_DEMANDE_CHAPITRE.md`](EMAIL_DEMANDE_CHAPITRE.md).
+
+Dans ce cas, n'y chercher qu'une chose : un tableau de temps d'encodage par étape. À défaut,
+il ne change rien au rapport.
+
+**Piste connexe explorée, également fermée** : Gao, Xie, Fan, Li, Liu & Gao,
+*Deep Learning-Based Point Cloud Compression: An In-Depth Survey and Benchmark*,
+IEEE TPAMI 47(11):10731–10752, 2025, DOI `10.1109/TPAMI.2025.3594355` — mêmes auteurs,
+`oa_status: "closed"`, aucun préprint arXiv indexé.
 
 > **Leçon pratique** : arXiv a livré le texte intégral immédiatement, là où MDPI, ACM et IEEE
 > Xplore ont tous répondu 403. Commencer par les références disponibles en archive ouverte

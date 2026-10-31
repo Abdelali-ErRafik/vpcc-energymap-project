@@ -1,8 +1,8 @@
 platform,stage,n_runs,mean,median,std,ci95_half,ci95_method,share_pct
-fedora,video_encoding,20,457037.3,456867.4,1988.7,930.8,t,70.6
-fedora,patch_generation,20,160091.1,160064.6,561.3,262.7,t,24.7
-fedora,attribute_image,20,22522.2,22493.3,120.5,56.4,t,3.5
-fedora,geometry_image,20,5772.8,5773.2,5.5,2.6,t,0.9
-fedora,reconstruction,20,1559.8,1557.8,16.3,7.6,t,0.2
-fedora,packing,20,232.1,231.1,4.1,1.9,t,0.0
-fedora,occupancy,20,132.4,132.3,1.1,0.5,t,0.0
+fedora,patch_generation,3,1000.0,1000.0,0.0,0.0,t,15.1
+fedora,packing,3,1000.0,1000.0,0.0,0.0,t,15.1
+fedora,occupancy,2,1000.0,1000.0,0.0,0.0,t,14.3
+fedora,geometry_image,3,1000.0,1000.0,0.0,0.0,t,15.1
+fedora,attribute_image,3,1000.0,1000.0,0.0,0.0,t,15.1
+fedora,video_encoding,3,1000.0,1000.0,0.0,0.0,t,15.1
+fedora,reconstruction,3,1000.0,1000.0,0.0,0.0,t,15.1

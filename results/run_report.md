@@ -1,52 +1,67 @@
 # Rapport des executions
 
-> Genere par `analysis/pipeline.py` le 2026-10-26.
+> Genere par `analysis/pipeline.py` le 2026-10-31.
 > Les echecs sont consignes, jamais supprimes silencieusement.
 
 ## Resume
 
-- mesures : **140** ligne(s)
-- executions mesurees : **20**
+- mesures : **20** ligne(s)
+- executions mesurees : **3**
 - executions prevues au plan : **80**
 
 ## Executions prevues mais jamais mesurees
 
-**35** manquante(s) — a expliquer :
-- `longdress|ctc-r3-ra|1`
-- `longdress|ctc-r3-ra|2`
-- `longdress|ctc-r3-ra|3`
-- `longdress|ctc-r3-ra|4`
-- `longdress|ctc-r3-ra|5`
-- `loot|ctc-r3-ai|1`
-- `loot|ctc-r3-ai|2`
-- `loot|ctc-r3-ai|3`
-- `loot|ctc-r3-ai|4`
-- `loot|ctc-r3-ai|5`
-- `loot|ctc-r3-ra|1`
-- `loot|ctc-r3-ra|2`
-- `loot|ctc-r3-ra|3`
-- `loot|ctc-r3-ra|4`
-- `loot|ctc-r3-ra|5`
-- `redandblack|ctc-r3-ai|1`
-- `redandblack|ctc-r3-ai|2`
-- `redandblack|ctc-r3-ai|3`
-- `redandblack|ctc-r3-ai|4`
-- `redandblack|ctc-r3-ai|5`
-- `redandblack|ctc-r3-ra|1`
-- `redandblack|ctc-r3-ra|2`
-- `redandblack|ctc-r3-ra|3`
-- `redandblack|ctc-r3-ra|4`
-- `redandblack|ctc-r3-ra|5`
-- `soldier|ctc-r3-ai|1`
-- `soldier|ctc-r3-ai|2`
-- `soldier|ctc-r3-ai|3`
-- `soldier|ctc-r3-ai|4`
-- `soldier|ctc-r3-ai|5`
-- `soldier|ctc-r3-ra|1`
-- `soldier|ctc-r3-ra|2`
-- `soldier|ctc-r3-ra|3`
-- `soldier|ctc-r3-ra|4`
-- `soldier|ctc-r3-ra|5`
+**78** manquante(s) — a expliquer :
+- `R003`
+- `R004`
+- `R005`
+- `R006`
+- `R007`
+- `R008`
+- `R009`
+- `R010`
+- `R011`
+- `R012`
+- `R013`
+- `R014`
+- `R015`
+- `R016`
+- `R017`
+- `R018`
+- `R019`
+- `R020`
+- `R021`
+- `R022`
+- `R023`
+- `R024`
+- `R025`
+- `R026`
+- `R027`
+- `R028`
+- `R029`
+- `R030`
+- `R031`
+- `R032`
+- `R033`
+- `R034`
+- `R035`
+- `R036`
+- `R037`
+- `R038`
+- `R039`
+- `R040`
+- `R041`
+- `R042`
+- `R043`
+- `R044`
+- `R045`
+- `R046`
+- `R047`
+- `R048`
+- `R049`
+- `R050`
+- `R051`
+- `R052`
 
 ## Executions decrites sans mesure
 
@@ -56,4 +71,5 @@ Aucune.
 
 Une etape manquante est signalee ici, **jamais traitee comme ayant dure 0 ms**.
 
-Aucune : toutes portent les 7 etapes.
+**1** (execution x GOF) incomplete(s) :
+- `R000` gof=0 : manque occupancy

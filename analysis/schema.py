@@ -66,6 +66,24 @@ METADATA_COLUMNS = (
     "cpu",
     "os",
     "ac_power",
+    # ---------------------------------------------------------------
+    # Ajoutées pour les courbes coût-débit (lot « rate sweep »).
+    #
+    # OPTIONNELLES : les lots déjà mesurés ne les portent pas, et leur
+    # absence ne doit invalider aucun fichier existant. Elles vivent
+    # dans les MÉTADONNÉES (une valeur par exécution) et non dans les
+    # mesures par étape : un bitstream V-PCC est produit par l'exécution
+    # entière, pas par étape. L'attribuer à une étape serait inventer
+    # une donnée — la même faute que `energy_j = 0`.
+    #
+    # `bitstream_bytes` est la grandeur MESURÉE (taille du .bin) ;
+    # `total_rate_bpp` en est dérivée, et reste vide si le nombre de
+    # points d'entrée n'est pas connu. Conserver les deux permet de
+    # recalculer le bpp si le compte de points est corrigé plus tard.
+    # ---------------------------------------------------------------
+    "bitstream_bytes",   # taille du .bin produit — vide si non relevée
+    "input_points",      # nb de points du nuage source — vide si inconnu
+    "total_rate_bpp",    # bitstream_bytes*8 / input_points — vide si indéterminable
     "notes",
 )
 
