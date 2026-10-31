@@ -6,9 +6,12 @@ nouveaux scripts ne font que l'appeler en boucle.
 
 ---
 
-## ⚠️ D'abord : 1 chose à vérifier (2 minutes)
+## ⚠️ D'abord : 2 choses à vérifier (2 minutes)
 
-Ces 4 fichiers doivent exister. **Ce ne sont pas les frames par défaut du CTC.**
+### 1. Les 4 frames existent
+
+**Ce ne sont pas les frames par défaut du CTC** (qui commencent à 1051, 1000,
+1450, 536) :
 
 ```bash
 cd ~/Desktop/SDA/S3/TraiVideo/Project/datasets
@@ -19,6 +22,37 @@ ls soldier/soldier/Ply/soldier_vox10_0690.ply
 ```
 
 **Si l'un manque → dis-le-moi, ne lance rien.**
+
+### 2. RAPL répond, et sudo est disponible
+
+```bash
+cat /sys/class/powercap/intel-rapl:0/energy_uj
+sudo -v
+```
+
+Ton `run_energymap.py` fait `sudo -v` au démarrage et peut relire le compteur
+via `sudo -n cat`. Les lots 2 et 3 en ont donc besoin ; **le lot 1 non** (il
+appelle TMC2 directement, sans sonde).
+
+> ⚠️ Si ta session sudo expire au milieu des 4 h du lot 3, les exécutions
+> suivantes échoueront. Pense à allonger le timeout, ou lance avec
+> `sudo -v` déjà validé juste avant.
+
+---
+
+## Place disque et durée
+
+| | Durée | Écrit |
+|---|---|---|
+| Lot 1 | ~30 min | 8 `.bin` + **8 nuages reconstruits `.ply`** (volumineux) |
+| Lot 2 | ~1 h 15 | 20 `.bin` |
+| Lot 3 | ~4 h | 60 `.bin` |
+
+**Total ~5 h 45 de machine.** Les sorties vont dans
+`<tmc2>/build/{quality_validation_out, liu_protocol_out, rate_sweep_out}/`.
+
+Les `.ply` reconstruits du lot 1 peuvent être supprimés une fois le verdict
+lu — ils ne servent qu'au calcul du PSNR.
 
 ---
 
@@ -76,15 +110,58 @@ git push
 
 ---
 
-## 💡 Astuce
+## 💡 Astuces
 
-Chaque script accepte `--dry-run` : il affiche le plan **sans rien exécuter**.
+### Voir le plan sans rien lancer
 
 ```bash
 python3 harness/run_liu_protocol.py --dry-run
 ```
 
-Utile pour voir ce qui va tourner avant de lancer 4 h de calcul.
+Chaque script accepte `--dry-run`. Utile avant de lancer 4 h de calcul.
+
+### Lancer en arrière-plan (lot 3 surtout)
+
+```bash
+nohup python3 harness/run_rate_sweep.py \
+  --tmc2-root $TMC2 --dataset-root $DATA > sweep.log 2>&1 &
+
+tail -f sweep.log      # suivre l'avancement
+```
+
+Comme ça, fermer le terminal n'interrompt pas les 4 h.
+
+### Si ça plante au milieu
+
+**Rien n'est perdu** : les mesures s'ajoutent au CSV au fur et à mesure
+(mode append), et le plan garde le statut de chaque exécution.
+
+Pour reprendre une partie seulement :
+
+```bash
+# relancer 2 sequences
+python3 harness/run_liu_protocol.py --sequences soldier loot \
+  --tmc2-root $TMC2 --dataset-root $DATA
+
+# lot 3 reduit si trop long : 2 repetitions au lieu de 3
+python3 harness/run_rate_sweep.py --repetitions 2 \
+  --tmc2-root $TMC2 --dataset-root $DATA
+```
+
+Les échecs sont **consignés, jamais supprimés** — envoie-moi le fichier même
+s'il est incomplet, je saurai quoi en faire.
+
+### Ce que tu dois voir à la fin du lot 1
+
+```
+VERDICT
+  longdress     lossless     OK    reconstruction exacte (geometrie et couleur)
+  longdress     lossy-r3     OK    PSNR geometrie 68.4 dB — plausible
+  ...
+  Encodeur et decodeur valides. Les lots de mesure peuvent suivre
+```
+
+Si une ligne dit `ECHEC` ou `PARTIEL` → **stop**, envoie-moi la sortie.
 
 ---
 
