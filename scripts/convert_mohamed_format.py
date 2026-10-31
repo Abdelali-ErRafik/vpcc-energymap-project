@@ -32,18 +32,43 @@ from schema import STAGES  # noqa: E402
 # ---------------------------------------------------------------------
 STAGE_MAP = {
     "patch_generation": ["patch_generation"],
-    "packing": ["patch_packing"],
+    # `aux_geometry_tile_placement` place les tuiles des points bruts,
+    # c'est du placement — même nature que le packing des patchs.
+    "packing": ["patch_packing", "aux_geometry_tile_placement"],
     "occupancy": ["occupancy_map_generation", "occupancy_video_generation"],
-    "geometry_image": ["geometry_video_generation"],
+    # `aux_geometry_video_generation` produit l'image des points bruts :
+    # même rôle que la génération d'image de géométrie.
+    "geometry_image": ["geometry_video_generation",
+                       "aux_geometry_video_generation"],
     "attribute_image": ["attribute_video_generation"],
     "video_encoding": [
         "occupancy_video_encoding",
         "geometry_video_encoding_d0",
         "geometry_video_encoding_d1",
         "attribute_video_encoding_t0",
+        # Encodage HEVC de la vidéo auxiliaire : c'est bien de
+        # l'encodage vidéo, il appartient donc à cette étape.
+        "aux_geometry_video_encoding",
     ],
     # reconstruction : géré à part, voir reconstruction_prefixes()
 }
+
+# ---------------------------------------------------------------------
+# Les trois `aux_geometry_*` ci-dessus couvrent le chemin des points
+# BRUTS (raw/missed points) : ceux que la projection ne peut pas
+# représenter. Dans PCCEncoder.cpp ils sont gardés par
+#     asps.getRawPatchEnabledFlag() && asps.getAuxiliaryVideoEnabledFlag()
+# donc ils restent muets sur les exécutions CTC avec perte — aucune
+# colonne n'apparaît, et la somme vaut alors zéro contribution.
+#
+# En SANS PERTE en revanche, les patchs bruts sont précisément le moyen
+# de coder les points que la projection perd : il faut s'attendre à ce
+# qu'ils se déclenchent sur le lot Liu. Sans ce rattachement, leur coût
+# serait mesuré par les sondes C++ puis perdu à la conversion.
+#
+# ⚠️ Ce rattachement est une PROPOSITION, au même titre que le reste de
+# STAGE_MAP : à faire confirmer par Mohamed.
+# ---------------------------------------------------------------------
 
 RECON_CALL_RE = re.compile(r"^stage_point_cloud_reconstruction_call(\d+)_wall_ms$")
 

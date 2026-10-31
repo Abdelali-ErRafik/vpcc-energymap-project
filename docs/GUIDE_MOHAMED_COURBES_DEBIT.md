@@ -1,10 +1,13 @@
 # Guide — lot « courbes coût-débit »
 
+> 📄 **Version courte : [`MOHAMED_START_HERE.md`](MOHAMED_START_HERE.md)** — les 3 commandes en une page.
+> Ce document-ci donne le détail et les justifications.
+
 **Pour Mohamed.** Sur Fedora. **~4 h de machine**, presque rien à surveiller.
 
-> C'est le **deuxième** lot. Le premier est le protocole Liu —
-> [`GUIDE_MOHAMED_PROTOCOLE_LIU.md`](GUIDE_MOHAMED_PROTOCOLE_LIU.md), ~1 h 15.
-> **Lancer celui-là d'abord** : il valide l'instrumentation contre une référence publiée.
+> ⚠️ C'est le **LOT 3**, le dernier. À lancer après :
+> 1. la validation encodeur/décodeur (`run_quality_validation.py`, ~30 min)
+> 2. le protocole Liu ([`GUIDE_MOHAMED_PROTOCOLE_LIU.md`](GUIDE_MOHAMED_PROTOCOLE_LIU.md), ~1 h 15)
 
 ---
 
@@ -55,7 +58,7 @@ Pour avoir un axe X, il faut le **bitrate**, absent du schéma gelé en B1. Troi
    par l'exécution entière. L'attribuer à une étape serait inventer une donnée — la même
    faute que `energy_j = 0`.
 2. **Optionnelles.** Les lots déjà mesurés ne les portent pas, et leur absence ne doit
-   invalider aucun fichier existant. Vérifié : les 51 tests passent, le validateur accepte
+   invalider aucun fichier existant. Vérifié : les 56 tests passent, le validateur accepte
    toujours tes mesures du 26/10.
 3. **`total_rate_bpp` reste VIDE** si le nombre de points n'a pas pu être lu. Jamais zéro,
    jamais estimé. Les deux colonnes sources sont conservées pour pouvoir recalculer si le
@@ -189,14 +192,17 @@ Détail dans [`A_REGLER_AVEC_MOHAMED.md`](A_REGLER_AVEC_MOHAMED.md).
 
 ---
 
-## Résumé — les deux lots
+## Résumé — les trois lots
 
 ```bash
-# LOT 1 — protocole Liu (~1 h 15) — A FAIRE EN PREMIER
+# LOT 1 — validation encodeur/decodeur (~30 min) — LE PORTAIL
+python3 harness/run_quality_validation.py --tmc2-root ... --dataset-root ...
+
+# LOT 2 — protocole Liu (~1 h 15)
 python3 harness/run_liu_protocol.py --dry-run
 python3 harness/run_liu_protocol.py --tmc2-root ... --dataset-root ...
 
-# LOT 2 — courbes cout-debit (~4 h)
+# LOT 3 — courbes cout-debit (~4 h)
 python3 harness/run_rate_sweep.py --dry-run
 python3 harness/run_rate_sweep.py --tmc2-root ... --dataset-root ...
 

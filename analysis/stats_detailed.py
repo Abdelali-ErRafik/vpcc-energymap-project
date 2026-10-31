@@ -73,6 +73,11 @@ PARENT = {
     "geometry_video_encoding_d1": "video_encoding",
     "attribute_video_generation": "attribute_image",
     "attribute_video_encoding_t0": "video_encoding",
+    # Chemin des points BRUTS (raw/missed points) : muet sur les
+    # executions avec perte, attendu actif en sans perte.
+    "aux_geometry_tile_placement": "packing",
+    "aux_geometry_video_generation": "geometry_image",
+    "aux_geometry_video_encoding": "video_encoding",
 }
 
 RE_RECON = re.compile(r"^point_cloud_reconstruction_call(\d+)$")

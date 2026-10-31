@@ -20,6 +20,10 @@ from pathlib import Path
 
 DEFAULT_DOMAIN = Path("/sys/class/powercap/intel-rapl:0")
 
+# This tuple must list every stage instrumented with
+# energyMapProfileStage() in PCCEncoder.cpp. A stage that is probed in
+# C++ but missing here is parsed, then dropped -- its measurement is
+# lost with no warning. Keep the two in step.
 STAGES = (
     "patch_generation",
     "patch_packing",
@@ -32,6 +36,16 @@ STAGES = (
     "point_cloud_reconstruction",
     "attribute_video_generation",
     "attribute_video_encoding_t0",
+    # Auxiliary geometry path: raw ("missed") points that projection
+    # cannot represent. Guarded in PCCEncoder.cpp by
+    #   asps.getRawPatchEnabledFlag() && asps.getAuxiliaryVideoEnabledFlag()
+    # so these stay silent in the lossy CTC runs -- but raw patches are
+    # how lossless coding carries the points projection drops, so expect
+    # them to fire in the lossless batch. They were instrumented in C++
+    # and absent here, which silently discarded them.
+    "aux_geometry_tile_placement",
+    "aux_geometry_video_generation",
+    "aux_geometry_video_encoding",
 )
 
 # Maximum expected calls for this experiment.
@@ -256,6 +270,19 @@ def run_and_sample(command, cwd, log_path, domain, expected_range):
                 name, event, wall_ms, cpu_ms = match.groups()
 
                 if name not in STAGES:
+                    # Warn once per unknown stage rather than dropping it
+                    # in silence. A probe added in C++ but not listed in
+                    # STAGES would otherwise vanish without trace, and the
+                    # missing time would never be noticed.
+                    if name not in unknown_stages:
+                        unknown_stages.add(name)
+                        print(
+                            f"[WARN] stage '{name}' is probed in "
+                            f"PCCEncoder.cpp but missing from STAGES in "
+                            f"{Path(__file__).name} -- its measurements "
+                            f"are NOT recorded. Add it to STAGES.",
+                            file=sys.stderr,
+                        )
                     continue
 
                 try:

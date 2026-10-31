@@ -1,6 +1,14 @@
 # Guide — lancer le lot « protocole Liu et al. 2019 »
 
+> 📄 **Version courte : [`MOHAMED_START_HERE.md`](MOHAMED_START_HERE.md)** — les 3 commandes en une page.
+> Ce document-ci donne le détail et les justifications.
+
 **Pour Mohamed.** Sur Fedora. Environ 1 h 15 de machine, presque rien à surveiller.
+
+> ⚠️ C'est le **LOT 2**. Lancer d'abord la validation encodeur/décodeur
+> (`harness/run_quality_validation.py`, ~30 min) : le professeur demande de prouver
+> que l'encodeur et le décodeur sont corrects avant toute mesure de coût. Si ce
+> portail échoue, ce lot-ci ne sert à rien.
 
 ---
 
