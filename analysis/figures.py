@@ -149,7 +149,8 @@ def fig_energy_by_stage(stages, out, dark):
     dom = sorted(have["energy_domain"].dropna().unique())
     ax.set_title(f"Energie par etape — {', '.join(plats)}", loc="left", pad=12)
     fig.text(0.01, 0.015,
-             f"Perimetre : domaine RAPL {'/'.join(dom)} — exclut ecran, SSD, Wi-Fi, DRAM. "
+             f"Perimetre : domaine RAPL {'/'.join(dom)} — exclut ecran, SSD, Wi-Fi, DRAM, "
+             f"GPU discret (TMC2 ne l'utilise pas : 0 code CUDA/OpenCL, parallelisme TBB). "
              f"Plateformes sans mesure exclues, jamais comptees comme zero.",
              fontsize=7.5, color=t["muted"])
     style_axes(ax, t, xlabel="joules")
