@@ -26,6 +26,30 @@
 
 # Local IDE and operating-system files
 /mpeg-pcc-tmc2/.vscode/
+
+
+
+# TMC2 clean
+
+/mpeg-pcc-tmc2-clean/build/
+/mpeg-pcc-tmc2-clean/cmake-build-*/
+/mpeg-pcc-tmc2-clean/CMakeFiles/
+/mpeg-pcc-tmc2-clean/CMakeCache.txt
+/mpeg-pcc-tmc2-clean/compile_commands.json
+/mpeg-pcc-tmc2-clean/Testing/
+
+# Compiled binaries and libraries (if generated locally)
+/mpeg-pcc-tmc2-clean/bin/
+/mpeg-pcc-tmc2-clean/lib/
+
+# Generated V-PCC bitstreams and profiling outputs
+/mpeg-pcc-tmc2-clean/energy_mapping/
+/mpeg-pcc-tmc2-clean/*.bin
+/mpeg-pcc-tmc2-clean/*.log
+
+# Local IDE and operating-system files
+/mpeg-pcc-tmc2-clean/.vscode/
+
 **/.DS_Store
 **/Thumbs.db
 
