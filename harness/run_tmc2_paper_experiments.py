@@ -1,3 +1,4 @@
+
 #!/usr/bin/env python3
 
 """
@@ -11,19 +12,35 @@ CASE 3:
     Lossy geometry + attribute configuration.
     Uses ctc-r1 through ctc-r5.
 
-This script:
-    - Calls PccAppEncoder directly.
-    - Does NOT use run_energymap.py.
-    - Does NOT measure RAPL energy.
-    - Enables reconstruction and PSNR calculation.
-    - Extracts bitstream sizes and PSNR values from encoder logs.
-    - Calculates bitrate in bits per input point (bpp).
-    - Saves one CSV row per execution.
-    - Keeps finite PSNR values in Case 1.
+EXISTING MEASUREMENTS PRESERVED:
+    - Bitstream size
+    - Occupancy, geometry and attribute component sizes
+    - Occupancy, geometry, attribute and total bpp
+    - PSNR p2point
+    - PSNR p2plane
+    - PSNR Y, U and V
+    - Geometry QP
+    - Attribute QP
+    - Occupancy precision
+    - Return code and execution status
+    - Process wall-clock time
+    - Original logs and bitstreams
+
+NEW MEASUREMENTS:
+    - CPU user time
+    - CPU system time
+    - Total CPU time
+    - Intel RAPL package energy in joules
 
 IMPORTANT:
-    process_wall_s includes encoding, reconstruction and metrics
-    when --computeMetrics=1. It is not pure encoding time.
+    All new measurements cover the complete PccAppEncoder
+    process. No individual V-PCC pipeline stages are measured.
+
+    Wall-clock time includes encoding, reconstruction and
+    metric calculation when --computeMetrics=1 is enabled.
+
+    RAPL measures package energy, not process-exclusive energy.
+    It requires Intel RAPL counters exposed through Linux powercap.
 """
 
 import argparse
@@ -44,12 +61,24 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 
+DEFAULT_RAPL_ROOT = Path("/sys/class/powercap")
+
+DEFAULT_TIME_BINARY = Path("/usr/bin/time")
+
+TIME_MARKER = "__TMC2_RESOURCE_USAGE__"
+
+TIME_PATTERN = re.compile(
+    re.escape(TIME_MARKER)
+    + r"([0-9.]+);([0-9.]+)"
+)
+
 
 # ============================================================
 # EXPERIMENTAL SEQUENCES
 # ============================================================
 
 SEQUENCES = {
+
     "longdress": {
         "frame": 1300,
         "cfg": "longdress_vox10",
@@ -104,27 +133,33 @@ CASE3_RATES = [
 
 
 # QP values extracted from your actual TMC2 configuration files.
+
 CASE3_QP = {
+
     "ctc-r1": {
         "geometry_qp": 32,
         "attribute_qp": 42,
         "occupancy_precision": 4,
     },
+
     "ctc-r2": {
         "geometry_qp": 28,
         "attribute_qp": 37,
         "occupancy_precision": 4,
     },
+
     "ctc-r3": {
         "geometry_qp": 24,
         "attribute_qp": 32,
         "occupancy_precision": 4,
     },
+
     "ctc-r4": {
         "geometry_qp": 20,
         "attribute_qp": 27,
         "occupancy_precision": 4,
     },
+
     "ctc-r5": {
         "geometry_qp": 16,
         "attribute_qp": 22,
@@ -144,6 +179,7 @@ PLY_POINTS_RE = re.compile(
 
 
 PSNR_PATTERNS = {
+
     "psnr_p2point": re.compile(
         r"PSNR\s*\(p2point\)\s*:\s*([-+0-9.eE]+|inf)",
         re.IGNORECASE
@@ -172,10 +208,9 @@ PSNR_PATTERNS = {
 
 
 # TMC2 V3C component-size patterns.
-# The full .bin size is recorded independently and is used
-# for total bitrate.
 
 COMPONENT_PATTERNS = {
+
     "occupancy_bytes": re.compile(
         r"V3CUnitSize\s*\[\s*V3C_OVD\s*\]\s*[:=]\s*(\d+)",
         re.IGNORECASE
@@ -210,7 +245,10 @@ def get_frame_filename(sequence, frame):
 
 def get_input_ply(dataset_root, sequence, frame):
 
-    filename = get_frame_filename(sequence, frame)
+    filename = get_frame_filename(
+        sequence,
+        frame
+    )
 
     return (
         Path(dataset_root)
@@ -233,14 +271,17 @@ def get_point_count(ply_path):
     try:
 
         with open(ply_path, "rb") as f:
+
             header = f.read(65536)
 
         match = PLY_POINTS_RE.search(header)
 
         if match:
+
             return int(match.group(1))
 
     except OSError:
+
         pass
 
     return None
@@ -255,16 +296,21 @@ def parse_metric(pattern, log_text):
     matches = pattern.findall(log_text)
 
     if not matches:
+
         return None
 
     value = matches[-1]
 
     if value.lower() == "inf":
+
         return float("inf")
 
     try:
+
         return float(value)
+
     except ValueError:
+
         return None
 
 
@@ -291,8 +337,11 @@ def extract_component_sizes(log_text):
         matches = pattern.findall(log_text)
 
         if matches:
+
             results[name] = int(matches[-1])
+
         else:
+
             results[name] = None
 
     return results
@@ -307,9 +356,11 @@ def calculate_bpp(byte_size, point_count):
     """
 
     if byte_size is None:
+
         return None
 
     if point_count is None or point_count <= 0:
+
         return None
 
     return (byte_size * 8) / point_count
@@ -318,18 +369,280 @@ def calculate_bpp(byte_size, point_count):
 def format_value(value, digits=6):
 
     if value is None:
+
         return ""
 
     if value == float("inf"):
+
         return "inf"
 
     if value == float("-inf"):
+
         return "-inf"
 
     if isinstance(value, float):
+
         return round(value, digits)
 
     return value
+
+
+# ============================================================
+# INTEL RAPL ENERGY MEASUREMENT
+# ============================================================
+
+def discover_rapl_packages(rapl_root):
+
+    """
+    Discover top-level Intel RAPL package domains.
+
+    Example:
+        intel-rapl:0
+        intel-rapl:1
+
+    Nested domains such as core and uncore are excluded.
+
+    This prevents double-counting energy when package
+    energy already includes the nested domains.
+    """
+
+    rapl_root = Path(rapl_root)
+
+    packages = {}
+
+    if not rapl_root.exists():
+
+        return packages
+
+    for domain_path in rapl_root.glob("intel-rapl:*"):
+
+        # Only top-level package domains.
+        # Exclude intel-rapl:0:0, intel-rapl:0:1, etc.
+
+        if domain_path.name.count(":") != 1:
+
+            continue
+
+        energy_path = domain_path / "energy_uj"
+
+        max_energy_path = (
+            domain_path / "max_energy_range_uj"
+        )
+
+        name_path = domain_path / "name"
+
+        if not energy_path.is_file():
+
+            continue
+
+        if not max_energy_path.is_file():
+
+            continue
+
+        try:
+
+            domain_name = (
+
+                name_path.read_text().strip()
+
+                if name_path.exists()
+
+                else domain_path.name
+            )
+
+            packages[domain_name] = {
+
+                "energy_path": energy_path,
+
+                "max_energy_path": max_energy_path,
+            }
+
+        except OSError:
+
+            continue
+
+    return packages
+
+
+def read_rapl_energy(rapl_root):
+
+    """
+    Read energy counters from all available package domains.
+
+    The energy counter is expressed in microjoules.
+    """
+
+    packages = discover_rapl_packages(
+        rapl_root
+    )
+
+    readings = {}
+
+    for domain, paths in packages.items():
+
+        try:
+
+            result = subprocess.run(
+                ["sudo", "-n", "cat", str(paths["energy_path"])],
+                capture_output=True,
+                text=True,
+                check=True
+            )
+
+            energy_uj = int(result.stdout.strip())
+
+            max_energy_uj = int(
+                paths["max_energy_path"].read_text().strip()
+            )
+
+            if max_energy_uj <= 0:
+
+                continue
+
+            readings[domain] = {
+
+                "energy_uj": energy_uj,
+
+                "max_energy_uj": max_energy_uj,
+            }
+
+        except (OSError, ValueError, subprocess.CalledProcessError):
+
+            continue
+
+    return readings
+
+
+def calculate_rapl_energy(before, after):
+
+    """
+    Calculate total package energy in joules.
+
+    Formula:
+
+        Energy (J) = Energy difference (microjoules) / 1e6
+
+    Handles one counter wraparound between the two readings.
+    """
+
+    if not before or not after:
+
+        return None
+
+    if set(before) != set(after):
+
+        return None
+
+    total_energy_uj = 0
+
+    for domain in before:
+
+        start = before[domain]["energy_uj"]
+
+        end = after[domain]["energy_uj"]
+
+        maximum = before[domain]["max_energy_uj"]
+
+        maximum_after = after[domain]["max_energy_uj"]
+
+        if maximum != maximum_after:
+
+            return None
+
+        if end >= start:
+
+            difference = end - start
+
+        else:
+
+            # Counter wrapped around.
+            difference = maximum - start + end
+
+        total_energy_uj += difference
+
+    return total_energy_uj / 1_000_000.0
+
+
+# ============================================================
+# CPU TIME MEASUREMENT
+# ============================================================
+
+def build_timed_command(command, time_binary):
+
+    """
+    Use GNU time to measure the encoder's CPU consumption.
+
+    %U = User CPU time in seconds.
+    %S = System CPU time in seconds.
+
+    GNU time reports the waited-for command's resource usage.
+    """
+
+    time_format = (
+        TIME_MARKER
+        + "%U;%S"
+    )
+
+    return [
+
+        str(time_binary),
+
+        "-f",
+
+        time_format,
+
+        "--",
+
+        *command,
+    ]
+
+
+def extract_cpu_times(log_text):
+
+    matches = TIME_PATTERN.findall(
+        log_text
+    )
+
+    if not matches:
+
+        return {
+
+            "cpu_user_s": None,
+
+            "cpu_system_s": None,
+
+            "cpu_total_s": None,
+        }
+
+    user, system = matches[-1]
+
+    user = float(user)
+
+    system = float(system)
+
+    return {
+
+        "cpu_user_s": user,
+
+        "cpu_system_s": system,
+
+        "cpu_total_s": user + system,
+    }
+
+
+def clean_timing_marker(log_text):
+
+    """
+    Remove GNU time's measurement line from the TMC2 log.
+
+    This preserves the original log content for the
+    existing PSNR and component-size extraction functions.
+    """
+
+    return TIME_PATTERN.sub(
+        "",
+        log_text
+    ).strip()
 
 
 # ============================================================
@@ -436,21 +749,35 @@ CSV_FIELDS = [
     "return_code",
     "status",
 
+    # Original measurement.
     "process_wall_s_including_metrics",
 
+    # New CPU measurements.
+    "cpu_user_s",
+    "cpu_system_s",
+    "cpu_total_s",
+
+    # New RAPL measurement.
+    "rapl_package_energy_j",
+
+    # Original point-cloud measurement.
     "input_points",
 
+    # Original bitstream measurement.
     "bitstream_bytes",
 
+    # Original V3C component sizes.
     "occupancy_bytes_from_log",
     "geometry_bytes_from_log",
     "attribute_bytes_from_log",
 
+    # Original bitrate measurements.
     "occupancy_bpp",
     "geometry_bpp",
     "attribute_bpp",
     "total_bpp",
 
+    # Original quality measurements.
     "psnr_p2point",
     "psnr_p2plane",
 
@@ -458,6 +785,7 @@ CSV_FIELDS = [
     "psnr_u",
     "psnr_v",
 
+    # Original file references.
     "log_file",
     "bitstream_file",
 ]
@@ -486,6 +814,7 @@ def append_csv(csv_path, row):
         )
 
         if not file_exists:
+
             writer.writeheader()
 
         writer.writerow(row)
@@ -506,6 +835,8 @@ def run_one(
     output_dir,
     log_dir,
     compute_metrics,
+    rapl_root,
+    time_binary,
 ):
 
     output_dir.mkdir(
@@ -521,11 +852,13 @@ def run_one(
     if case_name == "case1_lossless":
 
         condition_cfg = CASE1_CONDITION_CFG
+
         rate_cfg = CASE1_RATE_CFG
 
     else:
 
         condition_cfg = CASE3_CONDITION_CFG
+
         rate_cfg = f"{rate_point}.cfg"
 
     bitstream_path = (
@@ -544,52 +877,119 @@ def run_one(
     )
 
     command = build_tmc2_command(
+
         dataset_root=dataset_root,
+
         sequence=sequence,
+
         frame=frame,
+
         condition_cfg=condition_cfg,
+
         rate_cfg=rate_cfg,
+
         bitstream_path=bitstream_path,
+
         reconstruction_pattern=reconstruction_pattern,
+
         compute_metrics=compute_metrics,
     )
 
+    # Wrap the existing encoder command with GNU time.
+    timed_command = build_timed_command(
+        command,
+        time_binary
+    )
+
     print("  Launching PccAppEncoder...")
+
+    # --------------------------------------------------------
+    # ENERGY SNAPSHOT BEFORE EXECUTION
+    # --------------------------------------------------------
+
+    energy_before = read_rapl_energy(
+        rapl_root
+    )
+
+    # --------------------------------------------------------
+    # WALL-CLOCK TIME
+    # --------------------------------------------------------
 
     start = time.perf_counter()
 
     try:
 
         process = subprocess.run(
-            command,
+
+            timed_command,
+
             cwd=build_dir,
+
             stdout=subprocess.PIPE,
+
             stderr=subprocess.STDOUT,
+
             text=True,
+
             errors="replace",
+
             check=False,
         )
 
-        elapsed = time.perf_counter() - start
+        elapsed = (
+            time.perf_counter() - start
+        )
 
-        log_text = process.stdout or ""
+        raw_log_text = process.stdout or ""
 
         return_code = process.returncode
 
     except OSError as exc:
 
-        elapsed = time.perf_counter() - start
+        elapsed = (
+            time.perf_counter() - start
+        )
 
-        log_text = str(exc)
+        raw_log_text = str(exc)
 
         return_code = -1
 
-    # Preserve the complete log.
+    # --------------------------------------------------------
+    # ENERGY SNAPSHOT AFTER EXECUTION
+    # --------------------------------------------------------
+
+    energy_after = read_rapl_energy(
+        rapl_root
+    )
+
+    rapl_energy_j = calculate_rapl_energy(
+        energy_before,
+        energy_after
+    )
+
+    # --------------------------------------------------------
+    # CPU TIME
+    # --------------------------------------------------------
+
+    cpu_times = extract_cpu_times(
+        raw_log_text
+    )
+
+    # Remove GNU time marker before processing original logs.
+    log_text = clean_timing_marker(
+        raw_log_text
+    )
+
+    # Preserve the complete TMC2 log.
     log_path.write_text(
         log_text,
         encoding="utf-8",
         errors="replace"
     )
+
+    # --------------------------------------------------------
+    # ORIGINAL MEASUREMENTS
+    # --------------------------------------------------------
 
     # Input point count.
     ply_path = get_input_ply(
@@ -598,42 +998,63 @@ def run_one(
         frame
     )
 
-    point_count = get_point_count(ply_path)
+    point_count = get_point_count(
+        ply_path
+    )
 
     # Complete bitstream size.
     bitstream_bytes = (
+
         bitstream_path.stat().st_size
+
         if bitstream_path.exists()
+
         else None
     )
 
-    # Component sizes extracted from the log.
-    component_sizes = extract_component_sizes(log_text)
+    # Component sizes extracted from the original log.
+    component_sizes = extract_component_sizes(
+        log_text
+    )
 
-    # PSNR values.
-    metrics = extract_metrics(log_text)
+    # Original PSNR measurements.
+    metrics = extract_metrics(
+        log_text
+    )
 
-    # Calculate component bitrates.
+    # Original component bitrates.
     occupancy_bpp = calculate_bpp(
+
         component_sizes["occupancy_bytes"],
+
         point_count
     )
 
     geometry_bpp = calculate_bpp(
+
         component_sizes["geometry_bytes"],
+
         point_count
     )
 
     attribute_bpp = calculate_bpp(
+
         component_sizes["attribute_bytes"],
+
         point_count
     )
 
     # Total bitrate uses the actual complete .bin file.
     total_bpp = calculate_bpp(
+
         bitstream_bytes,
+
         point_count
     )
+
+    # --------------------------------------------------------
+    # RESULTS ROW
+    # --------------------------------------------------------
 
     row = {
 
@@ -660,54 +1081,108 @@ def run_one(
         "return_code": return_code,
 
         "status": (
+
             "success"
+
             if return_code == 0
+
             else "failed"
         ),
 
+        # Original wall-clock measurement.
         "process_wall_s_including_metrics": format_value(
             elapsed,
             3
         ),
 
+        # New CPU measurements.
+        "cpu_user_s": format_value(
+            cpu_times["cpu_user_s"],
+            3
+        ),
+
+        "cpu_system_s": format_value(
+            cpu_times["cpu_system_s"],
+            3
+        ),
+
+        "cpu_total_s": format_value(
+            cpu_times["cpu_total_s"],
+            3
+        ),
+
+        # New energy measurement.
+        "rapl_package_energy_j": format_value(
+            rapl_energy_j,
+            6
+        ),
+
+        # Original input points.
         "input_points": (
+
             point_count
+
             if point_count is not None
+
             else ""
         ),
 
+        # Original bitstream size.
         "bitstream_bytes": (
+
             bitstream_bytes
+
             if bitstream_bytes is not None
+
             else ""
         ),
 
+        # Original component sizes.
         "occupancy_bytes_from_log": (
+
             component_sizes["occupancy_bytes"]
+
             if component_sizes["occupancy_bytes"] is not None
+
             else ""
         ),
 
         "geometry_bytes_from_log": (
+
             component_sizes["geometry_bytes"]
+
             if component_sizes["geometry_bytes"] is not None
+
             else ""
         ),
 
         "attribute_bytes_from_log": (
+
             component_sizes["attribute_bytes"]
+
             if component_sizes["attribute_bytes"] is not None
+
             else ""
         ),
 
-        "occupancy_bpp": format_value(occupancy_bpp),
+        # Original bitrate measurements.
+        "occupancy_bpp": format_value(
+            occupancy_bpp
+        ),
 
-        "geometry_bpp": format_value(geometry_bpp),
+        "geometry_bpp": format_value(
+            geometry_bpp
+        ),
 
-        "attribute_bpp": format_value(attribute_bpp),
+        "attribute_bpp": format_value(
+            attribute_bpp
+        ),
 
-        "total_bpp": format_value(total_bpp),
+        "total_bpp": format_value(
+            total_bpp
+        ),
 
+        # Original PSNR measurements.
         "psnr_p2point": format_value(
             metrics["psnr_p2point"],
             4
@@ -733,6 +1208,7 @@ def run_one(
             4
         ),
 
+        # Original files.
         "log_file": str(log_path),
 
         "bitstream_file": str(bitstream_path),
@@ -747,7 +1223,9 @@ def run_one(
 
         row["attribute_qp"] = qp["attribute_qp"]
 
-        row["occupancy_precision"] = qp["occupancy_precision"]
+        row["occupancy_precision"] = (
+            qp["occupancy_precision"]
+        )
 
     return row
 
@@ -824,7 +1302,7 @@ def print_plan(jobs, args):
 
     print("\n" + "=" * 75)
 
-    print("TMC2-ONLY PAPER EXPERIMENTS")
+    print("TMC2-ONLY PAPER EXPERIMENTS + ENERGYMAPPING")
 
     print("=" * 75)
 
@@ -850,6 +1328,8 @@ def print_plan(jobs, args):
     print("Random seed:", args.seed)
 
     print("Metrics enabled:", not args.no_metrics)
+
+    print("RAPL root:", args.rapl_root)
 
     print("\nExecution plan:")
 
@@ -881,11 +1361,17 @@ def write_plan(path, jobs):
     )
 
     fields = [
+
         "run_id",
+
         "case",
+
         "sequence",
+
         "frame",
+
         "rate_point",
+
         "repeat",
     ]
 
@@ -913,7 +1399,11 @@ def write_plan(path, jobs):
 def main():
 
     parser = argparse.ArgumentParser(
-        description="TMC2-only Case 1 and Case 3 experiments."
+
+        description=(
+            "TMC2-only Case 1 and Case 3 experiments "
+            "with CPU time and RAPL energy measurements."
+        )
     )
 
     parser.add_argument(
@@ -992,6 +1482,21 @@ def main():
         action="store_true"
     )
 
+    # New optional measurement configuration.
+    parser.add_argument(
+        "--rapl-root",
+        type=Path,
+        default=DEFAULT_RAPL_ROOT,
+        help="Linux powercap directory containing Intel RAPL counters."
+    )
+
+    parser.add_argument(
+        "--time-binary",
+        type=Path,
+        default=DEFAULT_TIME_BINARY,
+        help="Path to GNU time executable."
+    )
+
     parser.add_argument(
         "--output-dir",
         type=Path,
@@ -1028,6 +1533,7 @@ def main():
 
     output_dir = args.output_dir.resolve()
 
+    # Keep the original CSV filename.
     csv_path = (
         output_dir
         / "tmc2_paper_results.csv"
@@ -1089,6 +1595,15 @@ def main():
             f"PccAppEncoder not found: {encoder}"
         )
 
+    # Validate GNU time.
+    time_binary = args.time_binary.resolve()
+
+    if not time_binary.is_file():
+
+        parser.error(
+            f"GNU time not found: {time_binary}"
+        )
+
     # Validate all input PLY files before starting.
     for sequence in args.sequences:
 
@@ -1106,7 +1621,36 @@ def main():
                 f"Input PLY not found: {ply}"
             )
 
-    # Avoid accidentally mixing old and new measurements.
+    # --------------------------------------------------------
+    # RAPL VALIDATION
+    # --------------------------------------------------------
+
+    initial_rapl = read_rapl_energy(
+        args.rapl_root
+    )
+
+    if not initial_rapl:
+
+        print(
+            "\nWARNING: Intel RAPL package counters were not found."
+        )
+
+        print(
+            "Energy measurements will be empty in the CSV."
+        )
+
+    else:
+
+        print("\nDetected RAPL package domains:")
+
+        for domain in initial_rapl:
+
+            print("  ", domain)
+
+    # --------------------------------------------------------
+    # AVOID MIXING OLD AND NEW MEASUREMENTS
+    # --------------------------------------------------------
+
     if csv_path.exists():
 
         parser.error(
@@ -1151,22 +1695,36 @@ def main():
         warmup_rec = bitstreams_dir / "warmup_%i.ply"
 
         warmup_cmd = build_tmc2_command(
+
             dataset_root,
+
             first["sequence"],
+
             first["frame"],
+
             condition_cfg,
+
             rate_cfg,
+
             warmup_bin,
+
             warmup_rec,
+
             not args.no_metrics,
         )
 
         warmup = subprocess.run(
+
             warmup_cmd,
+
             cwd=build_dir,
+
             stdout=subprocess.PIPE,
+
             stderr=subprocess.STDOUT,
+
             text=True,
+
             errors="replace",
         )
 
@@ -1200,16 +1758,30 @@ def main():
         )
 
         row = run_one(
+
             build_dir=build_dir,
+
             dataset_root=dataset_root,
+
             sequence=job["sequence"],
+
             case_name=job["case"],
+
             rate_point=job["rate_point"],
+
             frame=job["frame"],
+
             run_id=job["run_id"],
+
             output_dir=bitstreams_dir,
+
             log_dir=logs_dir,
+
             compute_metrics=not args.no_metrics,
+
+            rapl_root=args.rapl_root,
+
+            time_binary=time_binary,
         )
 
         append_csv(
@@ -1226,6 +1798,30 @@ def main():
         )
 
         print(
+            "  CPU user time:",
+            row["cpu_user_s"],
+            "seconds"
+        )
+
+        print(
+            "  CPU system time:",
+            row["cpu_system_s"],
+            "seconds"
+        )
+
+        print(
+            "  Total CPU time:",
+            row["cpu_total_s"],
+            "seconds"
+        )
+
+        print(
+            "  RAPL package energy:",
+            row["rapl_package_energy_j"],
+            "joules"
+        )
+
+        print(
             "  Bitstream:",
             row["bitstream_bytes"],
             "bytes"
@@ -1238,8 +1834,32 @@ def main():
         )
 
         print(
-            "  Y-PSNR:",
+            "  PSNR p2point:",
+            row["psnr_p2point"],
+            "dB"
+        )
+
+        print(
+            "  PSNR p2plane:",
+            row["psnr_p2plane"],
+            "dB"
+        )
+
+        print(
+            "  PSNR Y:",
             row["psnr_y"],
+            "dB"
+        )
+
+        print(
+            "  PSNR U:",
+            row["psnr_u"],
+            "dB"
+        )
+
+        print(
+            "  PSNR V:",
+            row["psnr_v"],
             "dB"
         )
 
@@ -1299,9 +1919,19 @@ def main():
     print("Bitstreams and reconstructions:", bitstreams_dir)
 
     print()
+
     print(
         "NOTE: process_wall_s_including_metrics includes "
-        "reconstruction and metric calculation."
+        "reconstruction and metric calculation when enabled."
+    )
+
+    print(
+        "CPU time represents user + system CPU time."
+    )
+
+    print(
+        "RAPL energy represents package-level energy, "
+        "not process-exclusive energy."
     )
 
     print(
