@@ -54,19 +54,8 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 RACINE = Path(__file__).resolve().parent.parent
-<<<<<<< HEAD
-# Le lot le plus recent (6a2fab1) porte en plus l'energie RAPL et les
-# temps CPU. On le prefere, avec repli sur le lot initial.
-_CANDIDATS = (
-    RACINE / "data" / "paper_experiments_full" / "tmc2_paper_results.csv",
-    RACINE / "data" / "paper_experiments" / "tmc2_paper_results.csv",
-)
-RESULTATS_ENCODEUR = next((c for c in _CANDIDATS if c.exists()),
-                         _CANDIDATS[-1])
-=======
 RESULTATS_ENCODEUR = (RACINE / "data" / "paper_experiments_full"
                       / "tmc2_paper_results.csv")
->>>>>>> f013ad5 (decoder validation)
 
 # Les sequences, telles que nommees dans les fichiers PLY.
 CFG_SEQUENCE = {
