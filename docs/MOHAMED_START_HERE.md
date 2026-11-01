@@ -48,7 +48,10 @@ ls redandblack/redandblack/Ply/redandblack_vox10_1550.ply
 ls soldier/soldier/Ply/soldier_vox10_0690.ply
 ```
 
-**Si l'un manque → dis-le-moi, ne lance rien.**
+**Si l'un manque → dis-le-moi avant de lancer les lots 2 et 3.**
+
+*(Tu les as forcément, puisque ton lot du 01/11 les a encodées — c'est juste
+une vérification qu'ils n'ont pas été déplacés depuis.)*
 
 ### 2. RAPL répond, et sudo est disponible
 
@@ -58,8 +61,8 @@ sudo -v
 ```
 
 Ton `run_energymap.py` fait `sudo -v` au démarrage et peut relire le compteur
-via `sudo -n cat`. Les lots 2 et 3 en ont donc besoin ; **le lot 1 non** (il
-appelle TMC2 directement, sans sonde).
+via `sudo -n cat`. **Seuls les lots 2 et 3 en ont besoin** — le lot 1bis
+(décodeur) appelle TMC2 directement, sans sonde ni RAPL.
 
 > ⚠️ Si ta session sudo expire au milieu des 4 h du lot 3, les exécutions
 > suivantes échoueront. Pense à allonger le timeout, ou lance avec
@@ -71,15 +74,15 @@ appelle TMC2 directement, sans sonde).
 
 | | Durée | Écrit |
 |---|---|---|
-| Lot 1 | ~30 min | 8 `.bin` + **8 nuages reconstruits `.ply`** (volumineux) |
-| Lot 2 | ~1 h 15 | 20 `.bin` |
-| Lot 3 | ~4 h | 60 `.bin` |
+| ~~Lot 1~~ validation encodeur | ✅ fait | — |
+| **1bis** décodeur autonome | **~15 min** | 8 `.ply` reconstruits (supprimables après) |
+| **2** protocole Liu | **~1 h 15** | 20 `.bin` |
+| **3** courbes coût/débit | **~4 h** | 60 `.bin` |
 
-**Total ~5 h 45 de machine.** Les sorties vont dans
-`<tmc2>/build/{quality_validation_out, liu_protocol_out, rate_sweep_out}/`.
+**Total ~5 h 30 de machine**, dont ~2 h de refroidissement.
 
-Les `.ply` reconstruits du lot 1 peuvent être supprimés une fois le verdict
-lu — ils ne servent qu'au calcul du PSNR.
+Sorties dans `<tmc2>/build/{decoder_validation_out, liu_protocol_out,
+rate_sweep_out}/`.
 
 ---
 
@@ -120,7 +123,37 @@ mieux que prévu : tu as couvert les 5 points de débit en plus.
 *(`harness/run_quality_validation.py` existe toujours, recalibré sur tes
 mesures — utile seulement s'il faut revérifier après un changement de config.)*
 
-### 2️⃣ Protocole de l'article (~1 h 15) ← **commence ici**
+### 1️⃣bis Décodeur autonome (~15 min) ← **commence par ça**
+
+```bash
+python3 harness/run_decoder_validation.py --tmc2-root $TMC2 --dataset-root $DATA
+```
+
+Ton lot n'appelle **que `PccAppEncoder`** — vérifié sur les 40 logs, aucune
+trace de `PccAppDecoder`. Tu obtiens quand même des PSNR parce que l'encodeur
+reconstruit le nuage en interne avec `--computeMetrics=1`.
+
+C'est une vraie validation, mais partielle :
+
+| | prouvé ? |
+|---|---|
+| l'encodeur produit un bitstream, et **sa propre** reconstruction est fidèle | ✅ |
+| un décodeur **indépendant** sait relire ce bitstream | ❌ |
+
+Le prof a demandé de tester encodeur **et** décodeur. Ce script relit 8 de tes
+bitstreams (un par cas × séquence) avec `PccAppDecoder`, qui ne sait rien de
+l'encodage, et compare les PSNR obtenus aux tiens. Ils doivent coïncider.
+
+**~15 min, aucun ré-encodage** — il réutilise les `.bin` que tu as déjà.
+
+> ⚠️ Les `.bin` sont gitignorés : ils doivent encore exister dans
+> `data/paper_experiments/bitstreams/` sur ta machine. Si tu les as
+> supprimés, dis-le-moi.
+
+Celui-ci peut tourner sur `mpeg-pcc-tmc2-clean` **ou** sur la copie
+instrumentée : il ne mesure ni temps ni énergie, juste la conformité.
+
+### 2️⃣ Protocole de l'article (~1 h 15)
 
 ```bash
 python3 harness/run_liu_protocol.py --tmc2-root $TMC2 --dataset-root $DATA
@@ -159,7 +192,9 @@ python3 harness/run_rate_sweep.py --tmc2-root $TMC2 --dataset-root $DATA
 
 ```bash
 git add data/incoming/ data/run_plan_*.csv
-git commit -m "Lots validation, protocole Liu, balayage de debit"
+git add data/paper_experiments/decoder_validation.csv
+git add data/paper_experiments/logs_decoder/
+git commit -m "Validation decodeur, protocole Liu, balayage de debit"
 git push
 ```
 
@@ -206,17 +241,22 @@ python3 harness/run_rate_sweep.py --repetitions 2 \
 Les échecs sont **consignés, jamais supprimés** — envoie-moi le fichier même
 s'il est incomplet, je saurai quoi en faire.
 
-### Ce que tu dois voir à la fin du lot 1
+### Ce que tu dois voir à la fin du lot 1bis
 
 ```
 VERDICT
-  longdress     lossless     OK    reconstruction exacte (geometrie et couleur)
-  longdress     lossy-r3     OK    PSNR geometrie 68.4 dB — plausible
+  V001   longdress     OK                 PSNR decodeur 68.42 dB = encodeur...
+  V003   redandblack   OK                 PSNR decodeur 75.96 dB = encodeur...
   ...
-  Encodeur et decodeur valides. Les lots de mesure peuvent suivre
+  Decodeur autonome valide : tous les bitstreams sont
+  relisibles par un programme independant, et les PSNR
+  concordent avec ceux annonces par l'encodeur.
+
+  Encodeur ET decodeur sont donc verifies.
 ```
 
-Si une ligne dit `ECHEC` ou `PARTIEL` → **stop**, envoie-moi la sortie.
+Si une ligne dit `DIVERGENCE`, `ECHEC_DECODAGE` ou `BITSTREAM_ABSENT` →
+**stop**, envoie-moi la sortie.
 
 ---
 
