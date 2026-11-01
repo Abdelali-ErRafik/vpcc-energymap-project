@@ -1,12 +1,22 @@
 # Mohamed — ce qu'il reste à lancer
 
-> ## ✅ Le lot 1 est déjà fait — merci !
+> ## 🎯 Tes deux lots du 01/11 — et un résultat majeur
 >
-> Ton commit `3afe14e` (01/11) couvre toute la validation : 40 exécutions,
-> **40/40 réussies**, 4 séquences, les bonnes frames, lossless + lossy, 5 débits.
+> `3afe14e` (validation) puis `6a2fab1` (énergie RAPL + temps CPU) :
+> **80 exécutions, 80/80 réussies.** Merci.
 >
-> **Et ça valide très bien.** Tes débits tombent à **3–10 % de ceux publiés par
-> Liu** :
+> ### Le classement de Liu est reproduit EXACTEMENT
+>
+> ```
+> Liu  : soldier > longdress > redandblack > loot
+> Toi  : soldier > longdress > redandblack > loot      Spearman ρ = 1,000
+> ```
+>
+> C'était le test annoncé comme décisif : les valeurs absolues ne sont pas
+> comparables (v25 contre V5, autre machine), mais un **classement** ne dépend
+> ni du CPU ni de la version. **Il passe parfaitement.**
+>
+> Et tes débits tombent à **3–10 %** des valeurs publiées :
 >
 > | séquence | toi | Liu | écart |
 > |---|---|---|---|
@@ -15,7 +25,9 @@
 > | longdress | 13,83 | 15,20 | −9 % |
 > | redandblack | 11,98 | 13,25 | −10 % |
 >
-> L'encodeur est validé contre l'article. **Le portail est franchi.**
+> Rapport de temps très stable : **2,7 à 3,0× plus rapide**.
+> Énergie : 703 à 887 J sans perte, et elle croît bien avec le débit
+> (r1 482 J → r5 572 J) — l'hypothèse du lot 3, déjà visible.
 >
 > **Mon erreur, au passage :** j'attendais un PSNR *infini* en lossless. C'est
 > faux — le codec vidéo est bien sans perte (tes logs HM le disent :
@@ -23,9 +35,13 @@
 > reconstruction laissent une erreur résiduelle. Tes 76–78 dB sont **normaux**.
 > Tu as eu raison de garder les valeurs finies ; j'ai recalibré mon script.
 >
-> Il reste les **lots 2 et 3** : ton lot ne mesure ni l'énergie ni le temps par
-> étape, et ton `process_wall_s` inclut le décodage et le calcul PSNR (tu le
-> documentes toi-même).
+> ### Ce qui manque encore
+>
+> Ton énergie est au niveau de l'**exécution entière** — aucune colonne par
+> étape. Or la répartition par étape est le cœur du sujet S1.
+>
+> D'où les lots ci-dessous, qui passent par `run_energymap.py` et le TMC2
+> **instrumenté**.
 
 Tout est écrit et testé. Tu lances, tu pousses, je fais le reste.
 **Je n'ai modifié aucun de tes scripts.** `run_energymap.py` est intact — les
@@ -161,16 +177,18 @@ python3 harness/run_liu_protocol.py --tmc2-root $TMC2 --dataset-root $DATA
 
 Reproduit le protocole de Liu et al. 2019 : 4 séquences, 1 frame, sans perte.
 
-**Pourquoi relancer alors que tu as déjà ces encodages ?** Parce que ton lot
-passe par TMC2 **non instrumenté** (`mpeg-pcc-tmc2-clean`) et sans
-`run_energymap.py` — c'était le bon choix pour la validation, mais du coup :
+**Pourquoi relancer alors que tu mesures déjà l'énergie ?** Parce que ton lot
+passe par TMC2 **non instrumenté** (`mpeg-pcc-tmc2-clean`), donc sans les
+sondes. Tu obtiens un total par exécution, pas la répartition :
 
-| | ton lot | lot 2 |
+| | ton lot (`6a2fab1`) | lot 2 |
 |---|---|---|
 | bitrate + PSNR | ✅ | — |
-| **énergie RAPL** | ❌ | ✅ |
-| **temps par étape** | ❌ | ✅ |
-| temps mesuré | inclut décodage + PSNR | encodage pur |
+| énergie RAPL | ✅ **globale** | ✅ **par étape** |
+| temps | ✅ global, inclut décodage + PSNR | ✅ **par étape**, encodage pur |
+
+C'est toute la différence : savoir qu'une exécution coûte 720 J ne dit pas
+**où** partent ces joules. Le sujet S1 demande la répartition.
 
 Tu as bien fait 5 répétitions en lossless (1 seule par point de débit en
 lossy) — mais sans cooldown entre les exécutions. Le lot 2 ajoute 120 s

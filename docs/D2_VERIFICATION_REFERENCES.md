@@ -358,6 +358,35 @@ aussi celle qui a le plus de points (1 089 091 d'après Alexiou et al., Table 2)
 `soldier > longdress > redandblack ≈ loot` est une prédiction vérifiable sur nos propres
 mesures.
 
+#### Omission corrigée le 01/11 — la Fig. 11 contient une courbe TMC2
+
+L'extraction initiale (`data/reference/liu2019_coding_times.csv`) n'a repris
+que les **tableaux** : temps d'encodage et débits. Elle a manqué la **Fig. 11
+(p. 10)**, *« Comparisons of rate-PSNR curves of case 3 »*, qui trace une
+**courbe débit-PSNR pour TMC2** sur nos quatre séquences — 5 points chacune.
+
+C'est le seul endroit de l'article où TMC2 apparaît sous forme de courbe
+débit-distorsion. Conclure « Liu ne publie pas de courbe exploitable pour
+TMC2 » était donc **faux**.
+
+Relevé à l'œil dans `data/reference/liu2019_fig11_tmc2_rd.csv` (précision
+estimée ±0,15 bpp / ±0,3 dB), et tracé en regard de nos mesures dans
+`figures/figV5_rd_superposee.png`.
+
+⚠️ Ces valeurs sont **lues sur une figure**, pas extraites d'un tableau. À
+présenter comme telles : comparaison de forme et d'ordre de grandeur, jamais
+comme des chiffres publiés.
+
+**Correction du 02/11** : le premier relevé de `longdress` était faux — j'avais lu
+34,8 dB au premier point alors que la courbe part de **32,2 dB à 1,25 bpp**.
+L'erreur venait d'une extraction trop petite de la figure. Reprise à un zoom ×14
+sur chaque panneau, les quatre séquences ont été revérifiées une à une.
+Un doublon introduit au passage sur `redandblack` a aussi été corrigé.
+
+**Leçon** : un article peut publier une donnée dans une figure sans jamais la
+tabuler. Vérifier les figures, pas seulement les tableaux — et relire un relevé
+à l'œil avant de s'en servir.
+
 #### Comment s'en servir, concrètement
 
 L'article encode **une frame** par contenu. Nos exécutions en encodent 8 ou 16. Une
