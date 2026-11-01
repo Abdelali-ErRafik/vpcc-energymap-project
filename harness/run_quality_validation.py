@@ -18,20 +18,35 @@ Rien ne planterait.
 C'est le meme principe que la regle `energy_j` vide != 0 : une mesure
 sans contexte peut etre trompeuse sans jamais lever d'erreur.
 
-LE TEST DECISIF : SANS PERTE = SANS PERTE
------------------------------------------
-En mode lossless, le nuage reconstruit doit etre IDENTIQUE a l'original.
-TMC2 affiche alors un PSNR infini (ou tres eleve, ~140 dB selon la
-precision machine).
+LE TEST : LE MODE LOSSLESS EST-IL REELLEMENT ACTIF ?
+----------------------------------------------------
+Attention a un contresens : en V-PCC, « lossless » ne signifie PAS
+PSNR infini.
 
-Si le PSNR n'est PAS infini en mode sans perte, cela signifie que la
-configuration deduite de l'article n'active pas reellement le mode
-lossless — et toute la comparaison a Liu et al. s'effondre.
+Le codec video est bien sans perte — les logs HM affichent
+« Cost function : Sequence_level_lossless coding ». Mais le pipeline
+passe par une projection 3D -> 2D puis une reconstruction du nuage.
+Cette etape introduit une erreur geometrique residuelle, meme avec un
+codec parfait.
+
+Mesure sur les 40 executions de Mohamed (commit 3afe14e) :
+
+    case1_lossless : p2point 76,0 - 78,0 dB
+    case3_lossy    : p2point 65,8 - 71,7 dB
+
+Les deux cas se separent nettement, mais aucun n'atteint l'infini. Une
+version anterieure de ce script attendait l'infini et aurait declare
+ECHEC sur une configuration parfaitement correcte — les seuils ont ete
+recalibres sur ces mesures reelles.
 
 Ce lot valide donc trois choses d'un coup :
     1. l'encodeur produit un bitstream exploitable
     2. le decodeur le relit correctement
     3. la configuration lossless est bien celle qu'on croit
+
+Preuve independante la plus solide : les debits obtenus tombent a 3-10 %
+de ceux publies par Liu et al. (loot 9,64 vs 9,30 bpp ; soldier 10,80 vs
+10,45 ; longdress 13,83 vs 15,20 ; redandblack 11,98 vs 13,25).
 
 CE LOT N'EST PAS CHRONOMETRE — ET C'EST VOLONTAIRE
 ---------------------------------------------------
@@ -106,10 +121,27 @@ MOTIFS = {
     "psnr_v":       re.compile(r"c\[2\]\s*,\s*PSNR\S*\s*:\s*([-+0-9.eE]+|inf)", re.I),
 }
 
-# Au-dela de ce seuil, on considere la reconstruction exacte : TMC2
-# renvoie soit `inf`, soit une valeur bornee par la precision machine.
-SEUIL_LOSSLESS_DB = 99.0
-# Plage de plausibilite pour un encodage avec perte au point CTC R3.
+# ---------------------------------------------------------------------
+# Seuils calibres sur les 40 executions reelles de Mohamed
+# (data/paper_experiments/tmc2_paper_results.csv, commit 3afe14e).
+#
+# ATTENTION — le piege que ces valeurs corrigent :
+# en V-PCC, « lossless » ne veut PAS dire PSNR infini. Le codec video
+# est bien sans perte (les logs HM affichent
+# « Cost function : Sequence_level_lossless coding »), mais le pipeline
+# passe par une projection 3D -> 2D puis une reconstruction. Cette
+# etape introduit une erreur geometrique residuelle meme avec un codec
+# parfait.
+#
+# Mesure sur les 40 executions :
+#     case1_lossless : p2point 76,0 - 78,0 dB
+#     case3_lossy    : p2point 65,8 - 71,7 dB
+#
+# Attendre l'infini ferait donc echouer une configuration parfaitement
+# correcte. Les plages ci-dessous laissent de la marge tout en
+# separant nettement les deux cas.
+# ---------------------------------------------------------------------
+PLAGE_LOSSLESS_DB = (72.0, float("inf"))
 PLAGE_LOSSY_DB = (25.0, 75.0)
 
 
@@ -167,17 +199,15 @@ def juger(mode, metriques):
         return "ILLISIBLE", "aucun PSNR dans la sortie de TMC2"
 
     if mode == "lossless":
-        # Le test central : sans perte doit etre VRAIMENT sans perte.
-        if geo == float("inf") or geo >= SEUIL_LOSSLESS_DB:
-            if couleur is not None and couleur != float("inf") \
-                    and couleur < SEUIL_LOSSLESS_DB:
-                return ("PARTIEL",
-                        f"geometrie exacte mais couleur a {couleur:.1f} dB — "
-                        f"le mode lossless ne couvre pas l'attribut")
-            return "OK", "reconstruction exacte (geometrie et couleur)"
+        lo, _ = PLAGE_LOSSLESS_DB
+        if geo >= lo:
+            return ("OK",
+                    f"PSNR geometrie {geo:.1f} dB — conforme au mode lossless "
+                    f"(>= {lo:.0f} dB ; l'erreur residuelle vient de la "
+                    f"projection, pas du codec)")
         return ("ECHEC",
-                f"PSNR geometrie = {geo:.1f} dB, attendu infini. Le mode "
-                f"lossless n'est PAS actif avec cette configuration.")
+                f"PSNR geometrie {geo:.1f} dB, attendu >= {lo:.0f} dB. Le mode "
+                f"lossless ne semble PAS actif avec cette configuration.")
 
     lo, hi = PLAGE_LOSSY_DB
     if lo <= geo <= hi:

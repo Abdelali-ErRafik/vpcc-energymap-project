@@ -1,6 +1,6 @@
 # Rapport des executions
 
-> Genere par `analysis/pipeline.py` le 2026-10-31.
+> Genere par `analysis/pipeline.py` le 2026-11-01.
 > Les echecs sont consignes, jamais supprimes silencieusement.
 
 ## Resume

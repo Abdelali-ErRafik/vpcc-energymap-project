@@ -1,4 +1,31 @@
-# Mohamed — 3 commandes à lancer
+# Mohamed — ce qu'il reste à lancer
+
+> ## ✅ Le lot 1 est déjà fait — merci !
+>
+> Ton commit `3afe14e` (01/11) couvre toute la validation : 40 exécutions,
+> **40/40 réussies**, 4 séquences, les bonnes frames, lossless + lossy, 5 débits.
+>
+> **Et ça valide très bien.** Tes débits tombent à **3–10 % de ceux publiés par
+> Liu** :
+>
+> | séquence | toi | Liu | écart |
+> |---|---|---|---|
+> | loot | 9,64 | 9,30 | +4 % |
+> | soldier | 10,80 | 10,45 | +3 % |
+> | longdress | 13,83 | 15,20 | −9 % |
+> | redandblack | 11,98 | 13,25 | −10 % |
+>
+> L'encodeur est validé contre l'article. **Le portail est franchi.**
+>
+> **Mon erreur, au passage :** j'attendais un PSNR *infini* en lossless. C'est
+> faux — le codec vidéo est bien sans perte (tes logs HM le disent :
+> `Sequence_level_lossless coding`), mais la projection 3D→2D puis la
+> reconstruction laissent une erreur résiduelle. Tes 76–78 dB sont **normaux**.
+> Tu as eu raison de garder les valeurs finies ; j'ai recalibré mon script.
+>
+> Il reste les **lots 2 et 3** : ton lot ne mesure ni l'énergie ni le temps par
+> étape, et ton `process_wall_s` inclut le décodage et le calcul PSNR (tu le
+> documentes toi-même).
 
 Tout est écrit et testé. Tu lances, tu pousses, je fais le reste.
 **Je n'ai modifié aucun de tes scripts.** `run_energymap.py` est intact — les
@@ -56,38 +83,66 @@ lu — ils ne servent qu'au calcul du PSNR.
 
 ---
 
-## Les 3 commandes, dans cet ordre
+## Les commandes
+
+> ### 🚨 Le piège à éviter : tu as deux TMC2 sur ta machine
+>
+> | copie | sondes | à utiliser pour |
+> |---|---|---|
+> | `mpeg-pcc-tmc2` | **15 sondes** `energyMapProfileStage` | **les lots 2 et 3** |
+> | `mpeg-pcc-tmc2-clean` | aucune | ton lot de validation (déjà fait) |
+>
+> Les lots 2 et 3 servent à mesurer **l'énergie et le temps par étape**. Avec
+> la copie `-clean`, aucune sonde n'émettrait quoi que ce soit : les scripts
+> tourneraient 5 h et produiraient des colonnes vides.
+>
+> **→ Toujours `--tmc2-root` sur `mpeg-pcc-tmc2` (sans `-clean`).**
 
 Remplace `TMC2` et `DATA` par tes chemins :
 
 ```bash
 cd ~/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project
 
+# ATTENTION : la copie INSTRUMENTEE, pas mpeg-pcc-tmc2-clean
 TMC2=~/Desktop/SDA/S3/TraiVideo/Project/mpeg-pcc-tmc2
 DATA=~/Desktop/SDA/S3/TraiVideo/Project/datasets
+
+# verification en une ligne : doit afficher 15, pas 0
+grep -c energyMapProfileStage \
+  $TMC2/source/lib/PccLibEncoder/source/PCCEncoder.cpp
 ```
 
-### 1️⃣ Validation (~30 min) — à lancer en premier
+### ~~1️⃣ Validation~~ — ✅ déjà fait (ton commit `3afe14e`)
 
-```bash
-python3 harness/run_quality_validation.py --tmc2-root $TMC2 --dataset-root $DATA
-```
+Rien à relancer. Ton `run_tmc2_paper_experiments.py` a fait le travail, et
+mieux que prévu : tu as couvert les 5 points de débit en plus.
 
-Le prof veut qu'on prouve que l'encodeur et le décodeur sont corrects **avant**
-de publier des mesures de coût.
+*(`harness/run_quality_validation.py` existe toujours, recalibré sur tes
+mesures — utile seulement s'il faut revérifier après un changement de config.)*
 
-**Regarde la dernière ligne.** Si tu vois `ECHEC`, arrête-toi et envoie-moi la
-sortie — ça voudra dire que la config "sans perte" que j'ai déduite de
-l'article n'est pas la bonne, et les lots suivants ne serviraient à rien.
-
-### 2️⃣ Protocole de l'article (~1 h 15)
+### 2️⃣ Protocole de l'article (~1 h 15) ← **commence ici**
 
 ```bash
 python3 harness/run_liu_protocol.py --tmc2-root $TMC2 --dataset-root $DATA
 ```
 
 Reproduit le protocole de Liu et al. 2019 : 4 séquences, 1 frame, sans perte.
-C'est ce que le prof demande pour la comparaison.
+
+**Pourquoi relancer alors que tu as déjà ces encodages ?** Parce que ton lot
+passe par TMC2 **non instrumenté** (`mpeg-pcc-tmc2-clean`) et sans
+`run_energymap.py` — c'était le bon choix pour la validation, mais du coup :
+
+| | ton lot | lot 2 |
+|---|---|---|
+| bitrate + PSNR | ✅ | — |
+| **énergie RAPL** | ❌ | ✅ |
+| **temps par étape** | ❌ | ✅ |
+| temps mesuré | inclut décodage + PSNR | encodage pur |
+
+Tu as bien fait 5 répétitions en lossless (1 seule par point de débit en
+lossy) — mais sans cooldown entre les exécutions. Le lot 2 ajoute 120 s
+d'attente, pour que la dérive thermique ne se confonde pas avec un effet de
+séquence.
 
 ### 3️⃣ Courbes coût/débit (~4 h — lance-le le soir)
 

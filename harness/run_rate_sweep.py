@@ -190,8 +190,36 @@ def afficher_plan(lignes):
     print("=" * 72)
 
 
+
+def verifier_instrumentation(tmc2_root):
+    """Refuse un TMC2 sans sondes.
+
+    Mohamed a deux copies : `mpeg-pcc-tmc2` (instrumentee, 15 sondes)
+    et `mpeg-pcc-tmc2-clean` (aucune, utilisee pour la validation de
+    qualite). Lancer ce lot sur la copie propre tournerait des heures
+    pour produire des colonnes vides, sans la moindre erreur.
+    """
+    source = (Path(tmc2_root) / "source" / "lib" / "PccLibEncoder"
+              / "source" / "PCCEncoder.cpp")
+    if not source.exists():
+        sys.exit(f"PCCEncoder.cpp introuvable sous {tmc2_root} : "
+                 f"le sous-module est-il initialise ?")
+    n = source.read_text(encoding="utf-8",
+                         errors="replace").count("energyMapProfileStage")
+    if n == 0:
+        sys.exit(
+            "\nCe TMC2 n'est PAS instrumente : aucune sonde "
+            f"energyMapProfileStage dans {source}.\n\n"
+            "Ce lot mesure l'energie et le temps PAR ETAPE. Sans sondes "
+            "il tournerait des heures pour ne rien produire.\n\n"
+            "Utiliser la copie instrumentee (mpeg-pcc-tmc2), pas "
+            "mpeg-pcc-tmc2-clean.\n")
+    print(f"  TMC2 instrumente : {n} sonde(s) detectee(s).")
+
+
 def lancer(lignes, tmc2_root, dataset_root, csv_sortie, log_dir, cooldown,
            prechauffe=True):
+    verifier_instrumentation(tmc2_root)
     cwd = Path(tmc2_root) / "build"
     if not cwd.is_dir():
         sys.exit(f"Repertoire de build introuvable : {cwd}")
