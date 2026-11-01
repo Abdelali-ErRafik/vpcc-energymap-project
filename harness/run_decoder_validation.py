@@ -54,6 +54,7 @@ if hasattr(sys.stdout, "reconfigure"):
     sys.stdout.reconfigure(encoding="utf-8", errors="replace")
 
 RACINE = Path(__file__).resolve().parent.parent
+<<<<<<< HEAD
 # Le lot le plus recent (6a2fab1) porte en plus l'energie RAPL et les
 # temps CPU. On le prefere, avec repli sur le lot initial.
 _CANDIDATS = (
@@ -62,6 +63,10 @@ _CANDIDATS = (
 )
 RESULTATS_ENCODEUR = next((c for c in _CANDIDATS if c.exists()),
                          _CANDIDATS[-1])
+=======
+RESULTATS_ENCODEUR = (RACINE / "data" / "paper_experiments_full"
+                      / "tmc2_paper_results.csv")
+>>>>>>> f013ad5 (decoder validation)
 
 # Les sequences, telles que nommees dans les fichiers PLY.
 CFG_SEQUENCE = {
@@ -120,17 +125,16 @@ def choisir_bitstreams(resultats, par_cas):
 
 
 def chemin_ply(dataset_root, sequence):
-    base = str(dataset_root).replace("\\", "/").rstrip("/")
+    base = Path(dataset_root).resolve()
     cfg = CFG_SEQUENCE[sequence]
-    return f"{base}/{sequence}/{sequence}/Ply/{cfg}_%i.ply"
+
+    return str(
+        base / sequence / sequence / "Ply" / f"{cfg}_%i.ply"
+    )
 
 
-def commande_decodeur(bitstream, sortie_ply, original, frame):
-    """PccAppDecoder, avec calcul de metriques contre l'original.
-
-    Le decodeur ne sait rien de l'encodage : il ne recoit que le .bin et
-    le nuage de reference. C'est tout l'interet du test.
-    """
+def commande_decodeur(bitstream, sortie_ply, original, frame, inverse_config):
+    """PccAppDecoder with metrics against the original point cloud."""
     return [
         "../bin/PccAppDecoder",
         f"--compressedStreamPath={bitstream}",
@@ -141,7 +145,7 @@ def commande_decodeur(bitstream, sortie_ply, original, frame):
         "--computeMetrics=1",
         "--computeChecksum=1",
         f"--resolution={RESOLUTION_VOX10}",
-        "--inverseColorSpaceConversion=1",
+        f"--inverseColorSpaceConversionConfig={inverse_config}",
     ]
 
 
@@ -174,10 +178,10 @@ def main():
     ap.add_argument("--limit", type=int, default=0,
                     help="nombre max de bitstreams (0 = un par cas x sequence)")
     ap.add_argument("--out", type=Path,
-                    default=RACINE / "data" / "paper_experiments"
+                    default=RACINE / "data" / "paper_experiments_full"
                     / "decoder_validation.csv")
     ap.add_argument("--log-dir", type=Path,
-                    default=RACINE / "data" / "paper_experiments" / "logs_decoder")
+                    default=RACINE / "data" / "paper_experiments_full" / "logs_decoder")
     ap.add_argument("--dry-run", action="store_true")
     args = ap.parse_args()
 
@@ -214,7 +218,18 @@ def main():
         sys.exit("\n--tmc2-root et --dataset-root sont requis "
                  "(ou utiliser --dry-run).")
 
-    cwd = Path(args.tmc2_root) / "build"
+    tmc2_root = Path(args.tmc2_root).resolve()
+    cwd = tmc2_root / "build"
+
+    inverse_config = (
+        tmc2_root
+        / "cfg"
+        / "hdrconvert"
+        / "yuv420toyuv444_16bit.cfg"
+    )
+
+    if not inverse_config.is_file():
+        sys.exit(f"Configuration introuvable : {inverse_config}")
     if not cwd.is_dir():
         sys.exit(f"Repertoire de build introuvable : {cwd}")
 
@@ -242,8 +257,13 @@ def main():
 
         debut = time.time()
         p = subprocess.run(
-            commande_decodeur(bitstream, sorties / f"{rid}_dec_%i.ply",
-                              chemin_ply(args.dataset_root, seq), r["frame"]),
+            commande_decodeur(
+                bitstream,
+                sorties / f"{rid}_dec_%i.ply",
+                chemin_ply(args.dataset_root, seq),
+                r["frame"],
+                inverse_config,
+            ),
             cwd=cwd, capture_output=True, text=True,
             encoding="utf-8", errors="replace")
         duree = time.time() - debut
