@@ -58,11 +58,19 @@ RESULTATS_ENCODEUR = (RACINE / "data" / "paper_experiments_full"
                       / "tmc2_paper_results.csv")
 
 # Les sequences, telles que nommees dans les fichiers PLY.
+#
+# ATTENTION au motif de numerotation : il n'est PAS le meme partout.
+# Les fichiers de soldier sont zero-remplis (soldier_vox10_0690.ply)
+# alors que les trois autres ne le sont pas (loot_vox10_1200.ply).
+# Releve sur les encodages reels de Mohamed (colonne uncompressedDataPath
+# de data/paper_experiments_full/logs/). Utiliser %i partout faisait
+# echouer soldier avec "can't open ..._690.ply" — le decodage reussissait,
+# seul le calcul de PSNR plantait, faute de trouver le nuage de reference.
 CFG_SEQUENCE = {
-    "longdress": "longdress_vox10",
-    "loot": "loot_vox10",
-    "redandblack": "redandblack_vox10",
-    "soldier": "soldier_vox10",
+    "longdress": ("longdress_vox10", "%i"),
+    "loot": ("loot_vox10", "%i"),
+    "redandblack": ("redandblack_vox10", "%i"),
+    "soldier": ("soldier_vox10", "%04i"),
 }
 
 # Resolution intrinseque vox10 (2^10 - 1). Elle entre dans le calcul du
@@ -71,10 +79,21 @@ RESOLUTION_VOX10 = 1023
 
 # Memes motifs que run_quality_validation.py — la sortie de PCCMetrics est
 # identique, que l'appelant soit l'encodeur ou le decodeur.
+# PCCMetrics affiche TROIS blocs : mse1 (une direction), mse2 (l'autre),
+# puis mseF — la valeur FINALE, symetrique. C'est mseF que l'encodeur
+# rapporte dans son CSV.
+#
+# Prendre la premiere correspondance donnait mse1 et creait de fausses
+# DIVERGENCE : sur loot, 80,46 dB (mse1) contre 77,90 dB (mseF) annonce
+# par l'encodeur — alors que les deux mseF sont identiques au chiffre
+# pres. Le suffixe F est donc obligatoire dans le motif.
 MOTIFS = {
-    "psnr_p2point": re.compile(r"PSNR\s*\(p2point\)\s*:\s*([-+0-9.eE]+|inf)", re.I),
-    "psnr_p2plane": re.compile(r"PSNR\s*\(p2plane\)\s*:\s*([-+0-9.eE]+|inf)", re.I),
-    "psnr_y":       re.compile(r"c\[0\]\s*,\s*PSNR\S*\s*:\s*([-+0-9.eE]+|inf)", re.I),
+    "psnr_p2point": re.compile(
+        r"mseF\s*,\s*PSNR\s*\(p2point\)\s*:\s*([-+0-9.eE]+|inf)", re.I),
+    "psnr_p2plane": re.compile(
+        r"mseF\s*,\s*PSNR\s*\(p2plane\)\s*:\s*([-+0-9.eE]+|inf)", re.I),
+    "psnr_y": re.compile(
+        r"c\[0\]\s*,\s*PSNRF\s*:\s*([-+0-9.eE]+|inf)", re.I),
 }
 
 # Ecart tolere entre le PSNR de l'encodeur et celui du decodeur.
@@ -115,10 +134,10 @@ def choisir_bitstreams(resultats, par_cas):
 
 def chemin_ply(dataset_root, sequence):
     base = Path(dataset_root).resolve()
-    cfg = CFG_SEQUENCE[sequence]
+    cfg, motif = CFG_SEQUENCE[sequence]
 
     return str(
-        base / sequence / sequence / "Ply" / f"{cfg}_%i.ply"
+        base / sequence / sequence / "Ply" / f"{cfg}_{motif}.ply"
     )
 
 

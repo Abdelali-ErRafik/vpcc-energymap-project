@@ -149,7 +149,7 @@ def fig_validation_liu(d, out, dark=False):
               loc="upper center", bbox_to_anchor=(0.5, -0.17), ncol=2)
     ax.set_title("Validation : debit total en mode sans perte",
                  loc="left", pad=12)
-    style_axes(ax, t, xlabel="bits par point d'entree (bpp)")
+    style_axes(ax, t, xlabel="debit total (bpp)")
 
     fig.text(0.01, 0.015,
              "Ecart de 3 a 10 % malgre six ans d'ecart de version et une autre "
@@ -331,7 +331,7 @@ def fig_rd_superposee(d, out, dark=False):
         ax.set_title(seq, loc="center", pad=8)
         ax.grid(True, color=t["grid"], linewidth=0.6)
         ax.set_axisbelow(True)
-        style_axes(ax, t, xlabel="Total Bitrate (bpp)",
+        style_axes(ax, t, xlabel="debit total (bpp)",
                    ylabel="Y PSNR (dB)" if i == 0 else None)
         if i == 0:
             ax.legend(frameon=False, fontsize=8,
@@ -481,7 +481,7 @@ def fig_mode_avec_perte(d, out, dark=False):
         ax.set_title(seq, loc="center", pad=8)
         ax.grid(True, color=t["grid"], linewidth=0.6)
         ax.set_axisbelow(True)
-        style_axes(ax, t, xlabel="Total Bitrate (bpp)",
+        style_axes(ax, t, xlabel="debit total (bpp)",
                    ylabel="Y PSNR (dB)" if i == 0 else None)
         if i == 0:
             ax.legend(frameon=False, fontsize=8,
@@ -576,62 +576,251 @@ def fig_classement(out, dark=False):
     return p
 
 
-def fig_energie_validation(out, dark=False):
-    """Energie RAPL par sequence — mesure nouvelle, sans equivalent publie."""
+def fig_energie_sans_perte(out, dark=False):
+    """C4a — energie en mode SANS PERTE.
+
+    Un seul point de fonctionnement par sequence : le sans perte n'a pas
+    de debit a faire varier. Quatre valeurs, donc quatre barres — une
+    courbe demanderait au moins deux points sur un axe continu.
+
+    Figure separee de C4b volontairement : melanger des barres et une
+    courbe dans un meme cadre laisse croire qu'on compare les deux,
+    alors qu'elles repondent a deux questions distinctes.
+    """
     if not RESULTATS_FULL.exists():
         return None
     t = theme(dark)
     d = pd.read_csv(RESULTATS_FULL)
-    d = d[d["status"] == "success"]
+    d = d[(d["status"] == "success") & (d["case"] == "case1_lossless")]
     if d.empty:
         return None
 
-    fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.0, 3.8))
-
-    sp = (d[d["case"] == "case1_lossless"]
-          .groupby("sequence")["rapl_package_energy_j"]
+    sp = (d.groupby("sequence")["rapl_package_energy_j"]
           .median().sort_values(ascending=False))
     y = np.arange(len(sp))[::-1]
-    a1.barh(y, sp.values, height=0.55, color="#2f7ed8")
+
+    fig, ax = plt.subplots(figsize=(7.4, 3.4))
+    ax.barh(y, sp.values, height=0.55,
+            color=[COULEURS[i % len(COULEURS)] for i in range(len(sp))])
     for yi, (nom, v) in zip(y, sp.items()):
-        a1.text(v + sp.max() * 0.02, yi, f"{v:.0f} J", va="center",
-                fontsize=9, color=t["ink"])
-    a1.set_yticks(y)
-    a1.set_yticklabels(sp.index, color=t["ink_soft"])
-    a1.set_xlim(0, sp.max() * 1.22)
-    a1.set_title("Sans perte — energie par sequence", loc="left", pad=10,
-                 fontsize=10)
-    style_axes(a1, t, xlabel="joules (RAPL package, 1 frame)")
+        ax.text(v + sp.max() * 0.02, yi, f"{v:.0f} J", va="center",
+                fontsize=9.5, color=t["ink"])
+    ax.set_yticks(y)
+    ax.set_yticklabels(sp.index, color=t["ink_soft"])
+    ax.set_xlim(0, sp.max() * 1.18)
+    ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
+    ax.set_axisbelow(True)
+    ax.set_title("Energie mesuree (RAPL) — mode SANS PERTE",
+                 loc="left", pad=12)
+    style_axes(ax, t, xlabel="joules (RAPL package, 1 frame)")
 
-    r = (d[d["case"] == "case3_lossy"]
-         .groupby("rate_point")
-         .agg(j=("rapl_package_energy_j", "median"),
-              bpp=("total_bpp", "median")).sort_values("bpp"))
-    a2.plot(r["bpp"], r["j"], marker="o", markersize=6, linewidth=2.0,
-            color="#f28e2b")
-    for pt, row in r.iterrows():
-        a2.annotate(pt.replace("ctc-", ""), (row["bpp"], row["j"]),
-                    textcoords="offset points", xytext=(5, -10),
-                    fontsize=7.5, color=t["muted"])
-    a2.set_title("Avec perte — l'energie croit avec le debit", loc="left",
-                 pad=10, fontsize=10)
-    a2.grid(True, color=t["grid"], linewidth=0.6)
-    a2.set_axisbelow(True)
-    style_axes(a2, t, xlabel="debit total (bpp)", ylabel="joules")
+    fig.text(0.01, 0.015,
+             "Mediane sur 5 repetitions. Un seul point de fonctionnement en "
+             "sans perte, d'ou des barres. Liu et al. ne mesurent AUCUNE "
+             "energie. Valeurs au niveau de l'EXECUTION entiere.",
+             fontsize=7.5, color=t["muted"])
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    p = out / "figM4a_energie_sans_perte.png"
+    fig.savefig(p, facecolor=t["surface"])
+    plt.close(fig)
+    return p
 
-    for ax in (a1,):
-        ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
+
+def fig_energie_avec_perte(out, dark=False):
+    """C4b — energie en fonction du debit, une courbe par sequence.
+
+    Cinq points de debit : une courbe est possible, et c'est la forme
+    qui porte l'information (le cout croit-il avec le debit ?).
+
+    Une courbe PAR SEQUENCE, jamais une mediane des quatre : soldier
+    coute ~20 % de plus a tous les debits, et agreger melangerait cet
+    ecart ENTRE sequences avec l'effet du debit.
+    """
+    if not RESULTATS_FULL.exists():
+        return None
+    t = theme(dark)
+    d = pd.read_csv(RESULTATS_FULL)
+    d = d[(d["status"] == "success") & (d["case"] == "case3_lossy")]
+    if d.empty:
+        return None
+
+    fig, ax = plt.subplots(figsize=(7.4, 3.6))
+    for i, seq in enumerate(sorted(d["sequence"].unique())):
+        g = d[d["sequence"] == seq].sort_values("total_bpp")
+        ax.plot(g["total_bpp"], g["rapl_package_energy_j"], marker="o",
+                markersize=5, linewidth=1.8,
+                color=COULEURS[i % len(COULEURS)], label=seq)
+        der = g.iloc[-1]
+        ax.annotate(seq, (der["total_bpp"], der["rapl_package_energy_j"]),
+                    textcoords="offset points", xytext=(6, 0),
+                    fontsize=8.5, color=COULEURS[i % len(COULEURS)],
+                    va="center")
+
+    ax.margins(x=0.16)
+    ax.grid(True, color=t["grid"], linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_title("Energie mesuree (RAPL) — mode AVEC PERTE",
+                 loc="left", pad=12)
+    style_axes(ax, t, xlabel="debit total (bpp)", ylabel="joules")
+
+    fig.text(0.01, 0.015,
+             "Une courbe par sequence : agreger les quatre melangerait leur "
+             "ecart de cout avec l'effet du debit. 1 execution par point — le "
+             "creux a r3 sur loot et redandblack n'est pas distinguable du "
+             "bruit.",
+             fontsize=7.5, color=t["muted"])
+    fig.tight_layout(rect=(0, 0.08, 1, 1))
+    p = out / "figM4b_energie_avec_perte.png"
+    fig.savefig(p, facecolor=t["surface"])
+    plt.close(fig)
+    return p
+
+
+def _panneaux(seqs, titre_fig, note, nom, out, dessine, t, largeur=3.7):
+    """Grille d'un panneau par sequence — la mise en page de l'article."""
+    fig, axes = plt.subplots(1, len(seqs), figsize=(largeur * len(seqs), 3.8),
+                             squeeze=False)
+    for i, seq in enumerate(seqs):
+        dessine(axes[0][i], seq, i)
+    fig.suptitle(titre_fig, x=0.01, ha="left", fontsize=11.5, color=t["ink"])
+    fig.text(0.01, 0.015, note, fontsize=7.5, color=t["muted"])
+    fig.tight_layout(rect=(0, 0.07, 1, 0.92))
+    p = out / nom
+    fig.savefig(p, facecolor=t["surface"])
+    plt.close(fig)
+    return p
+
+
+def fig_r1_sans_perte(d, out, dark=False):
+    """R1 — NOS resultats sans perte : un panneau par GRANDEUR.
+
+    Un panneau par sequence melangerait des bpp (13,8) et des dB (78,0)
+    sur un meme axe : la barre de debit paraitrait negligeable alors
+    qu'elle porte une information centrale. On groupe donc par grandeur,
+    chacune avec son echelle, les 4 sequences cote a cote.
+    """
+    t = theme(dark)
+    l = d[d["case"] == "case1_lossless"]
+    seqs = sorted(l["sequence"].unique())
+    if not seqs:
+        return None
+
+    grandeurs = [("total_bpp", "Debit total", "bpp", "{:.2f}"),
+                 ("psnr_p2point", "PSNR geometrie", "dB", "{:.1f}"),
+                 ("psnr_y", "PSNR couleur (Y)", "dB", "{:.1f}")]
+
+    fig, axes = plt.subplots(1, 3, figsize=(12.6, 3.8))
+    for k, (col, titre, unite, fmt) in enumerate(grandeurs):
+        ax = axes[k]
+        vals = [l[l["sequence"] == s][col].median() for s in seqs]
+        x = np.arange(len(seqs))
+        ax.bar(x, vals, width=0.6,
+               color=[COULEURS[i % len(COULEURS)] for i in range(len(seqs))])
+        for xi, v in zip(x, vals):
+            ax.text(xi, v + max(vals) * 0.02, fmt.format(v), ha="center",
+                    fontsize=9, color=t["ink"])
+        ax.set_xticks(x)
+        ax.set_xticklabels(seqs, color=t["ink_soft"], fontsize=8,
+                           rotation=20, ha="right")
+        ax.set_ylim(0, max(vals) * 1.16)
+        ax.set_title(titre, loc="left", pad=8, fontsize=10)
+        ax.yaxis.grid(True, color=t["grid"], linewidth=0.6)
         ax.set_axisbelow(True)
+        style_axes(ax, t, ylabel=unite)
 
-    fig.suptitle("Energie mesuree (RAPL) — aucun equivalent publie",
+    fig.suptitle("R1 — NOS RESULTATS, mode SANS PERTE (1 frame)",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
-             "Liu et al. ne mesurent AUCUNE energie. Ces valeurs sont au niveau "
-             "de l'EXECUTION entiere ; la repartition par etape demande le lot "
-             "instrumente (run_liu_protocol.py).",
+             "Mediane sur 5 repetitions. Le PSNR n'est pas infini : le codec "
+             "video est sans perte, mais la projection 3D->2D puis la "
+             "reconstruction laissent une erreur residuelle.",
              fontsize=7.5, color=t["muted"])
-    fig.tight_layout(rect=(0, 0.07, 1, 0.91))
-    p = out / "figM4_energie.png"
+    fig.tight_layout(rect=(0, 0.07, 1, 0.92))
+    p = out / "figR1_sans_perte.png"
+    fig.savefig(p, facecolor=t["surface"])
+    plt.close(fig)
+    return p
+
+
+def fig_r2_avec_perte(d, out, dark=False):
+    """R2 — NOS courbes debit-PSNR, un panneau par sequence."""
+    t = theme(dark)
+    y = d[d["case"] == "case3_lossy"]
+    seqs = sorted(y["sequence"].unique())
+    if not seqs:
+        return None
+
+    def dessine(ax, seq, i):
+        g = y[y["sequence"] == seq].sort_values("total_bpp")
+        ax.plot(g["total_bpp"], g["psnr_y"], marker="o", markersize=5.5,
+                linewidth=2.0, color=COULEURS[i % len(COULEURS)])
+        for _, r in g.iterrows():
+            ax.annotate(r["rate_point"].replace("ctc-", ""),
+                        (r["total_bpp"], r["psnr_y"]),
+                        textcoords="offset points", xytext=(4, -10),
+                        fontsize=6.5, color=t["muted"])
+        ax.set_title(seq, loc="center", pad=8)
+        ax.grid(True, color=t["grid"], linewidth=0.6)
+        ax.set_axisbelow(True)
+        style_axes(ax, t, xlabel="debit total (bpp)",
+                   ylabel="Y PSNR (dB)" if i == 0 else None)
+
+    return _panneaux(
+        seqs, "R2 — NOS RESULTATS, mode AVEC PERTE (5 points de debit)",
+        "Une execution par point de debit, 1 frame, all-intra.",
+        "figR2_avec_perte.png", out, dessine, t)
+
+
+def fig_r3_cout(out, dark=False):
+    """R3 — NOS mesures de cout : temps et energie, les 4 sequences.
+
+    Deux panneaux, une grandeur chacun. Les mettre cote a cote par
+    sequence avec deux echelles donnait deux barres de hauteur identique
+    — visuellement vide.
+    """
+    if not RESULTATS_FULL.exists():
+        return None
+    t = theme(dark)
+    d = pd.read_csv(RESULTATS_FULL)
+    d = d[(d["status"] == "success") & (d["case"] == "case1_lossless")]
+    seqs = sorted(d["sequence"].unique())
+    if not seqs:
+        return None
+
+    grandeurs = [("process_wall_s_including_metrics", "Temps", "secondes",
+                  "{:.0f} s"),
+                 ("rapl_package_energy_j", "Energie (RAPL package)", "joules",
+                  "{:.0f} J")]
+
+    fig, axes = plt.subplots(1, 2, figsize=(10.5, 3.8))
+    for k, (col, titre, unite, fmt) in enumerate(grandeurs):
+        ax = axes[k]
+        vals = [d[d["sequence"] == s][col].median() for s in seqs]
+        x = np.arange(len(seqs))
+        ax.bar(x, vals, width=0.6,
+               color=[COULEURS[i % len(COULEURS)] for i in range(len(seqs))])
+        for xi, v in zip(x, vals):
+            ax.text(xi, v + max(vals) * 0.02, fmt.format(v), ha="center",
+                    fontsize=9.5, color=t["ink"])
+        ax.set_xticks(x)
+        ax.set_xticklabels(seqs, color=t["ink_soft"], fontsize=8.5,
+                           rotation=20, ha="right")
+        ax.set_ylim(0, max(vals) * 1.16)
+        ax.set_title(titre, loc="left", pad=8, fontsize=10)
+        ax.yaxis.grid(True, color=t["grid"], linewidth=0.6)
+        ax.set_axisbelow(True)
+        style_axes(ax, t, ylabel=unite)
+
+    fig.suptitle("R3 — NOS MESURES DE COUT, mode sans perte",
+                 x=0.01, ha="left", fontsize=11.5, color=t["ink"])
+    fig.text(0.01, 0.015,
+             "Mediane sur 5 repetitions. Le temps inclut le decodage et le "
+             "calcul PSNR. Energie = execution ENTIERE : la repartition par "
+             "etape demande le lot instrumente. soldier se detache sur les "
+             "deux grandeurs.",
+             fontsize=7.5, color=t["muted"])
+    fig.tight_layout(rect=(0, 0.07, 1, 0.92))
+    p = out / "figR3_cout.png"
     fig.savefig(p, facecolor=t["surface"])
     plt.close(fig)
     return p
@@ -646,7 +835,10 @@ def main():
               fig_psnr_modes(d, out), fig_comparaison(d, out),
               fig_rd_superposee(d, out),
               fig_mode_sans_perte(d, out), fig_mode_avec_perte(d, out),
-              fig_classement(out), fig_energie_validation(out)):
+              fig_classement(out),
+              fig_energie_sans_perte(out), fig_energie_avec_perte(out),
+              fig_r1_sans_perte(d, out), fig_r2_avec_perte(d, out),
+              fig_r3_cout(out)):
         if f:
             print(f"  ecrit -> {f.relative_to(RACINE)}")
     return 0

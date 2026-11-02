@@ -9,9 +9,46 @@
 
 ---
 
-# COMPARAISON À L'ARTICLE
+# PARTIE 1 — NOS RÉSULTATS
 
-## 1 — LE CLASSEMENT EST REPRODUIT ← **le résultat le plus fort**
+> **Rappel d'unité.** *Débit total* = *Total Bitrate* dans l'article — même
+> grandeur. En **bpp** : `bits_du_bitstream / nombre_de_points_du_nuage`.
+> Vérifié : 207 252 octets × 8 ÷ 857 966 points = 1,932 bpp.
+
+## R1 — Sans perte, les 4 séquences
+
+![R1](../figures/figR1_sans_perte.png)
+
+Débit, PSNR géométrie, PSNR couleur. Médiane sur 5 répétitions.
+
+> Le PSNR n'est **pas infini** : le codec vidéo est sans perte, mais la
+> projection 3D→2D puis la reconstruction laissent une erreur résiduelle.
+
+---
+
+## R2 — Avec perte, les 4 séquences
+
+![R2](../figures/figR2_avec_perte.png)
+
+Courbes débit-PSNR, 5 points de débit (r1→r5), 1 frame, all-intra.
+
+---
+
+## R3 — Temps et énergie, les 4 séquences
+
+![R3](../figures/figR3_cout.png)
+
+**`soldier` se détache sur les deux grandeurs** : 76 s et 887 J, contre
+~59 s et ~710 J pour les trois autres.
+
+> Énergie = **exécution entière**. La répartition par étape demande le lot
+> instrumenté. Le temps inclut le décodage et le calcul PSNR.
+
+---
+
+# PARTIE 2 — COMPARAISON À L'ARTICLE
+
+## C1 — Le classement est reproduit ← **le résultat le plus fort**
 
 ![classement](../figures/figM3_classement.png)
 
@@ -21,78 +58,111 @@ Nous : soldier > longdress > redandblack > loot        ρ = 1,000
 ```
 
 > Les **valeurs** ne sont pas comparables (v25 contre V5, autre machine) — d'où
-> deux échelles. Un **classement**, lui, ne dépend ni du CPU ni de la version.
-> C'est le test de validation, et il passe.
+> deux échelles. Un **classement** ne dépend ni du CPU ni de la version.
 
-Rapport de temps très stable : **2,7 à 3,0× plus rapide** sur les 4 séquences.
-
----
-
-## 2 — Énergie mesurée (RAPL)
-
-![energie](../figures/figM4_energie.png)
-
-**Aucun équivalent publié** : Liu et al. ne mesurent pas l'énergie.
-
-> Valeurs au niveau de l'**exécution entière**. La répartition par étape demande
-> le lot instrumenté.
+Rapport de temps stable : **2,7 à 3,0× plus rapide**.
 
 ---
 
-## 3 — MODE SANS PERTE
+## C2 — Sans perte : débit et temps
 
 ![sans perte](../figures/figM1_sans_perte.png)
 
 | | nous vs Liu |
 |---|---|
 | **débit** | écart **3 à 10 %** → encodeur conforme |
-| **temps** | **2,7 à 3,0× plus rapide**, ratio très stable |
+| **temps** | **2,7 à 3,0× plus rapide** |
 
-> Liu ne publie **aucun PSNR** en sans perte → pas de courbe possible, d'où les
-> barres. Nos temps **incluent** le décodage et le calcul PSNR : l'écart réel
-> est encore plus grand.
+> Liu ne publie **aucun PSNR** en sans perte → pas de courbe possible.
 
 ---
 
-## 4 — MODE AVEC PERTE
+## C3 — Avec perte : les deux courbes
 
 ![avec perte](../figures/figM2_avec_perte.png)
 
 Trait plein = nous (v25) · pointillé = Liu (V5).
+**Nos courbes sont à gauche** : à PSNR égal, v25 compresse mieux.
 
-**Nos courbes sont nettement à gauche** : à PSNR égal, v25 atteint la même
-qualité pour un débit bien inférieur. Six ans d'optimisation, visibles.
-
-> Courbe Liu relevée **à l'œil sur leur Fig. 11 p. 10** — l'article n'en publie
-> aucun tableau. Précision ±0,15 bpp / ±0,3 dB ; leur *case 3* n'est pas
-> identique à notre CTC all-intra → comparer la **forme**.
+> Courbe Liu relevée **à l'œil sur leur Fig. 11 p. 10** — aucun tableau publié.
+> Précision ±0,15 bpp / ±0,3 dB ; leur *case 3* diffère de notre CTC all-intra.
 
 ---
 
-## 5 — Nos courbes seules (format de l'article)
+## C4a — Énergie, mode SANS PERTE
 
-![rate-distortion](../figures/figV1_rate_distortion.png)
+![energie sans perte](../figures/figM4a_energie_sans_perte.png)
 
-4 séquences · 5 débits · 1 frame · all-intra.
+Liu et al. **ne mesurent pas l'énergie**. C'est notre apport.
 
-> Les courbes de l'article portent sur **TMC13 (G-PCC)**. Celles-ci sont du **V-PCC**.
-
----
-
-## 6 — Sans perte vs avec perte
-
-![psnr](../figures/figV3_psnr_modes.png)
-
-**76–78 dB** vs **66–72 dB**.
-
-> Le sans perte ne donne **pas** l'infini : le codec vidéo est sans perte, mais
-> la projection 3D→2D puis la reconstruction laissent une erreur résiduelle.
+> Un seul point de fonctionnement en sans perte → des barres, pas de courbe.
 
 ---
 
-# RÉSULTATS DE COÛT
+## C4b — Énergie, mode AVEC PERTE
 
-## 7 — Temps par étape ← **le résultat du projet**
+![energie avec perte](../figures/figM4b_energie_avec_perte.png)
+
+**L'énergie croît avec le débit**, sur les 4 séquences.
+
+> Une courbe par séquence : agréger les quatre mélangerait leur écart de coût
+> avec l'effet du débit.
+>
+> 1 seule exécution par point — le creux à r3 sur `loot` et `redandblack`
+> n'est pas distinguable du bruit.
+
+---
+
+## C5 — Table II de l'article : débit décomposé + temps
+
+| séquence | occupancy | geometry | couleur | **total** | écart | temps (s) | ratio |
+|---|---|---|---|---|---|---|---|
+| longdress | 0,02 / 0,09 | 1,92 / 1,36 | 11,89 / 13,75 | **13,83 / 15,20** | −9,0 % | 59,6 / 177,9 | 2,98× |
+| loot | 0,02 / 0,10 | 1,89 / 1,30 | 7,72 / 7,90 | **9,64 / 9,30** | +3,6 % | 58,7 / 159,7 | 2,72× |
+| redandblack | 0,02 / 0,16 | 2,15 / 1,55 | 9,80 / 11,54 | **11,98 / 13,25** | −9,6 % | 59,4 / 161,1 | 2,71× |
+| soldier | 0,02 / 0,10 | 2,05 / 1,43 | 8,72 / 8,91 | **10,80 / 10,45** | +3,4 % | 75,5 / 219,9 | 2,91× |
+
+*format : nous / Liu*
+
+**Le total converge, mais la composition diffère :**
+
+- `occupancy` : **0,02 contre 0,09–0,16 bpp** — v25 code la carte d'occupation
+  ~5× plus efficacement
+- `geometry` : un peu **plus** cher chez nous
+- `couleur` : **moins** cher
+
+> Nos temps incluent le décodage et le calcul PSNR : l'écart réel est plus grand.
+
+---
+
+## C6 — Table VIII : temps en mode avec perte
+
+| séquence | nous : médiane (min–max) | Liu | ratio |
+|---|---|---|---|
+| longdress | 39,8 s (37–48) | 159,2 | 4,00× |
+| loot | 42,6 s (39–47) | 162,6 | 3,82× |
+| redandblack | 43,3 s (40–48) | 165,0 | 3,81× |
+| soldier | 51,4 s (48–59) | 202,9 | 3,94× |
+
+Liu publie **un** temps par séquence ; nous avons 5 points de débit, d'où la
+plage.
+
+> ### ❌ Les 3 tableaux de BD-PSNR ne sont pas reproductibles
+>
+> Le BD-rate mesure l'écart entre **deux codecs sur la même machine**. Liu
+> compare G-PCC (RAHT, LoD) à TMC2 ; **nous n'avons qu'un codec**. Un BD-rate
+> nous/Liu comparerait deux machines et deux versions — le chiffre n'aurait
+> pas de sens.
+>
+> La Table I décrit des paramètres de codage, pas des mesures.
+
+---
+
+# PARTIE 3 — COÛT PAR ÉTAPE (longdress, 20 frames)
+
+> ⚠️ **Une seule séquence pour l'instant.** Les 3 autres demandent le lot 2.
+
+## E1 — Temps par étape ← **le cœur du sujet S1**
 
 ![temps](../figures/fig1_time_by_stage_fedora.png)
 
@@ -101,24 +171,24 @@ qualité pour un débit bien inférieur. Six ans d'optimisation, visibles.
 | `video_encoding` | 457,0 s ± 0,9 | **70,6 %** |
 | `patch_generation` | 160,1 s ± 0,3 | **24,7 %** |
 
-**Deux étapes = 95 %.** Aucun chevauchement d'intervalle : classement établi.
+**Deux étapes = 95 %.** Aucun chevauchement d'intervalle.
 
 ---
 
-## 8 — Énergie par étape
+## E2 — Énergie par étape
 
-![energie](../figures/fig2_energy_by_stage.png)
+![energie etape](../figures/fig2_energy_by_stage.png)
 
 | étape | énergie | part |
 |---|---|---|
 | `video_encoding` | 5400 J ± 36 | **74,2 %** |
 | `patch_generation` | 1565 J ± 8 | **21,5 %** |
 
-> 3 étapes absentes : trop courtes pour RAPL (< 250 ms). Cellules **vides, jamais zéro**.
+> 3 étapes absentes : trop courtes pour RAPL (< 250 ms). **Vides, jamais zéro**.
 
 ---
 
-## 9 — Variabilité
+## E3 — Variabilité
 
 ![variabilite](../figures/fig3_variability_fedora.png)
 
@@ -126,7 +196,7 @@ Boîtes étroites = reproductible sur 20 exécutions.
 
 ---
 
-## 10 — Le détail dans les étapes
+## E4 — Le détail dans les étapes
 
 ```
 video_encoding                    457,0 s   70,6 %
