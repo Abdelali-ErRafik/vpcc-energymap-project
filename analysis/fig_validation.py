@@ -826,6 +826,96 @@ def fig_r3_cout(out, dark=False):
     return p
 
 
+
+DECODEUR = (RACINE / "data" / "paper_experiments_full"
+            / "decoder_validation_new.csv")
+
+
+def fig_decodeur(out, dark=False):
+    """C0 — encodeur contre decodeur, PSNR par PSNR.
+
+    Chaque point = un bitstream relu par PccAppDecoder, qui ne sait rien
+    de l'encodage. En abscisse le PSNR annonce par l'encodeur, en
+    ordonnee celui retrouve par le decodeur.
+
+    La diagonale y = x est la concordance parfaite. Tout point qui s'en
+    ecarte signalerait que les deux programmes n'interpretent pas le
+    flux de la meme facon.
+
+    On trace volontairement la diagonale EN PREMIER, et les points
+    par-dessus : si les points la recouvrent entierement, la lecture est
+    immediate.
+    """
+    if not DECODEUR.exists():
+        return None
+    t = theme(dark)
+    d = pd.read_csv(DECODEUR)
+    d = d[d["psnr_decodeur"].notna()]
+    if d.empty:
+        return None
+
+    lo = min(d["psnr_decodeur"].min(), d["psnr_encodeur"].min()) - 1.5
+    hi = max(d["psnr_decodeur"].max(), d["psnr_encodeur"].max()) + 1.5
+
+    fig, ax = plt.subplots(figsize=(6.6, 5.2))
+    ax.plot([lo, hi], [lo, hi], linestyle="--", linewidth=1.2,
+            color=t["muted"], zorder=1, label="concordance parfaite (y = x)")
+
+    marqueurs = {"case1_lossless": ("s", "sans perte"),
+                 "case3_lossy": ("o", "avec perte")}
+    seqs = sorted(d["sequence"].unique())
+    for cas, (mk, nom) in marqueurs.items():
+        g = d[d["case"] == cas]
+        if g.empty:
+            continue
+        for _, r in g.iterrows():
+            i = seqs.index(r["sequence"])
+            ax.scatter(r["psnr_encodeur"], r["psnr_decodeur"], marker=mk,
+                       s=95, zorder=3, color=COULEURS[i % len(COULEURS)],
+                       edgecolor="white", linewidth=1.1)
+
+    # Legendes : couleur = sequence, forme = mode. Deux dimensions, donc
+    # deux legendes separees plutot qu'une liste de 8 entrees.
+    from matplotlib.lines import Line2D
+    leg_seq = [Line2D([], [], marker="o", linestyle="", markersize=8,
+                      color=COULEURS[i % len(COULEURS)], label=s)
+               for i, s in enumerate(seqs)]
+    leg_cas = [Line2D([], [], marker=mk, linestyle="", markersize=8,
+                      color=t["ink_soft"], label=nom)
+               for mk, nom in marqueurs.values()]
+    l1 = ax.legend(handles=leg_seq, frameon=False, fontsize=8.5,
+                   labelcolor=t["ink_soft"], loc="upper left", title="sequence")
+    l1.get_title().set_color(t["muted"])
+    l1.get_title().set_fontsize(8)
+    ax.add_artist(l1)
+    l2 = ax.legend(handles=leg_cas, frameon=False, fontsize=8.5,
+                   labelcolor=t["ink_soft"], loc="lower right", title="mode")
+    l2.get_title().set_color(t["muted"])
+    l2.get_title().set_fontsize(8)
+
+    ax.set_xlim(lo, hi)
+    ax.set_ylim(lo, hi)
+    ax.set_aspect("equal", adjustable="box")
+    ax.grid(True, color=t["grid"], linewidth=0.6)
+    ax.set_axisbelow(True)
+    ax.set_title("Validation du decodeur : 8 bitstreams relus",
+                 loc="left", pad=12)
+    style_axes(ax, t, xlabel="PSNR annonce par l'ENCODEUR (dB)",
+               ylabel="PSNR retrouve par le DECODEUR (dB)")
+
+    ecart = d["ecart_db"].abs().max()
+    fig.text(0.01, 0.015,
+             f"Les 8 points sont sur la diagonale : ecart maximal "
+             f"{ecart:.3f} dB. PccAppDecoder ne sait rien de l'encodage — "
+             f"il relit le .bin seul et compare au nuage d'origine.",
+             fontsize=7.5, color=t["muted"])
+    fig.tight_layout(rect=(0, 0.05, 1, 1))
+    p = out / "figC0_decodeur.png"
+    fig.savefig(p, facecolor=t["surface"])
+    plt.close(fig)
+    return p
+
+
 def main():
     out = RACINE / "figures"
     out.mkdir(parents=True, exist_ok=True)
@@ -838,7 +928,7 @@ def main():
               fig_classement(out),
               fig_energie_sans_perte(out), fig_energie_avec_perte(out),
               fig_r1_sans_perte(d, out), fig_r2_avec_perte(d, out),
-              fig_r3_cout(out)):
+              fig_r3_cout(out), fig_decodeur(out)):
         if f:
             print(f"  ecrit -> {f.relative_to(RACINE)}")
     return 0

@@ -2,10 +2,102 @@
 
 **S1 · V-PCC EnergyMap · G9** — Mohamed Moussaaif (mesures) · Abdelaali ER-Rafik (analyse)
 
-> 🎯 **Le classement de Liu est reproduit exactement — Spearman ρ = 1,000.**
-> Débits à 3–10 % des valeurs publiées · énergie RAPL mesurée · chaîne complète
-> (56 tests) · **2 sous-étapes portent 72 % du coût**.
+> 🎯 **Classement de Liu reproduit exactement (ρ = 1,000)** · **encodeur et
+> décodeur validés (8/8, écart 0,000 dB)** · débits à 3–10 % des valeurs
+> publiées · énergie RAPL mesurée · chaîne d'analyse testée (56 tests).
+>
 > Reste : la répartition **par étape** sur les 4 séquences, et la rédaction.
+
+---
+
+# PARTIE 0 — LE PROTOCOLE SUIVI
+
+**Nous reproduisons le protocole de Liu et al. 2019**, pas seulement leurs
+mesures. Voici ce que nous avons repris, et ce que nous ne pouvons pas reprendre.
+
+## Les séquences et les frames
+
+Les numéros viennent des **noms de lignes de leurs tableaux** — ils encodent
+**une seule frame** par séquence, pas 300 :
+
+| séquence | frame | défaut CTC |
+|---|---|---|
+| `Longdress_vox10_1300` | **1300** | ~~1051~~ |
+| `Loot_vox10_1200` | **1200** | ~~1000~~ |
+| `Redandblack_vox10_1550` | **1550** | ~~1450~~ |
+| `Soldier_vox10_0690` | **690** | ~~536~~ |
+
+## Les deux cas de l'article
+
+| | Liu | notre config TMC2 |
+|---|---|---|
+| **Case 1** | géométrie + couleur **sans perte** | `ctc-all-intra-lossless-geometry-attribute.cfg` + `ctc-r5-lossless.cfg` |
+| **Case 3** | géométrie + couleur **avec perte**, 5 débits | `ctc-all-intra.cfg` + `ctc-r1…r5.cfg` |
+
+*Le **case 2** (géométrie sans perte, couleur avec perte) est absent : l'article
+lui-même écrit « **Because the TMC2 cannot work in this case** », et ne compare
+donc que les encodeurs G-PCC. Rien à reproduire de notre côté.*
+
+## Les 5 points de débit — paramètres vérifiés
+
+| config | geometry QP | attribute QP | occupancy precision |
+|---|---|---|---|
+| `ctc-r1` | 32 | 42 | 4 |
+| `ctc-r2` | 28 | 37 | 4 |
+| `ctc-r3` | 24 | 32 | 4 |
+| `ctc-r4` | 20 | 27 | 4 |
+| `ctc-r5` | 16 | 22 | 2 |
+
+**QP élevé = plus de compression, moins de qualité.** Ces étiquettes `r1…r5`
+ne sont **pas** des débits : ce sont des réglages prédéfinis.
+
+> Vérifié trois fois : valeurs lues dans `cfg/rate/*.cfg`, documentées dans
+> [`terms_explaination.md`](terms_explaination.md), et consignées dans chaque
+> ligne de mesure (`geometry_qp`, `attribute_qp`).
+
+## Vocabulaire : leurs termes ↔ les nôtres
+
+| Liu et al. | nous | signification |
+|---|---|---|
+| GQP | `geometry_qp` | quantification de la géométrie |
+| **TQP** (Texture QP) | `attribute_qp` | quantification de la couleur |
+| OMapRate | `occupancy_bpp` | débit de la carte d'occupation |
+| GMapRate | `geometry_bpp` | débit de la géométrie |
+| TMapRate | `attribute_bpp` | débit de la couleur |
+| Total Rate | `total_bpp` | débit total |
+
+> Détail et exemples dans [`terms_explaination.md`](terms_explaination.md)
+> (rédigé par Mohamed).
+
+## ⚠️ Ce que nous ne pouvons PAS reproduire
+
+| | pourquoi |
+|---|---|
+| **Les valeurs de temps** | TMC2 **v25** contre leur **V5 (2019)**, et une autre machine (i7-8700K / Windows). Six ans d'optimisations. |
+| **Les 3 tableaux BD-PSNR** | le BD-rate compare **deux codecs sur la même machine**. Liu compare G-PCC à TMC2 ; nous n'avons qu'un codec. |
+| **Les courbes de leur Fig. 10** | elles portent sur **TMC13 (G-PCC)**, pas sur V-PCC. |
+
+**Ce qui reste testable, et que nous testons :** le **classement des séquences**
+— il ne dépend ni du CPU ni de la version du logiciel. Voir C1.
+
+---
+
+## ✅ Encodeur ET décodeur validés
+
+![decodeur](../figures/figC0_decodeur.png)
+
+**Les 8 points sont sur la diagonale** — écart maximal **0,000 dB**.
+4 séquences × 2 modes.
+
+`PccAppDecoder` ne sait **rien** de l'encodage : il relit le `.bin` seul et le
+compare au nuage d'origine. Ça prouve ce que la reconstruction interne de
+l'encodeur ne prouvait pas — un programme **indépendant** retrouve exactement
+les mêmes mesures.
+
+> Exemple sur `soldier` sans perte : checksum `69f76241…`, PSNR 77,452896 dB,
+> identique au chiffre annoncé par l'encodeur.
+
+**La demande du professeur — *tester encodeur et décodeur* — est satisfaite.**
 
 ---
 
@@ -214,8 +306,8 @@ video_encoding                    457,0 s   70,6 %
 
 | | |
 |---|---|
-| ✅ **Fait** | **80 exécutions, 80/80** (`3afe14e` + `6a2fab1`) · **classement Liu reproduit (ρ=1,0)** · énergie RAPL · chaîne d'analyse 56 tests · D1 |
-| 🔄 **En cours** | décodeur autonome (15 min) · lot **par étape** 4 séquences (1 h 15) · courbes débit (4 h) · D2 (4/10) |
+| ✅ **Fait** | **80 exécutions, 80/80** · **décodeur validé 8/8** (`2dd426d`) · **classement Liu reproduit (ρ=1,0)** · énergie RAPL · chaîne d'analyse 56 tests · D1 |
+| 🔄 **En cours** | lot **par étape** 4 séquences (1 h 15) · courbes débit (4 h) · D2 (4/10) |
 | ⬜ **À faire** | A6 · rédaction W1/W2/W3 — **`paper/` est vide** |
 
 **W2 (protocole statistique + limites) ne dépend d'aucun lot** → peut démarrer maintenant.
@@ -252,19 +344,20 @@ les *tableaux*. La courbe débit-PSNR de TMC2 existe bien, dans une **figure**.
 
 | | Action | Qui | Durée |
 |---|---|---|---|
-| 1 | Décodeur autonome | Mohamed | 15 min |
-| 2 | Lot Liu — 4 séquences, temps + énergie | Mohamed | 1 h 15 |
-| 3 | Lot courbes débit — 5 points | Mohamed | 4 h |
-| 4 | **W2** — protocole et limites | Abdelaali | en parallèle |
-| 5 | Confirmer `STAGE_MAP` + commit TMC2 | Mohamed | — |
+| 1 | Lot **par étape** — 4 séquences, temps + énergie | Mohamed | 1 h 15 |
+| 2 | Lot courbes débit — 5 points | Mohamed | 4 h |
+| 3 | **W2** — protocole et limites | Abdelaali | en parallèle |
+| 4 | Confirmer `STAGE_MAP` + commit TMC2 | Mohamed | — |
+
+> ~~Décodeur autonome~~ ✅ fait le 02/11.
 
 ---
 
 # QUESTIONS
 
-1. Le **décodeur autonome** répond-il à « tester encodeur *et* décodeur » ?
-   (Le lot actuel n'appelle que `PccAppEncoder` ; les PSNR viennent de sa
-   reconstruction interne.)
+1. **Le décodeur autonome (8/8, écart 0,000 dB) satisfait-il la demande**
+   « tester encodeur *et* décodeur » ? Notre lecture : un programme
+   indépendant relit les bitstreams et retrouve les mêmes PSNR.
 2. Les courbes PSNR de l'article sont du **TMC13 (G-PCC)** — la comparaison
    attendue porte bien sur **TMC2** ?
 3. Les temps absolus ne sont pas reproductibles — le **classement des séquences**
