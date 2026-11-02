@@ -1,0 +1,9 @@
+run_id,sequence,case,verdict,detail,psnr_decodeur,psnr_encodeur,ecart_db,duree_s
+V001,longdress,case3_lossy,OK,PSNR decodeur 71.30 dB = encodeur 71.30 dB (ecart 0.000),71.296,71.2956,0.0,6.7
+V003,redandblack,case1_lossless,OK,PSNR decodeur 75.96 dB = encodeur 75.96 dB (ecart 0.000),75.964,75.9638,0.0,6.4
+V005,redandblack,case3_lossy,OK,PSNR decodeur 69.91 dB = encodeur 69.91 dB (ecart 0.000),69.906,69.9057,0.0,6.3
+V007,soldier,case3_lossy,OK,PSNR decodeur 70.42 dB = encodeur 70.42 dB (ecart 0.000),70.42,70.4202,0.0,8.9
+V008,loot,case1_lossless,OK,PSNR decodeur 77.90 dB = encodeur 77.90 dB (ecart 0.000),77.904,77.9038,0.0,6.6
+V009,loot,case3_lossy,OK,PSNR decodeur 68.10 dB = encodeur 68.10 dB (ecart 0.000),68.097,68.0972,0.0,6.1
+V012,longdress,case1_lossless,OK,PSNR decodeur 78.00 dB = encodeur 78.00 dB (ecart 0.000),77.998,77.998,0.0,6.9
+V017,soldier,case1_lossless,OK,PSNR decodeur 77.45 dB = encodeur 77.45 dB (ecart 0.000),77.453,77.4529,0.0,9.0
