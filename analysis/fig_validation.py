@@ -152,8 +152,12 @@ def fig_validation_liu(d, out, dark=False):
     style_axes(ax, t, xlabel="debit total (bpp)")
 
     fig.text(0.01, 0.015,
-             "Ecart de 3 a 10 % malgre six ans d'ecart de version et une autre "
-             "machine : l'encodeur reproduit la configuration publiee.",
+             "Ecart de -9,6 % a +3,6 % : deux sequences SOUS Liu "
+             "(longdress -9,0, redandblack -9,6), deux AU-DESSUS "
+             "(loot +3,6, soldier +3,4).\n"
+             "Le signe change selon la sequence : ce n'est donc pas un "
+             "decalage constant de version ou de machine. "
+             "Ordres de grandeur reproduits.",
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.13, 1, 1))
     p = out / "figV2_validation_liu.png"
@@ -490,9 +494,14 @@ def fig_mode_avec_perte(d, out, dark=False):
     fig.suptitle("MODE AVEC PERTE — courbes debit-PSNR, nous contre Liu",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
-             "Nos courbes sont a GAUCHE : a PSNR egal, TMC2 v25 compresse mieux "
-             "que V5. Courbe Liu relevee sur leur Fig. 11 (+-0,15 bpp / +-0,3 dB) "
-             "— leur case 3 n'est pas identique a notre CTC all-intra.",
+             "Nos courbes sont a GAUCHE : a PSNR egal, nos points demandent "
+             "moins de debit.\n"
+             "La CAUSE n'est pas etablie : leur case 3 "
+             "(geometrie lossy par surface triangulaire) n'est pas notre "
+             "CTC all-intra. L'ecart melange donc version (v25/V5) ET "
+             "configuration — on ne peut pas l'attribuer a la version "
+             "seule.\nCourbe Liu relevee sur leur Fig. 11 "
+             "(+-0,15 bpp / +-0,3 dB, incertitude non tracee).",
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.07, 1, 0.92))
     p = out / "figM2_avec_perte.png"
@@ -538,6 +547,16 @@ def fig_classement(out, dark=False):
                         [eux[s] for s in nous.index]).statistic
     identique = list(nous.index) == list(eux.index)
 
+    # rho n'est PLUS affiche dans le titre de la figure. Avec n=4 il est
+    # sature : tout classement correct donne exactement 1.000, et trois
+    # decimales font passer un resultat au ras du seuil de signification
+    # pour une mesure precise. Deux classements independants de 4 items
+    # coincident par hasard 1 fois sur 4! = 24, soit 4,2 %.
+    # On le garde en sortie console, ou le chiffre est un detail utile
+    # et non un argument de validation.
+    print(f"  figM3 : classement {'identique' if identique else 'different'}, "
+          f"Spearman rho = {rho:.3f} (n=4, hasard = 1/24 = 4,2 %)")
+
     fig, (a1, a2) = plt.subplots(1, 2, figsize=(11.0, 3.8))
 
     for ax, serie, titre, couleur, hach in (
@@ -561,13 +580,16 @@ def fig_classement(out, dark=False):
 
     verdict = ("MEME CLASSEMENT" if identique
                else "classement partiellement different")
-    fig.suptitle(f"Classement des sequences : {verdict}  "
-                 f"(Spearman rho = {rho:.3f})",
+    fig.suptitle(f"Classement des sequences : {verdict}  (n = 4)",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
              "Les valeurs absolues ne sont PAS comparables (v25 contre V5, "
-             "autre machine) — d'ou deux echelles. Un CLASSEMENT, lui, ne "
-             "depend ni du CPU ni de la version : c'est le test de validation.",
+             "autre machine) — d'ou deux echelles. Le CLASSEMENT, lui, ne "
+             "depend ni du CPU ni de la version.\n"
+             "Mais avec seulement "
+             "4 sequences, deux classements independants coincident par "
+             "hasard 1 fois sur 24 (4,2 %) : l'accord est encourageant, "
+             "il n'est pas une preuve.",
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.07, 1, 0.91))
     p = out / "figM3_classement.png"

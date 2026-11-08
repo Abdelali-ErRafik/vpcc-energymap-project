@@ -110,6 +110,7 @@ def charger(chemin, metrique):
     s'appellent stage_<nom>_wall_ms, stage_<nom>_cpu_ms et
     stage_<nom>_package_energy_est_j.
     """
+    ecartees = {}
     suffixes = {
         "wall_ms": "_wall_ms",
         "cpu_ms": "_cpu_ms",
@@ -139,6 +140,11 @@ def charger(chemin, metrique):
             if metrique == "energy_j" and qualite_col in d.columns:
                 q = str(d.loc[i, qualite_col])
                 if "short_interval_unreliable" in q:
+                    # Ecartee a juste titre, mais on GARDE sa trace :
+                    # sans ca, l'etape disparait du tableau sans que le
+                    # lecteur puisse distinguer "ne coute rien" de
+                    # "n'a pas pu etre mesuree".
+                    ecartees.setdefault(parent, set()).add(nom)
                     continue
             lignes.append({
                 "run_id": d.loc[i, "run_id"],
@@ -147,7 +153,11 @@ def charger(chemin, metrique):
                 "etape": parent,
                 "valeur": float(v),
             })
-    return pd.DataFrame(lignes)
+    cadre = pd.DataFrame(lignes)
+    # Porte sur le DataFrame : pandas tolere un attribut libre, et ca
+    # evite de changer la signature pour tous les appelants.
+    cadre.attrs["ecartees"] = ecartees
+    return cadre
 
 
 def regrouper_reconstruction(df):
@@ -168,7 +178,25 @@ def regrouper_reconstruction(df):
 
 
 def afficher(df, metrique, unite, diviseur):
-    """Arborescence : chaque etape du contrat, puis ses sous-etapes."""
+    """Arborescence : chaque etape du contrat, puis ses sous-etapes.
+
+    CE QUE `total` EST, ET N'EST PAS
+    --------------------------------
+    `total` est la somme des sous-etapes RETENUES, pas le cout du run.
+    En mode energie, les sous-etapes dont la mesure n'est pas fiable
+    sont ecartees (a juste titre) — mais le total, lui, etait presente
+    comme s'il etait complet, et servait de denominateur a toutes les
+    parts.
+
+    Resultat sur le lot du 24/10 : « TOTAL 4043,3 J » et des parts
+    sommant a 100 %, alors que `packing`, `occupancy` et
+    `reconstruction` etaient ABSENTES du tableau — sans ligne, sans
+    marqueur, sans note. Un lecteur ne pouvait pas distinguer « cette
+    etape ne coute rien » de « cette etape n'a pas pu etre mesuree ».
+
+    On nomme donc le total pour ce qu'il est, et on liste ce qui
+    manque.
+    """
     total = df.groupby("run_id")["valeur"].sum().mean()
     if not np.isfinite(total) or total == 0:
         sys.exit("Total nul — rien a afficher.")
@@ -205,7 +233,32 @@ def afficher(df, metrique, unite, diviseur):
             print(f"{etiquette:<46}{m:>12.1f}{c:>10.1f}{p:>7.1f}%")
 
     print("-" * 78)
-    print(f"{'TOTAL':<46}{total / diviseur:>12.1f}")
+
+    # Les etapes du contrat absentes de ce tableau.
+    presentes = set(df["etape"].unique())
+    manquantes = [e for e in ORDRE if e not in presentes]
+    ecartees = df.attrs.get("ecartees", {})
+
+    if manquantes:
+        libelle = "TOTAL des etapes RETENUES"
+        print(f"{libelle:<46}{total / diviseur:>12.1f}")
+        print()
+        print(f"  ATTENTION — ce total ne couvre pas les {len(ORDRE)} etapes "
+              f"du contrat.")
+        print(f"  {len(manquantes)} etape(s) absente(s) du denominateur : "
+              f"{', '.join(manquantes)}")
+        for etape in manquantes:
+            noms = sorted(ecartees.get(etape, []))
+            if noms:
+                print(f"     - {etape} : mesure non fiable "
+                      f"({', '.join(noms)})")
+            else:
+                print(f"     - {etape} : aucune sous-etape dans la source")
+        print()
+        print("  Les parts ci-dessus se rapportent donc aux etapes retenues,")
+        print("  PAS au cout total du run : elles sont surestimees d'autant.")
+    else:
+        print(f"{'TOTAL':<46}{total / diviseur:>12.1f}")
 
 
 def dominantes(df, diviseur, seuil=10.0):

@@ -167,7 +167,29 @@ def figure_par_etape(agg, metrique, out, dark):
     for j in range(len(seqs), nrows * ncols):
         axes[j // ncols][j % ncols].set_visible(False)
 
-    poignees, etiquettes = axes[0][0].get_legend_handles_labels()
+    # Legende collectee sur TOUS les panneaux, pas seulement le premier.
+    #
+    # La boucle par etape saute une etape absente de la sequence
+    # courante (`if d.empty: continue`). Ne lire que axes[0][0] donnait
+    # donc une legende reduite aux etapes presentes dans la PREMIERE
+    # sequence : une etape tracee ailleurs apparaissait en couleur, sans
+    # cle. Et ici la couleur est le seul canal qui identifie une etape —
+    # la courbe devenait illisible.
+    poignees, etiquettes = [], []
+    for rangee in axes:
+        for ax_i in rangee:
+            for h, lab in zip(*ax_i.get_legend_handles_labels()):
+                if lab not in etiquettes:
+                    poignees.append(h)
+                    etiquettes.append(lab)
+    # Ordre du contrat plutot qu'ordre de rencontre : stable d'une
+    # figure a l'autre.
+    rang = {nom: i for i, nom in enumerate(STAGES)}
+    paires = sorted(zip(etiquettes, poignees),
+                    key=lambda c: rang.get(c[0], len(rang)))
+    etiquettes = [c[0] for c in paires]
+    poignees = [c[1] for c in paires]
+
     fig.legend(poignees, etiquettes, loc="lower center",
                ncol=min(4, len(etiquettes)), frameon=False,
                fontsize=8.5, labelcolor=t["ink_soft"],

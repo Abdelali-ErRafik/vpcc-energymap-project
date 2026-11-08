@@ -227,7 +227,22 @@ def verifier_instrumentation(tmc2_root):
 
 
 def lancer(lignes, tmc2_root, dataset_root, csv_sortie, log_dir, cooldown,
-           prechauffe=True):
+           prechauffe=True, plan_out=None):
+    """Execute le plan. `plan_out` : ou reecrire le plan APRES CHAQUE job.
+
+    POURQUOI ECRIRE A CHAQUE FOIS
+    -----------------------------
+    Le plan n'etait sauvegarde qu'au RETOUR de cette fonction. Une
+    interruption au job 52 sur 60 — Ctrl+C, veille de la machine, OOM —
+    jetait les 51 bitrates deja mesures : le fichier sur disque annoncait
+    encore `pending` partout, alors que 51 fichiers .bin existaient.
+    Le lot dure ~4 h ; refaire 3 h de calcul pour une colonne perdue
+    serait absurde.
+
+    Une reecriture complete apres chaque job coute quelques millisecondes
+    pour 60 lignes, face a 240 s de calcul par job. Le compromis est
+    evident.
+    """
     verifier_instrumentation(tmc2_root)
     cwd = Path(tmc2_root) / "build"
     if not cwd.is_dir():
@@ -276,10 +291,18 @@ def lancer(lignes, tmc2_root, dataset_root, csv_sortie, log_dir, cooldown,
         taille = bin_sortie.stat().st_size if bin_sortie.exists() else None
         points = compter_points_ply(
             chemin_ply(dataset_root, seq, l["start_frame"]))
-        l["bitstream_bytes"] = taille if taille else ""
-        l["input_points"] = points if points else ""
+
+        # `if taille` traitait 0 comme absent. Or un .bin de 0 octet est
+        # une mesure REELLE, et la plus diagnostique qui soit : c'est ce
+        # que laisse un encodeur qui a plante tout en sortant 0. L'ecrire
+        # vide effacerait le signal le plus clair qu'on ait.
+        # On distingue donc "non mesure" (None) de "mesure a zero" (0).
+        l["bitstream_bytes"] = "" if taille is None else taille
+        l["input_points"] = "" if points is None else points
         l["total_rate_bpp"] = (round(taille * 8 / points, 6)
                                if taille and points else "")
+        if taille == 0:
+            print("    ATTENTION : bitstream de 0 octet — encodage vide ?")
 
         if r.returncode != 0:
             print(f"    ECHEC (code {r.returncode}) — consigne, pas supprime.")
@@ -291,6 +314,15 @@ def lancer(lignes, tmc2_root, dataset_root, csv_sortie, log_dir, cooldown,
                   + (f"  |  {taille} octets, {bpp} bpp" if bpp else
                      f"  |  {taille} octets, bpp indeterminable"))
             l["status"] = "success"
+
+        # Sauvegarde immediate : ce qui est mesure est sur le disque.
+        if plan_out is not None:
+            try:
+                ecrire_plan(lignes, plan_out)
+            except OSError as e:
+                # Ne jamais faire tomber un lot de 4 h pour une ecriture
+                # ratee : on signale et on continue a mesurer.
+                print(f"    [WARN] sauvegarde du plan impossible : {e}")
 
         if i < len(lignes):
             print(f"    Refroidissement {cooldown} s...")
@@ -355,7 +387,8 @@ def main():
     debut = datetime.now(timezone.utc)
     echecs = lancer(lignes, args.tmc2_root, args.dataset_root,
                     args.csv, args.log_dir, args.cooldown,
-                    prechauffe=not args.no_warmup)
+                    prechauffe=not args.no_warmup,
+                    plan_out=args.plan_out)
     ecrire_plan(lignes, args.plan_out)
 
     minutes = (datetime.now(timezone.utc) - debut).total_seconds() / 60

@@ -39,6 +39,7 @@ import csv
 import random
 import re
 import subprocess
+import sys
 import time
 
 from collections import defaultdict
@@ -1503,6 +1504,48 @@ def write_plan(path, jobs):
 # MAIN
 # ============================================================
 
+def verifier_instrumentation(tmc2_root):
+    """Refuse un TMC2 sans sondes, AVANT de perdre 4 heures.
+
+    POURQUOI UN CONTROLE AUTOMATIQUE
+    ---------------------------------
+    Mohamed a deux copies de TMC2 : `mpeg-pcc-tmc2` (instrumentee,
+    15 sondes) et `mpeg-pcc-tmc2-clean` (aucune, pour la validation
+    de qualite). Viser la mauvaise ferait tourner le lot 4 h pour
+    produire un tmc2_stage_energy.csv ne contenant qu'un en-tete —
+    sans la moindre erreur, avec status=success sur les 80 lignes.
+
+    Le guide demandait un `grep -c energyMapProfileStage` a la main.
+    Un garde-fou qui depend de l'operateur n'en est pas un : sur un
+    lot lance le soir et laisse sans surveillance, l'avertissement
+    defile parmi des centaines de lignes et personne ne le voit.
+
+    `run_liu_protocol.py` et `run_rate_sweep.py` ont deja ce controle.
+    Ce script-ci, dont c'est TOUTE la raison d'etre, ne l'avait pas.
+    """
+    source = (Path(tmc2_root) / "source" / "lib" / "PccLibEncoder"
+              / "source" / "PCCEncoder.cpp")
+    if not source.exists():
+        sys.exit(
+            f"\nPCCEncoder.cpp introuvable sous {tmc2_root}.\n"
+            f"Attendu : {source}\n"
+            f"Le sous-module TMC2 est-il bien initialise ?\n")
+
+    n = source.read_text(encoding="utf-8",
+                         errors="replace").count("energyMapProfileStage")
+    if n == 0:
+        sys.exit(
+            "\nARRET — ce TMC2 n'est PAS instrumente.\n\n"
+            f"Aucune sonde energyMapProfileStage dans :\n  {source}\n\n"
+            "Ce lot mesure l'energie PAR ETAPE. Sans sondes, il "
+            "tournerait ~4 h pour\nproduire un fichier vide.\n\n"
+            "Utiliser la copie instrumentee (mpeg-pcc-tmc2), PAS "
+            "mpeg-pcc-tmc2-clean.\n")
+
+    print(f"  TMC2 instrumente : {n} sonde(s) detectee(s).")
+    return n
+
+
 def main():
 
     parser = argparse.ArgumentParser(
@@ -1664,6 +1707,9 @@ def main():
 
     if not encoder.is_file():
         parser.error(f"PccAppEncoder not found: {encoder}")
+
+    # Controle bloquant : un TMC2 sans sondes = 4 h perdues.
+    verifier_instrumentation(tmc2_root)
 
     time_binary = args.time_binary.resolve()
 

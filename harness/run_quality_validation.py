@@ -324,7 +324,9 @@ def main():
             "psnr_y": fmt(met["psnr_y"]),
             "psnr_u": fmt(met["psnr_u"]),
             "psnr_v": fmt(met["psnr_v"]),
-            "bitstream_bytes": taille if taille else "",
+            # 0 octet est une MESURE (encodeur plante), pas une absence.
+            # `if taille` les confondait en cellule vide.
+            "bitstream_bytes": "" if taille is None else taille,
             "duree_s": round(duree, 1),
         })
 

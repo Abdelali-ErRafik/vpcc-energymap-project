@@ -314,3 +314,74 @@ def test_la_colonne_intervalle_existe_dans_le_csv():
     src = SCRIPT.read_text(encoding="utf-8", errors="replace")
     assert '"sample_interval_s"' in src, "fenetre reelle non consignee"
     assert '"overhead_share"' in src, "part du plancher non consignee"
+
+
+# =====================================================================
+# Le filtre est-il BRANCHE ? (audit du 08/11)
+# =====================================================================
+# Tous les tests ci-dessus appellent qualify_stage_energy() en direct.
+# Ils verifient son ARITHMETIQUE, pas qu'elle soit appliquee aux lignes
+# ecrites dans le CSV.
+#
+# L'audit l'a prouve : en remplacant l'appel dans make_stage_row() par
+# `pass`, le filtre etait totalement debranche -- et la suite restait
+# verte. Un refactor pourrait donc le supprimer sans qu'aucun test ne
+# bronche, et le lot suivant republierait les 968 W.
+#
+# Ces tests passent par make_stage_row(), le SEUL endroit ou le filtre
+# est cable sur le chemin des donnees.
+def _ligne(m, wall_ms, energy_j, statut="ok", interval=None):
+    return m.make_stage_row(
+        job={"run_id": "R1", "case": "case1_lossless", "sequence": "loot",
+             "frame": 1200, "rate_point": "ctc-r5-lossless"},
+        stage_name="occupancy_video_generation",
+        wall_ms=wall_ms, cpu_ms=wall_ms,
+        energy_before=1000, energy_after=2000,
+        energy_j=energy_j, status=statut,
+        sample_interval_s=interval,
+    )
+
+
+def test_le_filtre_est_bien_cable_sur_le_chemin_des_donnees():
+    """La ligne ECRITE doit etre filtree, pas seulement la fonction pure.
+
+    Cas reel du 08/11 : 1,02 ms pour 0,98 J = 968 W. Si ce test passe
+    alors que make_stage_row ne filtre plus, c'est qu'il ne teste rien.
+    """
+    m = charger()
+    ligne = _ligne(m, 1.02, 0.98)
+    assert ligne["stage_energy_j"] in ("", None), \
+        "968 W ecrit dans le CSV : le filtre n'est pas cable"
+    assert ligne["measurement_status"] == "short_interval_unreliable"
+
+
+def test_la_ligne_ecrite_garde_son_temps():
+    """Le filtre ne touche QUE l'energie : le temps reste valide."""
+    m = charger()
+    ligne = _ligne(m, 1.02, 0.98)
+    assert str(ligne["stage_wall_ms"]).startswith("1.02"), \
+        "le temps a ete perdu avec l'energie"
+
+
+def test_la_ligne_ecrite_conserve_une_mesure_valide():
+    """Contre-test : make_stage_row ne doit pas tout vider."""
+    m = charger()
+    ligne = _ligne(m, 13236.35, 129.13)
+    assert float(ligne["stage_energy_j"]) == pytest.approx(129.13)
+    assert ligne["measurement_status"] == "ok"
+
+
+def test_zero_et_negatif_sont_filtres_a_l_ecriture():
+    """Les deux garde-fous du 08/11, verifies sur la ligne ecrite."""
+    m = charger()
+    assert _ligne(m, 5000.0, 0.0)["stage_energy_j"] in ("", None)
+    assert _ligne(m, 5000.0, -3.0)["stage_energy_j"] in ("", None)
+
+
+def test_le_plancher_est_filtre_a_l_ecriture():
+    """Cas occupancy_video_encoding : 89 % de cout de mesure."""
+    m = charger()
+    ligne = _ligne(m, 280.65, 1.01, interval=0.350)
+    assert ligne["stage_energy_j"] in ("", None), \
+        "ligne dominee par le cout de mesure ecrite comme une mesure"
+    assert ligne["measurement_status"] == "overhead_dominated"
