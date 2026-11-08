@@ -48,6 +48,8 @@ if hasattr(sys.stdout, "reconfigure"):
 RACINE = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(RACINE / "analysis"))
 
+from incertitude import barres_erreur, marquer_points_sans_ic  # noqa: E402
+
 from schema import STAGES, DEFAULT_STAGE_FILE, DEFAULT_METADATA_FILE  # noqa: E402
 from palette import theme, stage_colors  # noqa: E402
 from figures import style_axes  # noqa: E402
@@ -134,6 +136,7 @@ def figure_par_etape(agg, metrique, out, dark):
     fig, axes = plt.subplots(nrows, ncols, figsize=(5.6 * ncols, 4.0 * nrows),
                              squeeze=False)
 
+    notes_ic = set()
     for idx, seq in enumerate(seqs):
         ax = axes[idx // ncols][idx % ncols]
         sous = agg[agg["sequence"] == seq]
@@ -142,11 +145,19 @@ def figure_par_etape(agg, metrique, out, dark):
             d = sous[sous["stage"] == stage].sort_values("bpp")
             if d.empty:
                 continue
+            # Un IC manquant (n<2) ne doit PAS devenir une barre de
+            # longueur nulle : ca se lirait "mesure tres precisement".
+            # Le point est trace puis entoure en creux.
+            yerr, sans_ic, note_ic = barres_erreur(d["ci95"])
             ax.errorbar(d["bpp"], d["valeur"],
-                        yerr=d["ci95"].fillna(0),
+                        yerr=yerr,
                         marker="o", markersize=4, linewidth=1.6,
                         color=colors[stage], label=stage,
                         capsize=2.5, elinewidth=0.9)
+            marquer_points_sans_ic(ax, d["bpp"], d["valeur"], sans_ic,
+                                   colors[stage])
+            if note_ic:
+                notes_ic.add(note_ic.split(" — ")[1])
 
         ax.set_title(seq, loc="left", pad=8)
         ax.grid(True, color=t["grid"], linewidth=0.6)
@@ -168,6 +179,10 @@ def figure_par_etape(agg, metrique, out, dark):
     if metrique == "energy_j":
         note += (" Etapes sans mesure d'energie exclues, jamais comptees "
                  "comme zero.")
+    if notes_ic:
+        # Honnetete de lecture : dire qu'une barre absente n'est pas
+        # une barre nulle.
+        note += " Cercles en creux = " + " ; ".join(sorted(notes_ic)) + "."
     # Sous la legende, jamais dessus : la note se lit, elle ne gene pas.
     fig.text(0.01, 0.008, note, fontsize=7.5, color=t["muted"])
 
@@ -187,10 +202,21 @@ def figure_totaux(agg, metrique, out, dark):
     t = theme(dark)
     unite, _ = UNITES[metrique]
 
+    # `sum()` additionne les etapes PRESENTES, pas forcement les 7.
+    # Avec le filtre RAPL, une etape courte arrive vide : le total porte
+    # alors sur moins d'etapes. On compte donc combien en portent chaque
+    # point, pour pouvoir le DIRE au lieu d'annoncer "les 7 etapes".
     tot = (agg.groupby(["sequence", "bpp"], as_index=False)
-              .agg(valeur=("valeur", "sum"), n=("n", "min")))
+              .agg(valeur=("valeur", "sum"), n=("n", "min"),
+                   n_etapes=("stage", "nunique")))
     if tot.empty:
         return None
+
+    etapes_min = int(tot["n_etapes"].min())
+    etapes_max = int(tot["n_etapes"].max())
+    # Couverture inegale = points non comparables entre eux. A signaler
+    # dans la figure, pas seulement dans un journal.
+    couverture_inegale = etapes_min != etapes_max
 
     couleurs = ["#2f7ed8", "#f28e2b", "#59a14f", "#e15759", "#b07aa1"]
     fig, ax = plt.subplots(figsize=(7.2, 4.4))
@@ -213,9 +239,18 @@ def figure_totaux(agg, metrique, out, dark):
     ax.margins(x=0.14)
     style_axes(ax, t, xlabel="bitrate total (bpp)", ylabel=unite)
 
+    if couverture_inegale:
+        porte = (f"Somme de {etapes_min} a {etapes_max} etapes selon le point "
+                 f"(sur 7) : les points ne portent PAS le meme perimetre et "
+                 f"ne sont pas strictement comparables.")
+    elif etapes_max < len(STAGES):
+        porte = (f"Somme de {etapes_max} etapes sur {len(STAGES)} — "
+                 f"les autres n'ont pas de mesure exploitable.")
+    else:
+        porte = f"Somme des {len(STAGES)} etapes par execution."
     fig.text(0.01, 0.015,
-             "Somme des 7 etapes par execution. Barres omises ici pour la "
-             "lisibilite : voir fig5 pour le detail par etape avec IC 95 %.",
+             porte + " Barres omises ici pour la lisibilite : voir fig5 "
+                     "pour le detail par etape avec IC 95 %.",
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.05, 1, 1))
     p = out / f"fig6_rate_cost_total_{metrique}.png"

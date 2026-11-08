@@ -285,3 +285,100 @@ def test_etape_absente_n_apparait_pas_avec_zero():
 
     assert "packing" in set(resume["stage"])
     assert "video_encoding" not in set(resume["stage"])
+
+
+# =====================================================================
+# summarise — une condition n'est pas une repetition (ajoute le 08/11)
+# =====================================================================
+def metadonnees(lignes):
+    """(run_id, sequence, config_id) -> DataFrame de metadonnees."""
+    return pd.DataFrame(lignes, columns=["run_id", "sequence", "config_id"])
+
+
+def test_conditions_differentes_ne_sont_pas_moyennees():
+    """Deux sequences doivent donner deux lignes, pas une moyenne.
+
+    `soldier` coute ~20 % de plus que `loot` a tous les debits. Les
+    confondre melange un EFFET REEL avec du bruit de mesure : l'IC95
+    obtenu ne mesure plus la stabilite de la machine.
+    """
+    lignes = [
+        ("R1", "fedora", 0, "video_encoding", 100.0, None),
+        ("R2", "fedora", 0, "video_encoding", 104.0, None),
+        ("R3", "fedora", 0, "video_encoding", 500.0, None),
+        ("R4", "fedora", 0, "video_encoding", 504.0, None),
+    ]
+    meta = metadonnees([
+        ("R1", "loot", "r5"), ("R2", "loot", "r5"),
+        ("R3", "soldier", "r5"), ("R4", "soldier", "r5"),
+    ])
+    resume = summarise(mesures(lignes), "wall_ms", meta=meta)
+    ve = resume[resume["stage"] == "video_encoding"]
+
+    assert len(ve) == 2, "les deux sequences ont ete fondues en une"
+    assert set(ve["sequence"]) == {"loot", "soldier"}
+
+    loot = ve[ve["sequence"] == "loot"].iloc[0]
+    soldier = ve[ve["sequence"] == "soldier"].iloc[0]
+    assert loot["mean"] == pytest.approx(102.0, abs=0.5)
+    assert soldier["mean"] == pytest.approx(502.0, abs=0.5)
+
+    # Le point crucial : un IC etroit, propre a chaque condition.
+    # En melangeant, l'ecart-type serait d'environ 230 ms.
+    assert loot["ci95_half"] < 50, "IC gonfle par l'effet de sequence"
+    assert soldier["ci95_half"] < 50, "IC gonfle par l'effet de sequence"
+
+
+def test_debits_differents_ne_sont_pas_moyennes():
+    """Meme exigence sur `config_id` : r1 et r5 ne sont pas des repetitions."""
+    lignes = [
+        ("R1", "fedora", 0, "video_encoding", 200.0, None),
+        ("R2", "fedora", 0, "video_encoding", 202.0, None),
+        ("R3", "fedora", 0, "video_encoding", 900.0, None),
+        ("R4", "fedora", 0, "video_encoding", 904.0, None),
+    ]
+    meta = metadonnees([
+        ("R1", "loot", "r1"), ("R2", "loot", "r1"),
+        ("R3", "loot", "r5"), ("R4", "loot", "r5"),
+    ])
+    resume = summarise(mesures(lignes), "wall_ms", meta=meta)
+    ve = resume[resume["stage"] == "video_encoding"]
+    assert len(ve) == 2, "les deux debits ont ete fondus en un"
+    assert set(ve["config_id"]) == {"r1", "r5"}
+
+
+def test_vraies_repetitions_restent_groupees():
+    """Le contre-test : une MEME condition doit bien etre agregee.
+
+    Sans ce test, un code qui separerait chaque execution passerait le
+    test precedent tout en rendant tout IC95 incalculable.
+    """
+    lignes = [
+        ("R1", "fedora", 0, "video_encoding", 300.0, None),
+        ("R2", "fedora", 0, "video_encoding", 302.0, None),
+        ("R3", "fedora", 0, "video_encoding", 298.0, None),
+    ]
+    meta = metadonnees([
+        ("R1", "loot", "r5"), ("R2", "loot", "r5"), ("R3", "loot", "r5"),
+    ])
+    resume = summarise(mesures(lignes), "wall_ms", meta=meta)
+    ve = resume[resume["stage"] == "video_encoding"]
+    assert len(ve) == 1, "des repetitions reelles ont ete separees"
+    assert ve.iloc[0]["n_runs"] == 3, "n doit valoir 3, pas 1"
+    assert np.isfinite(ve.iloc[0]["ci95_half"]), "IC95 devenu incalculable"
+
+
+def test_avertissement_sans_metadonnees(capsys):
+    """Appeler sans metadonnees doit crier, pas agreger en silence.
+
+    Le defaut historique est conserve pour compatibilite, mais il ne
+    doit plus etre invisible.
+    """
+    lignes = [
+        ("R1", "fedora", 0, "video_encoding", 100.0, None),
+        ("R2", "fedora", 0, "video_encoding", 500.0, None),
+    ]
+    summarise(mesures(lignes), "wall_ms")
+    err = capsys.readouterr().err
+    assert "WARN" in err
+    assert "condition" in err.lower()

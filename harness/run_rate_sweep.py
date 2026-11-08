@@ -140,7 +140,16 @@ def chemin_ply(dataset_root, seq, frame):
 def commande_tmc2(dataset_root, seq, debit, start_frame, sortie_bin):
     """Chemins relatifs depuis build/, comme les executions de Mohamed."""
     base = str(dataset_root).replace("\\", "/").rstrip("/")
-    motif = f"{base}/{seq}/{seq}/Ply/{SEQUENCES[seq]['cfg']}_%i.ply"
+    # Motif de nom de fichier PLY, par sequence.
+    #
+    # ATTENTION : `soldier` est le SEUL a numeroter sur 4 chiffres avec des
+    # zeros (soldier_vox10_0690.ply). Les trois autres n'en ont pas
+    # (loot_vox10_1200.ply). Utiliser `%i` partout fait echouer soldier.
+    # Preuve dans les journaux de Mohamed :
+    #   data/paper_experiments_full/logs_decoder/V007_decoder.log:132
+    #   "Error: can't open .../soldier_vox10_690.ply"
+    fmt = "%04i" if seq == "soldier" else "%i"
+    motif = f"{base}/{seq}/{seq}/Ply/{SEQUENCES[seq]['cfg']}_{fmt}.ply"
     return [
         "../bin/PccAppEncoder",
         "--configurationFolder=../cfg/",

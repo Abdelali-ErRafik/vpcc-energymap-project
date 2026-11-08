@@ -248,11 +248,42 @@ def produire(e, stage_path, meta_path, metriques):
     e.ok("figures regenerees")
 
 
+def _repetition(valeur):
+    """Normalise `repeat` en chaine comparable, sans jamais planter.
+
+    POURQUOI CE DETOUR
+    ------------------
+    `int(float(valeur))` plantait sur une cellule VIDE :
+
+        ValueError: could not convert string to float: ''
+
+    Et une cellule vide est legitime ici : l'adaptateur de format long
+    (scripts/adapt_stage_energy.py) ecrit `repeat = ""` quand le lot de
+    Mohamed ne note pas le numero de repetition. Faire tomber tout le
+    pipeline sur cette absence serait disproportionne : le rapprochement
+    plan <-> mesures doit juste traiter << repetition inconnue >> comme
+    une categorie, pas comme une erreur fatale.
+
+    L'absence reste VISIBLE (""), elle n'est pas convertie en 0 : un 0
+    affirmerait << repetition numero 0 >> et pourrait se confondre avec
+    une vraie premiere repetition.
+    """
+    if valeur is None:
+        return ""
+    texte = str(valeur).strip()
+    if texte == "" or texte.lower() in ("nan", "none", "<na>"):
+        return ""
+    try:
+        return str(int(float(texte)))
+    except (TypeError, ValueError):
+        return texte          # garde la valeur brute plutot que de planter
+
+
 def cles_executions(df):
     """(sequence, config_id, repeat) de chaque ligne : cle de rapprochement
     plan <-> mesures qui ne depend pas du run_id (le harness de Mohamed
     genere des UUID, le plan des R001...)."""
-    return {(str(r["sequence"]), str(r["config_id"]), str(int(float(r["repeat"]))))
+    return {(str(r["sequence"]), str(r["config_id"]), _repetition(r["repeat"]))
             for _, r in df.iterrows()}
 
 

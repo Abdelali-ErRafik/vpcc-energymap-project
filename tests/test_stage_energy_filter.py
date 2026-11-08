@@ -1,0 +1,224 @@
+#!/usr/bin/env python3
+"""Tests du filtre de fiabilité RAPL — lot énergie v2.
+
+    pytest tests/test_stage_energy_filter.py -v
+
+LE PROBLÈME QUE CE FILTRE CORRIGE
+----------------------------------
+Le lot du 08/11 attribuait une énergie à TOUTES les étapes, y compris
+celles qui durent 1 ms. Résultat, des puissances impossibles :
+
+    occupancy_video_generation   1,0 ms -> 0,98 J -> 968 W
+    occupancy_map_generation     3,3 ms -> 0,95 J -> 287 W
+
+Un CPU de portable dissipe 15-45 W. Ces valeurs ne mesurent pas
+l'étape : elles mesurent la latence de lecture du compteur RAPL.
+
+Le filtre laisse ces cellules **vides** plutôt que de publier un
+chiffre faux — c'est la règle n°1 gelée en B1 : une absence ne doit
+jamais se déguiser en valeur.
+
+Ces tests verrouillent les deux sens : rejeter ce qui n'est pas
+mesurable, ET garder ce qui l'est. Un filtre qui rejetterait tout
+serait aussi inutile qu'un filtre qui accepte tout.
+"""
+
+import importlib.util
+import sys
+from pathlib import Path
+
+import pytest
+
+RACINE = Path(__file__).resolve().parent.parent
+SCRIPT = RACINE / "harness" / "run_tmc2_energy_modules_v2.py"
+
+
+def charger():
+    """Charge le script par son chemin : il n'est pas importable."""
+    spec = importlib.util.spec_from_file_location("energy_v2", SCRIPT)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+pytestmark = pytest.mark.skipif(
+    not SCRIPT.exists(), reason="run_tmc2_energy_modules_v2.py absent")
+
+
+# =====================================================================
+# Ce que le filtre doit REJETER
+# =====================================================================
+@pytest.mark.parametrize("nom,ms,joules", [
+    ("occupancy_video_generation", 1.02, 0.98),    # 968 W
+    ("occupancy_map_generation", 3.26, 0.95),      # 287 W
+    ("patch_packing", 13.95, 0.93),                # 69 W
+    ("point_cloud_reconstruction", 69.86, 0.78),   # 11 W mais < 250 ms
+])
+def test_etape_trop_courte_est_rejetee(nom, ms, joules):
+    """Sous 250 ms, RAPL ne résout pas l'intervalle.
+
+    Valeurs réelles relevées sur le lot du 08/11.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(ms, joules, "ok")
+    assert energie is None, f"{nom} : énergie conservée à tort"
+    assert statut == "short_interval_unreliable"
+
+
+def test_puissance_impossible_est_rejetee():
+    """Garde-fou physique, même au-dessus du seuil de durée.
+
+    1 s pour 500 J = 500 W : aucun CPU de portable ne fait ça.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(1000.0, 500.0, "ok")
+    assert energie is None
+    assert statut == "implausible_power"
+
+
+def test_jamais_zero_en_remplacement():
+    """Une mesure rejetée vaut None, JAMAIS 0.
+
+    Un zéro affirmerait « mesuré, et l'étape n'a rien consommé » —
+    ce qui est faux, et fausserait toutes les moyennes en aval.
+    """
+    m = charger()
+    energie, _ = m.qualify_stage_energy(1.0, 0.98, "ok")
+    assert energie is None
+    assert energie != 0
+
+
+# =====================================================================
+# Ce que le filtre doit GARDER — sans quoi il ne servirait à rien
+# =====================================================================
+@pytest.mark.parametrize("nom,ms,joules,watts", [
+    ("occupancy_video_encoding", 280.65, 1.01, 3.6),
+    ("geometry_video_generation", 306.18, 1.12, 3.7),
+    ("attribute_video_generation", 1171.91, 10.05, 8.6),
+    ("patch_generation", 13236.35, 129.13, 9.8),
+    ("geometry_video_encoding_d0", 15181.0, 186.58, 12.3),
+    ("attribute_video_encoding_t0", 19047.9, 208.36, 10.9),
+])
+def test_etape_longue_est_conservee(nom, ms, joules, watts):
+    """Les étapes qui portent le résultat doivent passer.
+
+    Valeurs réelles du lot du 08/11 : toutes entre 3 et 13 W,
+    parfaitement plausibles pour un CPU de portable.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(ms, joules, "ok")
+    assert energie == joules, f"{nom} : énergie perdue à tort"
+    assert statut == "ok"
+
+
+def test_le_resultat_principal_survit_au_filtre():
+    """Les 3 étapes dominantes passent toutes.
+
+    C'est le test qui compte : si le filtre les écartait, il
+    détruirait le résultat du projet au lieu de le fiabiliser.
+    """
+    m = charger()
+    dominantes = [(19047.9, 208.36), (15181.0, 186.58), (13236.35, 129.13)]
+    for ms, joules in dominantes:
+        energie, statut = m.qualify_stage_energy(ms, joules, "ok")
+        assert statut == "ok"
+        assert energie == joules
+
+
+# =====================================================================
+# Cas limites
+# =====================================================================
+def test_statut_deja_en_echec_est_laisse_tel_quel():
+    """Le filtre ne doit pas masquer une erreur amont.
+
+    Si RAPL a échoué, le statut d'origine est plus informatif que
+    `short_interval_unreliable`.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(1.0, None, "rapl_read_failed")
+    assert statut == "rapl_read_failed"
+    assert energie is None
+
+
+def test_duree_manquante_est_signalee():
+    """Sans durée, impossible de juger la plausibilité."""
+    m = charger()
+    energie, statut = m.qualify_stage_energy(None, 5.0, "ok")
+    assert energie is None
+    assert statut == "missing_wall_time"
+
+
+def test_seuil_exact():
+    """Juste sous le seuil : rejeté. Juste au-dessus : gardé."""
+    m = charger()
+    seuil = m.MIN_RELIABLE_STAGE_MS
+
+    e1, s1 = m.qualify_stage_energy(seuil - 0.1, 1.0, "ok")
+    assert e1 is None and s1 == "short_interval_unreliable"
+
+    e2, s2 = m.qualify_stage_energy(seuil + 0.1, 1.0, "ok")
+    assert e2 == 1.0 and s2 == "ok"
+
+
+# =====================================================================
+# Les réglages du lot v2
+# =====================================================================
+def test_defauts_du_lot_v2():
+    """3 répétitions en mode avec perte, et 120 s de cooldown.
+
+    Le lot du 08/11 n'avait qu'UNE exécution par point de débit :
+    aucun intervalle de confiance n'était calculable.
+    """
+    src = SCRIPT.read_text(encoding="utf-8", errors="replace")
+
+    i = src.index('"--case3-repetitions"')
+    assert "default=3" in src[i:i + 400], "répétitions case 3 != 3"
+
+    i = src.index('"--cooldown"')
+    assert "default=120" in src[i:i + 400], "cooldown != 120 s"
+
+    # Le lot v2 ne doit pas écraser celui du 08/11.
+    assert "final_energy_mapping_v2" in src
+
+
+# =====================================================================
+# Energie physiquement impossible (ajoute le 08/11 apres audit)
+# =====================================================================
+def test_energie_negative_est_rejetee():
+    """Un joule negatif ne mesure rien : c'est un debordement RAPL.
+
+    Le compteur `energy_uj` boucle a 262 144 J. Si le rattrapage de
+    boucle manque, ou si deux lectures arrivent dans le desordre, le
+    delta sort negatif. Le publier ferait BAISSER le total d'une
+    etape -- une energie negative n'existe pas.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(5000.0, -3.0, "ok")
+    assert energie is None, "energie negative conservee"
+    assert statut == "negative_energy"
+
+
+def test_delta_nul_est_rejete():
+    """0 J sur 5 s veut dire que le compteur n'a pas bouge.
+
+    C'est une lecture ratee, pas une etape gratuite : un CPU qui
+    travaille 5 s consomme forcement. Laisser passer le zero
+    violerait la regle n1 -- un zero affirme << mesure, et l'etape
+    n'a rien consomme >>.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(5000.0, 0.0, "ok")
+    assert energie is None, "zero conserve comme mesure"
+    assert statut == "zero_delta_unreliable"
+
+
+def test_tres_petite_energie_positive_passe():
+    """Le pendant : 1 mJ sur une etape longue reste une mesure.
+
+    Le filtre rejette le zero exact, pas les petites valeurs. Sans ce
+    test, remplacer `== 0` par `< 0.01` passerait inapercu.
+    """
+    m = charger()
+    energie, statut = m.qualify_stage_energy(5000.0, 0.001, "ok")
+    assert energie == 0.001
+    assert statut == "ok"

@@ -71,11 +71,64 @@ def ci95(values):
     return float(half), "t"
 
 
-def summarise(stages, metric="wall_ms"):
+def summarise(stages, metric="wall_ms", meta=None, condition_cols=None):
+    """Statistiques par (condition x etape).
+
+    QU'EST-CE QU'UNE REPETITION
+    ---------------------------
+    `per_run_totals` regle le premier piege : les 32 GOF d'une execution
+    ne sont pas independants, on les somme d'abord.
+
+    Mais il reste un second piege, de meme nature. Moyenner un run SANS
+    PERTE avec un run a r5 revient a traiter deux CONDITIONS DIFFERENTES
+    comme deux repetitions d'une seule. L'ecart-type obtenu melange alors
+    deux choses incomparables :
+
+        - la variabilite de la machine        <- ce qu'on veut mesurer
+        - l'effet du debit et de la sequence  <- ce qu'on veut ETUDIER
+
+    L'intervalle de confiance qui en sort ne veut plus rien dire : il est
+    gonfle par un effet reel, pas par du bruit.
+
+    C'est le meme defaut que figM4 avait le 02/11 — agreger 4 sequences
+    par mediane cachait un creux reel sur r3, parce que `soldier` coute
+    ~20 % de plus que `loot` a tous les debits.
+
+    Passer `meta` regroupe donc par (plateforme, sequence, config_id) :
+    chaque groupe contient alors de vraies repetitions de la MEME
+    condition. Sans `meta`, le comportement historique est conserve mais
+    un avertissement est emis — utile seulement quand on sait deja que
+    toutes les executions partagent une condition unique.
+    """
     rows = []
     totals = per_run_totals(stages, metric)
 
-    for platform, pgrp in totals.groupby("platform"):
+    cles = ["platform"]
+    if meta is not None and not meta.empty:
+        if condition_cols is None:
+            condition_cols = [c for c in ("sequence", "config_id")
+                              if c in meta.columns]
+        dispo = [c for c in condition_cols if c in meta.columns]
+        if dispo:
+            totals = totals.merge(
+                meta[["run_id"] + dispo].drop_duplicates("run_id"),
+                on="run_id", how="left")
+            # Une condition inconnue ne doit pas se fondre dans un autre
+            # groupe : on la nomme, pour qu'elle reste visible.
+            for c in dispo:
+                totals[c] = totals[c].fillna("inconnu").astype(str)
+            cles += dispo
+    elif totals["run_id"].nunique() > 1:
+        print("  [WARN] summarise() appele sans metadonnees : toutes les "
+              "executions sont traitees comme des repetitions d'une seule "
+              "condition.\n         Si le lot melange sequences ou debits, "
+              "les IC95 seront gonfles par un effet reel.",
+              file=sys.stderr)
+
+    for cle, pgrp in totals.groupby(cles if len(cles) > 1 else "platform"):
+        valeurs_cle = cle if isinstance(cle, tuple) else (cle,)
+        platform = valeurs_cle[0]
+        contexte = dict(zip(cles, valeurs_cle))
         # Temps total par execution, pour calculer des parts coherentes.
         run_total = pgrp.groupby("run_id")[metric].sum()
 
@@ -98,6 +151,7 @@ def summarise(stages, metric="wall_ms"):
             share_mean = float(np.mean(shares)) * 100 if shares else float("nan")
 
             rows.append({
+                **contexte,
                 "platform": platform,
                 "stage": stage,
                 "n_runs": len(vals),
@@ -147,7 +201,7 @@ def main():
     ap.add_argument("--out", default=None)
     args = ap.parse_args()
 
-    stages, _ = load(args.stages, args.metadata)
+    stages, meta = load(args.stages, args.metadata)
     if args.platform:
         stages = stages[stages["platform"] == args.platform]
 
@@ -160,7 +214,9 @@ def main():
             print("Aucune mesure d'energie disponible.")
             return
 
-    summary = summarise(stages, args.metric)
+    # Avec les metadonnees, les IC95 sont calcules PAR CONDITION
+    # (sequence x config), pas sur un melange de conditions.
+    summary = summarise(stages, args.metric, meta=meta)
     if summary.empty:
         print("Aucune donnee exploitable.")
         return

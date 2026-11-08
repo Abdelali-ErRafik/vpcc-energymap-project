@@ -38,6 +38,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 from schema import STAGES, DEFAULT_STAGE_FILE, DEFAULT_METADATA_FILE  # noqa: E402
 from palette import theme, stage_colors  # noqa: E402
 from stats import load, per_run_totals, summarise  # noqa: E402
+from incertitude import barres_erreur  # noqa: E402
 
 plt.rcParams.update({
     "font.family": "sans-serif",
@@ -80,12 +81,18 @@ def fig_time_by_stage(stages, out, dark, platform=None):
     fig, ax = plt.subplots(figsize=(8, 4.2))
     y = np.arange(len(summary))
     vals = summary["mean"] / 1000.0           # secondes : plus lisible
-    err = summary["ci95_half"].fillna(0) / 1000.0
+    # fillna(0) seul dessinerait une barre nulle = "mesure precisement".
+    # Ici l'absence est signalee par un asterisque sur l'etiquette.
+    err_brut, sans_ic, _ = barres_erreur(summary["ci95_half"])
+    err = err_brut / 1000.0
 
     ax.barh(y, vals, height=0.62, color=[colors[s] for s in summary["stage"]],
             xerr=err, error_kw={"ecolor": t["ink_soft"], "elinewidth": 1.1, "capsize": 3})
     ax.set_yticks(y)
-    ax.set_yticklabels(summary["stage"], color=t["ink_soft"])
+    ax.set_yticklabels(
+        [f"{nom} *" if manque else nom
+         for nom, manque in zip(summary["stage"], sans_ic)],
+        color=t["ink_soft"])
     ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
     ax.set_axisbelow(True)
 
@@ -99,9 +106,13 @@ def fig_time_by_stage(stages, out, dark, platform=None):
     n = int(summary["n_runs"].max())
     label = platform or "toutes plateformes"
     ax.set_title(f"Temps par etape — {label}", loc="left", pad=12)
-    fig.text(0.01, 0.015,
-             f"Moyenne sur {n} executions, barres = IC 95 %. Temps horloge (wall-clock).",
-             fontsize=7.5, color=t["muted"])
+    note = (f"Moyenne sur {n} executions, barres = IC 95 %. "
+            f"Temps horloge (wall-clock).")
+    if sans_ic.any():
+        # Une barre absente n'est pas une barre nulle : il faut l'ecrire.
+        note += (f"  * = {int(sans_ic.sum())} etape(s) a n<2 : "
+                 f"incertitude INCONNUE, pas nulle.")
+    fig.text(0.01, 0.015, note, fontsize=7.5, color=t["muted"])
     style_axes(ax, t, xlabel="secondes")
     fig.tight_layout(rect=(0, 0.04, 1, 1))
 
@@ -131,12 +142,16 @@ def fig_energy_by_stage(stages, out, dark):
     fig, ax = plt.subplots(figsize=(8, 4.2))
     y = np.arange(len(summary))
     vals = summary["mean"]
-    err = summary["ci95_half"].fillna(0)
+    err_brut, sans_ic, _ = barres_erreur(summary["ci95_half"])
+    err = err_brut
 
     ax.barh(y, vals, height=0.62, color=[colors[s] for s in summary["stage"]],
             xerr=err, error_kw={"ecolor": t["ink_soft"], "elinewidth": 1.1, "capsize": 3})
     ax.set_yticks(y)
-    ax.set_yticklabels(summary["stage"], color=t["ink_soft"])
+    ax.set_yticklabels(
+        [f"{nom} *" if manque else nom
+         for nom, manque in zip(summary["stage"], sans_ic)],
+        color=t["ink_soft"])
     ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
     ax.set_axisbelow(True)
 
@@ -151,7 +166,9 @@ def fig_energy_by_stage(stages, out, dark):
     fig.text(0.01, 0.015,
              f"Perimetre : domaine RAPL {'/'.join(dom)} — exclut ecran, SSD, Wi-Fi, DRAM, "
              f"GPU discret (TMC2 ne l'utilise pas : 0 code CUDA/OpenCL, parallelisme TBB). "
-             f"Plateformes sans mesure exclues, jamais comptees comme zero.",
+             f"Plateformes sans mesure exclues, jamais comptees comme zero."
+             + (f"  * = {int(sans_ic.sum())} etape(s) a n<2 : incertitude "
+                f"INCONNUE, pas nulle." if sans_ic.any() else ""),
              fontsize=7.5, color=t["muted"])
     style_axes(ax, t, xlabel="joules")
     fig.tight_layout(rect=(0, 0.04, 1, 1))

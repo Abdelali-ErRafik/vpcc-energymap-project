@@ -133,16 +133,16 @@ def commande_tmc2(tmc2_root, dataset_root, seq, start_frame, sortie_bin):
     dernier gagne. common -> condition -> sequence -> rate, comme dans
     les scripts CTC officiels.
     """
-    # Motif `%i` et arborescence <dataset>/<seq>/<seq>/Ply/ : repris tels
-    # quels des executions reelles de Mohamed (colonne `command` de
-    # data/incoming/energymap_runs_20frames.csv). Ne pas "corriger" en
-    # %04d : TMC2 attend bien %i ici.
+    # Motif de nom de fichier PLY, par sequence.
     #
-    # Chemin assemble en POSIX explicitement : ce plan peut etre genere
-    # sous Windows (cote Abdelaali) mais s'execute toujours sous Linux.
-    # Path() produirait des antislashs et casserait la commande.
-    base = str(dataset_root).replace("\\", "/").rstrip("/")
-    motif = f"{base}/{seq}/{seq}/Ply/{SEQUENCES[seq]['cfg']}_%i.ply"
+    # ATTENTION : `soldier` est le SEUL a numeroter sur 4 chiffres avec des
+    # zeros (soldier_vox10_0690.ply). Les trois autres n'en ont pas
+    # (loot_vox10_1200.ply). Utiliser `%i` partout fait echouer soldier.
+    # Preuve dans les journaux de Mohamed :
+    #   data/paper_experiments_full/logs_decoder/V007_decoder.log:132
+    #   "Error: can't open .../soldier_vox10_690.ply"
+    fmt = "%04i" if seq == "soldier" else "%i"
+    motif = f"{base}/{seq}/{seq}/Ply/{SEQUENCES[seq]['cfg']}_{fmt}.ply"
     # Chemins relatifs depuis build/, comme dans les executions reelles de
     # Mohamed. L'ordre des --config est celui de ses lancements validés :
     # common -> condition -> sequence -> rate. TMC2 applique en cascade,
