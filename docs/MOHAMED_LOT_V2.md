@@ -173,6 +173,52 @@ Doit afficher **15**, pas 0. (Si 0, c'est la copie `mpeg-pcc-tmc2-clean`.)
 
 ---
 
+## 🔴 4. Le plancher de mesure (trouvé le 08/11, après audit)
+
+En calculant l'énergie par tranche de durée sur tes 400 lignes :
+
+| durée | n | énergie médiane |
+|---|---|---|
+| 0–2 ms | 38 | 0,994 J |
+| 2–5 ms | 42 | 0,937 J |
+| 5–20 ms | 30 | 0,928 J |
+| 20–250 ms | 66 | 0,832 J |
+
+L'énergie est **plate** alors que la durée varie ×250. Un coût qui ne
+dépend pas de la durée n'est pas le coût de l'étape : c'est le coût de la
+**mesure** (les deux `sudo cat` de RAPL, ~0,9 J).
+
+Confirmation : les intervalles où **aucune étape ne tourne** montrent le
+même plancher (~0,91 J).
+
+Conséquence : mon seuil à 250 ms écartait les cas criants (968 W) mais
+laissait passer ceux où le biais est juste gros :
+
+| étape | énergie | part de plancher |
+|---|---|---|
+| `occupancy_video_encoding` | 1,01 J | **89 %** |
+| `geometry_video_generation` | 1,12 J | **81 %** |
+| `attribute_video_generation` | 10,05 J | 9 % |
+| `patch_generation` | 129 J | 0,7 % |
+
+Les deux premières étaient marquées `ok`. Leur 3,5 W apparent n'était pas
+une étape sobre — c'était la signature du biais. Les étapes réellement
+mesurées sont toutes entre **9 et 13 W**.
+
+**Ce qui change dans le script :**
+- on chronomètre la **vraie fenêtre** entre les deux lectures RAPL
+  (`time.monotonic()`), au lieu de se fier au chrono C++ qui est ~70 ms
+  plus court ;
+- deux colonnes en plus dans le CSV : `sample_interval_s` et
+  `overhead_share`, pour que l'écart soit **vérifiable** et pas caché ;
+- une énergie faite à plus de 50 % de plancher est laissée **VIDE**
+  (`overhead_dominated`).
+
+> **Ton résultat principal ne bouge pas** : video_encoding 72,7 %,
+> patch_generation 24,8 %. Ce sont les petites étapes qui étaient fausses.
+
+---
+
 ## Corrigé aussi : le bug `soldier` (3 autres scripts)
 
 Tes journaux du 01/11 avaient raison :

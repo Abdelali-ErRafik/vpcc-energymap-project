@@ -96,6 +96,16 @@ MIN_RELIABLE_STAGE_MS = 250.0
 # mesure aberrante, pas une etape gourmande.
 MAX_PLAUSIBLE_WATTS = 120.0
 
+# Cout fixe des deux lectures RAPL (deux `sudo -n cat`), mesure sur les
+# 400 lignes du lot du 08/11 : mediane 0,904 J, et le MEME plancher
+# (~0,91 J) apparait dans les intervalles ou AUCUNE etape ne tourne.
+PLANCHER_MESURE_J = 0.904
+
+# Au-dela de cette part, la valeur decrit surtout la mesure, pas l'etape.
+# A 0,5 : on refuse de publier une energie dont plus de la moitie est du
+# cout d'instrumentation.
+MAX_PART_PLANCHER = 0.5
+
 
 # ============================================================
 # EXPERIMENTAL SEQUENCES
@@ -279,6 +289,13 @@ STAGE_FIELDS = [
     "stage_cpu_ms",
     "energy_before_uj",
     "energy_after_uj",
+    # Fenetre REELLE entre les deux lectures RAPL. Plus large que
+    # stage_wall_ms : elle inclut les deux `sudo cat`. Consignee
+    # pour que l'ecart soit verifiable au lieu d'etre invisible.
+    "sample_interval_s",
+    # Part estimee du plancher de mesure (~0,9 J) dans l'energie
+    # publiee. Proche de 1 = la ligne decrit surtout la mesure.
+    "overhead_share",
     "stage_energy_j",
     "measurement_status",
 ]
@@ -696,25 +713,87 @@ def parse_stage_marker(line):
     return None
 
 
-def qualify_stage_energy(wall_ms, energy_j, status):
-    """Decide si l'energie d'une etape est exploitable.
+def qualify_stage_energy(wall_ms, energy_j, status, sample_interval_s=None):
+    """Garde-fou de fiabilite sur l'energie d'une etape.
 
-    Renvoie (energie, statut) — l'energie vaut None quand la mesure
-    n'est pas fiable, JAMAIS zero. Une cellule vide dit "non mesure" ;
-    un zero dirait "mesure, et l'etape n'a rien consomme", ce qui
-    serait faux.
+    QUELLE DUREE UTILISER — le point subtil
+    ----------------------------------------
+    Deux durees coexistent, et elles ne sont pas egales :
 
-    Deux motifs de rejet :
+        wall_ms            chronometre C++ pose DANS function()
+        sample_interval_s  fenetre reelle entre les deux lectures RAPL
 
-      short_interval_unreliable
-          l'etape est plus courte que la resolution utile de RAPL.
+    La seconde est toujours PLUS LARGE : chaque lecture lance un
+    `sudo -n cat`, et ces deux sous-processus sont A L'INTERIEUR de la
+    fenetre d'integration du compteur. Mesure sur le lot du 08/11 :
+    ~70 ms d'ecart par etape.
 
-      implausible_power
-          la puissance moyenne depasse ce qu'un CPU peut dissiper ;
-          le delta vient du bruit de lecture, pas de l'etape.
+    Consequence, verifiee sur les 400 lignes de ce lot : les etapes
+    courtes portent un PLANCHER d'energie d'environ 0,9 J, identique
+    que l'etape dure 1 ms ou 14 ms. Un cout qui ne depend pas de la
+    duree n'est pas le cout de l'etape : c'est celui de la mesure.
+    Les intervalles NON couverts par une etape montrent le meme
+    plancher (~0,91 J), ce qui le confirme.
+
+    Juger avec `wall_ms` divisait donc une energie integree sur la
+    large fenetre par la duree de la petite. Le seuil a 250 ms
+    ecartait les cas ou le biais est criant (968 W) mais le laissait
+    passer la ou il est seulement important : sur le lot du 08/11,
+    le plancher represente 89 % de `occupancy_video_encoding` et
+    81 % de `geometry_video_generation`, tous deux etiquetes « ok ».
+
+    On juge donc sur `sample_interval_s` quand il est disponible, et
+    on signale a part les lignes ou le plancher domine.
     """
     if energy_j is None or status != "ok":
         return energy_j, status
+
+    if wall_ms is None:
+        return None, "missing_wall_time"
+
+    # Une energie negative est physiquement impossible : elle signale un
+    # debordement de compteur RAPL mal rattrape, ou deux lectures dans le
+    # desordre. Jamais une mesure.
+    if energy_j < 0:
+        return None, "negative_energy"
+
+    # Un delta exactement nul sur une etape de plusieurs secondes veut dire
+    # que le compteur n'a pas bouge : lecture ratee ou domaine RAPL fige.
+    # Le laisser passer ecrirait 0 J dans le contrat, ce qu'interdit la
+    # regle n1 — un zero affirme "mesure, et l'etape n'a rien consomme".
+    if energy_j == 0:
+        return None, "zero_delta_unreliable"
+
+    # La duree de reference : la VRAIE fenetre si on l'a, sinon wall_ms
+    # (lots anciens, ou le champ n'existait pas).
+    if sample_interval_s is not None and sample_interval_s > 0:
+        duree_ms = sample_interval_s * 1000.0
+    else:
+        duree_ms = wall_ms
+
+    if duree_ms < MIN_RELIABLE_STAGE_MS:
+        return None, "short_interval_unreliable"
+
+    # Le plancher de mesure domine-t-il ?
+    #
+    # PORTEE : ce controle ne vaut que si l'on CONNAIT la fenetre reelle,
+    # c'est-a-dire si la ligne a ete produite par ce harness-ci. Le
+    # plancher de ~0,9 J est un artefact de SES deux `sudo -n cat` ; il
+    # n'a aucune raison de valoir pour un lot instrumente autrement.
+    # L'appliquer sans intervalle rejetterait toute energie inferieure a
+    # ~1,8 J, y compris de vraies petites mesures.
+    if (sample_interval_s is not None
+            and energy_j > 0
+            and (PLANCHER_MESURE_J / energy_j) > MAX_PART_PLANCHER):
+        return None, "overhead_dominated"
+
+    seconds = duree_ms / 1000.0
+    if seconds > 0:
+        watts = energy_j / seconds
+        if watts > MAX_PLAUSIBLE_WATTS:
+            return None, "implausible_power"
+
+    return energy_j, status
 
     if wall_ms is None:
         return None, "missing_wall_time"
@@ -753,10 +832,12 @@ def make_stage_row(
     energy_after,
     energy_j,
     status,
+    sample_interval_s=None,
 ):
 
     # Filtre applique a UN SEUL endroit : tous les appels y passent.
-    energy_j, status = qualify_stage_energy(wall_ms, energy_j, status)
+    energy_j, status = qualify_stage_energy(
+        wall_ms, energy_j, status, sample_interval_s)
 
     return {
         "run_id": job["run_id"],
@@ -772,6 +853,11 @@ def make_stage_row(
             energy_before
             if energy_before is not None
             else ""
+        ),
+        "sample_interval_s": format_value(sample_interval_s, 4),
+        "overhead_share": (
+            format_value(min(1.0, PLANCHER_MESURE_J / energy_j), 3)
+            if energy_j not in (None, 0) and energy_j > 0 else ""
         ),
         "energy_after_uj": (
             energy_after
@@ -960,10 +1046,19 @@ def run_one(
                 print(f"    [START] {stage_name}")
 
                 # Snapshot RAPL after receiving the START marker.
+                #
+                # On horodate la lecture elle-meme. `wall_ms` vient du
+                # chronometre C++ pose A L'INTERIEUR de function() : il est
+                # strictement PLUS COURT que la fenetre sur laquelle RAPL
+                # integre reellement. Juger la plausibilite avec wall_ms
+                # revient a diviser une energie par une duree qui n'est pas
+                # la sienne.
+                sample_before = time.monotonic()
                 energy_before = read_rapl_energy(rapl_root)
 
                 active_stages[stage_name].append({
                     "energy_readings": energy_before,
+                    "sample_before": sample_before,
                     "energy_before_uj": get_package_energy_value(
                         energy_before
                     ),
@@ -999,6 +1094,11 @@ def run_one(
 
                     # Snapshot RAPL after receiving the END marker.
                     energy_after = read_rapl_energy(rapl_root)
+                    # Fenetre REELLE : du debut de la lecture START a la fin
+                    # de la lecture END. C'est l'intervalle sur lequel le
+                    # compteur a effectivement integre.
+                    sample_interval_s = (
+                        time.monotonic() - start_record["sample_before"])
 
                     energy_before = start_record["energy_readings"]
 
@@ -1038,6 +1138,9 @@ def run_one(
                         energy_after=energy_after_uj,
                         energy_j=energy_j,
                         status=measurement_status,
+                        # La vraie fenetre d'integration, pas le
+                        # chronometre C++ : c'est elle qui doit juger.
+                        sample_interval_s=sample_interval_s,
                     )
 
                 append_csv(

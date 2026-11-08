@@ -83,6 +83,14 @@ STATUTS_ENERGIE_INVALIDE = {
 MIN_FIABLE_MS = 250.0
 MAX_WATTS_PLAUSIBLE = 120.0
 
+# Plancher de mesure : cout fixe des deux lectures RAPL (`sudo cat`).
+# Mesure sur les 400 lignes du lot du 08/11 : mediane 0,904 J, et le
+# MEME plancher apparait dans les intervalles ou aucune etape ne tourne.
+# Une energie faite a plus de moitie de ce plancher decrit la mesure,
+# pas l'etape.
+PLANCHER_MESURE_J = 0.904
+MAX_PART_PLANCHER = 0.5
+
 
 def energie_fiable(wall_ms, energie_j):
     """(garder, motif). Juge une mesure sur sa seule physique.
@@ -100,6 +108,13 @@ def energie_fiable(wall_ms, energie_j):
         return False, "durée manquante"
     if wall_ms < MIN_FIABLE_MS:
         return False, "< 250 ms"
+    # Le plancher domine-t-il la valeur ? Cas reels du lot du 08/11 :
+    # occupancy_video_encoding 1,01 J (89 % de plancher) et
+    # geometry_video_generation 1,12 J (81 %). Tous deux marques « ok ».
+    # Leur 3,5 W apparent est la signature du biais, pas une mesure
+    # sobre : les etapes reellement mesurees sont entre 9 et 13 W.
+    if PLANCHER_MESURE_J / energie_j > MAX_PART_PLANCHER:
+        return False, "cout de mesure dominant"
     secondes = wall_ms / 1000.0
     if secondes > 0 and energie_j / secondes > MAX_WATTS_PLAUSIBLE:
         return False, "> 120 W"
