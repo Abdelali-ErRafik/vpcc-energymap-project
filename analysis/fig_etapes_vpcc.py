@@ -608,16 +608,32 @@ def figure_resume(d, out, dark=False):
     parent = {s: e for e, lst in ARBRE for s in lst}
     dd["etape"] = dd["stage_name"].map(parent)
 
+    # Part calculee PAR EXECUTION, puis moyennee — et non comme un
+    # rapport de totaux.
+    #
+    # Les deux donnent des chiffres proches (24,1 % contre 23,5 %) mais
+    # seul le calcul par execution permet un INTERVALLE DE CONFIANCE :
+    # un rapport de totaux est un nombre unique, sans dispersion.
+    # C'est aussi le calcul qu'emploie le texte du suivi, et deux
+    # chiffres differents pour la meme grandeur seraient trompeurs.
+    dd = separer_passes(dd)
     ordre = [e for e, _ in ARBRE]
-    donnees = {}
+    donnees, incert = {}, {}
     for mode, lab in (("lossless", "sans perte"), ("lossy", "avec perte")):
         ok = dd[(dd["case"].str.contains(mode, na=False))
                 & (dd["measurement_status"] == "ok")]
         if ok.empty:
             continue
-        tot = ok["j"].sum()
-        donnees[lab] = {e: 100 * ok.loc[ok["etape"] == e, "j"].sum() / tot
-                        for e in ordre}
+        parts = {e: [] for e in ordre}
+        for _, g in ok.groupby(["run_id", "passe"]):
+            tot = g["j"].sum()
+            if tot <= 0:
+                continue
+            for e in ordre:
+                parts[e].append(100 * g.loc[g["etape"] == e, "j"].sum() / tot)
+        donnees[lab] = {e: float(np.mean(v)) if v else 0.0
+                        for e, v in parts.items()}
+        incert[lab] = {e: ic95(v) for e, v in parts.items()}
 
     if len(donnees) < 2:
         return None
@@ -632,11 +648,19 @@ def figure_resume(d, out, dark=False):
 
     for i, lab in enumerate(labs):
         vals = [donnees[lab][e] for e in presentes]
+        # Barres d'erreur = IC 95 % entre executions. Un IC non
+        # calculable vaut 0 ici pour satisfaire matplotlib, mais le
+        # cas ne se presente pas : chaque etape a n >= 40.
+        errs = [0.0 if not np.isfinite(incert[lab][e]) else incert[lab][e]
+                for e in presentes]
         ax.barh(y + (0.5 - i) * h, vals, height=h,
                 color=[COULEURS[e] for e in presentes],
                 hatch="///" if i == 1 else None,
-                edgecolor=t["surface"], linewidth=0.8)
-        for yi, v in zip(y + (0.5 - i) * h, vals):
+                edgecolor=t["surface"], linewidth=0.8,
+                xerr=errs,
+                error_kw={"ecolor": t["ink_soft"], "elinewidth": 1.0,
+                          "capsize": 2.5})
+        for yi, v, er in zip(y + (0.5 - i) * h, vals, errs):
             # TOUJOURS etiqueter, meme une barre minuscule.
             #
             # Un seuil (`if v >= 0.5`) laissait `geometry_image` sans
@@ -647,7 +671,9 @@ def figure_resume(d, out, dark=False):
             # Sous 1 %, on passe a deux decimales : "0.3 %" et "0.25 %"
             # ne disent pas la meme chose a cette echelle.
             texte = f"{v:.2f} %" if v < 1 else f"{v:.1f} %"
-            ax.text(v + 1.2, yi, texte, va="center",
+            # Decaler au-dela de la barre d'erreur, sinon le chiffre
+            # se superpose au trait.
+            ax.text(v + er + 1.4, yi, texte, va="center",
                     fontsize=8, color=t["ink_soft"])
 
     ax.set_yticks(y)
@@ -784,6 +810,109 @@ def figure_comparaison_modes(d, out, dark=False):
     return p
 
 
+def figure_par_debit(d, out, dark=False):
+    """La comparaison DETAILLEE : debit par debit, pas en moyenne.
+
+    CE QUI MANQUAIT A figS9
+    -----------------------
+    figS9 compare « sans perte » a la MOYENNE des 5 debits. Elle annonce
+    donc -56 % pour `attribute_encoding`, ce qui ecrase un vrai
+    gradient :
+
+        r1 -62 %   r2 -61 %   r3 -58 %   r4 -53 %   r5 -44 %
+
+    La reduction depend de COMBIEN on compresse — c'est plus
+    informatif qu'une moyenne unique. Meme chose pour
+    `geometry_encoding` : de -37 % a -14 %, soit 24 points d'amplitude.
+
+    Et elle revele un cas que la moyenne cachait completement :
+    `occupancy_video_encoding` est stable a ~165 ms de r1 a r4, puis
+    saute a 619 ms en r5. Ce n'est pas du bruit : au point r5 la CTC
+    passe `occupancy_precision` de 4 a 2, ce qui double la carte
+    d'occupation (2980 -> 6070 octets).
+    """
+    t = theme(dark)
+    dd = d.copy()
+    dd["s"] = pd.to_numeric(dd["stage_wall_ms"], errors="coerce") / 1000.0
+
+    debits = [r for r in ("ctc-r1", "ctc-r2", "ctc-r3", "ctc-r4", "ctc-r5")
+              if r in set(dd["rate_point"].dropna())]
+    if not debits:
+        return None
+
+    # Seuls les sous-modules qui BOUGENT meritent une courbe : tracer
+    # dix lignes plates rendrait la figure illisible.
+    courbes = []
+    for etape, sous in ARBRE:
+        for nom in sous:
+            g = dd[dd["stage_name"] == nom]
+            base = g[g["case"].str.contains("lossless", na=False)]["s"].mean()
+            if not np.isfinite(base) or base <= 0:
+                continue
+            pcts = []
+            for r in debits:
+                v = g[g["rate_point"] == r]["s"].mean()
+                pcts.append(100 * (v - base) / base if np.isfinite(v)
+                            else float("nan"))
+            finis = [p for p in pcts if np.isfinite(p)]
+            if not finis or (max(finis) - min(finis)) < 5:
+                continue      # plat : rien a montrer
+            courbes.append((COURT.get(nom, nom), pcts, COULEURS[etape], base))
+
+    if not courbes:
+        return None
+
+    fig, ax = plt.subplots(figsize=(8.8, 4.4))
+    x = np.arange(len(debits))
+    deja = []
+
+    for nom, pcts, couleur, base in courbes:
+        ax.plot(x, pcts, marker="o", markersize=5, linewidth=2.0,
+                color=couleur)
+        ech = f"{base:.1f} s" if base >= 1 else f"{base * 1000:.0f} ms"
+        # Decalage vertical si une etiquette est deja proche : sans ca
+        # les courbes qui finissent au meme niveau se superposent.
+        yfin = pcts[-1]
+        decal = 0
+        for place in deja:
+            if abs(place - yfin) < 7:
+                decal = 11 if decal >= 0 else -11
+        deja.append(yfin + decal)
+        ax.annotate(f"{nom}  ({ech})", (x[-1], yfin),
+                    textcoords="offset points", xytext=(8, decal),
+                    fontsize=8.5, color=couleur, va="center")
+
+    ax.axhline(0, color=t["ink_soft"], linewidth=1.0, linestyle="--")
+    ax.text(0.02, 2, "niveau du mode sans perte", fontsize=7.5,
+            color=t["muted"])
+
+    ax.set_xticks(x)
+    ax.set_xticklabels([r.replace("ctc-", "") for r in debits],
+                       color=t["ink_soft"])
+    ax.set_xlim(-0.3, len(debits) - 0.3)
+    ax.margins(x=0.30)
+    ax.set_title("Variation debit par debit — ce que la moyenne cachait",
+                 loc="left", pad=12)
+    ax.yaxis.grid(True, color=t["grid"], linewidth=0.7)
+    ax.set_axisbelow(True)
+    style_axes(ax, t, xlabel="point de debit (r1 = le plus compresse)",
+               ylabel="variation vs sans perte (%)")
+
+    fig.text(0.01, 0.015,
+             "Seuls les sous-modules dont la variation depasse 5 points "
+             "sont traces. Les autres sont plats.\n"
+             "Le saut de `occupancy_encoding` en r5 n'est pas du bruit : "
+             "la CTC y passe occupancy_precision de 4 a 2, ce qui double "
+             "la carte d'occupation.",
+             fontsize=7.5, color=t["muted"])
+
+    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    p = out / "figS10_par_debit.png"
+    fig.savefig(p, facecolor=t["surface"], dpi=130)
+    plt.close(fig)
+    return p
+
+
 def main():
     ap = argparse.ArgumentParser(
         description="Les 7 etapes V-PCC, detaillees en sous-modules.")
@@ -837,6 +966,9 @@ def main():
 
     # La comparaison des deux modes vient A LA FIN, comme sujet propre.
     produites.append(figure_comparaison_modes(d, out, args.dark))
+    # Le detail debit par debit : la moyenne de figS9 ecrasait un
+    # vrai gradient (-62 % a -44 % selon le debit).
+    produites.append(figure_par_debit(d, out, args.dark))
 
     print()
     for p in produites:
