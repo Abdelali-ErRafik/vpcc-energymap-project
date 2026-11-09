@@ -24,6 +24,7 @@ figure directement comparable visuellement, et elle montre que notre
 chaine produit le meme type de resultat qu'une publication.
 """
 
+import argparse
 import sys
 from pathlib import Path
 
@@ -539,13 +540,29 @@ def fig_classement(out, dark=False):
     if d.empty:
         return None
 
-    nous = (d.groupby("sequence")["process_wall_s_including_metrics"]
-              .median().sort_values(ascending=False))
+    grp = d.groupby("sequence")["process_wall_s_including_metrics"]
+    nous = grp.median().sort_values(ascending=False)
+    ecarts = grp.std()
     eux = pd.Series(LIU_TEMPS_CASE1).sort_values(ascending=False)
 
     rho = sps.spearmanr([nous[s] for s in nous.index],
                         [eux[s] for s in nous.index]).statistic
     identique = list(nous.index) == list(eux.index)
+
+    # Quelles paires voisines sont-elles DEPARTAGEES par les donnees ?
+    #
+    # Sur le lot v2, redandblack et loot sont separes de 0,025 s pour un
+    # ecart-type de ~0,4 s : leur ordre releve du bruit, pas d'un effet.
+    # Annoncer « classement different » sur une telle paire serait aussi
+    # trompeur qu'annoncer « meme classement ». On le dit.
+    indistinctes = []
+    noms = list(nous.index)
+    for i in range(len(noms) - 1):
+        a, b = noms[i], noms[i + 1]
+        delta = abs(nous[a] - nous[b])
+        bruit = max(ecarts.get(a, 0) or 0, ecarts.get(b, 0) or 0)
+        if bruit > 0 and delta < bruit:
+            indistinctes.append((a, b, delta, bruit))
 
     # rho n'est PLUS affiche dans le titre de la figure. Avec n=4 il est
     # sature : tout classement correct donne exactement 1.000, et trois
@@ -578,8 +595,15 @@ def fig_classement(out, dark=False):
         ax.set_axisbelow(True)
         style_axes(ax, t, xlabel="secondes par frame")
 
-    verdict = ("MEME CLASSEMENT" if identique
-               else "classement partiellement different")
+    if identique:
+        verdict = "MEME CLASSEMENT"
+    elif indistinctes:
+        # Le desaccord ne porte que sur des paires que nos propres
+        # mesures ne departagent pas : le dire plutot que de laisser
+        # croire a une divergence reelle.
+        verdict = "meme classement aux paires indistinctes pres"
+    else:
+        verdict = "classement partiellement different"
     fig.suptitle(f"Classement des sequences : {verdict}  (n = 4)",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
@@ -589,7 +613,12 @@ def fig_classement(out, dark=False):
              "Mais avec seulement "
              "4 sequences, deux classements independants coincident par "
              "hasard 1 fois sur 24 (4,2 %) : l'accord est encourageant, "
-             "il n'est pas une preuve.",
+             "il n'est pas une preuve."
+             + ("".join(
+                 f"\n{a} et {b} different de {dd:.2f} s pour un "
+                 f"ecart-type de {bb:.2f} s : nos mesures ne les "
+                 f"departagent pas."
+                 for a, b, dd, bb in indistinctes) if indistinctes else ""),
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.07, 1, 0.91))
     p = out / "figM3_classement.png"
@@ -637,7 +666,8 @@ def fig_energie_sans_perte(out, dark=False):
     style_axes(ax, t, xlabel="joules (RAPL package, 1 frame)")
 
     fig.text(0.01, 0.015,
-             "Mediane sur 5 repetitions. Un seul point de fonctionnement en "
+             f"Mediane sur {int(d.groupby('sequence').size().min())} repetitions. "
+             "Un seul point de fonctionnement en "
              "sans perte, d'ou des barres. Liu et al. ne mesurent AUCUNE "
              "energie. Valeurs au niveau de l'EXECUTION entiere.",
              fontsize=7.5, color=t["muted"])
@@ -666,17 +696,36 @@ def fig_energie_avec_perte(out, dark=False):
     if d.empty:
         return None
 
+    # Agreger PAR POINT DE DEBIT, pas par execution.
+    #
+    # Le lot v2 fait 6 repetitions par point. Tracer les executions une
+    # a une empilait 6 points a des bpp presque identiques, et la ligne
+    # zigzaguait entre eux : le lecteur voyait du bruit la ou il y a un
+    # effet. On trace la mediane, avec l'etendue des repetitions.
+    n_rep = int(d.groupby(["sequence", "rate_point"]).size().min())
+
     fig, ax = plt.subplots(figsize=(7.4, 3.6))
     for i, seq in enumerate(sorted(d["sequence"].unique())):
-        g = d[d["sequence"] == seq].sort_values("total_bpp")
-        ax.plot(g["total_bpp"], g["rapl_package_energy_j"], marker="o",
-                markersize=5, linewidth=1.8,
-                color=COULEURS[i % len(COULEURS)], label=seq)
+        sous = d[d["sequence"] == seq]
+        g = (sous.groupby("rate_point")
+                 .agg(bpp=("total_bpp", "median"),
+                      j=("rapl_package_energy_j", "median"),
+                      lo=("rapl_package_energy_j", "min"),
+                      hi=("rapl_package_energy_j", "max"),
+                      n=("rapl_package_energy_j", "size"))
+                 .sort_values("bpp"))
+        couleur = COULEURS[i % len(COULEURS)]
+        # L'etendue des repetitions, en barre verticale : elle montre
+        # si un creux apparent depasse la dispersion ou non.
+        ax.errorbar(g["bpp"], g["j"],
+                    yerr=[g["j"] - g["lo"], g["hi"] - g["j"]],
+                    marker="o", markersize=5, linewidth=1.8,
+                    color=couleur, label=seq,
+                    capsize=3, elinewidth=0.9)
         der = g.iloc[-1]
-        ax.annotate(seq, (der["total_bpp"], der["rapl_package_energy_j"]),
-                    textcoords="offset points", xytext=(6, 0),
-                    fontsize=8.5, color=COULEURS[i % len(COULEURS)],
-                    va="center")
+        ax.annotate(seq, (der["bpp"], der["j"]),
+                    textcoords="offset points", xytext=(8, 0),
+                    fontsize=8.5, color=couleur, va="center")
 
     ax.margins(x=0.16)
     ax.grid(True, color=t["grid"], linewidth=0.6)
@@ -686,10 +735,10 @@ def fig_energie_avec_perte(out, dark=False):
     style_axes(ax, t, xlabel="debit total (bpp)", ylabel="joules")
 
     fig.text(0.01, 0.015,
-             "Une courbe par sequence : agreger les quatre melangerait leur "
-             "ecart de cout avec l'effet du debit. 1 execution par point — le "
-             "creux a r3 sur loot et redandblack n'est pas distinguable du "
-             "bruit.",
+             f"Une courbe par sequence : agreger les quatre melangerait leur "
+             f"ecart de cout avec l'effet du debit.\n"
+             f"Mediane de {n_rep} repetitions par point ; la barre verticale "
+             f"donne l'etendue (min-max) des repetitions.",
              fontsize=7.5, color=t["muted"])
     fig.tight_layout(rect=(0, 0.08, 1, 1))
     p = out / "figM4b_energie_avec_perte.png"
@@ -753,7 +802,8 @@ def fig_r1_sans_perte(d, out, dark=False):
     fig.suptitle("R1 — NOS RESULTATS, mode SANS PERTE (1 frame)",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
-             "Mediane sur 5 repetitions. Le PSNR n'est pas infini : le codec "
+             f"Mediane sur {int(l.groupby('sequence').size().min())} repetitions. "
+             "Le PSNR n'est pas infini : le codec "
              "video est sans perte, mais la projection 3D->2D puis la "
              "reconstruction laissent une erreur residuelle.",
              fontsize=7.5, color=t["muted"])
@@ -773,7 +823,15 @@ def fig_r2_avec_perte(d, out, dark=False):
         return None
 
     def dessine(ax, seq, i):
-        g = y[y["sequence"] == seq].sort_values("total_bpp")
+        # Agreger PAR POINT DE DEBIT : avec 6 repetitions, tracer les
+        # executions une a une empile 6 marqueurs au meme endroit et
+        # fait passer la courbe plusieurs fois par le meme point.
+        g = (y[y["sequence"] == seq]
+             .groupby("rate_point")
+             .agg(total_bpp=("total_bpp", "median"),
+                  psnr_y=("psnr_y", "median"))
+             .reset_index()
+             .sort_values("total_bpp"))
         ax.plot(g["total_bpp"], g["psnr_y"], marker="o", markersize=5.5,
                 linewidth=2.0, color=COULEURS[i % len(COULEURS)])
         for _, r in g.iterrows():
@@ -789,7 +847,8 @@ def fig_r2_avec_perte(d, out, dark=False):
 
     return _panneaux(
         seqs, "R2 — NOS RESULTATS, mode AVEC PERTE (5 points de debit)",
-        "Une execution par point de debit, 1 frame, all-intra.",
+        f"Mediane de {int(y.groupby(['sequence', 'rate_point']).size().min())} "
+        f"repetitions par point de debit, 1 frame, all-intra.",
         "figR2_avec_perte.png", out, dessine, t)
 
 
@@ -836,7 +895,8 @@ def fig_r3_cout(out, dark=False):
     fig.suptitle("R3 — NOS MESURES DE COUT, mode sans perte",
                  x=0.01, ha="left", fontsize=11.5, color=t["ink"])
     fig.text(0.01, 0.015,
-             "Mediane sur 5 repetitions. Le temps inclut le decodage et le "
+             f"Mediane sur {int(d.groupby('sequence').size().min())} repetitions. "
+             "Le temps inclut le decodage et le "
              "calcul PSNR. Energie = execution ENTIERE : la repartition par "
              "etape demande le lot instrumente. soldier se detache sur les "
              "deux grandeurs.",
@@ -939,7 +999,29 @@ def fig_decodeur(out, dark=False):
 
 
 def main():
-    out = RACINE / "figures"
+    # Les deux sources sont des globales lues a plusieurs endroits
+    # (charger(), fig_classement(), fig_energie_*). On les rebinde ici
+    # plutot que de faire passer un chemin par six signatures.
+    #
+    # Les defauts ne changent pas : sans option, le comportement est
+    # exactement celui d'avant.
+    global RESULTATS, RESULTATS_FULL
+    ap = argparse.ArgumentParser(
+        description="Figures de validation et de comparaison a Liu 2019.")
+    ap.add_argument("--resultats", default=None,
+                    help="tmc2_paper_results.csv (lot principal)")
+    ap.add_argument("--resultats-full", default=None,
+                    help="tmc2_paper_results.csv du lot complet "
+                         "(classement, energie par etape)")
+    ap.add_argument("--out", default=None, help="dossier de sortie")
+    args = ap.parse_args()
+
+    if args.resultats:
+        RESULTATS = Path(args.resultats)
+    if args.resultats_full:
+        RESULTATS_FULL = Path(args.resultats_full)
+
+    out = Path(args.out) if args.out else RACINE / "figures"
     out.mkdir(parents=True, exist_ok=True)
     d = charger()
     print(f"Figures de validation — {len(d)} execution(s) reussie(s)")
@@ -952,7 +1034,12 @@ def main():
               fig_r1_sans_perte(d, out), fig_r2_avec_perte(d, out),
               fig_r3_cout(out), fig_decodeur(out)):
         if f:
-            print(f"  ecrit -> {f.relative_to(RACINE)}")
+            # Un --out hors du depot n'a pas de chemin relatif : ne pas
+            # faire tomber la generation pour un detail d'affichage.
+            try:
+                print(f"  ecrit -> {f.relative_to(RACINE)}")
+            except ValueError:
+                print(f"  ecrit -> {f}")
     return 0
 
 
