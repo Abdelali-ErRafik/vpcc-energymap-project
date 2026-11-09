@@ -1,0 +1,3500 @@
+
+===========================================================================
+TMC2 EXPERIMENTS + STAGE-LEVEL ENERGYMAPPING
+===========================================================================
+Sequences: longdress, loot, redandblack, soldier
+Case 1: Lossless | 5 repetitions
+Case 3: Lossy | Rates: ctc-r1, ctc-r2, ctc-r3, ctc-r4, ctc-r5 | 3 repetitions per rate
+Total executions: 80
+Random seed: 20261101
+Metrics enabled: True
+RAPL root: /sys/class/powercap
+
+Execution plan:
+V001 | case3_lossy | redandblack | frame=1550 | ctc-r2 | rep=2
+V002 | case3_lossy | soldier | frame=690 | ctc-r2 | rep=2
+V003 | case3_lossy | redandblack | frame=1550 | ctc-r3 | rep=3
+V004 | case3_lossy | loot | frame=1200 | ctc-r2 | rep=3
+V005 | case3_lossy | loot | frame=1200 | ctc-r1 | rep=3
+V006 | case3_lossy | redandblack | frame=1550 | ctc-r1 | rep=2
+V007 | case1_lossless | soldier | frame=690 | ctc-r5-lossless | rep=1
+V008 | case3_lossy | loot | frame=1200 | ctc-r3 | rep=2
+V009 | case3_lossy | soldier | frame=690 | ctc-r2 | rep=3
+V010 | case3_lossy | soldier | frame=690 | ctc-r4 | rep=3
+V011 | case3_lossy | longdress | frame=1300 | ctc-r2 | rep=2
+V012 | case1_lossless | longdress | frame=1300 | ctc-r5-lossless | rep=3
+V013 | case3_lossy | longdress | frame=1300 | ctc-r2 | rep=1
+V014 | case3_lossy | loot | frame=1200 | ctc-r5 | rep=1
+V015 | case3_lossy | longdress | frame=1300 | ctc-r3 | rep=3
+V016 | case3_lossy | redandblack | frame=1550 | ctc-r5 | rep=2
+V017 | case1_lossless | loot | frame=1200 | ctc-r5-lossless | rep=4
+V018 | case3_lossy | soldier | frame=690 | ctc-r2 | rep=1
+V019 | case3_lossy | soldier | frame=690 | ctc-r3 | rep=1
+V020 | case3_lossy | loot | frame=1200 | ctc-r5 | rep=2
+... 60 additional executions
+===========================================================================
+
+Plan written to: /home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/final_energy_mapping_v2/tmc2_paper_run_plan.csv
+  TMC2 instrumente : 15 sonde(s) detectee(s).
+
+Detected RAPL package domains:
+   package-0
+
+Warm-up execution (discarded)...
+Warm-up return code: 0
+
+[1/80] V001 | case3_lossy | redandblack | ctc-r2 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13118.981 ms | CPU: 13069.888 ms | Energy: 218.276264 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.431 ms | CPU: 16.239 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.612 ms | CPU: 3.561 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.026 ms | CPU: 1.02 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 168.34 ms | CPU: 167.682 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 287.0 ms | CPU: 285.922 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11213.86 ms | CPU: 11167.397 ms | Energy: 130.130553 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.305 ms | CPU: 64.975 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1110.574 ms | CPU: 1106.545 ms | Energy: 9.361836 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9954.923 ms | CPU: 9914.369 ms | Energy: 108.420205 J | ok
+  Status: success
+  Process wall time: 41.755 seconds
+  CPU user time: 38.61 seconds
+  CPU system time: 2.96 seconds
+  Total CPU time: 41.57 seconds
+  Whole-process RAPL energy: 554.504954 J
+  Bitstream: 21841 bytes
+  Total bitrate: 0.230606 bpp
+  Y-PSNR: 34.0799 dB
+  Cooldown: 120 seconds
+
+[2/80] V002 | case3_lossy | soldier | ctc-r2 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18633.334 ms | CPU: 18565.832 ms | Energy: 175.102182 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.857 ms | CPU: 28.663 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.71 ms | CPU: 3.689 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.922 ms | CPU: 0.915 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 171.617 ms | CPU: 170.82 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 414.227 ms | CPU: 412.284 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11691.788 ms | CPU: 11641.035 ms | Energy: 128.13879 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 94.325 ms | CPU: 93.883 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1597.454 ms | CPU: 1591.754 ms | Energy: 15.061492 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9587.824 ms | CPU: 9548.188 ms | Energy: 104.139298 J | ok
+  Status: success
+  Process wall time: 50.384 seconds
+  CPU user time: 45.95 seconds
+  CPU system time: 4.22 seconds
+  Total CPU time: 50.17 seconds
+  Whole-process RAPL energy: 534.671675 J
+  Bitstream: 28772 bytes
+  Total bitrate: 0.211347 bpp
+  Y-PSNR: 32.1065 dB
+  Cooldown: 120 seconds
+
+[3/80] V003 | case3_lossy | redandblack | ctc-r3 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13137.333 ms | CPU: 13089.288 ms | Energy: 133.151073 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.257 ms | CPU: 16.142 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.072 ms | CPU: 3.056 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.163 ms | CPU: 1.156 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 173.11 ms | CPU: 172.148 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 295.612 ms | CPU: 294.335 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11853.562 ms | CPU: 11801.509 ms | Energy: 133.789788 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.373 ms | CPU: 65.009 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1131.146 ms | CPU: 1126.981 ms | Energy: 9.367313 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10518.68 ms | CPU: 10473.568 ms | Energy: 114.118869 J | ok
+  Status: success
+  Process wall time: 43.141 seconds
+  CPU user time: 40.11 seconds
+  CPU system time: 2.83 seconds
+  Total CPU time: 42.94 seconds
+  Whole-process RAPL energy: 475.984983 J
+  Bitstream: 33366 bytes
+  Total bitrate: 0.352291 bpp
+  Y-PSNR: 36.1602 dB
+  Cooldown: 120 seconds
+
+[4/80] V004 | case3_lossy | loot | ctc-r2 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13569.13 ms | CPU: 13520.645 ms | Energy: 125.118087 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.354 ms | CPU: 11.298 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.005 ms | CPU: 2.993 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.935 ms | CPU: 0.917 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 160.761 ms | CPU: 160.02 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 292.479 ms | CPU: 291.081 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10549.662 ms | CPU: 10504.914 ms | Energy: 120.775279 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 67.869 ms | CPU: 67.572 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1181.58 ms | CPU: 1177.215 ms | Energy: 9.905402 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9483.561 ms | CPU: 9444.322 ms | Energy: 99.435837 J | ok
+  Status: success
+  Process wall time: 41.343 seconds
+  CPU user time: 38.17 seconds
+  CPU system time: 2.99 seconds
+  Total CPU time: 41.16 seconds
+  Whole-process RAPL energy: 444.16064 J
+  Bitstream: 15042 bytes
+  Total bitrate: 0.149433 bpp
+  Y-PSNR: 34.5967 dB
+  Cooldown: 120 seconds
+
+[5/80] V005 | case3_lossy | loot | ctc-r1 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13560.614 ms | CPU: 13510.306 ms | Energy: 131.947568 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.902 ms | CPU: 11.81 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.084 ms | CPU: 3.069 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.959 ms | CPU: 0.953 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 159.178 ms | CPU: 158.505 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 291.318 ms | CPU: 289.765 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 9866.818 ms | CPU: 9824.961 ms | Energy: 106.488557 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 63.974 ms | CPU: 63.697 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1104.308 ms | CPU: 1100.496 ms | Energy: 11.974082 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9345.931 ms | CPU: 9307.053 ms | Energy: 97.258642 J | ok
+  Status: success
+  Process wall time: 40.083 seconds
+  CPU user time: 37.1 seconds
+  CPU system time: 2.8 seconds
+  Total CPU time: 39.9 seconds
+  Whole-process RAPL energy: 433.693972 J
+  Bitstream: 10050 bytes
+  Total bitrate: 0.09984 bpp
+  Y-PSNR: 32.3892 dB
+  Cooldown: 120 seconds
+
+[6/80] V006 | case3_lossy | redandblack | ctc-r1 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13103.972 ms | CPU: 13056.135 ms | Energy: 131.63809 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.075 ms | CPU: 15.925 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.122 ms | CPU: 3.105 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.192 ms | CPU: 1.184 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.255 ms | CPU: 165.558 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 285.238 ms | CPU: 283.572 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10271.803 ms | CPU: 10228.491 ms | Energy: 116.786349 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 61.835 ms | CPU: 61.538 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1075.395 ms | CPU: 1071.699 ms | Energy: 8.754781 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9537.875 ms | CPU: 9498.952 ms | Energy: 103.960948 J | ok
+  Status: success
+  Process wall time: 40.065 seconds
+  CPU user time: 37.17 seconds
+  CPU system time: 2.72 seconds
+  Total CPU time: 39.89 seconds
+  Whole-process RAPL energy: 443.600641 J
+  Bitstream: 15338 bytes
+  Total bitrate: 0.161945 bpp
+  Y-PSNR: 32.2696 dB
+  Cooldown: 120 seconds
+
+[7/80] V007 | case1_lossless | soldier | ctc-r5-lossless | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 19182.425 ms | CPU: 19117.212 ms | Energy: 280.261431 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.6 ms | CPU: 28.452 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 4.58 ms | CPU: 4.56 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.903 ms | CPU: 0.897 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 291.685 ms | CPU: 289.517 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 390.301 ms | CPU: 388.812 ms | Energy: 4.673571 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 18444.908 ms | CPU: 18352.368 ms | Energy: 197.619053 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 95.103 ms | CPU: 94.675 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1534.024 ms | CPU: 1528.278 ms | Energy: 14.894555 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 28224.903 ms | CPU: 28087.202 ms | Energy: 296.97065 J | ok
+  Status: success
+  Process wall time: 76.652 seconds
+  CPU user time: 71.95 seconds
+  CPU system time: 4.34 seconds
+  Total CPU time: 76.29 seconds
+  Whole-process RAPL energy: 912.481971 J
+  Bitstream: 1470530 bytes
+  Total bitrate: 10.801889 bpp
+  Y-PSNR: 48.6793 dB
+  Cooldown: 120 seconds
+
+[8/80] V008 | case3_lossy | loot | ctc-r3 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13589.579 ms | CPU: 13541.032 ms | Energy: 127.130587 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 12.144 ms | CPU: 12.026 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.069 ms | CPU: 3.052 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.96 ms | CPU: 0.953 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 165.478 ms | CPU: 164.749 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 300.233 ms | CPU: 298.789 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11527.077 ms | CPU: 11462.684 ms | Energy: 138.145032 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.163 ms | CPU: 65.899 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1162.254 ms | CPU: 1157.147 ms | Energy: 10.138102 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9726.239 ms | CPU: 9684.45 ms | Energy: 103.737509 J | ok
+  Status: success
+  Process wall time: 42.633 seconds
+  CPU user time: 39.33 seconds
+  CPU system time: 3.1 seconds
+  Total CPU time: 42.43 seconds
+  Whole-process RAPL energy: 468.660029 J
+  Bitstream: 24116 bytes
+  Total bitrate: 0.239577 bpp
+  Y-PSNR: 37.0971 dB
+  Cooldown: 120 seconds
+
+[9/80] V009 | case3_lossy | soldier | ctc-r2 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18564.686 ms | CPU: 18497.727 ms | Energy: 177.030121 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 29.19 ms | CPU: 28.925 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.549 ms | CPU: 3.531 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.929 ms | CPU: 0.923 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.514 ms | CPU: 165.797 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 396.535 ms | CPU: 395.032 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11325.185 ms | CPU: 11278.331 ms | Energy: 129.235336 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 90.588 ms | CPU: 90.233 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1584.008 ms | CPU: 1578.349 ms | Energy: 15.316057 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9697.747 ms | CPU: 9657.564 ms | Energy: 102.788065 J | ok
+  Status: success
+  Process wall time: 49.987 seconds
+  CPU user time: 45.67 seconds
+  CPU system time: 4.11 seconds
+  Total CPU time: 49.78 seconds
+  Whole-process RAPL energy: 537.162376 J
+  Bitstream: 28772 bytes
+  Total bitrate: 0.211347 bpp
+  Y-PSNR: 32.1065 dB
+  Cooldown: 120 seconds
+
+[10/80] V010 | case3_lossy | soldier | ctc-r4 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18573.41 ms | CPU: 18506.814 ms | Energy: 170.279631 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 29.438 ms | CPU: 29.196 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.554 ms | CPU: 3.541 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.931 ms | CPU: 0.926 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.033 ms | CPU: 165.348 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 394.452 ms | CPU: 392.904 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13891.817 ms | CPU: 13829.264 ms | Energy: 149.969188 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 93.532 ms | CPU: 93.066 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1605.611 ms | CPU: 1599.998 ms | Energy: 16.459492 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12263.957 ms | CPU: 12212.041 ms | Energy: 133.871708 J | ok
+  Status: success
+  Process wall time: 55.391 seconds
+  CPU user time: 50.89 seconds
+  CPU system time: 4.26 seconds
+  Total CPU time: 55.15 seconds
+  Whole-process RAPL energy: 588.741008 J
+  Bitstream: 81416 bytes
+  Total bitrate: 0.598047 bpp
+  Y-PSNR: 37.4071 dB
+  Cooldown: 120 seconds
+
+[11/80] V011 | case3_lossy | longdress | ctc-r2 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9219.362 ms | CPU: 9185.727 ms | Energy: 80.516375 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.558 ms | CPU: 8.503 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.58 ms | CPU: 3.537 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.006 ms | CPU: 0.999 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 161.779 ms | CPU: 160.916 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 300.701 ms | CPU: 299.512 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10846.835 ms | CPU: 10800.372 ms | Energy: 128.029955 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.171 ms | CPU: 67.881 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1239.686 ms | CPU: 1234.765 ms | Energy: 11.492738 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9881.181 ms | CPU: 9840.652 ms | Energy: 109.228299 J | ok
+  Status: success
+  Process wall time: 38.196 seconds
+  CPU user time: 34.84 seconds
+  CPU system time: 3.18 seconds
+  Total CPU time: 38.02 seconds
+  Whole-process RAPL energy: 427.103843 J
+  Bitstream: 35752 bytes
+  Total bitrate: 0.333365 bpp
+  Y-PSNR: 29.4859 dB
+  Cooldown: 120 seconds
+
+[12/80] V012 | case1_lossless | longdress | ctc-r5-lossless | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9205.048 ms | CPU: 9171.669 ms | Energy: 77.763785 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.404 ms | CPU: 8.339 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.142 ms | CPU: 3.103 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.918 ms | CPU: 0.911 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 269.399 ms | CPU: 268.155 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 296.867 ms | CPU: 295.748 ms | Energy: 3.279722 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15513.592 ms | CPU: 15437.294 ms | Energy: 167.241794 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 70.017 ms | CPU: 69.695 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1162.963 ms | CPU: 1158.78 ms | Energy: 9.691394 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 26527.712 ms | CPU: 26399.416 ms | Energy: 281.277125 J | ok
+  Status: success
+  Process wall time: 59.689 seconds
+  CPU user time: 56.08 seconds
+  CPU system time: 3.31 seconds
+  Total CPU time: 59.39 seconds
+  Whole-process RAPL energy: 633.145938 J
+  Bitstream: 1482976 bytes
+  Total bitrate: 13.82783 bpp
+  Y-PSNR: 46.4393 dB
+  Cooldown: 120 seconds
+
+[13/80] V013 | case3_lossy | longdress | ctc-r2 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9230.989 ms | CPU: 9197.402 ms | Energy: 86.856669 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.669 ms | CPU: 8.519 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.173 ms | CPU: 3.156 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.922 ms | CPU: 0.915 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 159.425 ms | CPU: 158.538 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 298.813 ms | CPU: 297.712 ms | Energy: 3.185855 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11038.756 ms | CPU: 10991.956 ms | Energy: 126.821292 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.946 ms | CPU: 69.563 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1254.556 ms | CPU: 1249.957 ms | Energy: 11.338464 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10104.615 ms | CPU: 10062.144 ms | Energy: 115.18815 J | ok
+  Status: success
+  Process wall time: 38.657 seconds
+  CPU user time: 35.27 seconds
+  CPU system time: 3.22 seconds
+  Total CPU time: 38.49 seconds
+  Whole-process RAPL energy: 437.076517 J
+  Bitstream: 35752 bytes
+  Total bitrate: 0.333365 bpp
+  Y-PSNR: 29.4859 dB
+  Cooldown: 120 seconds
+
+[14/80] V014 | case3_lossy | loot | ctc-r5 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13561.371 ms | CPU: 13511.474 ms | Energy: 123.479561 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.317 ms | CPU: 11.235 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.094 ms | CPU: 3.079 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.882 ms | CPU: 1.873 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 617.234 ms | CPU: 614.365 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 291.236 ms | CPU: 289.941 ms | Energy: 3.190295 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13509.84 ms | CPU: 13450.489 ms | Energy: 149.933119 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.629 ms | CPU: 65.163 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1129.164 ms | CPU: 1125.125 ms | Energy: 9.356907 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11545.18 ms | CPU: 11496.197 ms | Energy: 128.363433 J | ok
+  Status: success
+  Process wall time: 46.761 seconds
+  CPU user time: 43.57 seconds
+  CPU system time: 2.98 seconds
+  Total CPU time: 46.55 seconds
+  Whole-process RAPL energy: 501.17858 J
+  Bitstream: 70939 bytes
+  Total bitrate: 0.704734 bpp
+  Y-PSNR: 42.1945 dB
+  Cooldown: 120 seconds
+
+[15/80] V015 | case3_lossy | longdress | ctc-r3 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9226.67 ms | CPU: 9192.697 ms | Energy: 80.452078 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.424 ms | CPU: 8.332 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.169 ms | CPU: 3.152 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.086 ms | CPU: 1.08 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 157.693 ms | CPU: 156.98 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 298.188 ms | CPU: 297.038 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11175.763 ms | CPU: 11129.564 ms | Energy: 129.534896 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.095 ms | CPU: 67.746 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1217.496 ms | CPU: 1212.958 ms | Energy: 10.374937 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11266.597 ms | CPU: 11216.577 ms | Energy: 127.014428 J | ok
+  Status: success
+  Process wall time: 39.897 seconds
+  CPU user time: 36.49 seconds
+  CPU system time: 3.22 seconds
+  Total CPU time: 39.71 seconds
+  Whole-process RAPL energy: 441.874655 J
+  Bitstream: 62923 bytes
+  Total bitrate: 0.586718 bpp
+  Y-PSNR: 32.0269 dB
+  Cooldown: 120 seconds
+
+[16/80] V016 | case3_lossy | redandblack | ctc-r5 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13067.465 ms | CPU: 13019.94 ms | Energy: 117.921788 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.195 ms | CPU: 16.062 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.222 ms | CPU: 3.205 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 3.09 ms | CPU: 3.074 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 661.697 ms | CPU: 658.781 ms | Energy: 2.823692 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 287.927 ms | CPU: 286.726 ms | Energy: 3.664057 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 14179.999 ms | CPU: 14118.561 ms | Energy: 155.687276 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.587 ms | CPU: 65.293 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1065.037 ms | CPU: 1060.91 ms | Energy: 9.040395 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12955.053 ms | CPU: 12899.627 ms | Energy: 143.376711 J | ok
+  Status: success
+  Process wall time: 48.123 seconds
+  CPU user time: 45.04 seconds
+  CPU system time: 2.87 seconds
+  Total CPU time: 47.91 seconds
+  Whole-process RAPL energy: 514.054821 J
+  Bitstream: 100828 bytes
+  Total bitrate: 1.064582 bpp
+  Y-PSNR: 40.7638 dB
+  Cooldown: 120 seconds
+
+[17/80] V017 | case1_lossless | loot | ctc-r5-lossless | repeat=4
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13598.637 ms | CPU: 13549.108 ms | Energy: 137.461657 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.901 ms | CPU: 11.814 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.068 ms | CPU: 3.053 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.947 ms | CPU: 0.941 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 279.168 ms | CPU: 277.789 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 294.343 ms | CPU: 292.542 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15385.678 ms | CPU: 15309.947 ms | Energy: 165.670967 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.827 ms | CPU: 68.454 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1142.67 ms | CPU: 1138.425 ms | Energy: 9.653477 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22457.836 ms | CPU: 22348.653 ms | Energy: 237.76195 J | ok
+  Status: success
+  Process wall time: 59.598 seconds
+  CPU user time: 56.06 seconds
+  CPU system time: 3.24 seconds
+  Total CPU time: 59.3 seconds
+  Whole-process RAPL energy: 642.654143 J
+  Bitstream: 970109 bytes
+  Total bitrate: 9.637423 bpp
+  Y-PSNR: 53.6933 dB
+  Cooldown: 120 seconds
+
+[18/80] V018 | case3_lossy | soldier | ctc-r2 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18529.717 ms | CPU: 18462.734 ms | Energy: 176.775008 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 30.899 ms | CPU: 30.728 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.591 ms | CPU: 3.573 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.863 ms | CPU: 0.858 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.14 ms | CPU: 165.444 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 395.521 ms | CPU: 393.895 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11309.979 ms | CPU: 11262.625 ms | Energy: 129.11402 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 90.944 ms | CPU: 90.581 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1583.489 ms | CPU: 1577.886 ms | Energy: 14.771437 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9568.83 ms | CPU: 9530.147 ms | Energy: 105.201774 J | ok
+  Status: success
+  Process wall time: 49.833 seconds
+  CPU user time: 45.45 seconds
+  CPU system time: 4.17 seconds
+  Total CPU time: 49.62 seconds
+  Whole-process RAPL energy: 540.82631 J
+  Bitstream: 28772 bytes
+  Total bitrate: 0.211347 bpp
+  Y-PSNR: 32.1065 dB
+  Cooldown: 120 seconds
+
+[19/80] V019 | case3_lossy | soldier | ctc-r3 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18505.558 ms | CPU: 18438.586 ms | Energy: 177.722773 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 31.05 ms | CPU: 30.875 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.546 ms | CPU: 3.527 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.849 ms | CPU: 0.842 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.467 ms | CPU: 163.765 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 400.576 ms | CPU: 398.457 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12502.008 ms | CPU: 12447.011 ms | Energy: 134.95933 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 96.606 ms | CPU: 96.165 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1620.162 ms | CPU: 1614.187 ms | Energy: 14.884011 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10630.447 ms | CPU: 10585.602 ms | Energy: 115.474131 J | ok
+  Status: success
+  Process wall time: 52.192 seconds
+  CPU user time: 47.82 seconds
+  CPU system time: 4.14 seconds
+  Total CPU time: 51.96 seconds
+  Whole-process RAPL energy: 554.977662 J
+  Bitstream: 47374 bytes
+  Total bitrate: 0.347989 bpp
+  Y-PSNR: 34.7039 dB
+  Cooldown: 120 seconds
+
+[20/80] V020 | case3_lossy | loot | ctc-r5 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13627.568 ms | CPU: 13578.221 ms | Energy: 136.428263 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.514 ms | CPU: 11.446 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.384 ms | CPU: 3.357 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.986 ms | CPU: 1.973 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 608.7 ms | CPU: 605.617 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 284.841 ms | CPU: 283.679 ms | Energy: 3.240799 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13460.412 ms | CPU: 13401.405 ms | Energy: 148.761533 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.431 ms | CPU: 66.119 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1115.126 ms | CPU: 1111.044 ms | Energy: 9.512066 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11476.004 ms | CPU: 11428.184 ms | Energy: 128.580738 J | ok
+  Status: success
+  Process wall time: 46.722 seconds
+  CPU user time: 43.43 seconds
+  CPU system time: 3.09 seconds
+  Total CPU time: 46.52 seconds
+  Whole-process RAPL energy: 511.330383 J
+  Bitstream: 70939 bytes
+  Total bitrate: 0.704734 bpp
+  Y-PSNR: 42.1945 dB
+  Cooldown: 120 seconds
+
+[21/80] V021 | case3_lossy | soldier | ctc-r1 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18505.79 ms | CPU: 18440.585 ms | Energy: 182.517982 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 27.808 ms | CPU: 27.612 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.645 ms | CPU: 3.631 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.88 ms | CPU: 0.879 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 171.094 ms | CPU: 170.251 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 402.771 ms | CPU: 400.681 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10566.157 ms | CPU: 10521.905 ms | Energy: 118.843021 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 83.761 ms | CPU: 83.324 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1612.659 ms | CPU: 1606.507 ms | Energy: 15.44404 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9545.608 ms | CPU: 9504.127 ms | Energy: 98.227785 J | ok
+  Status: success
+  Process wall time: 48.691 seconds
+  CPU user time: 44.62 seconds
+  CPU system time: 3.86 seconds
+  Total CPU time: 48.48 seconds
+  Whole-process RAPL energy: 527.849259 J
+  Bitstream: 18154 bytes
+  Total bitrate: 0.133352 bpp
+  Y-PSNR: 29.6476 dB
+  Cooldown: 120 seconds
+
+[22/80] V022 | case1_lossless | longdress | ctc-r5-lossless | repeat=5
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9223.343 ms | CPU: 9190.264 ms | Energy: 84.086213 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.496 ms | CPU: 8.401 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.159 ms | CPU: 3.145 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.897 ms | CPU: 0.895 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 271.676 ms | CPU: 270.358 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 308.077 ms | CPU: 306.9 ms | Energy: 3.186084 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15713.902 ms | CPU: 15636.518 ms | Energy: 167.301376 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 72.061 ms | CPU: 71.679 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1162.111 ms | CPU: 1158.18 ms | Energy: 10.00731 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 26633.597 ms | CPU: 26504.794 ms | Energy: 278.672218 J | ok
+  Status: success
+  Process wall time: 60.05 seconds
+  CPU user time: 56.45 seconds
+  CPU system time: 3.31 seconds
+  Total CPU time: 59.76 seconds
+  Whole-process RAPL energy: 635.91325 J
+  Bitstream: 1482976 bytes
+  Total bitrate: 13.82783 bpp
+  Y-PSNR: 46.4393 dB
+  Cooldown: 120 seconds
+
+[23/80] V023 | case3_lossy | longdress | ctc-r3 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9218.821 ms | CPU: 9183.572 ms | Energy: 81.179258 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.938 ms | CPU: 8.452 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.102 ms | CPU: 3.084 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.907 ms | CPU: 0.905 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 178.407 ms | CPU: 177.419 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 308.75 ms | CPU: 307.427 ms | Energy: 4.912237 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11209.904 ms | CPU: 11161.879 ms | Energy: 143.763195 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.55 ms | CPU: 68.272 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1230.96 ms | CPU: 1226.592 ms | Energy: 10.740029 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11304.628 ms | CPU: 11256.424 ms | Energy: 128.303133 J | ok
+  Status: success
+  Process wall time: 40.019 seconds
+  CPU user time: 36.63 seconds
+  CPU system time: 3.21 seconds
+  Total CPU time: 39.84 seconds
+  Whole-process RAPL energy: 465.76197 J
+  Bitstream: 62923 bytes
+  Total bitrate: 0.586718 bpp
+  Y-PSNR: 32.0269 dB
+  Cooldown: 120 seconds
+
+[24/80] V024 | case3_lossy | soldier | ctc-r3 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18530.627 ms | CPU: 18463.841 ms | Energy: 170.237794 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 29.302 ms | CPU: 29.14 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.704 ms | CPU: 3.685 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.895 ms | CPU: 0.889 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 172.175 ms | CPU: 171.411 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 415.295 ms | CPU: 413.564 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12318.151 ms | CPU: 12264.945 ms | Energy: 137.991231 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 92.799 ms | CPU: 92.278 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1588.031 ms | CPU: 1582.394 ms | Energy: 15.717754 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10825.108 ms | CPU: 10775.765 ms | Energy: 132.730959 J | ok
+  Status: success
+  Process wall time: 52.384 seconds
+  CPU user time: 47.85 seconds
+  CPU system time: 4.3 seconds
+  Total CPU time: 52.15 seconds
+  Whole-process RAPL energy: 579.221618 J
+  Bitstream: 47374 bytes
+  Total bitrate: 0.347989 bpp
+  Y-PSNR: 34.7039 dB
+  Cooldown: 120 seconds
+
+[25/80] V025 | case3_lossy | soldier | ctc-r5 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18448.421 ms | CPU: 18382.312 ms | Energy: 180.013716 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 27.943 ms | CPU: 27.778 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.579 ms | CPU: 3.522 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.966 ms | CPU: 1.956 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 629.322 ms | CPU: 626.658 ms | Energy: 2.949188 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 393.444 ms | CPU: 391.919 ms | Energy: 4.55816 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15068.649 ms | CPU: 15003.728 ms | Energy: 171.322454 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 90.457 ms | CPU: 90.062 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1513.309 ms | CPU: 1508.159 ms | Energy: 14.211484 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 14540.077 ms | CPU: 14478.5 ms | Energy: 159.727228 J | ok
+  Status: success
+  Process wall time: 58.739 seconds
+  CPU user time: 54.36 seconds
+  CPU system time: 4.13 seconds
+  Total CPU time: 58.49 seconds
+  Whole-process RAPL energy: 644.216394 J
+  Bitstream: 141966 bytes
+  Total bitrate: 1.042822 bpp
+  Y-PSNR: 39.8869 dB
+  Cooldown: 120 seconds
+
+[26/80] V026 | case1_lossless | loot | ctc-r5-lossless | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13623.143 ms | CPU: 13574.144 ms | Energy: 138.105345 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.74 ms | CPU: 11.662 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.076 ms | CPU: 3.062 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.936 ms | CPU: 0.929 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 278.214 ms | CPU: 276.94 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 302.41 ms | CPU: 301.12 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15535.771 ms | CPU: 15458.329 ms | Energy: 169.37889 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.883 ms | CPU: 69.582 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1153.19 ms | CPU: 1148.829 ms | Energy: 9.80737 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22441.526 ms | CPU: 22330.936 ms | Energy: 236.805197 J | ok
+  Status: success
+  Process wall time: 59.75 seconds
+  CPU user time: 56.23 seconds
+  CPU system time: 3.23 seconds
+  Total CPU time: 59.46 seconds
+  Whole-process RAPL energy: 645.424233 J
+  Bitstream: 970109 bytes
+  Total bitrate: 9.637423 bpp
+  Y-PSNR: 53.6933 dB
+  Cooldown: 120 seconds
+
+[27/80] V027 | case3_lossy | loot | ctc-r5 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13546.993 ms | CPU: 13499.703 ms | Energy: 124.490373 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.373 ms | CPU: 11.272 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 2.997 ms | CPU: 2.983 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.862 ms | CPU: 1.853 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 625.212 ms | CPU: 622.471 ms | Energy: 2.902651 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 293.21 ms | CPU: 292.066 ms | Energy: 3.376626 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13526.596 ms | CPU: 13466.851 ms | Energy: 151.592914 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 67.012 ms | CPU: 66.672 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1135.401 ms | CPU: 1131.564 ms | Energy: 9.312049 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11860.15 ms | CPU: 11810.154 ms | Energy: 128.897692 J | ok
+  Status: success
+  Process wall time: 47.144 seconds
+  CPU user time: 43.94 seconds
+  CPU system time: 3.0 seconds
+  Total CPU time: 46.94 seconds
+  Whole-process RAPL energy: 507.017328 J
+  Bitstream: 70939 bytes
+  Total bitrate: 0.704734 bpp
+  Y-PSNR: 42.1945 dB
+  Cooldown: 120 seconds
+
+[28/80] V028 | case3_lossy | soldier | ctc-r4 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 19027.422 ms | CPU: 18933.156 ms | Energy: 195.256871 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.317 ms | CPU: 28.071 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.558 ms | CPU: 3.53 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.852 ms | CPU: 0.845 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 165.992 ms | CPU: 165.199 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 405.586 ms | CPU: 403.84 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13829.797 ms | CPU: 13769.681 ms | Energy: 145.797285 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 101.296 ms | CPU: 100.821 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1623.606 ms | CPU: 1617.744 ms | Energy: 14.973789 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12399.289 ms | CPU: 12346.506 ms | Energy: 131.473029 J | ok
+  Status: success
+  Process wall time: 56.01 seconds
+  CPU user time: 51.45 seconds
+  CPU system time: 4.29 seconds
+  Total CPU time: 55.74 seconds
+  Whole-process RAPL energy: 604.841096 J
+  Bitstream: 81416 bytes
+  Total bitrate: 0.598047 bpp
+  Y-PSNR: 37.4071 dB
+  Cooldown: 120 seconds
+
+[29/80] V029 | case3_lossy | loot | ctc-r1 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13559.955 ms | CPU: 13513.456 ms | Energy: 235.829205 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.522 ms | CPU: 11.445 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.053 ms | CPU: 3.04 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.946 ms | CPU: 0.939 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.571 ms | CPU: 163.812 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 295.244 ms | CPU: 294.016 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 9633.664 ms | CPU: 9595.624 ms | Energy: 110.698026 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 63.313 ms | CPU: 63.05 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1097.189 ms | CPU: 1093.552 ms | Energy: 11.619501 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9112.538 ms | CPU: 9077.092 ms | Energy: 98.824708 J | ok
+  Status: success
+  Process wall time: 39.608 seconds
+  CPU user time: 36.67 seconds
+  CPU system time: 2.78 seconds
+  Total CPU time: 39.45 seconds
+  Whole-process RAPL energy: 541.191037 J
+  Bitstream: 10050 bytes
+  Total bitrate: 0.09984 bpp
+  Y-PSNR: 32.3892 dB
+  Cooldown: 120 seconds
+
+[30/80] V030 | case3_lossy | redandblack | ctc-r3 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13021.667 ms | CPU: 12975.086 ms | Energy: 223.414701 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.821 ms | CPU: 15.715 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.171 ms | CPU: 3.157 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.024 ms | CPU: 1.017 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.98 ms | CPU: 166.27 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 286.68 ms | CPU: 285.289 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11661.369 ms | CPU: 11613.519 ms | Energy: 140.193571 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 64.286 ms | CPU: 63.98 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1111.206 ms | CPU: 1107.231 ms | Energy: 9.59481 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10206.825 ms | CPU: 10165.801 ms | Energy: 119.651298 J | ok
+  Status: success
+  Process wall time: 42.462 seconds
+  CPU user time: 39.34 seconds
+  CPU system time: 2.94 seconds
+  Total CPU time: 42.28 seconds
+  Whole-process RAPL energy: 580.720014 J
+  Bitstream: 33366 bytes
+  Total bitrate: 0.352291 bpp
+  Y-PSNR: 36.1602 dB
+  Cooldown: 120 seconds
+
+[31/80] V031 | case3_lossy | redandblack | ctc-r1 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13050.397 ms | CPU: 13005.1 ms | Energy: 223.753321 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.034 ms | CPU: 15.93 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.162 ms | CPU: 3.144 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.026 ms | CPU: 1.018 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 171.353 ms | CPU: 170.574 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 295.561 ms | CPU: 294.301 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10455.228 ms | CPU: 10412.753 ms | Energy: 123.477852 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 62.124 ms | CPU: 61.755 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1099.852 ms | CPU: 1096.042 ms | Energy: 8.987801 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9581.393 ms | CPU: 9543.119 ms | Energy: 105.2737 J | ok
+  Status: success
+  Process wall time: 40.335 seconds
+  CPU user time: 37.43 seconds
+  CPU system time: 2.73 seconds
+  Total CPU time: 40.16 seconds
+  Whole-process RAPL energy: 544.628558 J
+  Bitstream: 15338 bytes
+  Total bitrate: 0.161945 bpp
+  Y-PSNR: 32.2696 dB
+  Cooldown: 120 seconds
+
+[32/80] V032 | case1_lossless | redandblack | ctc-r5-lossless | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13028.682 ms | CPU: 12983.842 ms | Energy: 222.410709 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.2 ms | CPU: 15.1 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.156 ms | CPU: 3.141 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.066 ms | CPU: 1.06 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 291.751 ms | CPU: 290.286 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 295.507 ms | CPU: 294.237 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15553.266 ms | CPU: 15478.209 ms | Energy: 166.975008 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.515 ms | CPU: 66.179 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1072.603 ms | CPU: 1068.644 ms | Energy: 8.455404 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22513.543 ms | CPU: 22408.976 ms | Energy: 235.764907 J | ok
+  Status: success
+  Process wall time: 58.93 seconds
+  CPU user time: 55.62 seconds
+  CPU system time: 3.03 seconds
+  Total CPU time: 58.65 seconds
+  Whole-process RAPL energy: 723.301645 J
+  Bitstream: 1134534 bytes
+  Total bitrate: 11.978857 bpp
+  Y-PSNR: 49.3275 dB
+  Cooldown: 120 seconds
+
+[33/80] V033 | case1_lossless | soldier | ctc-r5-lossless | repeat=4
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18832.743 ms | CPU: 18767.697 ms | Energy: 249.567568 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.848 ms | CPU: 28.66 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.739 ms | CPU: 3.719 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.887 ms | CPU: 0.88 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 295.493 ms | CPU: 294.075 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 412.085 ms | CPU: 410.561 ms | Energy: 2.7485 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 18594.156 ms | CPU: 18503.06 ms | Energy: 193.929546 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 95.288 ms | CPU: 94.878 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1539.492 ms | CPU: 1534.106 ms | Energy: 14.57052 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 27917.56 ms | CPU: 27784.304 ms | Energy: 287.398178 J | ok
+  Status: success
+  Process wall time: 76.121 seconds
+  CPU user time: 71.39 seconds
+  CPU system time: 4.38 seconds
+  Total CPU time: 75.77 seconds
+  Whole-process RAPL energy: 865.327564 J
+  Bitstream: 1470530 bytes
+  Total bitrate: 10.801889 bpp
+  Y-PSNR: 48.6793 dB
+  Cooldown: 120 seconds
+
+[34/80] V034 | case3_lossy | loot | ctc-r4 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13485.479 ms | CPU: 13439.225 ms | Energy: 134.803301 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.349 ms | CPU: 11.287 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.033 ms | CPU: 3.008 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.059 ms | CPU: 1.054 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 163.32 ms | CPU: 162.584 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 299.424 ms | CPU: 297.522 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12501.843 ms | CPU: 12447.83 ms | Energy: 139.672174 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 70.012 ms | CPU: 69.695 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1182.89 ms | CPU: 1178.81 ms | Energy: 10.094052 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10197.496 ms | CPU: 10156.047 ms | Energy: 114.751451 J | ok
+  Status: success
+  Process wall time: 44.239 seconds
+  CPU user time: 40.82 seconds
+  CPU system time: 3.23 seconds
+  Total CPU time: 44.05 seconds
+  Whole-process RAPL energy: 490.600605 J
+  Bitstream: 40039 bytes
+  Total bitrate: 0.397762 bpp
+  Y-PSNR: 39.7001 dB
+  Cooldown: 120 seconds
+
+[35/80] V035 | case3_lossy | soldier | ctc-r3 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18504.481 ms | CPU: 18437.36 ms | Energy: 296.842941 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.565 ms | CPU: 28.399 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.724 ms | CPU: 3.704 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.909 ms | CPU: 0.903 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.958 ms | CPU: 165.97 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 414.674 ms | CPU: 412.686 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12549.938 ms | CPU: 12495.159 ms | Energy: 131.416742 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 94.212 ms | CPU: 93.732 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1608.837 ms | CPU: 1603.287 ms | Energy: 14.979084 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10657.781 ms | CPU: 10613.657 ms | Energy: 113.000229 J | ok
+  Status: success
+  Process wall time: 52.215 seconds
+  CPU user time: 47.8 seconds
+  CPU system time: 4.19 seconds
+  Total CPU time: 51.99 seconds
+  Whole-process RAPL energy: 670.516472 J
+  Bitstream: 47374 bytes
+  Total bitrate: 0.347989 bpp
+  Y-PSNR: 34.7039 dB
+  Cooldown: 120 seconds
+
+[36/80] V036 | case3_lossy | loot | ctc-r4 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13509.851 ms | CPU: 13463.728 ms | Energy: 224.081659 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.372 ms | CPU: 11.277 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 2.97 ms | CPU: 2.94 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.895 ms | CPU: 0.89 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 159.599 ms | CPU: 158.968 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 290.364 ms | CPU: 289.097 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12199.57 ms | CPU: 12144.937 ms | Energy: 145.062307 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.858 ms | CPU: 66.6 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1173.557 ms | CPU: 1169.388 ms | Energy: 10.492362 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10159.393 ms | CPU: 10118.507 ms | Energy: 117.266 J | ok
+  Status: success
+  Process wall time: 43.859 seconds
+  CPU user time: 40.51 seconds
+  CPU system time: 3.16 seconds
+  Total CPU time: 43.67 seconds
+  Whole-process RAPL energy: 593.394209 J
+  Bitstream: 40039 bytes
+  Total bitrate: 0.397762 bpp
+  Y-PSNR: 39.7001 dB
+  Cooldown: 120 seconds
+
+[37/80] V037 | case1_lossless | longdress | ctc-r5-lossless | repeat=4
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9157.29 ms | CPU: 9125.147 ms | Energy: 91.298776 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.455 ms | CPU: 8.364 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.532 ms | CPU: 3.514 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.914 ms | CPU: 0.912 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 273.933 ms | CPU: 272.427 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 297.393 ms | CPU: 296.342 ms | Energy: 3.317196 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15501.534 ms | CPU: 15426.12 ms | Energy: 167.223057 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.277 ms | CPU: 68.868 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1179.508 ms | CPU: 1175.299 ms | Energy: 9.906241 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 26855.477 ms | CPU: 26727.689 ms | Energy: 283.08851 J | ok
+  Status: success
+  Process wall time: 59.896 seconds
+  CPU user time: 56.35 seconds
+  CPU system time: 3.26 seconds
+  Total CPU time: 59.61 seconds
+  Whole-process RAPL energy: 647.901537 J
+  Bitstream: 1482976 bytes
+  Total bitrate: 13.82783 bpp
+  Y-PSNR: 46.4393 dB
+  Cooldown: 120 seconds
+
+[38/80] V038 | case3_lossy | loot | ctc-r3 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13527.759 ms | CPU: 13481.285 ms | Energy: 241.651672 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.879 ms | CPU: 11.785 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 2.987 ms | CPU: 2.971 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.917 ms | CPU: 0.911 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.54 ms | CPU: 163.794 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 301.747 ms | CPU: 300.084 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11400.356 ms | CPU: 11353.512 ms | Energy: 130.622777 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.073 ms | CPU: 65.798 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1146.554 ms | CPU: 1142.455 ms | Energy: 10.11224 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9664.59 ms | CPU: 9625.143 ms | Energy: 102.783854 J | ok
+  Status: success
+  Process wall time: 42.471 seconds
+  CPU user time: 39.16 seconds
+  CPU system time: 3.13 seconds
+  Total CPU time: 42.29 seconds
+  Whole-process RAPL energy: 574.923134 J
+  Bitstream: 24116 bytes
+  Total bitrate: 0.239577 bpp
+  Y-PSNR: 37.0971 dB
+  Cooldown: 120 seconds
+
+[39/80] V039 | case3_lossy | redandblack | ctc-r4 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13011.504 ms | CPU: 12965.496 ms | Energy: 226.740761 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.195 ms | CPU: 15.912 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.213 ms | CPU: 3.2 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.049 ms | CPU: 1.04 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 168.148 ms | CPU: 167.448 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 289.772 ms | CPU: 288.513 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12774.649 ms | CPU: 12716.805 ms | Energy: 152.095696 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.472 ms | CPU: 65.147 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1125.035 ms | CPU: 1120.96 ms | Energy: 10.334319 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11109.622 ms | CPU: 11064.217 ms | Energy: 128.329408 J | ok
+  Status: success
+  Process wall time: 44.662 seconds
+  CPU user time: 41.44 seconds
+  CPU system time: 3.02 seconds
+  Total CPU time: 44.46 seconds
+  Whole-process RAPL energy: 608.252724 J
+  Bitstream: 56161 bytes
+  Total bitrate: 0.59297 bpp
+  Y-PSNR: 38.4969 dB
+  Cooldown: 120 seconds
+
+[40/80] V040 | case3_lossy | loot | ctc-r2 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13589.465 ms | CPU: 13541.042 ms | Energy: 134.893156 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.642 ms | CPU: 11.563 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.117 ms | CPU: 3.102 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.982 ms | CPU: 0.977 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.984 ms | CPU: 164.28 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 305.116 ms | CPU: 303.765 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10839.444 ms | CPU: 10791.921 ms | Energy: 114.604241 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 67.469 ms | CPU: 67.164 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1189.267 ms | CPU: 1184.833 ms | Energy: 9.867699 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9328.452 ms | CPU: 9290.141 ms | Energy: 99.897422 J | ok
+  Status: success
+  Process wall time: 41.498 seconds
+  CPU user time: 38.32 seconds
+  CPU system time: 3.0 seconds
+  Total CPU time: 41.32 seconds
+  Whole-process RAPL energy: 445.352076 J
+  Bitstream: 15042 bytes
+  Total bitrate: 0.149433 bpp
+  Y-PSNR: 34.5967 dB
+  Cooldown: 120 seconds
+
+[41/80] V041 | case1_lossless | redandblack | ctc-r5-lossless | repeat=5
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13076.896 ms | CPU: 13030.57 ms | Energy: 130.382463 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.486 ms | CPU: 15.37 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.047 ms | CPU: 3.033 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.07 ms | CPU: 1.063 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 296.033 ms | CPU: 294.555 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 286.169 ms | CPU: 284.138 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15391.69 ms | CPU: 15317.747 ms | Energy: 176.483365 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.305 ms | CPU: 65.036 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1067.824 ms | CPU: 1064.066 ms | Energy: 9.740586 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22529.73 ms | CPU: 22421.084 ms | Energy: 257.470785 J | ok
+  Status: success
+  Process wall time: 58.785 seconds
+  CPU user time: 55.49 seconds
+  CPU system time: 3.02 seconds
+  Total CPU time: 58.51 seconds
+  Whole-process RAPL energy: 662.620808 J
+  Bitstream: 1134534 bytes
+  Total bitrate: 11.978857 bpp
+  Y-PSNR: 49.3275 dB
+  Cooldown: 120 seconds
+
+[42/80] V042 | case3_lossy | redandblack | ctc-r3 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13077.279 ms | CPU: 13030.666 ms | Energy: 132.938957 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.044 ms | CPU: 15.918 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.096 ms | CPU: 3.081 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.036 ms | CPU: 1.029 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 171.587 ms | CPU: 170.791 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 285.08 ms | CPU: 283.533 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11796.325 ms | CPU: 11745.813 ms | Energy: 137.360572 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 64.248 ms | CPU: 63.951 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1102.185 ms | CPU: 1098.334 ms | Energy: 9.07024 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10250.064 ms | CPU: 10209.12 ms | Energy: 118.653822 J | ok
+  Status: success
+  Process wall time: 42.705 seconds
+  CPU user time: 39.6 seconds
+  CPU system time: 2.92 seconds
+  Total CPU time: 42.52 seconds
+  Whole-process RAPL energy: 483.565767 J
+  Bitstream: 33366 bytes
+  Total bitrate: 0.352291 bpp
+  Y-PSNR: 36.1602 dB
+  Cooldown: 120 seconds
+
+[43/80] V043 | case3_lossy | redandblack | ctc-r2 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13048.852 ms | CPU: 13001.917 ms | Energy: 116.945826 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.008 ms | CPU: 15.886 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.06 ms | CPU: 3.042 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.038 ms | CPU: 1.011 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 167.273 ms | CPU: 166.632 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 287.101 ms | CPU: 285.72 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11309.643 ms | CPU: 11262.207 ms | Energy: 130.527246 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 63.583 ms | CPU: 63.306 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1117.09 ms | CPU: 1113.016 ms | Energy: 9.49017 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9888.773 ms | CPU: 9849.126 ms | Energy: 104.758345 J | ok
+  Status: success
+  Process wall time: 41.737 seconds
+  CPU user time: 38.64 seconds
+  CPU system time: 2.91 seconds
+  Total CPU time: 41.55 seconds
+  Whole-process RAPL energy: 445.994468 J
+  Bitstream: 21841 bytes
+  Total bitrate: 0.230606 bpp
+  Y-PSNR: 34.0799 dB
+  Cooldown: 120 seconds
+
+[44/80] V044 | case3_lossy | loot | ctc-r1 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13609.336 ms | CPU: 13560.814 ms | Energy: 137.493454 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.485 ms | CPU: 11.4 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.201 ms | CPU: 3.165 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.931 ms | CPU: 0.926 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.461 ms | CPU: 163.689 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 301.784 ms | CPU: 300.5 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 9873.849 ms | CPU: 9832.979 ms | Energy: 110.394651 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 63.658 ms | CPU: 63.375 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1120.079 ms | CPU: 1116.264 ms | Energy: 12.321643 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9234.318 ms | CPU: 9195.858 ms | Energy: 102.108047 J | ok
+  Status: success
+  Process wall time: 40.054 seconds
+  CPU user time: 37.13 seconds
+  CPU system time: 2.75 seconds
+  Total CPU time: 39.88 seconds
+  Whole-process RAPL energy: 446.342945 J
+  Bitstream: 10050 bytes
+  Total bitrate: 0.09984 bpp
+  Y-PSNR: 32.3892 dB
+  Cooldown: 120 seconds
+
+[45/80] V045 | case3_lossy | redandblack | ctc-r4 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13282.918 ms | CPU: 13233.96 ms | Energy: 158.181517 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.076 ms | CPU: 15.977 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.028 ms | CPU: 3.003 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.383 ms | CPU: 1.357 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 169.583 ms | CPU: 168.808 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 283.006 ms | CPU: 281.891 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12732.506 ms | CPU: 12679.227 ms | Energy: 138.998473 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 64.805 ms | CPU: 64.537 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1117.797 ms | CPU: 1113.928 ms | Energy: 9.190809 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11078.24 ms | CPU: 11033.904 ms | Energy: 121.037137 J | ok
+  Status: success
+  Process wall time: 44.845 seconds
+  CPU user time: 41.62 seconds
+  CPU system time: 3.03 seconds
+  Total CPU time: 44.65 seconds
+  Whole-process RAPL energy: 514.189473 J
+  Bitstream: 56161 bytes
+  Total bitrate: 0.59297 bpp
+  Y-PSNR: 38.4969 dB
+  Cooldown: 120 seconds
+
+[46/80] V046 | case3_lossy | longdress | ctc-r2 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9221.13 ms | CPU: 9187.722 ms | Energy: 84.88622 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.504 ms | CPU: 8.412 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.083 ms | CPU: 3.021 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.16 ms | CPU: 1.153 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 161.946 ms | CPU: 161.207 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 299.382 ms | CPU: 298.272 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10916.783 ms | CPU: 10871.362 ms | Energy: 127.479934 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 67.813 ms | CPU: 67.477 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1248.376 ms | CPU: 1243.847 ms | Energy: 11.477083 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9907.642 ms | CPU: 9867.6 ms | Energy: 110.274708 J | ok
+  Status: success
+  Process wall time: 38.29 seconds
+  CPU user time: 34.97 seconds
+  CPU system time: 3.15 seconds
+  Total CPU time: 38.12 seconds
+  Whole-process RAPL energy: 431.813744 J
+  Bitstream: 35752 bytes
+  Total bitrate: 0.333365 bpp
+  Y-PSNR: 29.4859 dB
+  Cooldown: 120 seconds
+
+[47/80] V047 | case3_lossy | soldier | ctc-r1 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18496.412 ms | CPU: 18431.081 ms | Energy: 172.520039 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.958 ms | CPU: 28.711 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.662 ms | CPU: 3.645 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.876 ms | CPU: 0.871 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 168.627 ms | CPU: 167.925 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 403.557 ms | CPU: 401.589 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10441.131 ms | CPU: 10396.67 ms | Energy: 116.537385 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 83.308 ms | CPU: 82.947 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1578.324 ms | CPU: 1572.436 ms | Energy: 15.848943 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9177.133 ms | CPU: 9141.016 ms | Energy: 96.004084 J | ok
+  Status: success
+  Process wall time: 48.097 seconds
+  CPU user time: 44.07 seconds
+  CPU system time: 3.83 seconds
+  Total CPU time: 47.9 seconds
+  Whole-process RAPL energy: 509.932613 J
+  Bitstream: 18154 bytes
+  Total bitrate: 0.133352 bpp
+  Y-PSNR: 29.6476 dB
+  Cooldown: 120 seconds
+
+[48/80] V048 | case1_lossless | loot | ctc-r5-lossless | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13546.511 ms | CPU: 13498.563 ms | Energy: 135.806438 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.805 ms | CPU: 11.725 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 2.998 ms | CPU: 2.986 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.941 ms | CPU: 0.935 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 274.447 ms | CPU: 273.167 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 300.812 ms | CPU: 298.769 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15450.58 ms | CPU: 15374.706 ms | Energy: 168.038216 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.292 ms | CPU: 68.902 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1113.703 ms | CPU: 1109.776 ms | Energy: 10.173637 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22308.875 ms | CPU: 22201.452 ms | Energy: 237.247512 J | ok
+  Status: success
+  Process wall time: 59.409 seconds
+  CPU user time: 55.86 seconds
+  CPU system time: 3.27 seconds
+  Total CPU time: 59.13 seconds
+  Whole-process RAPL energy: 639.914722 J
+  Bitstream: 970109 bytes
+  Total bitrate: 9.637423 bpp
+  Y-PSNR: 53.6933 dB
+  Cooldown: 120 seconds
+
+[49/80] V049 | case3_lossy | longdress | ctc-r5 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9245.9 ms | CPU: 9213.196 ms | Energy: 78.323571 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.449 ms | CPU: 8.394 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.409 ms | CPU: 3.389 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.868 ms | CPU: 1.858 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 588.308 ms | CPU: 585.734 ms | Energy: 4.785229 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 298.14 ms | CPU: 296.872 ms | Energy: 3.748143 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13327.284 ms | CPU: 13270.299 ms | Energy: 156.802941 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.702 ms | CPU: 66.423 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1169.538 ms | CPU: 1165.411 ms | Energy: 10.551929 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 16414.474 ms | CPU: 16343.637 ms | Energy: 192.770503 J | ok
+  Status: success
+  Process wall time: 47.498 seconds
+  CPU user time: 44.14 seconds
+  CPU system time: 3.14 seconds
+  Total CPU time: 47.28 seconds
+  Whole-process RAPL energy: 538.653982 J
+  Bitstream: 207252 bytes
+  Total bitrate: 1.932496 bpp
+  Y-PSNR: 37.2697 dB
+  Cooldown: 120 seconds
+
+[50/80] V050 | case3_lossy | redandblack | ctc-r4 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13051.86 ms | CPU: 13006.137 ms | Energy: 132.95519 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.86 ms | CPU: 15.753 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.142 ms | CPU: 3.125 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.106 ms | CPU: 1.099 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 169.101 ms | CPU: 168.308 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 283.911 ms | CPU: 282.61 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12700.499 ms | CPU: 12647.907 ms | Energy: 145.736253 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.537 ms | CPU: 65.242 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1118.05 ms | CPU: 1114.07 ms | Energy: 9.188169 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11236.049 ms | CPU: 11188.985 ms | Energy: 129.155064 J | ok
+  Status: success
+  Process wall time: 44.559 seconds
+  CPU user time: 41.55 seconds
+  CPU system time: 2.81 seconds
+  Total CPU time: 44.36 seconds
+  Whole-process RAPL energy: 504.337947 J
+  Bitstream: 56161 bytes
+  Total bitrate: 0.59297 bpp
+  Y-PSNR: 38.4969 dB
+  Cooldown: 120 seconds
+
+[51/80] V051 | case3_lossy | longdress | ctc-r4 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9175.069 ms | CPU: 9141.498 ms | Energy: 76.78207 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.511 ms | CPU: 8.456 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.11 ms | CPU: 3.071 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.362 ms | CPU: 1.344 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 160.359 ms | CPU: 159.581 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 297.454 ms | CPU: 296.11 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12150.892 ms | CPU: 12100.678 ms | Energy: 132.445345 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.028 ms | CPU: 67.745 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1212.91 ms | CPU: 1208.666 ms | Energy: 10.299944 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 13322.246 ms | CPU: 13266.947 ms | Energy: 144.123299 J | ok
+  Status: success
+  Process wall time: 42.959 seconds
+  CPU user time: 39.54 seconds
+  CPU system time: 3.23 seconds
+  Total CPU time: 42.77 seconds
+  Whole-process RAPL energy: 458.054101 J
+  Bitstream: 115966 bytes
+  Total bitrate: 1.081311 bpp
+  Y-PSNR: 34.7296 dB
+  Cooldown: 120 seconds
+
+[52/80] V052 | case1_lossless | loot | ctc-r5-lossless | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13534.228 ms | CPU: 13486.734 ms | Energy: 123.072188 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.69 ms | CPU: 11.604 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.004 ms | CPU: 2.989 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.9 ms | CPU: 0.894 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 267.337 ms | CPU: 266.135 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 290.315 ms | CPU: 289.147 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15206.496 ms | CPU: 15133.26 ms | Energy: 166.001196 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 71.384 ms | CPU: 71.072 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1145.656 ms | CPU: 1141.536 ms | Energy: 9.851968 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22356.958 ms | CPU: 22246.97 ms | Energy: 234.70289 J | ok
+  Status: success
+  Process wall time: 59.215 seconds
+  CPU user time: 55.7 seconds
+  CPU system time: 3.23 seconds
+  Total CPU time: 58.93 seconds
+  Whole-process RAPL energy: 621.673402 J
+  Bitstream: 970109 bytes
+  Total bitrate: 9.637423 bpp
+  Y-PSNR: 53.6933 dB
+  Cooldown: 120 seconds
+
+[53/80] V053 | case1_lossless | redandblack | ctc-r5-lossless | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13034.557 ms | CPU: 12988.775 ms | Energy: 117.192578 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.082 ms | CPU: 14.973 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.02 ms | CPU: 3.006 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.099 ms | CPU: 1.085 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 292.281 ms | CPU: 290.769 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 283.975 ms | CPU: 282.694 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15271.859 ms | CPU: 15198.303 ms | Energy: 169.265935 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.622 ms | CPU: 65.342 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1067.371 ms | CPU: 1063.403 ms | Energy: 9.62551 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22813.728 ms | CPU: 22703.615 ms | Energy: 262.433892 J | ok
+  Status: success
+  Process wall time: 58.912 seconds
+  CPU user time: 55.65 seconds
+  CPU system time: 2.98 seconds
+  Total CPU time: 58.63 seconds
+  Whole-process RAPL energy: 647.291431 J
+  Bitstream: 1134534 bytes
+  Total bitrate: 11.978857 bpp
+  Y-PSNR: 49.3275 dB
+  Cooldown: 120 seconds
+
+[54/80] V054 | case3_lossy | redandblack | ctc-r5 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13051.873 ms | CPU: 13005.895 ms | Energy: 133.143764 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.869 ms | CPU: 15.747 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.174 ms | CPU: 3.159 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 2.254 ms | CPU: 2.225 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 633.288 ms | CPU: 630.52 ms | Energy: 2.89458 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 280.339 ms | CPU: 279.265 ms | Energy: 3.113013 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13824.883 ms | CPU: 13765.135 ms | Energy: 158.538493 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.093 ms | CPU: 64.792 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1074.516 ms | CPU: 1070.718 ms | Energy: 8.903318 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12948.494 ms | CPU: 12892.775 ms | Energy: 145.378437 J | ok
+  Status: success
+  Process wall time: 47.726 seconds
+  CPU user time: 44.63 seconds
+  CPU system time: 2.89 seconds
+  Total CPU time: 47.52 seconds
+  Whole-process RAPL energy: 536.069995 J
+  Bitstream: 100828 bytes
+  Total bitrate: 1.064582 bpp
+  Y-PSNR: 40.7638 dB
+  Cooldown: 120 seconds
+
+[55/80] V055 | case3_lossy | soldier | ctc-r5 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18441.801 ms | CPU: 18377.718 ms | Energy: 162.32565 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 27.782 ms | CPU: 27.622 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.563 ms | CPU: 3.55 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.869 ms | CPU: 1.862 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 619.817 ms | CPU: 617.135 ms | Energy: 3.769611 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 392.72 ms | CPU: 391.159 ms | Energy: 4.764967 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 14871.093 ms | CPU: 14806.656 ms | Energy: 169.650239 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 91.441 ms | CPU: 91.043 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1516.311 ms | CPU: 1511.034 ms | Energy: 15.668165 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 14554.123 ms | CPU: 14492.108 ms | Energy: 169.358139 J | ok
+  Status: success
+  Process wall time: 58.541 seconds
+  CPU user time: 54.23 seconds
+  CPU system time: 4.06 seconds
+  Total CPU time: 58.29 seconds
+  Whole-process RAPL energy: 640.341198 J
+  Bitstream: 141966 bytes
+  Total bitrate: 1.042822 bpp
+  Y-PSNR: 39.8869 dB
+  Cooldown: 120 seconds
+
+[56/80] V056 | case1_lossless | redandblack | ctc-r5-lossless | repeat=4
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13099.226 ms | CPU: 13051.514 ms | Energy: 124.537856 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.251 ms | CPU: 15.133 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.242 ms | CPU: 3.226 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.088 ms | CPU: 1.081 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 299.682 ms | CPU: 298.096 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 288.461 ms | CPU: 287.175 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15565.477 ms | CPU: 15490.128 ms | Energy: 172.38789 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.035 ms | CPU: 67.558 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1062.744 ms | CPU: 1059.094 ms | Energy: 9.142944 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 23153.996 ms | CPU: 23041.25 ms | Energy: 248.633672 J | ok
+  Status: success
+  Process wall time: 59.638 seconds
+  CPU user time: 56.32 seconds
+  CPU system time: 3.03 seconds
+  Total CPU time: 59.35 seconds
+  Whole-process RAPL energy: 642.169336 J
+  Bitstream: 1134534 bytes
+  Total bitrate: 11.978857 bpp
+  Y-PSNR: 49.3275 dB
+  Cooldown: 120 seconds
+
+[57/80] V057 | case3_lossy | soldier | ctc-r1 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18395.919 ms | CPU: 18331.042 ms | Energy: 173.63572 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 27.422 ms | CPU: 27.279 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.57 ms | CPU: 3.558 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.855 ms | CPU: 0.851 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 164.424 ms | CPU: 163.761 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 393.562 ms | CPU: 392.154 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10373.574 ms | CPU: 10331.303 ms | Energy: 116.929088 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 80.486 ms | CPU: 80.141 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1557.632 ms | CPU: 1552.301 ms | Energy: 14.727159 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9169.119 ms | CPU: 9132.53 ms | Energy: 98.318707 J | ok
+  Status: success
+  Process wall time: 47.825 seconds
+  CPU user time: 43.81 seconds
+  CPU system time: 3.81 seconds
+  Total CPU time: 47.62 seconds
+  Whole-process RAPL energy: 514.526172 J
+  Bitstream: 18154 bytes
+  Total bitrate: 0.133352 bpp
+  Y-PSNR: 29.6476 dB
+  Cooldown: 120 seconds
+
+[58/80] V058 | case1_lossless | soldier | ctc-r5-lossless | repeat=5
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18632.482 ms | CPU: 18567.802 ms | Energy: 219.500902 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 29.574 ms | CPU: 29.353 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.726 ms | CPU: 3.708 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.906 ms | CPU: 0.899 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 301.85 ms | CPU: 300.318 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 408.128 ms | CPU: 406.253 ms | Energy: 3.226182 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 18600.321 ms | CPU: 18509.122 ms | Energy: 201.732305 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 98.654 ms | CPU: 98.194 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1513.095 ms | CPU: 1508.022 ms | Energy: 14.607002 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 27956.875 ms | CPU: 27820.981 ms | Energy: 300.11601 J | ok
+  Status: success
+  Process wall time: 76.045 seconds
+  CPU user time: 71.21 seconds
+  CPU system time: 4.39 seconds
+  Total CPU time: 75.6 seconds
+  Whole-process RAPL energy: 858.936263 J
+  Bitstream: 1470530 bytes
+  Total bitrate: 10.801889 bpp
+  Y-PSNR: 48.6793 dB
+  Cooldown: 120 seconds
+
+[59/80] V059 | case1_lossless | soldier | ctc-r5-lossless | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18624.051 ms | CPU: 18557.852 ms | Energy: 216.352688 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.742 ms | CPU: 28.566 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.614 ms | CPU: 3.6 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.86 ms | CPU: 0.858 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 291.214 ms | CPU: 289.856 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 392.45 ms | CPU: 390.941 ms | Energy: 3.109016 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 18289.807 ms | CPU: 18201.738 ms | Energy: 196.61973 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 97.675 ms | CPU: 97.213 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1540.563 ms | CPU: 1534.674 ms | Energy: 14.879724 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 28028.927 ms | CPU: 27894.297 ms | Energy: 297.786541 J | ok
+  Status: success
+  Process wall time: 75.749 seconds
+  CPU user time: 71.04 seconds
+  CPU system time: 4.34 seconds
+  Total CPU time: 75.38 seconds
+  Whole-process RAPL energy: 849.57908 J
+  Bitstream: 1470530 bytes
+  Total bitrate: 10.801889 bpp
+  Y-PSNR: 48.6793 dB
+  Cooldown: 120 seconds
+
+[60/80] V060 | case3_lossy | soldier | ctc-r4 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18535.359 ms | CPU: 18468.975 ms | Energy: 175.074625 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.633 ms | CPU: 28.412 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.711 ms | CPU: 3.694 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.885 ms | CPU: 0.879 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 170.24 ms | CPU: 169.435 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 399.238 ms | CPU: 397.662 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13550.87 ms | CPU: 13492.732 ms | Energy: 154.456566 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 93.651 ms | CPU: 93.255 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1592.007 ms | CPU: 1586.506 ms | Energy: 15.25327 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12116.558 ms | CPU: 12066.32 ms | Energy: 136.143183 J | ok
+  Status: success
+  Process wall time: 54.959 seconds
+  CPU user time: 50.37 seconds
+  CPU system time: 4.35 seconds
+  Total CPU time: 54.72 seconds
+  Whole-process RAPL energy: 597.250318 J
+  Bitstream: 81416 bytes
+  Total bitrate: 0.598047 bpp
+  Y-PSNR: 37.4071 dB
+  Cooldown: 120 seconds
+
+[61/80] V061 | case1_lossless | loot | ctc-r5-lossless | repeat=5
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13505.295 ms | CPU: 13457.065 ms | Energy: 134.016125 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.957 ms | CPU: 11.864 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.344 ms | CPU: 3.295 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.0 ms | CPU: 0.995 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 281.717 ms | CPU: 280.462 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 288.722 ms | CPU: 287.543 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15174.507 ms | CPU: 15102.221 ms | Energy: 163.282709 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.318 ms | CPU: 66.045 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1110.294 ms | CPU: 1106.42 ms | Energy: 9.263788 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 21938.584 ms | CPU: 21835.752 ms | Energy: 244.667905 J | ok
+  Status: success
+  Process wall time: 58.675 seconds
+  CPU user time: 55.23 seconds
+  CPU system time: 3.17 seconds
+  Total CPU time: 58.4 seconds
+  Whole-process RAPL energy: 644.569038 J
+  Bitstream: 970109 bytes
+  Total bitrate: 9.637423 bpp
+  Y-PSNR: 53.6933 dB
+  Cooldown: 120 seconds
+
+[62/80] V062 | case3_lossy | loot | ctc-r3 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13524.063 ms | CPU: 13476.82 ms | Energy: 129.170566 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.309 ms | CPU: 11.212 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.048 ms | CPU: 3.031 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.956 ms | CPU: 0.953 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 159.861 ms | CPU: 159.218 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 290.106 ms | CPU: 288.757 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11327.218 ms | CPU: 11278.689 ms | Energy: 131.830249 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.215 ms | CPU: 67.846 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1156.573 ms | CPU: 1152.472 ms | Energy: 9.82278 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9629.578 ms | CPU: 9589.298 ms | Energy: 125.042469 J | ok
+  Status: success
+  Process wall time: 42.421 seconds
+  CPU user time: 39.07 seconds
+  CPU system time: 3.17 seconds
+  Total CPU time: 42.24 seconds
+  Whole-process RAPL energy: 502.999424 J
+  Bitstream: 24116 bytes
+  Total bitrate: 0.239577 bpp
+  Y-PSNR: 37.0971 dB
+  Cooldown: 120 seconds
+
+[63/80] V063 | case1_lossless | longdress | ctc-r5-lossless | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9151.148 ms | CPU: 9118.195 ms | Energy: 74.496788 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.174 ms | CPU: 8.101 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.086 ms | CPU: 3.073 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.909 ms | CPU: 0.904 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 266.575 ms | CPU: 265.022 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 297.135 ms | CPU: 295.858 ms | Energy: 3.458744 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15259.92 ms | CPU: 15187.988 ms | Energy: 159.869891 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.533 ms | CPU: 68.175 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1168.491 ms | CPU: 1164.173 ms | Energy: 10.124782 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 26902.131 ms | CPU: 26772.199 ms | Energy: 282.793252 J | ok
+  Status: success
+  Process wall time: 59.677 seconds
+  CPU user time: 56.1 seconds
+  CPU system time: 3.28 seconds
+  Total CPU time: 59.38 seconds
+  Whole-process RAPL energy: 623.178603 J
+  Bitstream: 1482976 bytes
+  Total bitrate: 13.82783 bpp
+  Y-PSNR: 46.4393 dB
+  Cooldown: 120 seconds
+
+[64/80] V064 | case3_lossy | redandblack | ctc-r1 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13046.465 ms | CPU: 13000.83 ms | Energy: 131.976299 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.344 ms | CPU: 16.241 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.111 ms | CPU: 3.096 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.011 ms | CPU: 1.0 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 170.78 ms | CPU: 169.964 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 291.835 ms | CPU: 290.59 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10367.628 ms | CPU: 10324.887 ms | Energy: 120.188288 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 62.416 ms | CPU: 62.154 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1100.612 ms | CPU: 1096.65 ms | Energy: 9.237132 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9772.798 ms | CPU: 9732.87 ms | Energy: 107.499461 J | ok
+  Status: success
+  Process wall time: 40.407 seconds
+  CPU user time: 37.55 seconds
+  CPU system time: 2.69 seconds
+  Total CPU time: 40.24 seconds
+  Whole-process RAPL energy: 451.320868 J
+  Bitstream: 15338 bytes
+  Total bitrate: 0.161945 bpp
+  Y-PSNR: 32.2696 dB
+  Cooldown: 120 seconds
+
+[65/80] V065 | case1_lossless | longdress | ctc-r5-lossless | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9173.46 ms | CPU: 9139.765 ms | Energy: 80.707771 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.456 ms | CPU: 8.389 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.128 ms | CPU: 3.114 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.901 ms | CPU: 0.9 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 275.345 ms | CPU: 273.735 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 296.475 ms | CPU: 295.422 ms | Energy: 3.195544 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15238.983 ms | CPU: 15166.984 ms | Energy: 160.134968 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.928 ms | CPU: 68.617 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1160.329 ms | CPU: 1156.232 ms | Energy: 9.841425 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 26040.693 ms | CPU: 25919.117 ms | Energy: 271.16954 J | ok
+  Status: success
+  Process wall time: 58.853 seconds
+  CPU user time: 55.22 seconds
+  CPU system time: 3.35 seconds
+  Total CPU time: 58.57 seconds
+  Whole-process RAPL energy: 617.513033 J
+  Bitstream: 1482976 bytes
+  Total bitrate: 13.82783 bpp
+  Y-PSNR: 46.4393 dB
+  Cooldown: 120 seconds
+
+[66/80] V066 | case3_lossy | longdress | ctc-r5 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9180.884 ms | CPU: 9147.959 ms | Energy: 85.629025 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.428 ms | CPU: 8.374 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.184 ms | CPU: 3.126 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.915 ms | CPU: 1.905 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 604.48 ms | CPU: 601.83 ms | Energy: 4.531382 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 304.781 ms | CPU: 303.627 ms | Energy: 3.374505 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13688.141 ms | CPU: 13628.287 ms | Energy: 156.790918 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.968 ms | CPU: 69.633 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1176.299 ms | CPU: 1171.976 ms | Energy: 10.195167 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 16721.722 ms | CPU: 16648.739 ms | Energy: 183.972603 J | ok
+  Status: success
+  Process wall time: 48.224 seconds
+  CPU user time: 44.8 seconds
+  CPU system time: 3.2 seconds
+  Total CPU time: 48.0 seconds
+  Whole-process RAPL energy: 533.217969 J
+  Bitstream: 207252 bytes
+  Total bitrate: 1.932496 bpp
+  Y-PSNR: 37.2697 dB
+  Cooldown: 120 seconds
+
+[67/80] V067 | case3_lossy | soldier | ctc-r5 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18429.275 ms | CPU: 18365.126 ms | Energy: 174.755062 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 27.656 ms | CPU: 27.482 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.589 ms | CPU: 3.576 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.914 ms | CPU: 1.904 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 628.883 ms | CPU: 626.083 ms | Energy: 3.127295 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 391.61 ms | CPU: 390.146 ms | Energy: 4.551782 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 14985.184 ms | CPU: 14919.685 ms | Energy: 176.743942 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 91.421 ms | CPU: 91.002 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1523.815 ms | CPU: 1518.151 ms | Energy: 16.276518 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 14657.55 ms | CPU: 14594.65 ms | Energy: 170.549514 J | ok
+  Status: success
+  Process wall time: 58.744 seconds
+  CPU user time: 54.47 seconds
+  CPU system time: 4.02 seconds
+  Total CPU time: 58.49 seconds
+  Whole-process RAPL energy: 659.953968 J
+  Bitstream: 141966 bytes
+  Total bitrate: 1.042822 bpp
+  Y-PSNR: 39.8869 dB
+  Cooldown: 120 seconds
+
+[68/80] V068 | case1_lossless | soldier | ctc-r5-lossless | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 18621.33 ms | CPU: 18556.879 ms | Energy: 202.91245 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 28.156 ms | CPU: 27.998 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.538 ms | CPU: 3.526 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.85 ms | CPU: 0.849 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 298.08 ms | CPU: 296.521 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 406.626 ms | CPU: 405.087 ms | Energy: 3.758289 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 18666.682 ms | CPU: 18573.129 ms | Energy: 200.542669 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 95.924 ms | CPU: 95.52 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1552.907 ms | CPU: 1547.408 ms | Energy: 14.515958 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 27953.836 ms | CPU: 27817.511 ms | Energy: 295.147258 J | ok
+  Status: success
+  Process wall time: 76.042 seconds
+  CPU user time: 71.38 seconds
+  CPU system time: 4.28 seconds
+  Total CPU time: 75.66 seconds
+  Whole-process RAPL energy: 837.993483 J
+  Bitstream: 1470530 bytes
+  Total bitrate: 10.801889 bpp
+  Y-PSNR: 48.6793 dB
+  Cooldown: 120 seconds
+
+[69/80] V069 | case3_lossy | redandblack | ctc-r5 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13051.196 ms | CPU: 13005.08 ms | Energy: 130.637775 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 16.25 ms | CPU: 16.035 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.272 ms | CPU: 3.259 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 2.332 ms | CPU: 2.32 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 641.22 ms | CPU: 638.048 ms | Energy: 3.823823 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 284.549 ms | CPU: 283.444 ms | Energy: 3.32452 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13880.623 ms | CPU: 13820.464 ms | Energy: 157.662898 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 63.867 ms | CPU: 63.592 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1074.428 ms | CPU: 1070.553 ms | Energy: 8.673929 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 12809.076 ms | CPU: 12754.328 ms | Energy: 143.962053 J | ok
+  Status: success
+  Process wall time: 47.671 seconds
+  CPU user time: 44.55 seconds
+  CPU system time: 2.91 seconds
+  Total CPU time: 47.46 seconds
+  Whole-process RAPL energy: 527.172795 J
+  Bitstream: 100828 bytes
+  Total bitrate: 1.064582 bpp
+  Y-PSNR: 40.7638 dB
+  Cooldown: 120 seconds
+
+[70/80] V070 | case3_lossy | longdress | ctc-r5 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9097.959 ms | CPU: 9065.126 ms | Energy: 83.861828 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.443 ms | CPU: 8.346 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.275 ms | CPU: 3.246 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.958 ms | CPU: 1.948 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 591.47 ms | CPU: 588.489 ms | Energy: 4.438903 J | ok
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 296.59 ms | CPU: 295.458 ms | Energy: 3.324932 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 13345.367 ms | CPU: 13288.486 ms | Energy: 153.84057 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.318 ms | CPU: 66.017 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1169.883 ms | CPU: 1165.746 ms | Energy: 11.149082 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 16389.239 ms | CPU: 16319.201 ms | Energy: 184.82493 J | ok
+  Status: success
+  Process wall time: 47.391 seconds
+  CPU user time: 44.06 seconds
+  CPU system time: 3.11 seconds
+  Total CPU time: 47.17 seconds
+  Whole-process RAPL energy: 534.295977 J
+  Bitstream: 207252 bytes
+  Total bitrate: 1.932496 bpp
+  Y-PSNR: 37.2697 dB
+  Cooldown: 120 seconds
+
+[71/80] V071 | case3_lossy | longdress | ctc-r4 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9212.972 ms | CPU: 9180.048 ms | Energy: 85.98652 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.498 ms | CPU: 8.419 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.122 ms | CPU: 3.106 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.964 ms | CPU: 0.959 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 163.105 ms | CPU: 162.238 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 297.902 ms | CPU: 296.822 ms | Energy: 3.057382 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12340.38 ms | CPU: 12287.564 ms | Energy: 143.902852 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.746 ms | CPU: 69.413 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1223.347 ms | CPU: 1218.703 ms | Energy: 10.371717 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 13511.183 ms | CPU: 13453.689 ms | Energy: 155.031777 J | ok
+  Status: success
+  Process wall time: 43.435 seconds
+  CPU user time: 39.93 seconds
+  CPU system time: 3.31 seconds
+  Total CPU time: 43.24 seconds
+  Whole-process RAPL energy: 491.795154 J
+  Bitstream: 115966 bytes
+  Total bitrate: 1.081311 bpp
+  Y-PSNR: 34.7296 dB
+  Cooldown: 120 seconds
+
+[72/80] V072 | case1_lossless | redandblack | ctc-r5-lossless | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13026.31 ms | CPU: 12978.747 ms | Energy: 120.969726 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.623 ms | CPU: 15.51 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.208 ms | CPU: 3.193 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.032 ms | CPU: 1.025 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 285.296 ms | CPU: 283.961 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 279.973 ms | CPU: 278.976 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 15427.284 ms | CPU: 15352.204 ms | Energy: 172.953016 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 66.053 ms | CPU: 65.629 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1065.681 ms | CPU: 1061.636 ms | Energy: 8.529039 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 22783.687 ms | CPU: 22675.491 ms | Energy: 248.09772 J | ok
+  Status: success
+  Process wall time: 59.036 seconds
+  CPU user time: 55.72 seconds
+  CPU system time: 3.03 seconds
+  Total CPU time: 58.75 seconds
+  Whole-process RAPL energy: 638.092368 J
+  Bitstream: 1134534 bytes
+  Total bitrate: 11.978857 bpp
+  Y-PSNR: 49.3275 dB
+  Cooldown: 120 seconds
+
+[73/80] V073 | case3_lossy | loot | ctc-r4 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13468.14 ms | CPU: 13421.274 ms | Energy: 124.68119 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.374 ms | CPU: 11.298 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.013 ms | CPU: 3.001 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.883 ms | CPU: 0.878 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 159.146 ms | CPU: 158.509 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 287.542 ms | CPU: 286.464 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12460.995 ms | CPU: 12406.961 ms | Energy: 142.483689 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 68.413 ms | CPU: 68.111 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1182.315 ms | CPU: 1178.087 ms | Energy: 9.94045 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10280.617 ms | CPU: 10238.278 ms | Energy: 117.899527 J | ok
+  Status: success
+  Process wall time: 44.263 seconds
+  CPU user time: 40.91 seconds
+  CPU system time: 3.16 seconds
+  Total CPU time: 44.07 seconds
+  Whole-process RAPL energy: 487.333517 J
+  Bitstream: 40039 bytes
+  Total bitrate: 0.397762 bpp
+  Y-PSNR: 39.7001 dB
+  Cooldown: 120 seconds
+
+[74/80] V074 | case3_lossy | loot | ctc-r2 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13434.004 ms | CPU: 13387.265 ms | Energy: 124.927697 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 11.242 ms | CPU: 11.175 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.003 ms | CPU: 2.99 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.922 ms | CPU: 0.916 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 160.036 ms | CPU: 159.391 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 293.109 ms | CPU: 292.064 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10552.874 ms | CPU: 10509.038 ms | Energy: 130.599569 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.138 ms | CPU: 64.826 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1156.862 ms | CPU: 1152.286 ms | Energy: 10.618866 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9216.551 ms | CPU: 9179.567 ms | Energy: 104.000908 J | ok
+  Status: success
+  Process wall time: 40.889 seconds
+  CPU user time: 37.66 seconds
+  CPU system time: 3.06 seconds
+  Total CPU time: 40.72 seconds
+  Whole-process RAPL energy: 461.085912 J
+  Bitstream: 15042 bytes
+  Total bitrate: 0.149433 bpp
+  Y-PSNR: 34.5967 dB
+  Cooldown: 120 seconds
+
+[75/80] V075 | case3_lossy | longdress | ctc-r1 | repeat=2
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9188.873 ms | CPU: 9155.743 ms | Energy: 83.362404 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.484 ms | CPU: 8.283 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.221 ms | CPU: 3.207 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.922 ms | CPU: 0.916 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 163.284 ms | CPU: 162.463 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 301.284 ms | CPU: 300.136 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 9867.959 ms | CPU: 9827.109 ms | Energy: 111.20685 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 65.897 ms | CPU: 65.422 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1199.206 ms | CPU: 1194.484 ms | Energy: 13.286117 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9741.889 ms | CPU: 9701.471 ms | Energy: 104.052465 J | ok
+  Status: success
+  Process wall time: 36.641 seconds
+  CPU user time: 33.49 seconds
+  CPU system time: 2.99 seconds
+  Total CPU time: 36.48 seconds
+  Whole-process RAPL energy: 400.989914 J
+  Bitstream: 20901 bytes
+  Total bitrate: 0.194889 bpp
+  Y-PSNR: 27.1335 dB
+  Cooldown: 120 seconds
+
+[76/80] V076 | case3_lossy | longdress | ctc-r1 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9097.962 ms | CPU: 9065.315 ms | Energy: 79.712934 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.415 ms | CPU: 8.315 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.054 ms | CPU: 3.041 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.185 ms | CPU: 1.177 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 158.326 ms | CPU: 157.645 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 297.022 ms | CPU: 295.869 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 9800.034 ms | CPU: 9759.981 ms | Energy: 109.592965 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 64.836 ms | CPU: 64.545 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1181.214 ms | CPU: 1177.06 ms | Energy: 12.929629 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9528.176 ms | CPU: 9488.947 ms | Energy: 106.282529 J | ok
+  Status: success
+  Process wall time: 36.203 seconds
+  CPU user time: 33.07 seconds
+  CPU system time: 2.95 seconds
+  Total CPU time: 36.02 seconds
+  Whole-process RAPL energy: 402.088489 J
+  Bitstream: 20901 bytes
+  Total bitrate: 0.194889 bpp
+  Y-PSNR: 27.1335 dB
+  Cooldown: 120 seconds
+
+[77/80] V077 | case3_lossy | longdress | ctc-r1 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9201.842 ms | CPU: 9168.715 ms | Energy: 85.174459 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.373 ms | CPU: 8.263 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.016 ms | CPU: 3.002 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.92 ms | CPU: 0.912 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 163.076 ms | CPU: 162.298 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 307.346 ms | CPU: 305.184 ms | Energy: 3.068307 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 10006.519 ms | CPU: 9964.908 ms | Energy: 110.747614 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 67.378 ms | CPU: 67.089 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1181.074 ms | CPU: 1176.988 ms | Energy: 12.880514 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 9748.62 ms | CPU: 9707.856 ms | Energy: 105.328644 J | ok
+  Status: success
+  Process wall time: 36.805 seconds
+  CPU user time: 33.7 seconds
+  CPU system time: 2.94 seconds
+  Total CPU time: 36.64 seconds
+  Whole-process RAPL energy: 403.146006 J
+  Bitstream: 20901 bytes
+  Total bitrate: 0.194889 bpp
+  Y-PSNR: 27.1335 dB
+  Cooldown: 120 seconds
+
+[78/80] V078 | case3_lossy | redandblack | ctc-r2 | repeat=3
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 13012.541 ms | CPU: 12966.772 ms | Energy: 120.877049 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 15.677 ms | CPU: 15.567 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.083 ms | CPU: 3.068 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 1.023 ms | CPU: 1.017 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 166.543 ms | CPU: 165.841 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 280.925 ms | CPU: 279.934 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11170.933 ms | CPU: 11124.532 ms | Energy: 130.060077 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 64.78 ms | CPU: 64.446 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1115.024 ms | CPU: 1110.95 ms | Energy: 9.951833 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 10014.684 ms | CPU: 9973.887 ms | Energy: 115.950333 J | ok
+  Status: success
+  Process wall time: 41.659 seconds
+  CPU user time: 38.62 seconds
+  CPU system time: 2.86 seconds
+  Total CPU time: 41.48 seconds
+  Whole-process RAPL energy: 465.069516 J
+  Bitstream: 21841 bytes
+  Total bitrate: 0.230606 bpp
+  Y-PSNR: 34.0799 dB
+  Cooldown: 120 seconds
+
+[79/80] V079 | case3_lossy | longdress | ctc-r4 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9159.491 ms | CPU: 9126.277 ms | Energy: 83.020304 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.395 ms | CPU: 8.318 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.038 ms | CPU: 3.02 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.906 ms | CPU: 0.9 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 162.634 ms | CPU: 161.479 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 306.876 ms | CPU: 305.712 ms | Energy: 2.814903 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 12446.274 ms | CPU: 12391.828 ms | Energy: 137.969809 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 70.606 ms | CPU: 70.293 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1225.435 ms | CPU: 1221.115 ms | Energy: 10.435938 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 13695.252 ms | CPU: 13635.685 ms | Energy: 149.608382 J | ok
+  Status: success
+  Process wall time: 43.632 seconds
+  CPU user time: 40.19 seconds
+  CPU system time: 3.24 seconds
+  Total CPU time: 43.43 seconds
+  Whole-process RAPL energy: 476.187624 J
+  Bitstream: 115966 bytes
+  Total bitrate: 1.081311 bpp
+  Y-PSNR: 34.7296 dB
+  Cooldown: 120 seconds
+
+[80/80] V080 | case3_lossy | longdress | ctc-r3 | repeat=1
+  Launching PccAppEncoder...
+    [START] patch_generation
+    [END]   patch_generation
+      Wall: 9245.043 ms | CPU: 9212.372 ms | Energy: 78.442019 J | ok
+    [START] patch_packing
+    [END]   patch_packing
+      Wall: 8.466 ms | CPU: 8.386 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_map_generation
+    [END]   occupancy_map_generation
+      Wall: 3.315 ms | CPU: 3.298 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_generation
+    [END]   occupancy_video_generation
+      Wall: 0.965 ms | CPU: 0.958 ms | Energy:  J | short_interval_unreliable
+    [START] occupancy_video_encoding
+    [END]   occupancy_video_encoding
+      Wall: 161.968 ms | CPU: 161.215 ms | Energy:  J | short_interval_unreliable
+    [START] geometry_video_generation
+    [END]   geometry_video_generation
+      Wall: 298.208 ms | CPU: 297.076 ms | Energy: 3.065637 J | ok
+    [START] geometry_video_encoding_d0
+    [END]   geometry_video_encoding_d0
+      Wall: 11200.878 ms | CPU: 11154.394 ms | Energy: 131.806416 J | ok
+    [START] point_cloud_reconstruction
+    [END]   point_cloud_reconstruction
+      Wall: 69.056 ms | CPU: 68.77 ms | Energy:  J | short_interval_unreliable
+    [START] attribute_video_generation
+    [END]   attribute_video_generation
+      Wall: 1216.351 ms | CPU: 1211.951 ms | Energy: 10.279711 J | ok
+    [START] attribute_video_encoding_t0
+    [END]   attribute_video_encoding_t0
+      Wall: 11040.77 ms | CPU: 10995.062 ms | Energy: 129.62205 J | ok
+  Status: success
+  Process wall time: 39.678 seconds
+  CPU user time: 36.27 seconds
+  CPU system time: 3.23 seconds
+  Total CPU time: 39.5 seconds
+  Whole-process RAPL energy: 446.052555 J
+  Bitstream: 62923 bytes
+  Total bitrate: 0.586718 bpp
+  Y-PSNR: 32.0269 dB
+
+===========================================================================
+EXPERIMENTS FINISHED
+===========================================================================
+Successful executions: 80/80
+Failed executions: 0
+Main results CSV: /home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/final_energy_mapping_v2/tmc2_paper_results.csv
+Stage energy CSV: /home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/final_energy_mapping_v2/tmc2_stage_energy.csv
+Logs: /home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/final_energy_mapping_v2/logs
+Bitstreams and reconstructions: /home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/final_energy_mapping_v2/bitstreams
+
+NOTE: process_wall_s_including_metrics includes reconstruction and metric calculation when enabled.
+Whole-process and stage RAPL values are CPU package-level measurements, not process-exclusive energy.
+Stage energy readings are approximate because Python samples RAPL after receiving the C++ marker.
+The sum of stage energy values is not expected to equal whole-process energy exactly.
+===========================================================================
+===============================================================
