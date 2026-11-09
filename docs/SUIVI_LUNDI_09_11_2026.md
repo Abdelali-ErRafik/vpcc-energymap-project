@@ -189,14 +189,18 @@ Même temps dans les deux modes. L'écart entre **séquences** est fort : soldie
 
 ![Variation débit par débit](../figures/suivi_09_11/figS10_par_debit.png)
 
-La moyenne ci-dessus écrase un gradient :
+La moyenne ci-dessus écrase un gradient — voici le coût réel, en secondes :
 
-| sous-module | r1 | r2 | r3 | r4 | r5 |
-|---|---|---|---|---|---|
-| `attribute_encoding` | −62 % | −61 % | −58 % | −53 % | −44 % |
-| `geometry_encoding` | −37 % | −32 % | −28 % | −21 % | −14 % |
+| sous-module | sans perte | r1 | r2 | r3 | r4 | r5 |
+|---|---|---|---|---|---|---|
+| `attribute_encoding` | 24,9 s | **9,4 s** | 9,7 s | 10,4 s | 11,8 s | 13,9 s |
+| `geometry_encoding` | 16,2 s | **10,1 s** | 11,1 s | 11,7 s | 12,8 s | 14,0 s |
 
-Plus on compresse, plus l'économie est grande.
+**Plus on compresse, moins ça coûte.** `attribute_encoding` tombe de 24,9 s à
+9,4 s au débit le plus bas — mais seulement à 13,9 s au débit le plus haut.
+
+C'est pourquoi la moyenne (−56 %) est trompeuse : l'économie réelle va de
+**−62 % (r1) à −44 % (r5)**.
 
 **Saut à r5 :** `occupancy_encoding` passe de 165 ms à **619 ms**. La CTC y
 change `occupancy_precision` de 4 à 2 — la carte d'occupation double

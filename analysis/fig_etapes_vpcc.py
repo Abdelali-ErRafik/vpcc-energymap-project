@@ -741,13 +741,19 @@ def figure_comparaison_modes(d, out, dark=False):
                 continue
             if a["s"].mean() <= 0:
                 continue
-            # L'etiquette porte la valeur ABSOLUE de depart : un +22 %
-            # sur 1 ms n'est pas comparable a un -56 % sur 25 s, et le
-            # pourcentage seul le cacherait.
+            # L'etiquette montre AVANT -> APRES en secondes, pas
+            # seulement le pourcentage.
+            #
+            # Un lecteur ne peut pas deviner ce que "-56 %" represente
+            # s'il ne sait pas de quoi on part. "24,9 s -> 11,1 s" se
+            # comprend sans calcul, et rend evident qu'un +22 % sur
+            # 1 ms n'a rien de comparable a -56 % sur 25 s.
             base_s = a["s"].mean()
-            ech = (f"{base_s:.1f} s" if base_s >= 1
-                   else f"{base_s * 1000:.0f} ms")
-            noms.append(f"{COURT.get(nom, nom)}  ({ech})")
+            apres_s = b["s"].mean()
+            fmt = lambda v: (f"{v:.1f} s" if v >= 1
+                             else f"{v * 1000:.0f} ms")
+            noms.append(f"{COURT.get(nom, nom)}\n"
+                        f"{fmt(base_s)} -> {fmt(apres_s)}")
             var_t.append(100 * (b["s"].mean() - a["s"].mean()) / a["s"].mean())
             ao = a[a["measurement_status"] == "ok"]["j"]
             bo = b[b["measurement_status"] == "ok"]["j"]
@@ -761,7 +767,7 @@ def figure_comparaison_modes(d, out, dark=False):
     if not noms:
         return None
 
-    fig, axes = plt.subplots(1, 2, figsize=(11.0, 4.6))
+    fig, axes = plt.subplots(1, 2, figsize=(12.0, 5.4))
     y = np.arange(len(noms))[::-1]
 
     for ax, vals, titre in ((axes[0], var_t, "Temps"),
@@ -787,7 +793,7 @@ def figure_comparaison_modes(d, out, dark=False):
 
         ax.set_yticks(y)
         ax.set_yticklabels(noms if titre == "Temps" else [""] * len(noms),
-                           color=t["ink_soft"], fontsize=8.5)
+                           color=t["ink_soft"], fontsize=8)
         ax.set_xlim(-etendue * 1.45, etendue * 1.45)
         ax.set_title(titre, loc="left", pad=10, fontsize=10)
         ax.xaxis.grid(True, color=t["grid"], linewidth=0.7)
@@ -811,25 +817,21 @@ def figure_comparaison_modes(d, out, dark=False):
 
 
 def figure_par_debit(d, out, dark=False):
-    """La comparaison DETAILLEE : debit par debit, pas en moyenne.
+    """Le cout en SECONDES a chaque debit — pas en pourcentage.
 
-    CE QUI MANQUAIT A figS9
-    -----------------------
-    figS9 compare « sans perte » a la MOYENNE des 5 debits. Elle annonce
-    donc -56 % pour `attribute_encoding`, ce qui ecrase un vrai
-    gradient :
+    POURQUOI PAS DE POURCENTAGE
+    ---------------------------
+    La version precedente tracait 7 courbes en % de variation. Deux
+    problemes :
 
-        r1 -62 %   r2 -61 %   r3 -58 %   r4 -53 %   r5 -44 %
+    1. Un pourcentage ne se lit pas sans connaitre le point de depart.
+       "+118 %" semblait enorme alors qu'il vaut 0,03 s.
+    2. Les 5 sous-modules negligeables encombraient la figure autant
+       que les 2 qui portent le resultat.
 
-    La reduction depend de COMBIEN on compresse — c'est plus
-    informatif qu'une moyenne unique. Meme chose pour
-    `geometry_encoding` : de -37 % a -14 %, soit 24 points d'amplitude.
-
-    Et elle revele un cas que la moyenne cachait completement :
-    `occupancy_video_encoding` est stable a ~165 ms de r1 a r4, puis
-    saute a 619 ms en r5. Ce n'est pas du bruit : au point r5 la CTC
-    passe `occupancy_precision` de 4 a 2, ce qui double la carte
-    d'occupation (2980 -> 6070 octets).
+    Ici on trace les SECONDES. L'echelle fait le tri toute seule : ce
+    qui coute peu reste en bas, pres de zero, sans avoir besoin de
+    l'exclure. Et le lecteur voit directement « 25 s -> 11 s ».
     """
     t = theme(dark)
     dd = d.copy()
@@ -840,73 +842,92 @@ def figure_par_debit(d, out, dark=False):
     if not debits:
         return None
 
-    # Seuls les sous-modules qui BOUGENT meritent une courbe : tracer
-    # dix lignes plates rendrait la figure illisible.
+    # SEULEMENT les deux encodages video.
+    #
+    # Ce sont les seuls qui reagissent au debit : 13,9 s et 4,3 s
+    # d'ecart. Tous les autres bougent de moins de 0,05 s — les
+    # tracer ajoutait six courbes plates collees a l'axe, qui
+    # encombraient la figure sans rien apprendre.
+    #
+    # Le message de cette figure est « de combien baisse le cout quand
+    # on compresse davantage ». Deux courbes suffisent a le dire.
+    RETENUS = ["attribute_video_encoding_t0", "geometry_video_encoding_d0"]
     courbes = []
-    for etape, sous in ARBRE:
-        for nom in sous:
-            g = dd[dd["stage_name"] == nom]
-            base = g[g["case"].str.contains("lossless", na=False)]["s"].mean()
-            if not np.isfinite(base) or base <= 0:
-                continue
-            pcts = []
-            for r in debits:
-                v = g[g["rate_point"] == r]["s"].mean()
-                pcts.append(100 * (v - base) / base if np.isfinite(v)
-                            else float("nan"))
-            finis = [p for p in pcts if np.isfinite(p)]
-            if not finis or (max(finis) - min(finis)) < 5:
-                continue      # plat : rien a montrer
-            courbes.append((COURT.get(nom, nom), pcts, COULEURS[etape], base))
+    for nom in RETENUS:
+        g = dd[dd["stage_name"] == nom]
+        base = g[g["case"].str.contains("lossless", na=False)]["s"].mean()
+        if not np.isfinite(base):
+            continue
+        vals = [g[g["rate_point"] == r]["s"].mean() for r in debits]
+        if not any(np.isfinite(v) for v in vals):
+            continue
+        parent = {x: e for e, lst in ARBRE for x in lst}
+        courbes.append((COURT.get(nom, nom), base, vals,
+                        COULEURS[parent[nom]]))
 
     if not courbes:
         return None
 
-    fig, ax = plt.subplots(figsize=(8.8, 4.4))
+    courbes.sort(key=lambda c: -c[1])
+    # Les deux appartiennent a `video_encoding` et auraient donc la
+    # meme couleur : on les distingue explicitement.
+    distinctes = ["#e15759", "#2f7ed8"]
+    courbes = [(n_, b, v, distinctes[i % 2])
+               for i, (n_, b, v, _) in enumerate(courbes)]
+    fig, ax = plt.subplots(figsize=(9.4, 4.8))
     x = np.arange(len(debits))
-    deja = []
 
-    for nom, pcts, couleur, base in courbes:
-        ax.plot(x, pcts, marker="o", markersize=5, linewidth=2.0,
+    for i_c, (nom, base, vals, couleur) in enumerate(courbes):
+        # Le niveau sans perte, en pointille : la reference.
+        ax.plot([-0.45, len(debits) - 0.55], [base, base],
+                linestyle=":", linewidth=1.3, color=couleur, alpha=0.75)
+        ax.plot(x, vals, marker="o", markersize=6, linewidth=2.4,
                 color=couleur)
-        ech = f"{base:.1f} s" if base >= 1 else f"{base * 1000:.0f} ms"
-        # Decalage vertical si une etiquette est deja proche : sans ca
-        # les courbes qui finissent au meme niveau se superposent.
-        yfin = pcts[-1]
-        decal = 0
-        for place in deja:
-            if abs(place - yfin) < 7:
-                decal = 11 if decal >= 0 else -11
-        deja.append(yfin + decal)
-        ax.annotate(f"{nom}  ({ech})", (x[-1], yfin),
-                    textcoords="offset points", xytext=(8, decal),
-                    fontsize=8.5, color=couleur, va="center")
+        # Les 2 courbes se rejoignent a r5 : sans decalage les noms
+        # se superposent.
+        ax.annotate(f"  {nom}", (x[-1], vals[-1]),
+                    textcoords="offset points",
+                    xytext=(9, 9 if i_c == 0 else -11),
+                    fontsize=9, color=couleur, va="center")
+        ax.annotate(f"sans perte : {base:.1f} s", (-0.45, base),
+                    textcoords="offset points", xytext=(2, 6),
+                    fontsize=7.5, color=couleur)
 
-    ax.axhline(0, color=t["ink_soft"], linewidth=1.0, linestyle="--")
-    ax.text(0.02, 2, "niveau du mode sans perte", fontsize=7.5,
-            color=t["muted"])
+    # Chiffrer le premier et le dernier point : on lit le gain sans
+    # avoir a viser l'axe.
+    for i_c, (nom, base, vals, couleur) in enumerate(courbes):
+        for xi, v in ((x[0], vals[0]), (x[-1], vals[-1])):
+            if np.isfinite(v):
+                ax.annotate(f"{v:.1f} s", (xi, v),
+                            textcoords="offset points",
+                            xytext=(0, 10 if i_c == 0 else -16),
+                            fontsize=8, color=couleur, ha="center")
 
     ax.set_xticks(x)
     ax.set_xticklabels([r.replace("ctc-", "") for r in debits],
                        color=t["ink_soft"])
-    ax.set_xlim(-0.3, len(debits) - 0.3)
-    ax.margins(x=0.30)
-    ax.set_title("Variation debit par debit — ce que la moyenne cachait",
+    ax.set_xlim(-0.6, len(debits) - 0.4)
+    ax.set_ylim(bottom=0)
+    ax.margins(x=0.22)
+    ax.set_title("Cout en secondes a chaque niveau de qualite",
                  loc="left", pad=12)
     ax.yaxis.grid(True, color=t["grid"], linewidth=0.7)
     ax.set_axisbelow(True)
-    style_axes(ax, t, xlabel="point de debit (r1 = le plus compresse)",
-               ylabel="variation vs sans perte (%)")
+    style_axes(ax, t,
+               xlabel="r1 = tres compresse (basse qualite)   ->   "
+                      "r5 = peu compresse (haute qualite)",
+               ylabel="secondes par execution")
 
     fig.text(0.01, 0.015,
-             "Seuls les sous-modules dont la variation depasse 5 points "
-             "sont traces. Les autres sont plats.\n"
-             "Le saut de `occupancy_encoding` en r5 n'est pas du bruit : "
-             "la CTC y passe occupancy_precision de 4 a 2, ce qui double "
-             "la carte d'occupation.",
+             "Pointille = le cout en mode SANS PERTE. Plus la courbe "
+             "s'en eloigne, plus on economise.\n"
+             "Seuls les 2 encodages video sont traces : ce sont les "
+             "seuls qui reagissent au debit.\n"
+             "Les 8 autres sous-modules varient de moins de 0,05 s "
+             "entre r1 et r5.",
              fontsize=7.5, color=t["muted"])
 
-    fig.tight_layout(rect=(0, 0.10, 1, 1))
+    fig.tight_layout(rect=(0, 0.09, 1, 1))
     p = out / "figS10_par_debit.png"
     fig.savefig(p, facecolor=t["surface"], dpi=130)
     plt.close(fig)
