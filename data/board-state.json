@@ -7,7 +7,7 @@
     "blocked",
     "done"
   ],
-  "updated": "2026-11-09",
+  "updated": "2026-11-14",
   "tasks": {
     "B1": {
       "status": "done",
@@ -128,10 +128,10 @@
       "subs": []
     },
     "A6": {
-      "status": "todo",
+      "status": "doing",
       "by": "MM",
-      "at": "2026-10-18",
-      "note": "Epingler iterationCountRefineSegmentation a 10 partout. Mohamed a deja identifie la cascade de configuration dans ses notes, donc le piege est compris de son cote.",
+      "at": "2026-11-14",
+      "note": "NOUVELLE CONSIGNE DU PROF (14/11) : trouver les parametres de CONTROLE de l'energie, puis chercher a la MINIMISER. DEJA PROUVE par le lot du 9/11 (aucune mesure en plus) : le QP est un parametre de controle — QP32->16 fait +52 % sur attribute_encoding et +40 % sur geometry_encoding (figP1_controle_qp.png, IC95 disjoints) ; occupancyPrecision 4->2 fait x3,7 sur occupancy_encoding ; MAIS patch_generation (34 % de l'energie avec perte) est INSENSIBLE au QP (p=0,198). Nouveaux leviers a mesurer : iterationCountRefineSegmentation (defaut 10, c'est la tache A6 d'origine) et nbThread (defaut 1 — TMC2 est mono-thread, question race-to-idle). PRET A LANCER : harness/run_parameter_sweep.py (84 exec, ~4 h, un facteur a la fois, reference CTC partagee, PSNR releve a chaque run, plan sauve apres chaque job). 9 tests, 2 gardes verifies par sabotage (surcharges placees APRES les --config sinon ecrasees par la CTC ; sauvegarde incrementale). extra_params ajoute a build_tmc2_command et run_one du harness v2 (additif). Doc : docs/PARAMETRES_CONTROLE.md. | 14/11 PLAN COMPLET 16/11 (docs/PLAN_SUIVI_16_11.md) : Q1 pret a presenter (figP1). Q2 = run_parameter_sweep.py avec analyse APPARIEE par sequence (variante/reference) pour des IC serres. PANNEAU VIDE RESOLU par 2 leviers : (1) lecture RAPL DIRECTE — le plancher 0,9 J etait le cout de NOS `sudo cat`, pas RAPL ; apres `sudo chmod a+r .../energy_uj` (PLATYPUS CVE-2020-8694, root-only depuis 5.9.8) la lecture passe aux microsecondes et le harness SE CALIBRE au demarrage (regle 280 ms/J, bornes [20,250] — redonne exactement 250 ms pour le plancher 0,904 J du 9/11, donc retro-compatible) ; (2) run_short_stages.py : --frameCount=32 via extra_params (la surcharge vient apres --frameCount=1, derniere valeur gagne) -> toutes les fenetres x32, les 7 etapes deviennent mesurables, energie par frame = total/32, 12 runs ~5 h. Lecture directe + cache decouverte + calibrer_mesure() ajoutes au harness v2 (additif). Tests 154 -> 164, gardes sabotage-verifies (lecture directe debranchee -> 3 tests echouent ; calibration sans effet -> 2). | 14/11 (suite) : CPU de Mohamed = AMD Ryzen 5 5600H (6C/12T, TDP 35-54 W) -> plan corrige : CVE PLATYPUS cote AMD = CVE-2020-12912 (meme interface intel-rapl, prouvee par ses lots) ; niveaux nbThread passes a {2,4,6,12} pour couvrir 6=coeurs physiques et 12=SMT complet. Sweep etendu a 4 facteurs : + attributeQP isole {22,42} et geometryQP isole {16,32} a r3 fixe -> leve le caveat 'les 2 QP bougent ensemble' de Q1 (hypothese falsifiable H1 : chaque QP n'agit que sur SON encodeur). 12 configs x 4 seq x 3 reps = 144 executions ~5 h 30, reference unique partagee. docs/PLAN_SUIVI_16_11.md reecrit en PROTOCOLE d'article : RQ/hypotheses posees avant mesure, facteurs/niveaux justifies, analyse appariee par sequence (effet+IC, jamais p seul, chaque effet energie publie avec son dPSNR), menaces a la validite pretes pour le papier (dont : limite 'un seul debordement' du compteur = non-probleme verifie sur cette machine, compteur large >2^32 uJ observe). Tests 164 -> 166. | 14/11 : Mohamed confirme qu'il UTILISE mpeg-pcc-tmc2-clean comme copie de travail -- c'est pour ca qu'elle contient les 15 sondes (verifie en local aussi). Le nom 'clean' est historique. Consequence : TMC2=.../mpeg-pcc-tmc2-clean dans ses commandes, et les messages d'erreur des 3 harness qui disaient 'utiliser mpeg-pcc-tmc2, PAS ...-clean' etaient devenus TROMPEURS -> reecrits en version verifiable (grep -c energyMapProfileStage doit afficher 15 ; le nom du dossier ne prouve rien). RESTE OUVERT pour le papier : plus aucune copie non instrumentee pinnee nulle part, le pin sous-module d47e6ce8 a disparu -- demander a Mohamed de quel commit MPEG sa source provient.",
       "subs": []
     },
     "D2": {
@@ -164,5 +164,5 @@
     }
   },
   "_subs_note": "Les indices renvoient a l'ordre du tableau TASKS de web/taches.html. Si on reordonne ou supprime une sous-tache, il faut reajuster ces indices.",
-  "_derniere_action": "09/11 : lot v2 de Mohamed recu et valide. Document de suivi redige : docs/SUIVI_LUNDI_09_11_2026.md (version simple, pour le professeur) + 17 figures dans figures/suivi_09_11/. RESULTAT PRINCIPAL : part de patch_generation passe de 24 % (sans perte) a 34 % (avec perte) -- etablissable seulement grace aux 6 repetitions. A CORRIGER AVANT RENDU : run_id duplique (2 lancements fusionnes dans les memes CSV). RESTE : W1/W2/W3 (redaction), D2 (references)."
+  "_derniere_action": "14/11 : protocole 16/11 finalise facon article (Q1 presentable + caveat leve par QP isoles ; Q2 panneau vide resolu, lot 32 frames ; Q3 sweep 144 runs). Mohamed : chmod energy_uj a chaque demarrage puis 2 soirs de lots. Tests : 166."
 }

@@ -204,7 +204,7 @@ def verifier_instrumentation(tmc2_root):
     """Refuse un TMC2 sans sondes.
 
     Mohamed a deux copies : `mpeg-pcc-tmc2` (instrumentee, 15 sondes)
-    et `mpeg-pcc-tmc2-clean` (aucune, utilisee pour la validation de
+    et d'autres copies sans sondes (validation de
     qualite). Lancer ce lot sur la copie propre tournerait des heures
     pour produire des colonnes vides, sans la moindre erreur.
     """
@@ -221,8 +221,10 @@ def verifier_instrumentation(tmc2_root):
             f"energyMapProfileStage dans {source}.\n\n"
             "Ce lot mesure l'energie et le temps PAR ETAPE. Sans sondes "
             "il tournerait des heures pour ne rien produire.\n\n"
-            "Utiliser la copie instrumentee (mpeg-pcc-tmc2), pas "
-            "mpeg-pcc-tmc2-clean.\n")
+            "Pointer --tmc2-root vers la copie dont PCCEncoder.cpp "
+            "contient les sondes (grep -c energyMapProfileStage "
+            "doit afficher 15 ; le nom du dossier ne prouve "
+            "rien).\n")
     print(f"  TMC2 instrumente : {n} sonde(s) detectee(s).")
 
 

@@ -502,16 +502,46 @@ def discover_rapl_packages(rapl_root):
     return packages
 
 
+# Mode de lecture des compteurs, decide a la premiere lecture :
+#   None  -> pas encore essaye
+#   True  -> lecture DIRECTE du fichier (quelques microsecondes)
+#   False -> sous-processus `sudo cat` (~35 ms et ~0,45 J PAR lecture)
+#
+# POURQUOI C'EST LE COEUR DU PROBLEME DES ETAPES COURTES
+# -------------------------------------------------------
+# Le plancher de ~0,9 J mesure sur le lot du 9/11 n'est PAS une limite
+# de RAPL : c'est le cout de NOS DEUX `sudo cat` (lancement d'un
+# processus, sudo, ouverture du fichier). energy_uj est reserve a root
+# depuis le correctif PLATYPUS (CVE-2020-8694, noyau 5.9.8). Mais si on
+# rend le fichier lisible une fois pour toutes :
+#
+#     sudo chmod a+r /sys/class/powercap/intel-rapl*/energy_uj
+#     (a refaire apres chaque redemarrage)
+#
+# alors la lecture directe prend quelques microsecondes et le plancher
+# s'effondre. Le seuil de fiabilite est RECALIBRE au demarrage d'apres
+# le plancher reellement mesure (voir calibrer_mesure), au lieu du
+# 250 ms code en dur qui laissait 4 etapes sur 7 sans energie.
+_LECTURE_DIRECTE = None
+_CACHE_PAQUETS = None
+
+
 def read_rapl_energy(rapl_root):
 
     """
     Read package energy counters.
 
-    energy_uj is read through sudo because your sysfs
-    energy counter is not readable by the normal user.
+    Essaie d'abord la lecture directe (rapide). Si le fichier est
+    reserve a root, retombe sur `sudo cat` — le comportement
+    historique — et le note une fois pour toutes.
     """
+    global _LECTURE_DIRECTE, _CACHE_PAQUETS
 
-    packages = discover_rapl_packages(rapl_root)
+    # La decouverte des domaines ne change pas en cours de lot : la
+    # refaire a chaque lecture ajoutait son propre cout a la fenetre.
+    if _CACHE_PAQUETS is None:
+        _CACHE_PAQUETS = discover_rapl_packages(rapl_root)
+    packages = _CACHE_PAQUETS
 
     readings = {}
 
@@ -519,19 +549,35 @@ def read_rapl_energy(rapl_root):
 
         try:
 
-            result = subprocess.run(
-                [
-                    "sudo",
-                    "-n",
-                    "cat",
-                    str(paths["energy_path"])
-                ],
-                capture_output=True,
-                text=True,
-                check=True
-            )
+            energy_uj = None
 
-            energy_uj = int(result.stdout.strip())
+            if _LECTURE_DIRECTE is not False:
+                try:
+                    energy_uj = int(
+                        paths["energy_path"].read_text().strip())
+                    _LECTURE_DIRECTE = True
+                except (PermissionError, OSError):
+                    if _LECTURE_DIRECTE is None:
+                        print("  [RAPL] energy_uj non lisible sans root "
+                              "-> lecture via `sudo cat` (lente).")
+                        print("         Pour des mesures fines : sudo chmod "
+                              "a+r /sys/class/powercap/intel-rapl*/energy_uj")
+                    _LECTURE_DIRECTE = False
+
+            if energy_uj is None:
+                result = subprocess.run(
+                    [
+                        "sudo",
+                        "-n",
+                        "cat",
+                        str(paths["energy_path"])
+                    ],
+                    capture_output=True,
+                    text=True,
+                    check=True
+                )
+
+                energy_uj = int(result.stdout.strip())
 
             max_energy_uj = int(
                 paths["max_energy_path"].read_text().strip()
@@ -883,6 +929,7 @@ def build_tmc2_command(
     bitstream_path,
     reconstruction_pattern,
     compute_metrics,
+    extra_params=None,
 ):
 
     info = SEQUENCES[sequence]
@@ -930,6 +977,14 @@ def build_tmc2_command(
             "--computeMetrics=1",
         ])
 
+    # Surcharges de parametres TMC2 (balayage de parametres de controle).
+    #
+    # Elles viennent EN DERNIER : le parseur de PccAppEncoder applique
+    # les options dans l'ordre, la derniere valeur gagne. Placees avant
+    # les --config, elles seraient ecrasees par les fichiers CTC.
+    if extra_params:
+        command.extend(extra_params)
+
     return command
 
 
@@ -951,6 +1006,7 @@ def run_one(
     rapl_root,
     time_binary,
     stage_csv_path,
+    extra_params=None,
 ):
 
     output_dir.mkdir(parents=True, exist_ok=True)
@@ -990,6 +1046,7 @@ def run_one(
         bitstream_path=bitstream_path,
         reconstruction_pattern=reconstruction_pattern,
         compute_metrics=compute_metrics,
+        extra_params=extra_params,
     )
 
     timed_command = build_timed_command(
@@ -1504,6 +1561,75 @@ def write_plan(path, jobs):
 # MAIN
 # ============================================================
 
+def calibrer_mesure(rapl_root, lectures=11):
+    """Mesure le cout de NOTRE instrument, et regle les seuils dessus.
+
+    PRINCIPE
+    --------
+    On enchaine N lectures du compteur SANS aucun travail entre elles.
+    Le delta median entre deux lectures consecutives, c'est le plancher :
+    l'energie qu'une mesure coute a elle seule. Sur le lot du 9/11 ce
+    plancher valait ~0,90 J (deux `sudo cat`). En lecture directe il
+    s'effondre a quelques millijoules.
+
+    Les seuils sont ensuite REGLES sur ce plancher mesure, au lieu
+    d'etre codes en dur :
+
+      MIN_RELIABLE_STAGE_MS = 280 ms/J x plancher, borne a [20, 250] ms
+        (280 ms/J reproduit exactement le reglage historique :
+         0,904 J -> 250 ms ; la borne basse de 20 ms protege contre la
+         granularite de mise a jour du compteur RAPL, que nous n'avons
+         pas pu verifier et ne voulons pas sous-estimer)
+
+      PLANCHER_MESURE_J = le plancher mesure
+        (le garde `overhead_dominated` devient donc exact sur CETTE
+         machine, au lieu d'utiliser la valeur du portable de Mohamed)
+
+    Chaque chiffre publie reste accompagne de sample_interval_s et
+    overhead_share : la calibration est verifiable apres coup.
+    """
+    global MIN_RELIABLE_STAGE_MS, PLANCHER_MESURE_J
+
+    serie = []
+    t0 = time.monotonic()
+    avant = read_rapl_energy(rapl_root)
+    for _ in range(max(3, lectures)):
+        t1 = time.monotonic()
+        apres = read_rapl_energy(rapl_root)
+        delta = calculate_rapl_energy(avant, apres)
+        serie.append((time.monotonic() - t1, delta))
+        avant = apres
+    duree_totale = time.monotonic() - t0
+
+    durees = sorted(x[0] for x in serie)
+    deltas = sorted(x[1] for x in serie if x[1] is not None)
+    if not deltas:
+        print("  [CALIBRATION] impossible de lire le compteur : "
+              "seuils par defaut conserves "
+              f"({MIN_RELIABLE_STAGE_MS:.0f} ms / {PLANCHER_MESURE_J} J)")
+        return None
+
+    duree_lecture = durees[len(durees) // 2]
+    plancher = max(deltas[len(deltas) // 2], 1e-4)
+
+    MIN_RELIABLE_STAGE_MS = min(250.0, max(20.0, 280.0 * plancher))
+    PLANCHER_MESURE_J = plancher
+
+    mode = "directe" if _LECTURE_DIRECTE else "sudo cat"
+    print(f"  [CALIBRATION] lecture {mode} : {duree_lecture * 1000:.2f} ms "
+          f"par lecture, plancher {plancher:.4f} J")
+    print(f"                seuil de fiabilite regle a "
+          f"{MIN_RELIABLE_STAGE_MS:.0f} ms "
+          f"(etait 250 ms sur le lot du 9/11)")
+    return {
+        "mode": mode,
+        "duree_lecture_s": duree_lecture,
+        "plancher_j": plancher,
+        "seuil_ms": MIN_RELIABLE_STAGE_MS,
+        "duree_calibration_s": duree_totale,
+    }
+
+
 def verifier_instrumentation(tmc2_root):
     """Refuse un TMC2 sans sondes, AVANT de perdre 4 heures.
 
@@ -1539,8 +1665,12 @@ def verifier_instrumentation(tmc2_root):
             f"Aucune sonde energyMapProfileStage dans :\n  {source}\n\n"
             "Ce lot mesure l'energie PAR ETAPE. Sans sondes, il "
             "tournerait ~4 h pour\nproduire un fichier vide.\n\n"
-            "Utiliser la copie instrumentee (mpeg-pcc-tmc2), PAS "
-            "mpeg-pcc-tmc2-clean.\n")
+            "Pointer --tmc2-root vers la copie dont PCCEncoder.cpp "
+            "contient les sondes.\nVerifier avec : grep -c "
+            "energyMapProfileStage <TMC2>/source/lib/PccLibEncoder/"
+            "source/PCCEncoder.cpp\n(doit afficher 15 — le NOM du "
+            "dossier ne prouve rien, depuis le 14/11 la copie "
+            "'clean' est elle aussi instrumentee).\n")
 
     print(f"  TMC2 instrumente : {n} sonde(s) detectee(s).")
     return n
@@ -1756,6 +1886,10 @@ def main():
 
         for domain in initial_rapl:
             print("  ", domain)
+
+        # Calibration : mesurer le cout de l'instrument sur CETTE
+        # machine et regler les seuils de fiabilite dessus.
+        calibrer_mesure(args.rapl_root)
 
     # --------------------------------------------------------
     # AVOID MIXING OLD AND NEW MEASUREMENTS
