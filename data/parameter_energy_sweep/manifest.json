@@ -1,0 +1,55 @@
+{
+  "baseline": {
+    "iterationCountRefineSegmentation": 10,
+    "nnNormalEstimation": 16,
+    "geometryQP": 24,
+    "attributeQP": 32
+  },
+  "sweeps": {
+    "iterationCountRefineSegmentation": [
+      5,
+      10,
+      20
+    ],
+    "nnNormalEstimation": [
+      8,
+      16,
+      32
+    ],
+    "geometryQP": [
+      16,
+      24,
+      32
+    ],
+    "attributeQP": [
+      22,
+      32,
+      42
+    ]
+  },
+  "occupancyPrecision": 4,
+  "qp_offsets": 0,
+  "threads": 1,
+  "repetitions": 1,
+  "encoder_sha256": "088a6a32a915ee63809b58ff72c4a751ccf30ebc41348a2b03848623322d167f",
+  "args": {
+    "tmc2_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/mpeg-pcc-tmc2-clean",
+    "dataset_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/datasets",
+    "output_dir": "data/parameter_energy_sweep",
+    "dry_run": false,
+    "seed": 20261114,
+    "cooldown": 120.0,
+    "threads": 1,
+    "no_metrics": false,
+    "rapl_root": "/sys/class/powercap",
+    "time_binary": "/usr/bin/time",
+    "rapl_read_mode": "auto",
+    "power_bound_w": 120,
+    "sudo_overhead_j": 0.904
+  },
+  "rapl_read_mode": "sudo",
+  "rapl_poll_interval_s": 1.0,
+  "sudo_reliability_floor_j": 0.904,
+  "stage_energy_note": "Approximate package energy; asynchronous flushed markers.",
+  "stage_cpu_note": "C++ std::clock may exclude external video codec CPU time."
+}
