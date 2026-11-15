@@ -346,6 +346,39 @@ def test_le_vocabulaire_du_suivi_est_simple(generes):
 
 
 @pytestmark_doc
+def test_les_quatre_parametres_testes_sont_tous_presentes(generes):
+    """Les 4 parametres de Mohamed figurent dans Q1, chacun avec son verdict ; on n'en passe aucun sous silence."""
+    t = generes[0]
+    q1 = t.split("## Q1")[1].split("## Q2")[0]
+    for nom in ("iterationCountRefineSegmentation", "nnNormalEstimation", "geometryQP", "attributeQP"):
+        assert f"`{nom}`" in q1, f"{nom} absent de Q1"
+    assert "4 paramètres testés" in q1 and "3 contrôlent l'énergie" in q1
+    # valeurs testees et references de son tableau
+    for v in ("5, 10, 20", "8, 16, 32", "16, 24, 32", "22, 32, 42"):
+        assert v in q1, f"valeurs testees manquantes : {v}"
+    # le 4e est traite honnetement : ni « aucun effet », ni « certain »
+    assert "aucun effet" not in t and "n'a pas d'effet" not in t
+    assert "Le quatrième paramètre" in q1 and "faible" in q1
+
+
+def test_l_effet_des_iterations_sur_leur_etape_est_celui_du_document():
+    """Recalcul independant : -3,2 % a 5 iterations, +3,9 % a 20, appariees par bloc sur patch_generation."""
+    brut = pd.read_csv(LOT / "stage_energy.csv")
+    ok = brut[(brut.measurement_status == "ok") & (brut.stage_name == "patch_generation")
+              & (brut.parameter == "iterationCountRefineSegmentation")]
+    ref = ok[ok.is_reference == 1].set_index(["sequence", "block_id"]).stage_energy_j
+    etapes = pd.read_csv(RES / "suivi_16_11_etapes.csv")
+    for val in (5, 20):
+        c = ok[(ok.parameter_value == val) & (ok.is_reference == 0)]
+        pct = [100 * (x.stage_energy_j / ref[(x.sequence, x.block_id)] - 1) for _, x in c.iterrows()]
+        csv = etapes[(etapes.parametre == "iterationCountRefineSegmentation") & (etapes.valeur == val)
+                     & (etapes.sous_module == "patch_generation")].iloc[0]
+        assert len(pct) == 20
+        assert csv.variation_pct == pytest.approx(np.mean(pct), abs=1e-9)
+        assert csv.signif_holm == False  # noqa: E712  -> « non confirmé » : le texte le dit
+
+
+@pytestmark_doc
 def test_les_figures_du_document_existent(generes):
     import re
     t = generes[0]

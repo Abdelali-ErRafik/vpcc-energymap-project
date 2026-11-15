@@ -31,7 +31,7 @@ Données : **240 encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen 5 56
 
 |  | question du prof | réponse | chiffre clé |
 |---|---|---|---|
-| **Q1** | Quel paramètre contrôle l'énergie ? | **Trois** : le nombre de voisins **k**, le **QP géométrie** et le **QP attribut**. Chacun ne change qu'une seule étape du codec. | *k* = 32 : **+31,8 %** sur la génération des patches |
+| **Q1** | Quel paramètre contrôle l'énergie ? | Sur les **4 paramètres testés**, **3 contrôlent l'énergie** : le nombre de voisins **k**, le **QP géométrie** et le **QP attribut**. Chacun ne change qu'une seule étape du codec. Le 4e, les itérations, agit dans le bon sens mais trop peu pour être confirmé. | *k* = 32 : **+31,8 %** sur la génération des patches |
 | **Q2** | Comment réparer les graphes vides ? | Le défaut venait de l'outil de mesure, pas du codec. Avec la lecture directe du compteur, **7 étapes sur 10** sont mesurées à chaque encodage. Les autres sont trop courtes pour le compteur et pèsent très peu. | coût fixe de la mesure : ~0,9 J avant, **-0,007 ± 0,006 J** maintenant |
 | **Q3** | Comment minimiser l'énergie ? | Passer **k de 16 à 8** : la qualité ne change pas. | **-3,76 %** d'énergie, IC 95 % **[-5,73 ; -1,79]** ; débit +1,0 % |
 
@@ -39,27 +39,39 @@ Données : **240 encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen 5 56
 
 ## Q1 — Quel paramètre contrôle l'énergie ?
 
-**Réponse : trois paramètres.** Le nombre de voisins **k** (`nnNormalEstimation`), le **QP géométrie**
-(`geometryQP`) et le **QP attribut** (`attributeQP`). Chacun ne change l'énergie que d'**une seule étape**
-du codec : c'est ce qui prouve qu'il la contrôle. Le nombre d'itérations de raffinement n'a pas d'effet
-détectable sur l'énergie.
+**Réponse : sur les 4 paramètres testés, 3 contrôlent l'énergie.** Le nombre de voisins **k**
+(`nnNormalEstimation`), le **QP géométrie** (`geometryQP`) et le **QP attribut** (`attributeQP`). Chacun ne
+change l'énergie que d'**une seule étape** du codec : c'est ce qui prouve qu'il la contrôle. Le 4e paramètre, le
+nombre d'itérations de raffinement (`iterationCountRefineSegmentation`), agit dans le bon sens mais
+**trop peu pour être confirmé** (§1.5).
+
+Les quatre paramètres testés (choisis avec Mohamed) :
+
+| paramètre | valeurs testées | référence | étape visée | contrôle l'énergie ? |
+|---|---|---|---|---|
+| `iterationCountRefineSegmentation` (itérations de raffinement) | 5, 10, 20 | 10 | génération des patches | **faiblement** : -3,2 % / +3,9 % sur son étape, non confirmé |
+| `nnNormalEstimation` (voisins *k*) | 8, 16, 32 | 16 | génération des patches | **oui** : -13,5 % / +31,8 % sur son étape |
+| `geometryQP` | 16, 24, 32 | 24 | encodage de la géométrie | **oui** : +21,1 % / -13,1 % sur son étape |
+| `attributeQP` | 22, 32, 42 | 32 | encodage de l'attribut (la couleur) | **oui** : +30,1 % / -8,6 % sur son étape |
 
 ### 1.1 Quel réglage change quelle étape ?
 
 ![Chaque réglage ne change que son étape](../figures/seizieme/q1_carte.png)
 
 Chaque ligne est un réglage testé, chaque colonne une étape du codec. Le chiffre est la variation
-d'énergie de l'étape, en %. Un **cadre noir** marque un effet certain.
+d'énergie de l'étape, en %. Un **cadre noir** marque un effet certain. **Une case sans cadre ne veut pas
+dire « zéro »** : l'effet est trop petit pour être confirmé.
 
 | réglage | étape qui réagit | variation d'énergie de l'étape (IC 95 %) |
 |---|---|---|
 | voisins *k* | génération des patches | k = 8 : **-13,5 %** [-16,6 ; -10,4] · k = 32 : **+31,8 %** [+26,6 ; +37,0] |
 | QP géométrie | encodage de la géométrie | QP 16 : **+21,1 %** [+18,7 ; +23,4] · QP 32 : **-13,1 %** [-14,3 ; -11,8] |
 | QP attribut | encodage de l'attribut (la couleur) | QP 22 : **+30,1 %** [+25,6 ; +34,6] · QP 42 : **-8,6 %** [-11,4 ; -5,9] |
-| itérations | aucune | rien de net (la seule case : `patch_packing`, +9,5 % d'une énergie de 0,19 J, négligeable) |
+| itérations | génération des patches (sens attendu) | 5 : **-3,2 %** [-5,0 ; -1,3] · 20 : **+3,9 %** [+1,2 ; +6,6] (pas de cadre : non confirmé, voir §1.5) |
 
 La reconstruction réagit aussi au QP géométrie 32 (-6,7 %).
-Toutes les autres cases sont indistinguables du bruit.
+Les autres cases sont indistinguables du bruit. (`patch_packing` bouge de +9,5 % à 5 itérations, mais il ne
+consomme que 0,19 J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
 
@@ -68,7 +80,8 @@ Toutes les autres cases sont indistinguables du bruit.
 - **Voisins *k* :** plus de voisins, plus d'énergie (+9,7 % à k = 32, -3,8 % à k = 8).
 - **QP :** un QP plus petit donne une image plus fine et coûte plus d'énergie. QP géométrie 16 : +7,5 % ;
   QP attribut 22 : +8,2 %.
-- **Itérations :** la courbe reste plate.
+- **Itérations :** la courbe est presque plate sur l'énergie totale (-1,0 % à 5,
+  +0,3 % à 20, dans la marge d'erreur). L'effet existe sur leur étape : voir §1.5.
 
 ### 1.3 Même sens sur chaque séquence
 
@@ -94,7 +107,24 @@ Une courbe par séquence. Chaque point porte sa valeur en joules ; la barre est 
 
 ![Énergie de l'encodeur selon le nombre d'itérations](../figures/courbes/energie/energie_iterationCountRefineSegmentation.png)
 
-### 1.5 Les deux QP sont deux boutons séparés
+### 1.5 Le quatrième paramètre : les itérations de raffinement
+
+Les itérations **agissent sur la bonne étape, dans le bon sens, mais faiblement** :
+
+- **Sur la génération des patches :** -3,2 % à 5 itérations (IC [-5,0 ; -1,3]) et
+  +3,9 % à 20 itérations (IC [+1,2 ; +6,6]). Les deux intervalles excluent 0.
+- **C'est ce que prévoit le coût mesuré :** une itération coûte 65 ms, ce qui donne
+  -2,4 % à 5 itérations et +4,9 % à 20. Les mesures tombent dans ces prévisions.
+- **Mais ce n'est pas « certain » au sens strict :** le test corrigé pour les 64 comparaisons ne le confirme pas
+  (p = 0,1248 et p = 0,3379). Ce test est volontairement très prudent.
+- **Sur l'énergie totale de l'encodeur**, l'effet est dilué (cette étape pèse 33 % de l'encodeur) : environ
+  +1,8 % à 20 itérations, sous la marge d'erreur de la mesure (±2,0 %). On ne le voit pas.
+- **Le temps de calcul, lui, le voit :** +1,7 % à 20 itérations (IC [+1,1 ; +2,4]).
+
+**Conclusion :** les itérations sont un bouton **faible** : au plus quelques % de leur étape, 1 à 2 % du total.
+Pour le confirmer, il faut plus de répétitions ou une valeur plus éloignée (la valeur CTC est 50).
+
+### 1.6 Les deux QP sont deux boutons séparés
 
 ![PSNR de la géométrie selon le QP attribut](../figures/courbes/psnr_geo/psnr_geo_attributeQP.png)
 
@@ -206,7 +236,8 @@ inclut 19 % de travail non mesuré (lecture du fichier, calcul du PSNR), le gain
 - **Économie quasi gratuite :** l'énergie baisse et le PSNR ne bouge pas de plus de 0,1 dB sur aucune séquence.
 - **Économie payante :** l'énergie baisse mais la qualité aussi. Les QP ne sont pas des optimisations : ils
   déplacent le point le long de la courbe débit-qualité.
-- **Surcoût :** l'énergie monte. **Non détecté :** rien de distinguable du bruit.
+- **Surcoût :** l'énergie monte. **Non détecté :** l'écart sur l'énergie totale reste dans la marge d'erreur
+  (c'est le cas des itérations, dont l'effet sur leur propre étape est décrit au §1.5).
 
 ### 3.2 Pourquoi *k* marche, et pas les itérations
 
@@ -249,13 +280,14 @@ gratuit en qualité (il coûte seulement 1,0 % de débit).
 
 ### 3.4 Et ensuite ? Pour minimiser davantage
 
-Trois mesures à faire **avec les scripts de Mohamed**, par simple changement de configuration :
+Quatre mesures à faire **avec les scripts de Mohamed**, par simple changement de configuration :
 
 |  | mesure | pourquoi | coût |
 |---|---|---|---|
 | 1 | *k* = 4, 6, 8, 12, 16 | trouver où le gain d'énergie commence à coûter de la qualité | environ 100 encodages, 4,5 h |
 | 2 | nombre de threads (fils d'exécution) : 1, 2, 4, 6, 12 | le seul levier qui peut séparer l'énergie du temps de calcul | environ 100 encodages, 4,5 h |
 | 3 | réglages de l'encodeur vidéo HM (`RDOQ`, `MaxPartitionDepth`, `SAO`, `TransformSkip`) | les deux encodeurs HM pèsent **62 %** de l'énergie de l'encodeur et aucun de leurs réglages n'a été testé | environ 100 à 150 encodages |
+| 4 | itérations : 5, 10, 20 et 50 (valeur CTC), avec plus de répétitions | confirmer ou écarter le 4e paramètre, aujourd'hui seulement probable | environ 40 à 80 encodages |
 
 **À décider avec le prof :**
 

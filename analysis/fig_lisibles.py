@@ -147,8 +147,8 @@ def fig_carte(etapes, enc, t):
         sp.set_visible(False)
     titre(fig, "Chaque réglage ne change que « son » étape (variation d'énergie, en %)", t)
     pied(fig, "Rouge : l'étape consomme plus. Bleu : elle consomme moins. Cadre noir : effet certain "
-              "(test de Holm).\nSans cadre : indistinguable du bruit de mesure. Les étapes trop courtes "
-              "pour le compteur ne sont pas affichées.", t)
+              "(test de Holm).\nSans cadre : trop petit pour être confirmé (pas forcément nul). Les étapes trop "
+              "courtes pour le compteur ne sont pas affichées.", t)
     fig.tight_layout(rect=(0, 0.1, 1, 0.94))
     return fig, M
 
@@ -198,7 +198,7 @@ def fig_dose(r, enc, t):
     axes[0, 0].set_ylim(-14, 21)
     titre(fig, "L'énergie suit le réglage : plus on s'éloigne de la référence, plus elle change", t)
     pied(fig, "Point = moyenne des 20 comparaisons, barre = marge d'erreur (IC 95 %). Points clairs : chacune "
-              "des 4 séquences.\nNégatif = économie. Les itérations ne changent rien de détectable.", t)
+              "des 4 séquences.\nNégatif = économie. Itérations : l'écart sur l'énergie totale reste dans la marge d'erreur.", t)
     fig.tight_layout(rect=(0, 0.075, 1, 0.94))
     return fig, valeurs
 

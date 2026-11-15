@@ -279,6 +279,25 @@ def construire():
     SEC = "../figures/seizieme/"
     CRB = "../figures/courbes/"
 
+    # ---- le 4e parametre (iterations) : effet sur SA propre etape ----
+    it5s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=5, sous_module="patch_generation")
+    it20s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=20, sous_module="patch_generation")
+    it5e = un(enc, parametre="iterationCountRefineSegmentation", valeur=5)
+    cout_it_s = d16.iter_cout_par_iteration_ms / 1000.0
+    pg_duree = float(np.mean([un(ref, sequence=q, sous_module="patch_generation").duree_s for q in C.SEQS]))
+    pred_it5 = -100 * 5 * cout_it_s / pg_duree           # -5 iterations
+    pred_it20 = 100 * 10 * cout_it_s / pg_duree          # +10 iterations
+    attendu_total20 = 100 * 10 * cout_it_s / t_enc_moy
+    assert it5s.variation_pct < 0 < it20s.variation_pct, "les iterations ne vont plus dans le sens attendu"
+    assert it5s.variation_pct + it5s.ic95 < 0 and it20s.variation_pct - it20s.ic95 > 0, \
+        "l'IC non corrige des iterations contient maintenant 0 : texte a revoir"
+    assert not it5s.signif_holm and not it20s.signif_holm, "les iterations sont maintenant certaines (Holm)"
+    assert it5s.variation_pct - it5s.ic95 <= pred_it5 <= it5s.variation_pct + it5s.ic95, \
+        "la prediction du modele sort de l'IC mesure (5 iterations)"
+    assert it20s.variation_pct - it20s.ic95 <= pred_it20 <= it20s.variation_pct + it20s.ic95, \
+        "la prediction du modele sort de l'IC mesure (20 iterations)"
+    NIVEAUX = dict(FCP.BALAYAGES)
+
     # =================================================================
     # DOCUMENT PRINCIPAL : les trois questions du prof, rien d'autre
     # =================================================================
@@ -318,8 +337,9 @@ Données : **{len(r)} encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen
 
 {tableau(["", "question du prof", "réponse", "chiffre clé"], [
         ["**Q1**", "Quel paramètre contrôle l'énergie ?",
-         "**Trois** : le nombre de voisins **k**, le **QP géométrie** et le **QP attribut**. "
-         "Chacun ne change qu'une seule étape du codec.",
+         "Sur les **4 paramètres testés**, **3 contrôlent l'énergie** : le nombre de voisins **k**, le "
+         "**QP géométrie** et le **QP attribut**. Chacun ne change qu'une seule étape du codec. "
+         "Le 4e, les itérations, agit dans le bon sens mais trop peu pour être confirmé.",
          f"*k* = 32 : **{fr(pg32.variation_pct, 1, True)} %** sur la génération des patches"],
         ["**Q2**", "Comment réparer les graphes vides ?",
          "Le défaut venait de l'outil de mesure, pas du codec. Avec la lecture directe du compteur, "
@@ -336,17 +356,36 @@ Données : **{len(r)} encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen
 
 ## Q1 — Quel paramètre contrôle l'énergie ?
 
-**Réponse : trois paramètres.** Le nombre de voisins **k** (`nnNormalEstimation`), le **QP géométrie**
-(`geometryQP`) et le **QP attribut** (`attributeQP`). Chacun ne change l'énergie que d'**une seule étape**
-du codec : c'est ce qui prouve qu'il la contrôle. Le nombre d'itérations de raffinement n'a pas d'effet
-détectable sur l'énergie.
+**Réponse : sur les 4 paramètres testés, 3 contrôlent l'énergie.** Le nombre de voisins **k**
+(`nnNormalEstimation`), le **QP géométrie** (`geometryQP`) et le **QP attribut** (`attributeQP`). Chacun ne
+change l'énergie que d'**une seule étape** du codec : c'est ce qui prouve qu'il la contrôle. Le 4e paramètre, le
+nombre d'itérations de raffinement (`iterationCountRefineSegmentation`), agit dans le bon sens mais
+**trop peu pour être confirmé** (§1.5).
+
+Les quatre paramètres testés (choisis avec Mohamed) :
+
+{tableau(["paramètre", "valeurs testées", "référence", "étape visée", "contrôle l'énergie ?"], [
+        ["`iterationCountRefineSegmentation` (itérations de raffinement)", ", ".join(str(v) for v in NIVEAUX["iterationCountRefineSegmentation"]),
+         B.BASE["iterationCountRefineSegmentation"], "génération des patches",
+         f"**faiblement** : {fr(it5s.variation_pct, 1, True)} % / {fr(it20s.variation_pct, 1, True)} % sur son étape, non confirmé"],
+        ["`nnNormalEstimation` (voisins *k*)", ", ".join(str(v) for v in NIVEAUX["nnNormalEstimation"]),
+         B.BASE["nnNormalEstimation"], "génération des patches",
+         f"**oui** : {fr(pg8.variation_pct, 1, True)} % / {fr(pg32.variation_pct, 1, True)} % sur son étape"],
+        ["`geometryQP`", ", ".join(str(v) for v in NIVEAUX["geometryQP"]), B.BASE["geometryQP"],
+         "encodage de la géométrie",
+         f"**oui** : {fr(ge16.variation_pct, 1, True)} % / {fr(ge32.variation_pct, 1, True)} % sur son étape"],
+        ["`attributeQP`", ", ".join(str(v) for v in NIVEAUX["attributeQP"]), B.BASE["attributeQP"],
+         "encodage de l'attribut (la couleur)",
+         f"**oui** : {fr(ae22.variation_pct, 1, True)} % / {fr(ae42.variation_pct, 1, True)} % sur son étape"],
+    ])}
 
 ### 1.1 Quel réglage change quelle étape ?
 
 ![Chaque réglage ne change que son étape]({SEC}q1_carte.png)
 
 Chaque ligne est un réglage testé, chaque colonne une étape du codec. Le chiffre est la variation
-d'énergie de l'étape, en %. Un **cadre noir** marque un effet certain.
+d'énergie de l'étape, en %. Un **cadre noir** marque un effet certain. **Une case sans cadre ne veut pas
+dire « zéro »** : l'effet est trop petit pour être confirmé.
 
 {tableau(["réglage", "étape qui réagit", "variation d'énergie de l'étape (IC 95 %)"], [
         ["voisins *k*", "génération des patches",
@@ -358,13 +397,15 @@ d'énergie de l'étape, en %. Un **cadre noir** marque un effet certain.
         ["QP attribut", "encodage de l'attribut (la couleur)",
          f"QP 22 : **{fr(ae22.variation_pct, 1, True)} %** {borne(ae22.variation_pct, ae22.ic95)} · "
          f"QP 42 : **{fr(ae42.variation_pct, 1, True)} %** {borne(ae42.variation_pct, ae42.ic95)}"],
-        ["itérations", "aucune",
-         f"rien de net (la seule case : `patch_packing`, {fr(pk5.variation_pct, 1, True)} % d'une énergie de "
-         f"{fr(e_packing, 2)} J, négligeable)"],
+        ["itérations", "génération des patches (sens attendu)",
+         f"5 : **{fr(it5s.variation_pct, 1, True)} %** {borne(it5s.variation_pct, it5s.ic95)} · "
+         f"20 : **{fr(it20s.variation_pct, 1, True)} %** {borne(it20s.variation_pct, it20s.ic95)} "
+         "(pas de cadre : non confirmé, voir §1.5)"],
     ])}
 
 La reconstruction réagit aussi au QP géométrie 32 ({fr(un(etapes, parametre='geometryQP', valeur=32, sous_module='point_cloud_reconstruction').variation_pct, 1, True)} %).
-Toutes les autres cases sont indistinguables du bruit.
+Les autres cases sont indistinguables du bruit. (`patch_packing` bouge de {fr(pk5.variation_pct, 1, True)} % à 5 itérations, mais il ne
+consomme que {fr(e_packing, 2)} J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
 
@@ -373,7 +414,8 @@ Toutes les autres cases sont indistinguables du bruit.
 - **Voisins *k* :** plus de voisins, plus d'énergie ({fr(k32.variation_pct, 1, True)} % à k = 32, {fr(k8.variation_pct, 1, True)} % à k = 8).
 - **QP :** un QP plus petit donne une image plus fine et coûte plus d'énergie. QP géométrie 16 : {fr(un(enc, parametre='geometryQP', valeur=16).variation_pct, 1, True)} % ;
   QP attribut 22 : {fr(un(enc, parametre='attributeQP', valeur=22).variation_pct, 1, True)} %.
-- **Itérations :** la courbe reste plate.
+- **Itérations :** la courbe est presque plate sur l'énergie totale ({fr(it5e.variation_pct, 1, True)} % à 5,
+  {fr(it20e.variation_pct, 1, True)} % à 20, dans la marge d'erreur). L'effet existe sur leur étape : voir §1.5.
 
 ### 1.3 Même sens sur chaque séquence
 
@@ -399,7 +441,24 @@ Une courbe par séquence. Chaque point porte sa valeur en joules ; la barre est 
 
 ![Énergie de l'encodeur selon le nombre d'itérations]({CRB}energie/energie_iterationCountRefineSegmentation.png)
 
-### 1.5 Les deux QP sont deux boutons séparés
+### 1.5 Le quatrième paramètre : les itérations de raffinement
+
+Les itérations **agissent sur la bonne étape, dans le bon sens, mais faiblement** :
+
+- **Sur la génération des patches :** {fr(it5s.variation_pct, 1, True)} % à 5 itérations (IC {borne(it5s.variation_pct, it5s.ic95)}) et
+  {fr(it20s.variation_pct, 1, True)} % à 20 itérations (IC {borne(it20s.variation_pct, it20s.ic95)}). Les deux intervalles excluent 0.
+- **C'est ce que prévoit le coût mesuré :** une itération coûte {fr(d16.iter_cout_par_iteration_ms, 0)} ms, ce qui donne
+  {fr(pred_it5, 1, True)} % à 5 itérations et {fr(pred_it20, 1, True)} % à 20. Les mesures tombent dans ces prévisions.
+- **Mais ce n'est pas « certain » au sens strict :** le test corrigé pour les {len(etapes)} comparaisons ne le confirme pas
+  ({pfmt(it5s.p_holm)} et {pfmt(it20s.p_holm)}). Ce test est volontairement très prudent.
+- **Sur l'énergie totale de l'encodeur**, l'effet est dilué (cette étape pèse {fr(100 * re_pg, 0)} % de l'encodeur) : environ
+  {fr(attendu_total20, 1, True)} % à 20 itérations, sous la marge d'erreur de la mesure (±{fr(it20e.ic95_bruit, 1)} %). On ne le voit pas.
+- **Le temps de calcul, lui, le voit :** {fr(it20.duree_pct, 1, True)} % à 20 itérations (IC {borne(it20.duree_pct, it20.ic95_duree)}).
+
+**Conclusion :** les itérations sont un bouton **faible** : au plus quelques % de leur étape, 1 à 2 % du total.
+Pour le confirmer, il faut plus de répétitions ou une valeur plus éloignée (la valeur CTC est 50).
+
+### 1.6 Les deux QP sont deux boutons séparés
 
 ![PSNR de la géométrie selon le QP attribut]({CRB}psnr_geo/psnr_geo_attributeQP.png)
 
@@ -506,7 +565,8 @@ inclut {fr(part_hors, 0)} % de travail non mesuré (lecture du fichier, calcul d
 - **Économie quasi gratuite :** l'énergie baisse et le PSNR ne bouge pas de plus de 0,1 dB sur aucune séquence.
 - **Économie payante :** l'énergie baisse mais la qualité aussi. Les QP ne sont pas des optimisations : ils
   déplacent le point le long de la courbe débit-qualité.
-- **Surcoût :** l'énergie monte. **Non détecté :** rien de distinguable du bruit.
+- **Surcoût :** l'énergie monte. **Non détecté :** l'écart sur l'énergie totale reste dans la marge d'erreur
+  (c'est le cas des itérations, dont l'effet sur leur propre étape est décrit au §1.5).
 
 ### 3.2 Pourquoi *k* marche, et pas les itérations
 
@@ -547,7 +607,7 @@ gratuit en qualité (il coûte seulement {fr(bpp_k8.d_bpp_pct.mean(), 1)} % de d
 
 ### 3.4 Et ensuite ? Pour minimiser davantage
 
-Trois mesures à faire **avec les scripts de Mohamed**, par simple changement de configuration :
+Quatre mesures à faire **avec les scripts de Mohamed**, par simple changement de configuration :
 
 {tableau(["", "mesure", "pourquoi", "coût"], [
         ["1", "*k* = 4, 6, 8, 12, 16", "trouver où le gain d'énergie commence à coûter de la qualité", "environ 100 encodages, 4,5 h"],
@@ -555,6 +615,8 @@ Trois mesures à faire **avec les scripts de Mohamed**, par simple changement de
         ["3", "réglages de l'encodeur vidéo HM (`RDOQ`, `MaxPartitionDepth`, `SAO`, `TransformSkip`)",
          f"les deux encodeurs HM pèsent **{fr(part_hm, 0)} %** de l'énergie de l'encodeur et aucun de leurs réglages n'a été testé",
          "environ 100 à 150 encodages"],
+        ["4", "itérations : 5, 10, 20 et 50 (valeur CTC), avec plus de répétitions",
+         "confirmer ou écarter le 4e paramètre, aujourd'hui seulement probable", "environ 40 à 80 encodages"],
     ])}
 
 **À décider avec le prof :**

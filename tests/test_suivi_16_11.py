@@ -33,6 +33,8 @@ SCRIPT = RACINE / "analysis" / "fig_suivi_16_11.py"
 LOT = RACINE / "data" / "repeated_energy_ci_v1"
 ANCIEN = RACINE / "data" / "final_energy_mapping" / "tmc2_stage_energy.csv"
 DOC = RACINE / "docs" / "SUIVI_LUNDI_16_11_2026.md"
+if not DOC.exists():                       # l'utilisateur a range les anciens suivis dans docs/History
+    DOC = RACINE / "docs" / "History" / "SUIVI_LUNDI_16_11_2026.md"
 EFFETS = RACINE / "results" / "suivi_16_11_effets.csv"
 ETAPES = RACINE / "results" / "suivi_16_11_etapes.csv"
 DIVERS = RACINE / "results" / "suivi_16_11_divers.csv"
