@@ -491,19 +491,21 @@ def read_rapl_energy(root):
     return SAMPLER.snapshot() if SAMPLER else {}
 
 
-def build_sweep_jobs(seed):
+def build_sweep_jobs(seed, repetitions=1):
     jobs = []
     for parameter, values in SWEEPS.items():
         for value in values:
             settings = dict(BASELINE, **{parameter: value})
             for sequence, info in SEQUENCES.items():
-                jobs.append(dict(settings, parameter=parameter, parameter_value=value,
-                                 is_reference=int(value == BASELINE[parameter]),
-                                 repetition=1, sequence=sequence, frame=info['frame'],
-                                 case='case3_lossy', rate_point='ctc-r3'))
+                for rep in range(1, max(1, repetitions) + 1):
+                    jobs.append(dict(settings, parameter=parameter, parameter_value=value,
+                                     is_reference=int(value == BASELINE[parameter]),
+                                     repetition=rep, sequence=sequence, frame=info['frame'],
+                                     case='case3_lossy', rate_point='ctc-r3'))
     random.Random(seed).shuffle(jobs)
     for i, job in enumerate(jobs, 1):
-        job['run_id'] = f'sweep_{i:03d}_{job["parameter"]}_{job["parameter_value"]}'
+        job['run_id'] = (f'sweep_{i:03d}_{job["parameter"]}_'
+                         f'{job["parameter_value"]}_r{job["repetition"]}')
     return jobs
 
 
@@ -563,6 +565,11 @@ def main():
     parser.add_argument('--output-dir', type=Path, required=True)
     parser.add_argument('--dry-run', action='store_true')
     parser.add_argument('--seed', type=int, default=20261114)
+    # Repetitions par configuration. Le lot du 14/11 tournait a 1 :
+    # les seules repetitions venaient des 4 references dupliquees,
+    # ce qui donne le bruit machine (+/- 0,79 %) mais aucun IC sur
+    # les variantes elles-memes. 3 rend chaque effet publiable.
+    parser.add_argument('--repetitions', type=int, default=1)
     parser.add_argument('--cooldown', type=float, default=120)
     parser.add_argument('--threads', type=int, default=1)
     parser.add_argument('--no-metrics', action='store_true')
@@ -582,10 +589,11 @@ def main():
     if out.exists() and any(out.iterdir()):
         parser.error('Use a new or empty output directory to prevent mixing runs')
     out.mkdir(parents=True, exist_ok=True)
-    jobs = build_sweep_jobs(args.seed)
+    jobs = build_sweep_jobs(args.seed, args.repetitions)
     print('Parameters:', json.dumps(SWEEPS))
     print('Reference:', json.dumps(BASELINE), '; occupancyPrecision=4; QP offsets=0')
-    print('48 executions; one frame and one repetition per sequence/value; no warm-up encodes.')
+    print(f'{len(jobs)} executions; one frame, {args.repetitions} repetition(s) '
+          f'per sequence/value; no warm-up encodes.')
     print('Dry run:', args.dry_run)
     with (out / 'plan.csv').open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(jobs[0]))
@@ -640,7 +648,9 @@ def main():
     try:
         for index, job in enumerate(jobs):
             CURRENT = dict(job, nbThread=args.threads, rapl_read_mode=SAMPLER.mode)
-            print(f'\n[{index+1}/48] {job["sequence"]}: {job["parameter"]}={job["parameter_value"]}')
+            print(f'\n[{index+1}/{len(jobs)}] {job["sequence"]}: '
+                  f'{job["parameter"]}={job["parameter_value"]} '
+                  f'r{job["repetition"]}')
             # Save the exact command before execution, independent of encoder logs.
             command = build_tmc2_command(dataset, job['sequence'], job['frame'],
                         CASE3_CONDITION_CFG, 'ctc-r3.cfg',
