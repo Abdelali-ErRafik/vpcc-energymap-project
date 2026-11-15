@@ -1,0 +1,11 @@
+sous_module,etiquette,n_total,n_valides,duree_moy_ms,duree_min_ms,duree_max_ms
+patch_generation,patch_generation,240,240,13554.310029166667,6292.392,25375.062
+patch_packing,patch_packing,240,181,15.422050000000002,8.218,29.879
+occupancy_map_generation,occupancy_map,240,0,3.2544875,2.948,4.354
+occupancy_video_generation,occupancy_video,240,0,0.9353750000000001,0.844,1.09
+geometry_video_generation,geometry_image,240,240,307.2290916666667,270.283,389.407
+attribute_video_generation,attribute_image,240,240,1244.6180749999999,1059.549,1589.334
+geometry_video_encoding_d0,geometry_enc,240,240,11638.8449125,9600.407,15003.072
+attribute_video_encoding_t0,attribute_enc,240,240,10438.3946,9023.623,16106.11
+occupancy_video_encoding,occupancy_enc,240,240,158.8844125,151.598,165.437
+point_cloud_reconstruction,reconstruction,240,240,69.47965833333333,58.379,96.036

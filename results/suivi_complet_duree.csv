@@ -1,0 +1,9 @@
+parametre,valeur,etiquette,n_paires,duree_pct,ic95_duree
+nnNormalEstimation,8,voisins k = 8,20,-6.3206073253092026,0.39963940783211455
+nnNormalEstimation,32,voisins k = 32,20,14.386975234852969,0.8241220133509439
+geometryQP,16,QP geometrie = 16,20,6.765567698509038,0.21226020181907576
+geometryQP,32,QP geometrie = 32,20,-4.657244543589136,0.3069573496778858
+attributeQP,22,QP attribut = 22,20,9.087392029372511,1.9962696518892908
+attributeQP,42,QP attribut = 42,20,-2.5171585235642207,0.6366715609677219
+iterationCountRefineSegmentation,5,iterations = 5,20,-0.22131776837542913,0.5884760719774116
+iterationCountRefineSegmentation,20,iterations = 20,20,1.7397998623798494,0.6174681010911782

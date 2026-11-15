@@ -1,0 +1,10 @@
+lot,sous_module,duree_ms,ecart_ms
+08/11,patch_packing,13.947500000000002,75.273
+08/11,occupancy_map_generation,3.2605,76.224
+08/11,occupancy_video_generation,1.0225,75.9625
+09/11,patch_packing,13.5555,50.528999999999996
+09/11,occupancy_map_generation,3.1475,57.158500000000004
+09/11,occupancy_video_generation,0.9595,59.113
+15/11,patch_packing,11.9535,12.112000000000002
+15/11,occupancy_map_generation,3.078,2.9745
+15/11,occupancy_video_generation,0.9215,0.9595

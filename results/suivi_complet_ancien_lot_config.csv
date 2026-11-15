@@ -1,0 +1,9 @@
+sequence,mode,iterations,voisins,threads,logs
+longdress,avec perte,[50],[16],[1],15
+longdress,sans perte,[50],[16],[1],5
+loot,avec perte,[10],[16],[1],15
+loot,sans perte,[10],[16],[1],5
+redandblack,avec perte,[10],[16],[1],15
+redandblack,sans perte,[10],[16],[1],5
+soldier,avec perte,[10],[16],[1],15
+soldier,sans perte,[10],[16],[1],5

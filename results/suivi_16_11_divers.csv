@@ -1,0 +1,14 @@
+cle,valeur
+k8_run_complet_pct,-2.9482925530368984
+k8_run_complet_ic95,1.1619279941550011
+n_executions,240.0
+energie_run_ref_j,468.2438093125
+energie_encodeur_ref_j,378.3576350375
+part_encodeur_pct,80.80355308765843
+tau_compteur_ms,0.965
+tau_ic_bas_ms,0.915
+tau_ic_haut_ms,1.04
+nn_cout_par_voisin_ms,323.8223424107142
+nn_part_patchgen_pct,39.04730676766085
+iter_cout_par_iteration_ms,64.56049928571376
+iter_part_patchgen_pct,4.868555231377958
