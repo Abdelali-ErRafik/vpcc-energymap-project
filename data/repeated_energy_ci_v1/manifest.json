@@ -1,0 +1,52 @@
+{
+  "args": {
+    "tmc2_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/mpeg-pcc-tmc2-clean",
+    "dataset_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/datasets",
+    "output_dir": "data/repeated_energy_ci_v1",
+    "repetitions": 5,
+    "confidence_level": 0.95,
+    "cooldown": 120.0,
+    "threads": 1,
+    "seed": 20261115,
+    "rapl_root": "/sys/class/powercap",
+    "time_binary": "/usr/bin/time",
+    "min_stage_ms": 10,
+    "power_bound_w": 120,
+    "dry_run": false,
+    "analyze_only": false
+  },
+  "baseline": {
+    "iterationCountRefineSegmentation": 10,
+    "nnNormalEstimation": 16,
+    "geometryQP": 24,
+    "attributeQP": 32
+  },
+  "sweeps": {
+    "iterationCountRefineSegmentation": [
+      5,
+      10,
+      20
+    ],
+    "nnNormalEstimation": [
+      8,
+      16,
+      32
+    ],
+    "geometryQP": [
+      16,
+      24,
+      32
+    ],
+    "attributeQP": [
+      22,
+      32,
+      42
+    ]
+  },
+  "occupancyPrecision": 4,
+  "qp_offsets": 0,
+  "rapl_read_mode": "direct",
+  "min_stage_ms": 10,
+  "encoder_sha256": "088a6a32a915ee63809b58ff72c4a751ccf30ebc41348a2b03848623322d167f",
+  "note": "CIs are paired Student t, unadjusted exploratory intervals. Calibration measures read latency, not total stage accuracy."
+}
