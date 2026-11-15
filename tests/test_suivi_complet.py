@@ -379,6 +379,28 @@ def test_l_effet_des_iterations_sur_leur_etape_est_celui_du_document():
 
 
 @pytestmark_doc
+def test_le_tableau_avant_maintenant_est_recalcule_depuis_les_deux_lots(generes):
+    """Q2 : la part de mesures valides avant (09/11) et maintenant (15/11), lue dans les fichiers bruts."""
+    q2 = generes[0].split("## Q2")[1].split("## Q3")[0]
+    a = pd.read_csv(C.ANCIEN_STAGE)
+    a = a[(a.case == "case3_lossy") & (a.rate_point == "ctc-r3")]
+    avant = {st: 100 * (g.measurement_status == "ok").mean() for st, g in a.groupby("stage_name")}
+    # geometry_image etait partielle, attribute_image deja complete (une erreur de ma part l'a confondue)
+    assert 0 < avant["geometry_video_generation"] < 50
+    assert avant["attribute_video_generation"] == 100
+    assert f"| `geometry_image` | 307,2 ms | {D.fr(avant['geometry_video_generation'], 0)} % |" in q2
+    assert "| `attribute_image` | 1,24 s | 100 % |" in q2
+    # maintenant : stage_energy.csv du lot du 15/11, lu directement
+    n = pd.read_csv(LOT / "stage_energy.csv")
+    ok = n[n.stage_name == "patch_packing"].measurement_status.eq("ok").sum()
+    assert f"**75 %** ({ok}/240)" in q2
+    assert "Avant : **4 étapes sur 10**" in q2 and "Maintenant : **7 sur 10**" in q2
+    # la limite : seul r3 a ete re-mesure
+    assert set(pd.read_csv(LOT / "results.csv").rate_point) == {"ctc-r3"}
+    assert "seule la configuration **avec perte r3**" in q2
+
+
+@pytestmark_doc
 def test_les_figures_du_document_existent(generes):
     import re
     t = generes[0]

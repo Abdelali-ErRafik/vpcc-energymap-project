@@ -183,18 +183,27 @@ d'environ 0,9 J par étape : il a disparu.
 
 ![Où va l'énergie, étape par étape, pour chaque séquence](../figures/seizieme/q2_ou_va_energie.png)
 
-| étape | encodages mesurés | durée moyenne | état |
-|---|---|---|---|
-| `patch_generation` | 240/240 | 13,55 s | **mesurée** |
-| `patch_packing` | 181/240 | 15,4 ms | **partielle** : manque pour longdress (9,6 ms, sous le seuil de 10 ms) |
-| `occupancy_map` | 0/240 | 3,3 ms | **trop courte** pour le compteur |
-| `occupancy_video` | 0/240 | 0,9 ms | **trop courte** pour le compteur |
-| `geometry_image` | 240/240 | 307,2 ms | **mesurée** |
-| `attribute_image` | 240/240 | 1,24 s | **mesurée** |
-| `geometry_enc` | 240/240 | 11,64 s | **mesurée** |
-| `attribute_enc` | 240/240 | 10,44 s | **mesurée** |
-| `occupancy_enc` | 240/240 | 158,9 ms | **mesurée** |
-| `reconstruction` | 240/240 | 69,5 ms | **mesurée** |
+**Avant / maintenant, étape par étape** (même configuration : avec perte, r3). La colonne « valides » est la part des
+mesures d'énergie utilisables :
+
+| étape | durée moyenne | avant (09/11) : valides | maintenant (15/11) : valides | état maintenant |
+|---|---|---|---|---|
+| `patch_generation` | 13,55 s | 100 % | **100 %** (240/240) | **mesurée** |
+| `patch_packing` | 15,4 ms | 0 % | **75 %** (181/240) | **partielle** : manque pour longdress (9,6 ms, sous le seuil de 10 ms) |
+| `occupancy_map` | 3,3 ms | 0 % | **0 %** (0/240) | **trop courte** pour le compteur |
+| `occupancy_video` | 0,9 ms | 0 % | **0 %** (0/240) | **trop courte** pour le compteur |
+| `geometry_image` | 307,2 ms | 17 % | **100 %** (240/240) | **mesurée** |
+| `attribute_image` | 1,24 s | 100 % | **100 %** (240/240) | **mesurée** |
+| `geometry_enc` | 11,64 s | 100 % | **100 %** (240/240) | **mesurée** |
+| `attribute_enc` | 10,44 s | 100 % | **100 %** (240/240) | **mesurée** |
+| `occupancy_enc` | 158,9 ms | 0 % | **100 %** (240/240) | **mesurée** |
+| `reconstruction` | 69,5 ms | 0 % | **100 %** (240/240) | **mesurée** |
+
+Avant : **4 étapes sur 10** avaient une énergie. Maintenant : **7 sur 10**, plus `patch_packing` pour
+3 séquences sur 4.
+
+**Une limite :** seule la configuration **avec perte r3** a été re-mesurée avec la lecture directe. Les autres panneaux
+du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le même script.
 
 ### 2.4 Ce qu'on ne peut pas mesurer, et pourquoi
 

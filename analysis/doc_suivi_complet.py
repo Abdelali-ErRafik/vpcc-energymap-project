@@ -279,6 +279,18 @@ def construire():
     SEC = "../figures/seizieme/"
     CRB = "../figures/courbes/"
 
+    # ---- avant / maintenant : part des mesures d'energie valides, par etape ----
+    avant = ancien[(ancien.case == "case3_lossy") & (ancien.rate_point == "ctc-r3")]
+    part_avant = {st: 100.0 * float((g.measurement_status == "ok").mean())
+                  for st, g in avant.groupby("stage_name")}
+    assert set(part_avant) == set(couv.sous_module), "les etapes des deux lots ne correspondent plus"
+    n_avant_ok = int(sum(1 for v in part_avant.values() if v >= 90))
+    assert n_avant_ok == 4, "le nombre d'etapes entierement mesurees le 09/11 a change"
+    # La limite affichee : le lot du 15/11 ne couvre QUE r3 ; celui du 09/11 couvrait sans perte et r1..r5.
+    assert set(r.rate_point) == {"ctc-r3"}, "le lot du 15/11 couvre maintenant d'autres debits : limite a revoir"
+    assert {"ctc-r1", "ctc-r2", "ctc-r3", "ctc-r4", "ctc-r5"} <= set(ancien.rate_point), \
+        "le lot du 09/11 n'a plus les 5 debits"
+
     # ---- le 4e parametre (iterations) : effet sur SA propre etape ----
     it5s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=5, sous_module="patch_generation")
     it20s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=20, sous_module="patch_generation")
@@ -521,13 +533,24 @@ d'environ 0,9 J par étape : il a disparu.
 
 ![Où va l'énergie, étape par étape, pour chaque séquence]({SEC}q2_ou_va_energie.png)
 
-{tableau(["étape", "encodages mesurés", "durée moyenne", "état"],
-         [[f"`{c.etiquette}`", f"{c.n_valides}/{c.n_total}",
+**Avant / maintenant, étape par étape** (même configuration : avec perte, r3). La colonne « valides » est la part des
+mesures d'énergie utilisables :
+
+{tableau(["étape", "durée moyenne", "avant (09/11) : valides", "maintenant (15/11) : valides", "état maintenant"],
+         [[f"`{c.etiquette}`",
            (fr(c.duree_moy_ms / 1000, 2) + " s") if c.duree_moy_ms >= 1000 else (fr(c.duree_moy_ms, 1) + " ms"),
+           f"{fr(part_avant[c.sous_module], 0)} %",
+           f"**{fr(100 * c.n_valides / c.n_total, 0)} %** ({c.n_valides}/{c.n_total})",
            ("**mesurée**" if c.n_valides == c.n_total else
             (f"**partielle** : manque pour longdress ({fr(packing_ms_longdress, 1)} ms, sous le seuil de 10 ms)"
              if c.n_valides > 0 else "**trop courte** pour le compteur"))]
           for _, c in couv.iterrows()])}
+
+Avant : **{n_avant_ok} étapes sur 10** avaient une énergie. Maintenant : **{n_complets} sur 10**, plus `patch_packing` pour
+3 séquences sur 4.
+
+**Une limite :** seule la configuration **avec perte r3** a été re-mesurée avec la lecture directe. Les autres panneaux
+du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le même script.
 
 ### 2.4 Ce qu'on ne peut pas mesurer, et pourquoi
 
