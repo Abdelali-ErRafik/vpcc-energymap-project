@@ -89,7 +89,8 @@ def test_toutes_les_figures_du_document_font_880_a_1000_px_de_large():
     for lien in liens:
         w, h = largeur_png((DOC.parent / lien).resolve())
         assert 880 <= w <= 1000, f"{lien} : {w} px de large"
-        assert h <= 800, f"{lien} : {h} px de haut"
+        # la LARGEUR est ce qui compte (une figure plus large est reduite) ; une figure haute defile
+        assert h <= 1000, f"{lien} : {h} px de haut"
 
 
 def test_les_figures_construites_ont_la_largeur_prevue(figures):
@@ -165,6 +166,35 @@ def test_la_carte_n_encadre_que_les_effets_certains(figures):
     attendus = int(etapes[etapes.sous_module.isin(colonnes)].signif_holm.sum()
                    + enc[enc.variation_pct.notna()].signif_holm.sum())
     assert len(cadres) == attendus
+
+
+def test_le_graphe_par_sequence_a_un_nombre_sur_chaque_point_sans_chevauchement(figures):
+    fig, extra = figures["q1_par_sequence.png"]
+    textes, pts = extra["textes"], extra["points"]
+    eseq = pd.read_csv(RES / "suivi_complet_effets_sequences.csv")
+    assert len(textes) == len(pts) == len(eseq) == 32
+    # chaque point porte son nombre, et c'est celui du CSV
+    assert sorted(t.get_text() for t in textes) == sorted(B.fr(v, 1, True) for v in eseq.energie_pct)
+    for _, x in pts.iterrows():
+        c = eseq[(eseq.parametre == x.parametre) & (eseq.valeur == x.valeur)
+                 & (eseq.sequence == x.sequence)].iloc[0]
+        assert x.pct == pytest.approx(c.energie_pct, abs=1e-9)
+        assert x.ic == pytest.approx(c.ic95_energie, abs=1e-9)
+    # aucun chevauchement entre nombres
+    boites = FCP.boites_pixels(fig, textes)
+    for i in range(len(boites)):
+        for j in range(i + 1, len(boites)):
+            assert not boites[i].overlaps(boites[j]), (textes[i].get_text(), textes[j].get_text())
+    # aucun nombre ne recouvre une forme
+    ax = fig.axes[0]
+    centres = [ax.transData.transform((x.pct, x.y)) for _, x in pts.iterrows()]
+    for b, t in zip(boites, textes):
+        for cx, cy in centres:
+            assert not (b.x0 <= cx <= b.x1 and b.y0 <= cy <= b.y1), f"{t.get_text()} recouvre une forme"
+    # les 6 reglages actifs : les 4 formes du meme cote de zero
+    actifs = pts[pts.parametre != "iterationCountRefineSegmentation"]
+    for (p, v), g in actifs.groupby(["parametre", "valeur"]):
+        assert (g.pct > 0).all() or (g.pct < 0).all(), f"{p} {v} : signes mélangés"
 
 
 def test_la_dose_reprend_les_effets(figures):

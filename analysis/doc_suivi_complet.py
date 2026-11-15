@@ -421,6 +421,11 @@ consomme que {fr(e_packing, 2)} J : sans importance.)
 
 ![Effet sur chacune des 4 séquences]({SEC}q1_par_sequence.png)
 
+**Lecture :** chaque forme est une séquence (rond : longdress, carré : loot, triangle : redandblack, losange :
+soldier). Le **nombre** à côté d'une forme est la variation d'énergie de cette séquence, en %. La barre est sa marge
+d'erreur. La **moyenne des 4** est écrite sous le nom du réglage. Si les 4 formes sont du même côté du pointillé (0),
+l'effet va dans le même sens sur toutes les séquences.
+
 Sur les 4 séquences, les **{dv.reglages_actifs:.0f} réglages actifs vont tous dans le même sens** ({dv.reglages_meme_signe:.0f} sur
 {dv.reglages_actifs:.0f}) ; seule l'ampleur change. Pris séquence par séquence, avec 5 comparaisons seulement, {dv.cellules_seq_hors_zero:.0f} cas
 sur {dv.cellules_seq_total:.0f} sont nets : c'est le prix de la petite taille d'échantillon, pas une absence d'effet.

@@ -87,6 +87,11 @@ consomme que 0,19 J : sans importance.)
 
 ![Effet sur chacune des 4 séquences](../figures/seizieme/q1_par_sequence.png)
 
+**Lecture :** chaque forme est une séquence (rond : longdress, carré : loot, triangle : redandblack, losange :
+soldier). Le **nombre** à côté d'une forme est la variation d'énergie de cette séquence, en %. La barre est sa marge
+d'erreur. La **moyenne des 4** est écrite sous le nom du réglage. Si les 4 formes sont du même côté du pointillé (0),
+l'effet va dans le même sens sur toutes les séquences.
+
 Sur les 4 séquences, les **6 réglages actifs vont tous dans le même sens** (6 sur
 6) ; seule l'ampleur change. Pris séquence par séquence, avec 5 comparaisons seulement, 18 cas
 sur 24 sont nets : c'est le prix de la petite taille d'échantillon, pas une absence d'effet.

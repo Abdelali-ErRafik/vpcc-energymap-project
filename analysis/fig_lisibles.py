@@ -204,48 +204,73 @@ def fig_dose(r, enc, t):
 
 
 def fig_par_sequence(eff_seq, enc, t):
-    """L'effet va-t-il dans le meme sens sur chacune des 4 sequences ?"""
-    fig, ax = nouvelle(7.2)
+    """L'effet va-t-il dans le meme sens sur chacune des 4 sequences ?
+
+    Le graphe a formes et barres, avec le NOMBRE ecrit sur chaque point : une forme par
+    sequence, le nombre est la variation d'energie de l'encodeur (%), la barre est la marge
+    d'erreur (IC 95 %, 5 comparaisons). La moyenne des 4 est sous le nom du reglage.
+    Les nombres sont poses apres le bout de chaque barre et ecartes jusqu'a ne plus se
+    chevaucher (ni entre eux, ni sur un marqueur).
+    """
+    fig, ax = nouvelle(9.2)
     ypos, y, ordre = {}, 0.0, []
     for param in ["nnNormalEstimation", "geometryQP", "attributeQP",
                   "iterationCountRefineSegmentation"]:
-        for p, v, e in [(p, v, e) for p, v, e in B.VARIANTES if p == param]:
+        for p, v, _ in [(p, v, e) for p, v, e in B.VARIANTES if p == param]:
             ypos[(p, v)] = y
             ordre.append((p, v))
-            y -= 1.0
-        y -= 0.5
-    dec = {"longdress": -0.27, "loot": -0.09, "redandblack": 0.09, "soldier": 0.27}
+            y -= 1.1
+        y -= 0.4
+    dec = {"longdress": -0.33, "loot": -0.11, "redandblack": 0.11, "soldier": 0.33}
+    lignes, points, ci_data = [], [], []
     for p, v in ordre:
         yy, col = ypos[(p, v)], B.COULEUR_PARAM[p]
         for seq in C.SEQS:
             x = eff_seq[(eff_seq.parametre == p) & (eff_seq.valeur == v)
                         & (eff_seq.sequence == seq)].iloc[0]
-            ax.errorbar(x.energie_pct, yy + dec[seq], xerr=x.ic95_energie, fmt="none", ecolor=col,
-                        alpha=0.40, linewidth=1.6, capsize=3, zorder=2)
-            ax.plot(x.energie_pct, yy + dec[seq], C.MARQUEUR[seq], color=col, markersize=8.5,
+            yp = yy + dec[seq]
+            ax.errorbar(x.energie_pct, yp, xerr=x.ic95_energie, fmt="none", ecolor=col, alpha=0.45,
+                        linewidth=1.8, capsize=3, zorder=2)
+            ax.plot(x.energie_pct, yp, C.MARQUEUR[seq], color=col, markersize=9,
                     markeredgecolor="white", markeredgewidth=0.7, zorder=3)
-        m = enc[(enc.parametre == p) & (enc.valeur == v)].iloc[0]
-        ax.text(1.0, yy, fr(m.variation_pct, 1, True) + " %", transform=ax.get_yaxis_transform(),
-                va="center", ha="right", fontsize=POLICE["tick"], color=t["ink"], fontweight="bold")
-    ax.axvline(0, color=t["ink_soft"], linewidth=1.1, linestyle="--", zorder=1)
+            lignes.append(dict(parametre=p, valeur=v, sequence=seq, pct=x.energie_pct,
+                               ic=x.ic95_energie, y=yp))
+            points.append((x.energie_pct, yp, fr(x.energie_pct, 1, True), col))
+            ci_data.append(x.ic95_energie)
+    ax.axvline(0, color=t["ink_soft"], linewidth=1.2, linestyle="--", zorder=1)
     ax.set_yticks([ypos[k] for k in ordre])
-    ax.set_yticklabels([NOM_REGLAGE[k] for k in ordre], fontsize=POLICE["tick"], color=t["ink"])
+    etiquettes = []
+    for p, v in ordre:
+        m = enc[(enc.parametre == p) & (enc.valeur == v)].iloc[0]
+        etiquettes.append(f"{NOM_REGLAGE[(p, v)]}\nmoyenne {fr(m.variation_pct, 1, True)} %")
+    ax.set_yticklabels(etiquettes, fontsize=POLICE["note"] + 0.5, color=t["ink"], linespacing=1.3)
     ax.xaxis.grid(True, color=t["grid"], linewidth=0.8)
     ax.set_axisbelow(True)
-    ax.set_xlim(-24, 24)
+    ax.set_xlim(-24, 34)
+    ax.set_ylim(min(ypos.values()) - 0.75, max(ypos.values()) + 0.75)
     axes_lisibles(ax, t, xlabel="variation d'énergie de l'encodeur (%) — négatif = économie")
-    ax.legend(handles=[Line2D([0], [0], marker=C.MARQUEUR[s_], color="none", markerfacecolor=t["ink_soft"],
-                              markeredgecolor="white", markersize=9, label=s_) for s_ in C.SEQS],
-              loc="lower left", fontsize=POLICE["legende"] - 0.5, frameon=False, ncol=2,
-              title="une forme = une séquence", title_fontsize=POLICE["legende"] - 0.5)
+    ax.tick_params(axis="y", labelsize=POLICE["note"] + 0.5, labelcolor=t["ink"])
     meme, n_reg, hors0, n_cel = C.coherence_signes(eff_seq)
     titre(fig, f"Même sens sur les 4 séquences pour {meme} réglages actifs sur {n_reg}", t)
-    pied(fig, "Chaque forme = une séquence, barre = marge d'erreur sur 5 comparaisons seulement.\n"
-              "Chiffre en gras à droite = moyenne des 20 comparaisons.\n"
-              f"Une barre qui touche 0 : trop peu de mesures pour conclure sur cette séquence seule "
+    fig.legend(handles=[Line2D([0], [0], marker=C.MARQUEUR[s_], color="none", markerfacecolor=t["ink_soft"],
+                               markeredgecolor="white", markersize=10, label=s_) for s_ in C.SEQS],
+               loc="upper right", ncol=4, frameon=False, fontsize=POLICE["legende"] - 0.5,
+               title="une forme = une séquence", title_fontsize=POLICE["legende"] - 0.5,
+               bbox_to_anchor=(0.995, 0.965))
+    pied(fig, "Le nombre à côté d'un point est la variation d'énergie (%) de cette séquence ; la barre est la marge\n"
+              "d'erreur (IC 95 %, 5 comparaisons). La moyenne des 4 séquences est écrite sous le nom du réglage.\n"
+              "Une barre qui touche 0 : trop peu de mesures pour conclure sur cette séquence seule "
               f"({hors0} cas sur {n_cel} sont nets).", t)
-    fig.tight_layout(rect=(0, 0.115, 1, 0.94))
-    return fig, (meme, n_reg)
+    fig.tight_layout(rect=(0, 0.095, 1, 0.9))
+    fig.canvas.draw()
+    # Depart de chaque nombre : juste apres le bout de la barre d'erreur.
+    dpi = fig.dpi
+    decalages = []
+    for (x, yp, _, _), ci in zip(points, ci_data):
+        largeur_px = ax.transData.transform((x + ci, yp))[0] - ax.transData.transform((x, yp))[0]
+        decalages.append(((largeur_px + 7) * 72.0 / dpi, -3))
+    textes = FCP.etiqueter(fig, ax, points, fontsize=POLICE["note"], decalages=decalages)
+    return fig, dict(points=pd.DataFrame(lignes), textes=textes)
 
 
 # =====================================================================

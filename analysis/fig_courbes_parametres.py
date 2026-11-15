@@ -106,7 +106,7 @@ def serie(r, parametre, metrique):
 # =====================================================================
 # Annotations sans chevauchement
 # =====================================================================
-def etiqueter(fig, ax, points, fontsize=8.4, marge=2.0):
+def etiqueter(fig, ax, points, fontsize=8.4, marge=2.0, decalages=None):
     """Annote chaque point ; deplace les etiquettes jusqu'a ce qu'aucune ne
     recouvre une autre etiquette ni un autre marqueur.
 
@@ -115,10 +115,12 @@ def etiqueter(fig, ax, points, fontsize=8.4, marge=2.0):
     surface = ax.get_facecolor()
     dpi = fig.dpi
     textes = []
-    for x, y, txt, c in points:
+    for k_, (x, y, txt, c) in enumerate(points):
         # Cadre de la couleur de la serie : on voit a quelle courbe appartient
         # chaque valeur, sans que le texte perde son contraste.
-        t = ax.annotate(txt, (x, y), xytext=(7, 7), textcoords="offset points",
+        # position de depart : (7, 7) points en haut a droite, ou celle demandee par l'appelant
+        t = ax.annotate(txt, (x, y), xytext=decalages[k_] if decalages else (7, 7),
+                        textcoords="offset points",
                         fontsize=fontsize, color="#1f1f1f", ha="left", va="bottom",
                         zorder=7,
                         bbox=dict(boxstyle="round,pad=0.16", fc=surface, ec=c, lw=1.1,
