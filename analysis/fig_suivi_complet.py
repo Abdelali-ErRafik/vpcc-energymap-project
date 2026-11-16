@@ -390,6 +390,38 @@ def semaine1(ancien=None):
 # =====================================================================
 # 5. Couverture, derive, logs
 # =====================================================================
+COURTES = ["patch_packing", "occupancy_map_generation", "occupancy_video_generation"]
+
+
+def etapes_courtes(s):
+    """Energie MOYENNE des etapes trop courtes pour une lecture isolee fiable.
+
+    Une lecture isolee est bruitee : le compteur n'avance que toutes les ~1 ms,
+    donc l'etape de 1 ms donne ~30 % de lectures a ZERO. Mais la MOYENNE de
+    nombreuses lectures est juste, A CONDITION DE GARDER LES ZEROS : la phase du
+    compteur est aleatoire d'un encodage a l'autre, l'erreur d'arrondi se
+    compense. Controle : la puissance que la moyenne implique doit etre celle
+    des etapes longues (~10,6 W).
+
+    `patch_packing` est donne par sequence (9 a 26 ms selon la sequence) ; les deux
+    etapes d'occupation ont la meme duree partout : une ligne « toutes ».
+    Les lectures brutes sont energy_after_uj - energy_before_uj, sans filtre.
+    """
+    s = s.assign(raw_j=(s.energy_after_uj - s.energy_before_uj) / 1e6)
+    lignes = []
+    for st in COURTES:
+        g = s[s.stage_name == st]
+        groupes = ([(q, g[g.sequence == q]) for q in SEQS] if st == "patch_packing"
+                   else [("toutes", g)])
+        for nom, x in groupes:
+            m, h, n = moy_ic(x.raw_j)
+            wall = x.stage_wall_ms.mean()
+            lignes.append(dict(sous_module=st, sequence=nom, n=n, duree_ms=wall,
+                               lectures_nulles_pct=100.0 * float((x.raw_j == 0).mean()),
+                               energie_j=m, ic95_j=h, puissance_w=m / (wall / 1000.0)))
+    return pd.DataFrame(lignes)
+
+
 def couverture(s):
     lignes = []
     for nom, etiq in B.COLONNES:
@@ -720,6 +752,7 @@ def main():
     lots.to_csv(RESULTATS / "suivi_complet_lots.csv", index=False)
     sem1.to_csv(RESULTATS / "suivi_complet_semaine1.csv", index=False)
     couv.to_csv(RESULTATS / "suivi_complet_couverture.csv", index=False)
+    etapes_courtes(s).to_csv(RESULTATS / "suivi_complet_courtes.csv", index=False)
     ancien_cfg.groupby(["sequence", "mode"]).agg(
         iterations=("iterations", lambda v: sorted(set(v))),
         voisins=("voisins", lambda v: sorted(set(v))),

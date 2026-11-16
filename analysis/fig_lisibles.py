@@ -313,7 +313,7 @@ def fig_plancher(s, t):
     axes_lisibles(ax, t, xlabel="durée de l'étape (ms, échelle log)",
                   ylabel="puissance apparente = joules ÷ durée (W, log)")
     titre(fig, "Avant : l'énergie des étapes courtes était fausse. Après : ~10 W partout", t)
-    pied(fig, "Un processeur de portable ne consomme pas 1 000 W. Avec « sudo cat », chaque lecture prenait ~37 ms :\n"
+    pied(fig, "Un processeur de portable ne consomme pas 1 000 W. Avec « sudo cat », chaque lecture prenait 25 à 38 ms :\n"
               "les mesures s'empilaient et chaque étape courte recevait ~1 J d'instrument. Lecture directe : plus de décalage.", t)
     fig.tight_layout(rect=(0, 0.1, 1, 0.94))
     return fig, (med_court, med_new)
@@ -353,8 +353,9 @@ def fig_compteur(s, t):
                   ylabel="lectures qui valent exactement 0 (%)")
     titre(fig, f"Limite physique : le compteur avance toutes les {fr(tau, 2)} ms", t)
     pied(fig, f"Période estimée {fr(tau, 2)} ms (IC 95 % : {fr(lo, 2)} à {fr(hi, 2)} ms). Une mesure plus courte voit parfois "
-              "zéro mise à jour :\nsous ~10 ms une lecture isolée n'est pas fiable. Ce n'est pas un défaut du script.", t)
-    fig.tight_layout(rect=(0, 0.12, 1, 0.94))
+              "zéro mise à jour :\nsous ~10 ms une lecture isolée n'est pas fiable, mais la moyenne de nombreuses lectures "
+              "l'est.\nCe n'est pas un défaut du script : c'est la résolution du matériel.", t)
+    fig.tight_layout(rect=(0, 0.15, 1, 0.94))
     return fig, (tau, lo, hi)
 
 
@@ -393,8 +394,8 @@ def fig_ou_va_energie(ref, borne_pct, t):
         ax.set_xlabel("énergie (J)", fontsize=POLICE["axe"], color=t["ink_soft"])
     titre(fig, f"Où va l'énergie : 3 étapes sur 7 consomment {fr(np.mean(part3), 0)} % de l'encodeur", t)
     pied(fig, "Moyenne de 20 encodages par séquence, barre noire = marge d'erreur (IC 95 %). Couleur = le réglage qui "
-              "commande l'étape\n(bleu : k, rouge : QP géométrie, orange : QP attribut). Les 3 étapes trop courtes pèsent au plus "
-              f"{fr(borne_pct, 2)} % du total.", t)
+              "commande l'étape\n(bleu : k, rouge : QP géométrie, orange : QP attribut). Les 3 étapes les plus courtes (moyenne seulement, "
+              f"voir le tableau) pèsent au plus {fr(borne_pct, 2)} % du total.", t)
     fig.tight_layout(rect=(0, 0.085, 1, 0.94))
     return fig, np.mean(part3)
 

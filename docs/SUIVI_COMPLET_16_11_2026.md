@@ -32,8 +32,8 @@ Données : **240 encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen 5 56
 |  | question du prof | réponse | chiffre clé |
 |---|---|---|---|
 | **Q1** | Quel paramètre contrôle l'énergie ? | Sur les **4 paramètres testés**, **3 contrôlent l'énergie** : le nombre de voisins **k**, le **QP géométrie** et le **QP attribut**. Chacun ne change qu'une seule étape du codec. Le 4e, les itérations, agit dans le bon sens mais trop peu pour être confirmé. | *k* = 32 : **+31,8 %** sur la génération des patches |
-| **Q2** | Comment réparer les graphes vides ? | Le défaut venait de l'outil de mesure, pas du codec. Avec la lecture directe du compteur, **7 étapes sur 10** sont mesurées à chaque encodage. Les autres sont trop courtes pour le compteur et pèsent très peu. | coût fixe de la mesure : ~0,9 J avant, **-0,007 ± 0,006 J** maintenant |
-| **Q3** | Comment minimiser l'énergie ? | Passer **k de 16 à 8** : la qualité ne change pas. | **-3,76 %** d'énergie, IC 95 % **[-5,73 ; -1,79]** ; débit +1,0 % |
+| **Q2** | Comment réparer les graphes vides ? | Le défaut venait de l'outil de mesure, pas du codec. Avec la lecture directe du compteur, **7 étapes sur 10** sont mesurées à chaque encodage. Les 3 plus courtes (1 à 26 ms) ont une énergie **moyenne** fiable sur 240 encodages : les 10 étapes ont maintenant une valeur. | coût fixe de la mesure : ~0,9 J avant, **-0,007 ± 0,006 J** maintenant |
+| **Q3** | Comment minimiser l'énergie ? | Passer **k de 16 à 8** : sans effet notable sur la qualité. | **-3,76 %** d'énergie, IC 95 % entre séquences **[-5,73 ; -1,79]** ; débit +1,0 % |
 
 ---
 
@@ -45,7 +45,7 @@ change l'énergie que d'**une seule étape** du codec : c'est ce qui prouve qu'i
 nombre d'itérations de raffinement (`iterationCountRefineSegmentation`), agit dans le bon sens mais
 **trop peu pour être confirmé** (§1.5).
 
-Les quatre paramètres testés (choisis avec Mohamed) :
+Les quatre paramètres testés (choisis par Mohamed) :
 
 | paramètre | valeurs testées | référence | étape visée | contrôle l'énergie ? |
 |---|---|---|---|---|
@@ -70,12 +70,16 @@ dire « zéro »** : l'effet est trop petit pour être confirmé.
 | itérations | génération des patches (sens attendu) | 5 : **-3,2 %** [-5,0 ; -1,3] · 20 : **+3,9 %** [+1,2 ; +6,6] (pas de cadre : non confirmé, voir §1.5) |
 
 La reconstruction réagit aussi au QP géométrie 32 (-6,7 %).
-Les autres cases sont indistinguables du bruit. (`patch_packing` bouge de +9,5 % à 5 itérations, mais il ne
+Les autres cases sont trop petites pour être confirmées. (`patch_packing` bouge de +9,5 % à 5 itérations, mais il ne
 consomme que 0,19 J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
 
 ![L'énergie suit le réglage](../figures/seizieme/q1_dose.png)
+
+Ici c'est l'énergie **totale** de l'encodeur (toutes les étapes ensemble). Elle varie moins que l'étape qui réagit
+(§1.1), car chaque étape n'est qu'une partie du total : par exemple k = 8 donne -13,5 % sur la génération
+des patches, mais -3,8 % sur le total.
 
 - **Voisins *k* :** plus de voisins, plus d'énergie (+9,7 % à k = 32, -3,8 % à k = 8).
 - **QP :** un QP plus petit donne une image plus fine et coûte plus d'énergie. QP géométrie 16 : +7,5 % ;
@@ -142,15 +146,18 @@ indépendants.
 
 ## Q2 — Comment réparer les graphes d'énergie vides ?
 
-**Réponse : le défaut venait de l'outil de mesure, pas du codec, et il est réparé.** Avec la lecture
-directe du compteur, **7 étapes sur 10 sont mesurées à chaque encodage**. `patch_packing` l'est pour
-3 séquences sur 4. Les 2 dernières (1 et 3 ms) sont plus courtes que la résolution du compteur. Ces 2 étapes
-et `patch_packing` pèsent **ensemble au plus 0,064 %** de l'énergie totale.
+**Réponse : le défaut venait de l'outil de mesure, pas du codec, et il est réparé pour la configuration
+mesurée (avec perte, r3).** Avec la lecture
+directe du compteur, **7 étapes sur 10 sont mesurées à chaque encodage**. Les 3 autres sont trop courtes
+(1 à 26 ms) pour qu'une lecture isolée soit fiable : on en donne la **moyenne sur 240 encodages**, qui, elle, est
+fiable (§2.4). Les 10 étapes ont donc une valeur d'énergie. Ces 3 étapes pèsent **ensemble au plus 0,064 %**
+de l'énergie totale.
 
 ### 2.1 Pourquoi les graphes étaient vides
 
 Pour lire l'énergie, l'ancien script interrogeait le compteur du processeur (RAPL) avec la commande
-`sudo cat`. **Chaque lecture prenait environ 37 ms.** Or les étapes courtes durent de 1 à 15 ms : les lectures
+`sudo cat`. **Chaque lecture prenait de 25 à 38 ms** (deux lectures par étape).
+Or les étapes courtes durent de 1 à 26 ms : les lectures
 s'empilaient, et chaque étape recevait environ 1 joule d'instrument au lieu de sa vraie énergie. Les valeurs
 étaient absurdes (en médiane **166 W** pour les étapes de moins de 20 ms, sur un processeur de 45 W),
 donc le script les écartait. D'où les cases « Énergie non mesurable ».
@@ -179,7 +186,7 @@ droite passe par zéro : une étape de durée nulle consomme zéro. Sur les 421 
 elle passe à **-0,007 ± 0,006 J**, c'est-à-dire zéro. L'ancien lot avait un coût fixe
 d'environ 0,9 J par étape : il a disparu.
 
-### 2.3 Résultat : les panneaux sont remplis
+### 2.3 Résultat : les panneaux sont remplis (avec perte, r3)
 
 ![Où va l'énergie, étape par étape, pour chaque séquence](../figures/seizieme/q2_ou_va_energie.png)
 
@@ -189,9 +196,9 @@ mesures d'énergie utilisables :
 | étape | durée moyenne | avant (09/11) : valides | maintenant (15/11) : valides | état maintenant |
 |---|---|---|---|---|
 | `patch_generation` | 13,55 s | 100 % | **100 %** (240/240) | **mesurée** |
-| `patch_packing` | 15,4 ms | 0 % | **75 %** (181/240) | **partielle** : manque pour longdress (9,6 ms, sous le seuil de 10 ms) |
-| `occupancy_map` | 3,3 ms | 0 % | **0 %** (0/240) | **trop courte** pour le compteur |
-| `occupancy_video` | 0,9 ms | 0 % | **0 %** (0/240) | **trop courte** pour le compteur |
+| `patch_packing` | 15,4 ms | 0 % | **75 %** (181/240) | **partielle** par encodage (manque pour longdress, 9,6 ms, sous le seuil de 10 ms) ; **moyenne** pour les 4 séquences, §2.4 |
+| `occupancy_map` | 3,3 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,031 ± 0,001 J, §2.4 |
+| `occupancy_video` | 0,9 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,010 ± 0,001 J, §2.4 |
 | `geometry_image` | 307,2 ms | 17 % | **100 %** (240/240) | **mesurée** |
 | `attribute_image` | 1,24 s | 100 % | **100 %** (240/240) | **mesurée** |
 | `geometry_enc` | 11,64 s | 100 % | **100 %** (240/240) | **mesurée** |
@@ -199,19 +206,36 @@ mesures d'énergie utilisables :
 | `occupancy_enc` | 158,9 ms | 0 % | **100 %** (240/240) | **mesurée** |
 | `reconstruction` | 69,5 ms | 0 % | **100 %** (240/240) | **mesurée** |
 
-Avant : **4 étapes sur 10** avaient une énergie. Maintenant : **7 sur 10**, plus `patch_packing` pour
-3 séquences sur 4.
+Avant : **4 étapes sur 10** avaient une énergie. Maintenant : **7 sur 10 par encodage**, et les
+3 autres **en moyenne** : les 10 étapes ont une valeur.
 
 **Une limite :** seule la configuration **avec perte r3** a été re-mesurée avec la lecture directe. Les autres panneaux
 du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le même script.
 
-### 2.4 Ce qu'on ne peut pas mesurer, et pourquoi
+### 2.4 Les 3 étapes les plus courtes : on mesure leur moyenne
 
 ![Le compteur d'énergie n'avance que toutes les 0,96 ms](../figures/seizieme/q2_compteur.png)
 
 Le compteur ne se met à jour que toutes les **0,96 ms** (IC 95 % : de 0,92 à 1,04 ms).
-Une étape de 1 ms voit donc parfois zéro mise à jour. Ce n'est pas un défaut du script : c'est la
-résolution du matériel. Ces 2 étapes pèsent au plus 0,014 % du total : aucune conclusion ne peut en dépendre.
+Une étape de 1 ms voit donc parfois zéro mise à jour : 30 % de ses lectures valent exactement 0.
+Ce n'est pas un défaut du script : c'est la résolution du matériel.
+
+**Une lecture isolée n'est donc pas fiable, mais la moyenne de nombreuses lectures l'est.** L'arrondi du compteur se
+compense d'un encodage à l'autre, à condition de **garder les zéros**. Le contrôle : la puissance que cette moyenne
+implique doit être celle des étapes longues (10,6 W).
+
+| étape | durée | lectures à zéro | énergie moyenne ± IC 95 % | puissance impliquée |
+|---|---|---|---|---|
+| `patch_packing`, longdress | 9,5 ms | 0 % | **0,102 ± 0,002 J** (60 encodages) | 10,7 W (+1 %) |
+| `patch_packing`, loot | 11,3 ms | 0 % | **0,122 ± 0,002 J** (60 encodages) | 10,8 W (+2 %) |
+| `patch_packing`, redandblack | 14,5 ms | 0 % | **0,155 ± 0,005 J** (60 encodages) | 10,7 W (+1 %) |
+| `patch_packing`, soldier | 26,4 ms | 0 % | **0,284 ± 0,006 J** (60 encodages) | 10,7 W (+1 %) |
+| `occupancy_map` | 3,3 ms | 0 % | **0,031 ± 0,001 J** (240 encodages) | 9,4 W (-11 %) |
+| `occupancy_video` | 0,9 ms | 30 % | **0,010 ± 0,001 J** (240 encodages) | 11,0 W (+4 %) |
+
+**À retenir :** ces 3 valeurs sont des **moyennes sur 60 à 240 encodages**, pas des mesures encodage par encodage. Elles
+sont à environ ±11 % près de la puissance des étapes longues (`occupancy_map` est la plus éloignée).
+Ces 3 étapes pèsent au plus 0,064 % du total : aucune conclusion ne dépend d'elles.
 
 ### 2.5 Les anciennes mesures ne sont plus comparables en joules
 
@@ -227,7 +251,7 @@ relatives du 09/11 (quelle étape pèse le plus) restent valables.
 ## Q3 — Comment minimiser l'énergie ?
 
 **Réponse : passer *k* de 16 à 8.** L'énergie de l'encodeur baisse de **3,76 %** (IC 95 %
-[-5,73 ; -1,79]) sans changer la qualité : au plus 0,065 dB d'écart de PSNR. **Le prix :**
+entre séquences [-5,73 ; -1,79]) sans effet notable sur la qualité : au plus 0,065 dB d'écart de PSNR. **Le prix :**
 +1,0 % de débit en plus (de +0,58 à +1,55 % selon la séquence). Sur un encodage complet, qui
 inclut 19 % de travail non mesuré (lecture du fichier, calcul du PSNR), le gain est de
 2,95 % ± 1,16.
@@ -289,6 +313,8 @@ résultat à chaque répétition (on dit qu'il est *déterministe*), il n'y a do
 | `attributeQP` | 22 → 32 → 42 | **-9,41 à -7,91 dB** selon la séquence |
 
 Le QP attribut est le bouton de la couleur (de -9,41 à -7,91 dB), puis le QP géométrie.
+Attention : le QP géométrie agit surtout sur le PSNR de la **géométrie** (-3,18 dB à QP 32, voir le
+tableau du §3.1), pas sur le PSNR Y qui mesure la luminosité.
 **Le nombre de voisins *k* et les itérations ne déplacent presque pas la qualité** : passer à k = 8 est quasi
 gratuit en qualité (il coûte seulement 1,0 % de débit).
 
@@ -314,7 +340,7 @@ Quatre mesures à faire **avec les scripts de Mohamed**, par simple changement d
 - **240 encodages**, 20 par séquence pour la référence ; chaque variante est comparée à la référence de son bloc.
 - **Deux sortes d'intervalles :** le premier (20 comparaisons) dit si l'effet dépasse le bruit de mesure ; le second (4
   séquences) dit si l'effet se retrouve d'une séquence à l'autre. Pour *k* = 8, les deux excluent 0.
-- **La chauffe de l'ordinateur ne fausse rien :** dérive de +0,11 %/h ± 0,15 sur 10,9 h (non significative).
+- **La chauffe de l'ordinateur est contrôlée :** dérive mesurée de +0,11 %/h ± 0,15 sur 10,9 h (non significative).
 - **Ce n'est pas une mesure absolue :** il n'y a pas de wattmètre externe. Ce sont des comparaisons *relatives*
   entre réglages sur une machine, une image par séquence. Les classements se généralisent, pas les joules exacts.
 

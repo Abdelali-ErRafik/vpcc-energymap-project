@@ -291,6 +291,31 @@ def construire():
     assert {"ctc-r1", "ctc-r2", "ctc-r3", "ctc-r4", "ctc-r5"} <= set(ancien.rate_point), \
         "le lot du 09/11 n'a plus les 5 debits"
 
+    # ---- les 3 etapes les plus courtes : moyenne sur 60 a 240 encodages ----
+    courtes = lire("suivi_complet_courtes")
+    assert len(courtes) == 6 and (courtes.n >= 60).all()
+    ecart_puissance = (courtes.puissance_w / dv.puissance_mediane_w - 1).abs()
+    assert (ecart_puissance < 0.15).all(), \
+        "la moyenne des etapes courtes implique une puissance eloignee de celle des etapes longues"
+    assert courtes[courtes.sous_module == "occupancy_video_generation"].lectures_nulles_pct.iloc[0] > 20, \
+        "l'etape de 1 ms n'a plus de lectures a zero : le texte sur le compteur est faux"
+    ecart_max_pct = 100 * float(ecart_puissance.max())
+    # Duree maximale d'une etape « courte » (patch_packing de soldier) : le texte cite 1 a CETTE valeur.
+    plage_courtes_ms = float(courtes.duree_ms.max())
+    assert 20 < plage_courtes_ms < 30 and courtes.duree_ms.min() < 1.5
+
+    def courte(st, seq="toutes"):
+        return un(courtes, sous_module=st, sequence=seq)
+
+    def etat_maintenant(c):
+        if c.n_valides == c.n_total:
+            return "**mesurée**"
+        if c.sous_module == "patch_packing":
+            return (f"**partielle** par encodage (manque pour longdress, {fr(packing_ms_longdress, 1)} ms, sous le seuil de "
+                    "10 ms) ; **moyenne** pour les 4 séquences, §2.4")
+        x = courte(c.sous_module)
+        return f"**moyenne seulement** : {fr(x.energie_j, 3)} ± {fr(x.ic95_j, 3)} J, §2.4"
+
     # ---- le 4e parametre (iterations) : effet sur SA propre etape ----
     it5s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=5, sous_module="patch_generation")
     it20s = un(etapes, parametre="iterationCountRefineSegmentation", valeur=20, sous_module="patch_generation")
@@ -355,12 +380,12 @@ Données : **{len(r)} encodages** mesurés par Mohamed le 15/11 sur un AMD Ryzen
          f"*k* = 32 : **{fr(pg32.variation_pct, 1, True)} %** sur la génération des patches"],
         ["**Q2**", "Comment réparer les graphes vides ?",
          "Le défaut venait de l'outil de mesure, pas du codec. Avec la lecture directe du compteur, "
-         f"**{n_complets} étapes sur 10** sont mesurées à chaque encodage. Les autres sont trop courtes "
-         "pour le compteur et pèsent très peu.",
+         f"**{n_complets} étapes sur 10** sont mesurées à chaque encodage. Les 3 plus courtes (1 à {fr(plage_courtes_ms, 0)} ms) ont "
+         "une énergie **moyenne** fiable sur 240 encodages : les 10 étapes ont maintenant une valeur.",
          f"coût fixe de la mesure : ~0,9 J avant, **{pm(dv.plancher_j, dv.plancher_ic95, 3, True)} J** maintenant"],
         ["**Q3**", "Comment minimiser l'énergie ?",
-         "Passer **k de 16 à 8** : la qualité ne change pas.",
-         f"**{fr(k8.variation_pct, 2, True)} %** d'énergie, IC 95 % **{borne(k8.variation_pct, k8.ic95_sequences, 2)}** ; "
+         "Passer **k de 16 à 8** : sans effet notable sur la qualité.",
+         f"**{fr(k8.variation_pct, 2, True)} %** d'énergie, IC 95 % entre séquences **{borne(k8.variation_pct, k8.ic95_sequences, 2)}** ; "
          f"débit {fr(bpp_k8.d_bpp_pct.mean(), 1, True)} %"],
     ])}
 
@@ -374,7 +399,7 @@ change l'énergie que d'**une seule étape** du codec : c'est ce qui prouve qu'i
 nombre d'itérations de raffinement (`iterationCountRefineSegmentation`), agit dans le bon sens mais
 **trop peu pour être confirmé** (§1.5).
 
-Les quatre paramètres testés (choisis avec Mohamed) :
+Les quatre paramètres testés (choisis par Mohamed) :
 
 {tableau(["paramètre", "valeurs testées", "référence", "étape visée", "contrôle l'énergie ?"], [
         ["`iterationCountRefineSegmentation` (itérations de raffinement)", ", ".join(str(v) for v in NIVEAUX["iterationCountRefineSegmentation"]),
@@ -416,12 +441,16 @@ dire « zéro »** : l'effet est trop petit pour être confirmé.
     ])}
 
 La reconstruction réagit aussi au QP géométrie 32 ({fr(un(etapes, parametre='geometryQP', valeur=32, sous_module='point_cloud_reconstruction').variation_pct, 1, True)} %).
-Les autres cases sont indistinguables du bruit. (`patch_packing` bouge de {fr(pk5.variation_pct, 1, True)} % à 5 itérations, mais il ne
+Les autres cases sont trop petites pour être confirmées. (`patch_packing` bouge de {fr(pk5.variation_pct, 1, True)} % à 5 itérations, mais il ne
 consomme que {fr(e_packing, 2)} J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
 
 ![L'énergie suit le réglage]({SEC}q1_dose.png)
+
+Ici c'est l'énergie **totale** de l'encodeur (toutes les étapes ensemble). Elle varie moins que l'étape qui réagit
+(§1.1), car chaque étape n'est qu'une partie du total : par exemple k = 8 donne {fr(pg8.variation_pct, 1, True)} % sur la génération
+des patches, mais {fr(k8.variation_pct, 1, True)} % sur le total.
 
 - **Voisins *k* :** plus de voisins, plus d'énergie ({fr(k32.variation_pct, 1, True)} % à k = 32, {fr(k8.variation_pct, 1, True)} % à k = 8).
 - **QP :** un QP plus petit donne une image plus fine et coûte plus d'énergie. QP géométrie 16 : {fr(un(enc, parametre='geometryQP', valeur=16).variation_pct, 1, True)} % ;
@@ -488,15 +517,18 @@ indépendants.
 
 ## Q2 — Comment réparer les graphes d'énergie vides ?
 
-**Réponse : le défaut venait de l'outil de mesure, pas du codec, et il est réparé.** Avec la lecture
-directe du compteur, **{n_complets} étapes sur 10 sont mesurées à chaque encodage**. `patch_packing` l'est pour
-3 séquences sur 4. Les 2 dernières (1 et 3 ms) sont plus courtes que la résolution du compteur. Ces 2 étapes
-et `patch_packing` pèsent **ensemble au plus {fr(p_trois, 3)} %** de l'énergie totale.
+**Réponse : le défaut venait de l'outil de mesure, pas du codec, et il est réparé pour la configuration
+mesurée (avec perte, r3).** Avec la lecture
+directe du compteur, **{n_complets} étapes sur 10 sont mesurées à chaque encodage**. Les 3 autres sont trop courtes
+(1 à {fr(plage_courtes_ms, 0)} ms) pour qu'une lecture isolée soit fiable : on en donne la **moyenne sur 240 encodages**, qui, elle, est
+fiable (§2.4). Les 10 étapes ont donc une valeur d'énergie. Ces 3 étapes pèsent **ensemble au plus {fr(p_trois, 3)} %**
+de l'énergie totale.
 
 ### 2.1 Pourquoi les graphes étaient vides
 
 Pour lire l'énergie, l'ancien script interrogeait le compteur du processeur (RAPL) avec la commande
-`sudo cat`. **Chaque lecture prenait environ 37 ms.** Or les étapes courtes durent de 1 à 15 ms : les lectures
+`sudo cat`. **Chaque lecture prenait de {fr(esp_sudo_min / 2, 0)} à {fr(esp_sudo_max / 2, 0)} ms** (deux lectures par étape).
+Or les étapes courtes durent de 1 à {fr(plage_courtes_ms, 0)} ms : les lectures
 s'empilaient, et chaque étape recevait environ 1 joule d'instrument au lieu de sa vraie énergie. Les valeurs
 étaient absurdes (en médiane **{fr(med_court_old, 0)} W** pour les étapes de moins de 20 ms, sur un processeur de 45 W),
 donc le script les écartait. D'où les cases « Énergie non mesurable ».
@@ -529,7 +561,7 @@ droite passe par zéro : une étape de durée nulle consomme zéro. Sur les {dv.
 elle passe à **{pm(dv.plancher_j, dv.plancher_ic95, 3, True)} J**, c'est-à-dire zéro. L'ancien lot avait un coût fixe
 d'environ 0,9 J par étape : il a disparu.
 
-### 2.3 Résultat : les panneaux sont remplis
+### 2.3 Résultat : les panneaux sont remplis (avec perte, r3)
 
 ![Où va l'énergie, étape par étape, pour chaque séquence]({SEC}q2_ou_va_energie.png)
 
@@ -541,24 +573,38 @@ mesures d'énergie utilisables :
            (fr(c.duree_moy_ms / 1000, 2) + " s") if c.duree_moy_ms >= 1000 else (fr(c.duree_moy_ms, 1) + " ms"),
            f"{fr(part_avant[c.sous_module], 0)} %",
            f"**{fr(100 * c.n_valides / c.n_total, 0)} %** ({c.n_valides}/{c.n_total})",
-           ("**mesurée**" if c.n_valides == c.n_total else
-            (f"**partielle** : manque pour longdress ({fr(packing_ms_longdress, 1)} ms, sous le seuil de 10 ms)"
-             if c.n_valides > 0 else "**trop courte** pour le compteur"))]
+           etat_maintenant(c)]
           for _, c in couv.iterrows()])}
 
-Avant : **{n_avant_ok} étapes sur 10** avaient une énergie. Maintenant : **{n_complets} sur 10**, plus `patch_packing` pour
-3 séquences sur 4.
+Avant : **{n_avant_ok} étapes sur 10** avaient une énergie. Maintenant : **{n_complets} sur 10 par encodage**, et les
+3 autres **en moyenne** : les 10 étapes ont une valeur.
 
 **Une limite :** seule la configuration **avec perte r3** a été re-mesurée avec la lecture directe. Les autres panneaux
 du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le même script.
 
-### 2.4 Ce qu'on ne peut pas mesurer, et pourquoi
+### 2.4 Les 3 étapes les plus courtes : on mesure leur moyenne
 
 ![Le compteur d'énergie n'avance que toutes les 0,96 ms]({SEC}q2_compteur.png)
 
 Le compteur ne se met à jour que toutes les **{fr(d16.tau_compteur_ms, 2)} ms** (IC 95 % : de {fr(d16.tau_ic_bas_ms, 2)} à {fr(d16.tau_ic_haut_ms, 2)} ms).
-Une étape de 1 ms voit donc parfois zéro mise à jour. Ce n'est pas un défaut du script : c'est la
-résolution du matériel. Ces 2 étapes pèsent au plus {fr(p_vides, 3)} % du total : aucune conclusion ne peut en dépendre.
+Une étape de 1 ms voit donc parfois zéro mise à jour : {fr(courte('occupancy_video_generation').lectures_nulles_pct, 0)} % de ses lectures valent exactement 0.
+Ce n'est pas un défaut du script : c'est la résolution du matériel.
+
+**Une lecture isolée n'est donc pas fiable, mais la moyenne de nombreuses lectures l'est.** L'arrondi du compteur se
+compense d'un encodage à l'autre, à condition de **garder les zéros**. Le contrôle : la puissance que cette moyenne
+implique doit être celle des étapes longues ({fr(dv.puissance_mediane_w, 1)} W).
+
+{tableau(["étape", "durée", "lectures à zéro", "énergie moyenne ± IC 95 %", "puissance impliquée"],
+         [[(f"`patch_packing`, {c.sequence}" if c.sous_module == "patch_packing"
+            else "`" + {"occupancy_map_generation": "occupancy_map", "occupancy_video_generation": "occupancy_video"}[c.sous_module] + "`"),
+           f"{fr(c.duree_ms, 1)} ms", f"{fr(c.lectures_nulles_pct, 0)} %",
+           f"**{fr(c.energie_j, 3)} ± {fr(c.ic95_j, 3)} J** ({c.n:.0f} encodages)",
+           f"{fr(c.puissance_w, 1)} W ({fr(100 * (c.puissance_w / dv.puissance_mediane_w - 1), 0, True)} %)"]
+          for _, c in courtes.iterrows()])}
+
+**À retenir :** ces 3 valeurs sont des **moyennes sur 60 à 240 encodages**, pas des mesures encodage par encodage. Elles
+sont à environ ±{fr(ecart_max_pct, 0)} % près de la puissance des étapes longues (`occupancy_map` est la plus éloignée).
+Ces 3 étapes pèsent au plus {fr(p_trois, 3)} % du total : aucune conclusion ne dépend d'elles.
 
 ### 2.5 Les anciennes mesures ne sont plus comparables en joules
 
@@ -574,7 +620,7 @@ relatives du 09/11 (quelle étape pèse le plus) restent valables.
 ## Q3 — Comment minimiser l'énergie ?
 
 **Réponse : passer *k* de 16 à 8.** L'énergie de l'encodeur baisse de **{fr(-k8.variation_pct, 2)} %** (IC 95 %
-{borne(k8.variation_pct, k8.ic95_sequences, 2)}) sans changer la qualité : au plus {fr(dpsnr_k8, 3)} dB d'écart de PSNR. **Le prix :**
+entre séquences {borne(k8.variation_pct, k8.ic95_sequences, 2)}) sans effet notable sur la qualité : au plus {fr(dpsnr_k8, 3)} dB d'écart de PSNR. **Le prix :**
 {fr(bpp_k8.d_bpp_pct.mean(), 1, True)} % de débit en plus (de {fr(bpp_min, 2, True)} à {fr(bpp_max, 2, True)} % selon la séquence). Sur un encodage complet, qui
 inclut {fr(part_hors, 0)} % de travail non mesuré (lecture du fichier, calcul du PSNR), le gain est de
 {fr(-gain_run_pct, 2)} % ± {fr(gain_run_ic, 2)}.
@@ -630,6 +676,8 @@ résultat à chaque répétition (on dit qu'il est *déterministe*), il n'y a do
           for p, niv in FCP.BALAYAGES])}
 
 Le QP attribut est le bouton de la couleur (de {fz(amp['attributeQP'][0])} à {fz(amp['attributeQP'][1])} dB), puis le QP géométrie.
+Attention : le QP géométrie agit surtout sur le PSNR de la **géométrie** ({fz(qg32.d_psnr_geo.mean())} dB à QP 32, voir le
+tableau du §3.1), pas sur le PSNR Y qui mesure la luminosité.
 **Le nombre de voisins *k* et les itérations ne déplacent presque pas la qualité** : passer à k = 8 est quasi
 gratuit en qualité (il coûte seulement {fr(bpp_k8.d_bpp_pct.mean(), 1)} % de débit).
 
@@ -658,7 +706,7 @@ Quatre mesures à faire **avec les scripts de Mohamed**, par simple changement d
 - **{len(r)} encodages**, 20 par séquence pour la référence ; chaque variante est comparée à la référence de son bloc.
 - **Deux sortes d'intervalles :** le premier (20 comparaisons) dit si l'effet dépasse le bruit de mesure ; le second (4
   séquences) dit si l'effet se retrouve d'une séquence à l'autre. Pour *k* = 8, les deux excluent 0.
-- **La chauffe de l'ordinateur ne fausse rien :** dérive de {fr(dv.derive_run_pct_h, 2, True)} %/h ± {fr(dv.derive_run_ic95, 2)} sur {fr(dv.duree_lot_h, 1)} h (non significative).
+- **La chauffe de l'ordinateur est contrôlée :** dérive mesurée de {fr(dv.derive_run_pct_h, 2, True)} %/h ± {fr(dv.derive_run_ic95, 2)} sur {fr(dv.duree_lot_h, 1)} h (non significative).
 - **Ce n'est pas une mesure absolue :** il n'y a pas de wattmètre externe. Ce sont des comparaisons *relatives*
   entre réglages sur une machine, une image par séquence. Les classements se généralisent, pas les joules exacts.
 """)

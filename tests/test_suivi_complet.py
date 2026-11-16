@@ -394,10 +394,44 @@ def test_le_tableau_avant_maintenant_est_recalcule_depuis_les_deux_lots(generes)
     n = pd.read_csv(LOT / "stage_energy.csv")
     ok = n[n.stage_name == "patch_packing"].measurement_status.eq("ok").sum()
     assert f"**75 %** ({ok}/240)" in q2
-    assert "Avant : **4 étapes sur 10**" in q2 and "Maintenant : **7 sur 10**" in q2
+    assert "Avant : **4 étapes sur 10**" in q2 and "Maintenant : **7 sur 10 par encodage**" in q2
+    assert "les 10 étapes ont une valeur" in q2
     # la limite : seul r3 a ete re-mesure
     assert set(pd.read_csv(LOT / "results.csv").rate_point) == {"ctc-r3"}
     assert "seule la configuration **avec perte r3**" in q2
+
+
+def test_la_moyenne_des_etapes_courtes_se_recalcule_et_garde_les_zeros(donnees):
+    """Q2 : energie moyenne des 3 etapes courtes, lue dans les lectures BRUTES (avant - apres)."""
+    _, s = donnees
+    brut = pd.read_csv(LOT / "stage_energy.csv")
+    csv = pd.read_csv(RES / "suivi_complet_courtes.csv")
+    for st in ("patch_packing", "occupancy_map_generation", "occupancy_video_generation"):
+        g = brut[brut.stage_name == st]
+        raw = (g.energy_after_uj - g.energy_before_uj) / 1e6
+        if st == "patch_packing":
+            for q in C.SEQS:
+                x = raw[g.sequence == q]
+                c = csv[(csv.sous_module == st) & (csv.sequence == q)].iloc[0]
+                assert c.energie_j == pytest.approx(x.mean(), rel=1e-12) and c.n == len(x) == 60
+        else:
+            c = csv[csv.sous_module == st].iloc[0]
+            assert c.energie_j == pytest.approx(raw.mean(), rel=1e-12) and c.n == len(raw) == 240
+            # AUCUNE lecture n'est ecartee : les zeros comptent (sinon la moyenne serait biaisee vers le haut)
+            assert c.lectures_nulles_pct == pytest.approx(100 * (raw == 0).mean())
+    zeros = csv[csv.sous_module == "occupancy_video_generation"].iloc[0].lectures_nulles_pct
+    assert zeros > 20
+    # controle de plausibilite : la puissance impliquee est celle des etapes longues
+    dv = pd.read_csv(RES / "suivi_complet_divers.csv").set_index("cle").valeur
+    assert ((csv.puissance_w / dv.puissance_mediane_w - 1).abs() < 0.15).all()
+
+
+def test_ecarter_les_zeros_biaiserait_la_moyenne_de_l_etape_de_1_ms():
+    """Garde la raison d'etre du « garder les zeros » : sans eux la moyenne serait trop haute."""
+    brut = pd.read_csv(LOT / "stage_energy.csv")
+    g = brut[brut.stage_name == "occupancy_video_generation"]
+    raw = (g.energy_after_uj - g.energy_before_uj) / 1e6
+    assert raw[raw > 0].mean() > raw.mean() * 1.25
 
 
 @pytestmark_doc
