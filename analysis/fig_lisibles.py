@@ -54,6 +54,20 @@ COLONNES = [
     ("occupancy_video_encoding", "encodage\noccupation"),
     ("point_cloud_reconstruction", "recons-\ntruction"),
 ]
+# Noms FRANCAIS des 10 etapes : les memes dans les graphes et dans les tableaux du suivi
+# (le tableau ajoute le nom du code entre parentheses, pour qu'on retrouve l'etape).
+NOM_ETAPE = {
+    "patch_generation": "génération des patches",
+    "patch_packing": "placement des patches",
+    "occupancy_map_generation": "carte d'occupation",
+    "occupancy_video_generation": "image d'occupation",
+    "geometry_video_generation": "image géométrie",
+    "attribute_video_generation": "image attribut",
+    "geometry_video_encoding_d0": "encodage géométrie",
+    "attribute_video_encoding_t0": "encodage attribut",
+    "occupancy_video_encoding": "encodage occupation",
+    "point_cloud_reconstruction": "reconstruction",
+}
 NOM_REGLAGE = {
     ("nnNormalEstimation", 8): "voisins k = 8", ("nnNormalEstimation", 32): "voisins k = 32",
     ("geometryQP", 16): "QP géométrie 16", ("geometryQP", 32): "QP géométrie 32",
@@ -359,30 +373,40 @@ def fig_compteur(s, t):
     return fig, (tau, lo, hi)
 
 
-def fig_ou_va_energie(ref, borne_pct, t):
-    """Les panneaux sont maintenant remplis : l'energie de chaque etape, par sequence."""
+def fig_ou_va_energie(ref, courtes_seq, borne_pct, t):
+    """Les 10 etapes, par sequence : 7 mesurees a chaque encodage, 3 en moyenne (hachurees, *).
+
+    Les 3 etapes les plus courtes pesent 0,01 a 0,3 J sur ~400 J : leur barre est invisible a
+    cette echelle, on lit donc leur valeur a cote (hachure + etoile).
+    """
     couleur = {"patch_generation": B.COULEUR_PARAM["nnNormalEstimation"],
                "geometry_video_encoding_d0": B.COULEUR_PARAM["geometryQP"],
                "attribute_video_encoding_t0": B.COULEUR_PARAM["attributeQP"]}
-    etiq = {"patch_generation": "génération des patches", "geometry_video_generation": "image géométrie",
-            "attribute_video_generation": "image attribut", "geometry_video_encoding_d0": "encodage géométrie",
-            "attribute_video_encoding_t0": "encodage attribut", "occupancy_video_encoding": "encodage occupation",
-            "point_cloud_reconstruction": "reconstruction"}
+    ordre = [n for n, _ in B.COLONNES]                         # les 10 etapes, dans l'ordre du codec
     trois = list(couleur)
     part3 = []
-    fig, axes = nouvelle(7.6, 2, 2, sharex=True)
+    fig, axes = nouvelle(8.9, 2, 2, sharex=True)
     for ax, seq in zip(axes.ravel(), C.SEQS):
         g = ref[ref.sequence == seq].set_index("sous_module")
+        cs = courtes_seq[courtes_seq.sequence == seq].set_index("sous_module")
         enc, run = g.loc["_encodeur7"], g.loc["_run_complet"]
         part3.append(100 * g.loc[trois, "energie_j"].sum() / enc.energie_j)
-        y = np.arange(len(B.ENC7))[::-1]
-        for yy, nom in zip(y, B.ENC7):
-            e, h = g.loc[nom, "energie_j"], g.loc[nom, "ic95_j"]
-            ax.barh(yy, e, color=couleur.get(nom, "#b9b9b9"), height=0.64, zorder=2)
-            ax.errorbar(e, yy, xerr=h, color=t["ink"], capsize=3, linewidth=1.3, zorder=3)
-            ax.text(e + h + 5, yy, f"{fr(e, 1)} J", va="center", fontsize=POLICE["note"], color=t["ink"])
+        y = np.arange(len(ordre))[::-1]
+        for yy, nom in zip(y, ordre):
+            if nom in cs.index:                                # etape courte : moyenne seulement
+                e, h = cs.loc[nom, "energie_j"], cs.loc[nom, "ic95_j"]
+                ax.barh(yy, e, color="white", edgecolor="#8a8a8a", hatch="////", height=0.64, zorder=2)
+                ax.plot(e, yy, "o", markerfacecolor="white", markeredgecolor="#555555", markersize=6, zorder=4)
+                ax.text(e + 6, yy, f"{fr(e, 3 if e < 0.1 else 2)} J *", va="center", fontsize=POLICE["note"],
+                        color="#555555", style="italic")
+            else:
+                e, h = g.loc[nom, "energie_j"], g.loc[nom, "ic95_j"]
+                ax.barh(yy, e, color=couleur.get(nom, "#b9b9b9"), height=0.64, zorder=2)
+                ax.errorbar(e, yy, xerr=h, color=t["ink"], capsize=3, linewidth=1.3, zorder=3)
+                ax.text(e + h + 5, yy, f"{fr(e, 1)} J", va="center", fontsize=POLICE["note"], color=t["ink"])
         ax.set_yticks(y)
-        ax.set_yticklabels([etiq[n] for n in B.ENC7], fontsize=POLICE["note"], color=t["ink"])
+        ax.set_yticklabels([NOM_ETAPE[n] + (" *" if n in cs.index else "") for n in ordre],
+                           fontsize=POLICE["note"], color=t["ink"])
         ax.set_title(f"{seq} : {fr(enc.energie_j, 0)} J", loc="left", fontsize=POLICE["axe"],
                      fontweight="bold", pad=6)
         ax.xaxis.grid(True, color=t["grid"], linewidth=0.8)
@@ -392,11 +416,12 @@ def fig_ou_va_energie(ref, borne_pct, t):
     axes[0, 0].set_xlim(0, 260)
     for ax in axes[1]:
         ax.set_xlabel("énergie (J)", fontsize=POLICE["axe"], color=t["ink_soft"])
-    titre(fig, f"Où va l'énergie : 3 étapes sur 7 consomment {fr(np.mean(part3), 0)} % de l'encodeur", t)
+    titre(fig, f"Où va l'énergie : 3 étapes sur 10 consomment {fr(np.mean(part3), 0)} % de l'encodeur", t)
     pied(fig, "Moyenne de 20 encodages par séquence, barre noire = marge d'erreur (IC 95 %). Couleur = le réglage qui "
-              "commande l'étape\n(bleu : k, rouge : QP géométrie, orange : QP attribut). Les 3 étapes les plus courtes (moyenne seulement, "
-              f"voir le tableau) pèsent au plus {fr(borne_pct, 2)} % du total.", t)
-    fig.tight_layout(rect=(0, 0.085, 1, 0.94))
+              "commande l'étape\n(bleu : k, rouge : QP géométrie, orange : QP attribut).\n"
+              "* Étape trop courte pour une mesure par encodage : moyenne sur 60 encodages (hachuré, barre invisible à cette "
+              f"échelle).\nCes 3 étapes pèsent au plus {fr(borne_pct, 2)} % du total.", t)
+    fig.tight_layout(rect=(0, 0.1, 1, 0.94))
     return fig, np.mean(part3)
 
 
@@ -558,7 +583,8 @@ def toutes(r, s):
         "q1_par_sequence.png": fig_par_sequence(eseq, enc, t),
         "q2_plancher.png": fig_plancher(s, t),
         "q2_compteur.png": fig_compteur(s, t),
-        "q2_ou_va_energie.png": fig_ou_va_energie(ref, borne_pct, t),
+        "q2_ou_va_energie.png": fig_ou_va_energie(
+            ref, pd.read_csv(B.RESULTATS / "suivi_complet_courtes_sequences.csv"), borne_pct, t),
         "q2_deux_lots.png": fig_deux_lots(lots, t),
         "q3_economie.png": fig_economie(enc, qual, t),
         "q3_mecanisme_k.png": fig_mecanisme_k(s, t),

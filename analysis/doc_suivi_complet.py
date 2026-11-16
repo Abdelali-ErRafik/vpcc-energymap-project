@@ -27,8 +27,14 @@ sys.path.insert(0, os.path.join(RACINE, "analysis"))
 import fig_suivi_16_11 as B  # noqa: E402
 import fig_suivi_complet as C  # noqa: E402
 import fig_courbes_parametres as FCP  # noqa: E402
+import fig_lisibles as FL  # noqa: E402
 
 fr = B.fr
+
+
+def etiq_etape(code):
+    """Nom francais de l'etape, comme sur les graphes, suivi du nom du code."""
+    return f"{FL.NOM_ETAPE[code]} (`{code}`)"
 RES = B.RESULTATS
 SORTIE = B.RACINE / "docs" / "SUIVI_COMPLET_16_11_2026.md"
 SORTIE_ANNEXES = B.RACINE / "docs" / "ANNEXES_16_11_2026.md"
@@ -441,7 +447,7 @@ dire « zéro »** : l'effet est trop petit pour être confirmé.
     ])}
 
 La reconstruction réagit aussi au QP géométrie 32 ({fr(un(etapes, parametre='geometryQP', valeur=32, sous_module='point_cloud_reconstruction').variation_pct, 1, True)} %).
-Les autres cases sont trop petites pour être confirmées. (`patch_packing` bouge de {fr(pk5.variation_pct, 1, True)} % à 5 itérations, mais il ne
+Les autres cases sont trop petites pour être confirmées. (Le placement des patches, `patch_packing`, bouge de {fr(pk5.variation_pct, 1, True)} % à 5 itérations, mais il ne
 consomme que {fr(e_packing, 2)} J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
@@ -544,9 +550,8 @@ directe, il est égal à la durée de l'étape. Avec `sudo`, il vaut toujours {f
            f"{fr(un(esp, lot='08/11', sous_module=n).ecart_ms, 1)} ms",
            f"{fr(un(esp, lot='09/11', sous_module=n).ecart_ms, 1)} ms",
            f"**{fr(un(esp, lot='15/11', sous_module=n).ecart_ms, 1)} ms**"]
-          for n, n_fr in [("patch_packing", "`patch_packing`"),
-                          ("occupancy_map_generation", "`occupancy_map`"),
-                          ("occupancy_video_generation", "`occupancy_video`")]])}
+          for n, n_fr in [(c_, etiq_etape(c_)) for c_ in ("patch_packing", "occupancy_map_generation",
+                                                            "occupancy_video_generation")]])}
 
 ### 2.2 Ce qu'on a changé
 
@@ -565,11 +570,15 @@ d'environ 0,9 J par étape : il a disparu.
 
 ![Où va l'énergie, étape par étape, pour chaque séquence]({SEC}q2_ou_va_energie.png)
 
+Le graphique montre **les 10 étapes**, avec les mêmes noms que le tableau ci-dessous. Les 3 étapes marquées d'une étoile
+(placement des patches, carte d'occupation, image d'occupation) sont hachurées : elles sont si courtes que leur barre est
+invisible à cette échelle (0,01 à 0,3 J contre plus de 100 J), on lit donc leur valeur à côté.
+
 **Avant / maintenant, étape par étape** (même configuration : avec perte, r3). La colonne « valides » est la part des
 mesures d'énergie utilisables :
 
 {tableau(["étape", "durée moyenne", "avant (09/11) : valides", "maintenant (15/11) : valides", "état maintenant"],
-         [[f"`{c.etiquette}`",
+         [[etiq_etape(c.sous_module),
            (fr(c.duree_moy_ms / 1000, 2) + " s") if c.duree_moy_ms >= 1000 else (fr(c.duree_moy_ms, 1) + " ms"),
            f"{fr(part_avant[c.sous_module], 0)} %",
            f"**{fr(100 * c.n_valides / c.n_total, 0)} %** ({c.n_valides}/{c.n_total})",
@@ -595,8 +604,8 @@ compense d'un encodage à l'autre, à condition de **garder les zéros**. Le con
 implique doit être celle des étapes longues ({fr(dv.puissance_mediane_w, 1)} W).
 
 {tableau(["étape", "durée", "lectures à zéro", "énergie moyenne ± IC 95 %", "puissance impliquée"],
-         [[(f"`patch_packing`, {c.sequence}" if c.sous_module == "patch_packing"
-            else "`" + {"occupancy_map_generation": "occupancy_map", "occupancy_video_generation": "occupancy_video"}[c.sous_module] + "`"),
+         [[(f"{etiq_etape(c.sous_module)}, {c.sequence}" if c.sous_module == "patch_packing"
+            else etiq_etape(c.sous_module)),
            f"{fr(c.duree_ms, 1)} ms", f"{fr(c.lectures_nulles_pct, 0)} %",
            f"**{fr(c.energie_j, 3)} ± {fr(c.ic95_j, 3)} J** ({c.n:.0f} encodages)",
            f"{fr(c.puissance_w, 1)} W ({fr(100 * (c.puissance_w / dv.puissance_mediane_w - 1), 0, True)} %)"]

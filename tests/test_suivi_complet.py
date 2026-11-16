@@ -388,8 +388,9 @@ def test_le_tableau_avant_maintenant_est_recalcule_depuis_les_deux_lots(generes)
     # geometry_image etait partielle, attribute_image deja complete (une erreur de ma part l'a confondue)
     assert 0 < avant["geometry_video_generation"] < 50
     assert avant["attribute_video_generation"] == 100
-    assert f"| `geometry_image` | 307,2 ms | {D.fr(avant['geometry_video_generation'], 0)} % |" in q2
-    assert "| `attribute_image` | 1,24 s | 100 % |" in q2
+    assert (f"| image géométrie (`geometry_video_generation`) | 307,2 ms | "
+            f"{D.fr(avant['geometry_video_generation'], 0)} % |") in q2
+    assert "| image attribut (`attribute_video_generation`) | 1,24 s | 100 % |" in q2
     # maintenant : stage_energy.csv du lot du 15/11, lu directement
     n = pd.read_csv(LOT / "stage_energy.csv")
     ok = n[n.stage_name == "patch_packing"].measurement_status.eq("ok").sum()
@@ -424,6 +425,35 @@ def test_la_moyenne_des_etapes_courtes_se_recalcule_et_garde_les_zeros(donnees):
     # controle de plausibilite : la puissance impliquee est celle des etapes longues
     dv = pd.read_csv(RES / "suivi_complet_divers.csv").set_index("cle").valeur
     assert ((csv.puissance_w / dv.puissance_mediane_w - 1).abs() < 0.15).all()
+
+
+def test_les_moyennes_par_sequence_des_3_etapes_courtes_se_recalculent():
+    """Le graphique « ou va l'energie » trace ces valeurs : 3 etapes x 4 sequences, n = 60, zeros inclus."""
+    brut = pd.read_csv(LOT / "stage_energy.csv")
+    csv = pd.read_csv(RES / "suivi_complet_courtes_sequences.csv")
+    assert len(csv) == 12 and (csv.n == 60).all()
+    for st in ("patch_packing", "occupancy_map_generation", "occupancy_video_generation"):
+        for q in C.SEQS:
+            g = brut[(brut.stage_name == st) & (brut.sequence == q)]
+            raw = (g.energy_after_uj - g.energy_before_uj) / 1e6
+            c = csv[(csv.sous_module == st) & (csv.sequence == q)].iloc[0]
+            assert c.energie_j == pytest.approx(raw.mean(), rel=1e-12)
+            assert c.ic95_j == pytest.approx(sps.sem(raw) * sps.t.ppf(0.975, len(raw) - 1), rel=1e-9)
+    # la version « toutes sequences » du tableau reste la moyenne des 240 lectures
+    tout = pd.read_csv(RES / "suivi_complet_courtes.csv")
+    g = brut[brut.stage_name == "occupancy_map_generation"]
+    assert tout[tout.sous_module == "occupancy_map_generation"].iloc[0].energie_j == pytest.approx(
+        ((g.energy_after_uj - g.energy_before_uj) / 1e6).mean(), rel=1e-12)
+
+
+@pytestmark_doc
+def test_le_tableau_et_le_graphique_ont_les_memes_noms_d_etapes(generes):
+    """Les tableaux du suivi portent le nom francais du graphique, suivi du nom du code."""
+    import fig_lisibles as FL
+    q2 = generes[0].split("## Q2")[1].split("## Q3")[0]
+    for code, nom in FL.NOM_ETAPE.items():
+        assert f"{nom} (`{code}`)" in q2, f"{code} : nom du graphique absent du tableau"
+    assert "Le graphique montre **les 10 étapes**" in q2
 
 
 def test_ecarter_les_zeros_biaiserait_la_moyenne_de_l_etape_de_1_ms():

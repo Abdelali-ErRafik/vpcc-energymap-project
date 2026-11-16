@@ -393,7 +393,7 @@ def semaine1(ancien=None):
 COURTES = ["patch_packing", "occupancy_map_generation", "occupancy_video_generation"]
 
 
-def etapes_courtes(s):
+def etapes_courtes(s, par_sequence=False):
     """Energie MOYENNE des etapes trop courtes pour une lecture isolee fiable.
 
     Une lecture isolee est bruitee : le compteur n'avance que toutes les ~1 ms,
@@ -411,7 +411,7 @@ def etapes_courtes(s):
     lignes = []
     for st in COURTES:
         g = s[s.stage_name == st]
-        groupes = ([(q, g[g.sequence == q]) for q in SEQS] if st == "patch_packing"
+        groupes = ([(q, g[g.sequence == q]) for q in SEQS] if (st == "patch_packing" or par_sequence)
                    else [("toutes", g)])
         for nom, x in groupes:
             m, h, n = moy_ic(x.raw_j)
@@ -753,6 +753,8 @@ def main():
     sem1.to_csv(RESULTATS / "suivi_complet_semaine1.csv", index=False)
     couv.to_csv(RESULTATS / "suivi_complet_couverture.csv", index=False)
     etapes_courtes(s).to_csv(RESULTATS / "suivi_complet_courtes.csv", index=False)
+    # Meme calcul, une ligne par sequence pour les 3 etapes : c'est ce que trace la figure « ou va l'energie ».
+    etapes_courtes(s, par_sequence=True).to_csv(RESULTATS / "suivi_complet_courtes_sequences.csv", index=False)
     ancien_cfg.groupby(["sequence", "mode"]).agg(
         iterations=("iterations", lambda v: sorted(set(v))),
         voisins=("voisins", lambda v: sorted(set(v))),

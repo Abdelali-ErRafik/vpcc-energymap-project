@@ -249,6 +249,28 @@ def test_compteur_reprend_la_periode_du_document(figures):
     assert lo < tau < hi
 
 
+def test_ou_va_l_energie_montre_les_10_etapes_et_les_3_courtes_en_moyenne(figures):
+    """Chaque panneau a les 10 etapes, dans l'ordre du codec, avec les noms francais du suivi."""
+    fig, _ = figures["q2_ou_va_energie.png"]
+    courtes = pd.read_csv(RES / "suivi_complet_courtes_sequences.csv")
+    ordre = [n for n, _ in B.COLONNES]
+    assert len(ordre) == 10
+    courtes_noms = {"patch_packing", "occupancy_map_generation", "occupancy_video_generation"}
+    assert len(fig.axes) == 4
+    for ax, seq in zip(fig.axes, C.SEQS):
+        etiquettes = [t.get_text() for t in ax.get_yticklabels()]
+        attendu = [FL.NOM_ETAPE[n] + (" *" if n in courtes_noms else "") for n in ordre]
+        assert etiquettes == attendu, (seq, etiquettes)
+        # les 3 etapes courtes : leur valeur est ecrite a cote, et c'est celle du CSV (moyenne brute, zeros inclus)
+        ecrits = [t.get_text() for t in ax.texts if t.get_text().endswith(" J *")]
+        voulu = []
+        for n in ordre:
+            if n in courtes_noms:
+                e = courtes[(courtes.sous_module == n) & (courtes.sequence == seq)].iloc[0].energie_j
+                voulu.append(B.fr(e, 3 if e < 0.1 else 2) + " J *")
+        assert sorted(ecrits) == sorted(voulu), (seq, ecrits, voulu)
+
+
 def test_ou_va_l_energie_reprend_la_part_des_trois_etapes(figures):
     _, part3 = figures["q2_ou_va_energie.png"]
     ref = pd.read_csv(RES / "suivi_complet_reference.csv")

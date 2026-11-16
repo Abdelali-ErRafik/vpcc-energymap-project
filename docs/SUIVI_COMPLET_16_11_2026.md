@@ -70,7 +70,7 @@ dire « zéro »** : l'effet est trop petit pour être confirmé.
 | itérations | génération des patches (sens attendu) | 5 : **-3,2 %** [-5,0 ; -1,3] · 20 : **+3,9 %** [+1,2 ; +6,6] (pas de cadre : non confirmé, voir §1.5) |
 
 La reconstruction réagit aussi au QP géométrie 32 (-6,7 %).
-Les autres cases sont trop petites pour être confirmées. (`patch_packing` bouge de +9,5 % à 5 itérations, mais il ne
+Les autres cases sont trop petites pour être confirmées. (Le placement des patches, `patch_packing`, bouge de +9,5 % à 5 itérations, mais il ne
 consomme que 0,19 J : sans importance.)
 
 ### 1.2 Plus on tourne le bouton, plus l'énergie change
@@ -169,9 +169,9 @@ directe, il est égal à la durée de l'étape. Avec `sudo`, il vaut toujours 51
 
 | étape | durée réelle | écart entre lignes, 08/11 (sudo) | 09/11 (sudo) | 15/11 (lecture directe) |
 |---|---|---|---|---|
-| `patch_packing` | 12,0 ms | 75,3 ms | 50,5 ms | **12,1 ms** |
-| `occupancy_map` | 3,1 ms | 76,2 ms | 57,2 ms | **3,0 ms** |
-| `occupancy_video` | 0,9 ms | 76,0 ms | 59,1 ms | **1,0 ms** |
+| placement des patches (`patch_packing`) | 12,0 ms | 75,3 ms | 50,5 ms | **12,1 ms** |
+| carte d'occupation (`occupancy_map_generation`) | 3,1 ms | 76,2 ms | 57,2 ms | **3,0 ms** |
+| image d'occupation (`occupancy_video_generation`) | 0,9 ms | 76,0 ms | 59,1 ms | **1,0 ms** |
 
 ### 2.2 Ce qu'on a changé
 
@@ -190,21 +190,25 @@ d'environ 0,9 J par étape : il a disparu.
 
 ![Où va l'énergie, étape par étape, pour chaque séquence](../figures/seizieme/q2_ou_va_energie.png)
 
+Le graphique montre **les 10 étapes**, avec les mêmes noms que le tableau ci-dessous. Les 3 étapes marquées d'une étoile
+(placement des patches, carte d'occupation, image d'occupation) sont hachurées : elles sont si courtes que leur barre est
+invisible à cette échelle (0,01 à 0,3 J contre plus de 100 J), on lit donc leur valeur à côté.
+
 **Avant / maintenant, étape par étape** (même configuration : avec perte, r3). La colonne « valides » est la part des
 mesures d'énergie utilisables :
 
 | étape | durée moyenne | avant (09/11) : valides | maintenant (15/11) : valides | état maintenant |
 |---|---|---|---|---|
-| `patch_generation` | 13,55 s | 100 % | **100 %** (240/240) | **mesurée** |
-| `patch_packing` | 15,4 ms | 0 % | **75 %** (181/240) | **partielle** par encodage (manque pour longdress, 9,6 ms, sous le seuil de 10 ms) ; **moyenne** pour les 4 séquences, §2.4 |
-| `occupancy_map` | 3,3 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,031 ± 0,001 J, §2.4 |
-| `occupancy_video` | 0,9 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,010 ± 0,001 J, §2.4 |
-| `geometry_image` | 307,2 ms | 17 % | **100 %** (240/240) | **mesurée** |
-| `attribute_image` | 1,24 s | 100 % | **100 %** (240/240) | **mesurée** |
-| `geometry_enc` | 11,64 s | 100 % | **100 %** (240/240) | **mesurée** |
-| `attribute_enc` | 10,44 s | 100 % | **100 %** (240/240) | **mesurée** |
-| `occupancy_enc` | 158,9 ms | 0 % | **100 %** (240/240) | **mesurée** |
-| `reconstruction` | 69,5 ms | 0 % | **100 %** (240/240) | **mesurée** |
+| génération des patches (`patch_generation`) | 13,55 s | 100 % | **100 %** (240/240) | **mesurée** |
+| placement des patches (`patch_packing`) | 15,4 ms | 0 % | **75 %** (181/240) | **partielle** par encodage (manque pour longdress, 9,6 ms, sous le seuil de 10 ms) ; **moyenne** pour les 4 séquences, §2.4 |
+| carte d'occupation (`occupancy_map_generation`) | 3,3 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,031 ± 0,001 J, §2.4 |
+| image d'occupation (`occupancy_video_generation`) | 0,9 ms | 0 % | **0 %** (0/240) | **moyenne seulement** : 0,010 ± 0,001 J, §2.4 |
+| image géométrie (`geometry_video_generation`) | 307,2 ms | 17 % | **100 %** (240/240) | **mesurée** |
+| image attribut (`attribute_video_generation`) | 1,24 s | 100 % | **100 %** (240/240) | **mesurée** |
+| encodage géométrie (`geometry_video_encoding_d0`) | 11,64 s | 100 % | **100 %** (240/240) | **mesurée** |
+| encodage attribut (`attribute_video_encoding_t0`) | 10,44 s | 100 % | **100 %** (240/240) | **mesurée** |
+| encodage occupation (`occupancy_video_encoding`) | 158,9 ms | 0 % | **100 %** (240/240) | **mesurée** |
+| reconstruction (`point_cloud_reconstruction`) | 69,5 ms | 0 % | **100 %** (240/240) | **mesurée** |
 
 Avant : **4 étapes sur 10** avaient une énergie. Maintenant : **7 sur 10 par encodage**, et les
 3 autres **en moyenne** : les 10 étapes ont une valeur.
@@ -226,12 +230,12 @@ implique doit être celle des étapes longues (10,6 W).
 
 | étape | durée | lectures à zéro | énergie moyenne ± IC 95 % | puissance impliquée |
 |---|---|---|---|---|
-| `patch_packing`, longdress | 9,5 ms | 0 % | **0,102 ± 0,002 J** (60 encodages) | 10,7 W (+1 %) |
-| `patch_packing`, loot | 11,3 ms | 0 % | **0,122 ± 0,002 J** (60 encodages) | 10,8 W (+2 %) |
-| `patch_packing`, redandblack | 14,5 ms | 0 % | **0,155 ± 0,005 J** (60 encodages) | 10,7 W (+1 %) |
-| `patch_packing`, soldier | 26,4 ms | 0 % | **0,284 ± 0,006 J** (60 encodages) | 10,7 W (+1 %) |
-| `occupancy_map` | 3,3 ms | 0 % | **0,031 ± 0,001 J** (240 encodages) | 9,4 W (-11 %) |
-| `occupancy_video` | 0,9 ms | 30 % | **0,010 ± 0,001 J** (240 encodages) | 11,0 W (+4 %) |
+| placement des patches (`patch_packing`), longdress | 9,5 ms | 0 % | **0,102 ± 0,002 J** (60 encodages) | 10,7 W (+1 %) |
+| placement des patches (`patch_packing`), loot | 11,3 ms | 0 % | **0,122 ± 0,002 J** (60 encodages) | 10,8 W (+2 %) |
+| placement des patches (`patch_packing`), redandblack | 14,5 ms | 0 % | **0,155 ± 0,005 J** (60 encodages) | 10,7 W (+1 %) |
+| placement des patches (`patch_packing`), soldier | 26,4 ms | 0 % | **0,284 ± 0,006 J** (60 encodages) | 10,7 W (+1 %) |
+| carte d'occupation (`occupancy_map_generation`) | 3,3 ms | 0 % | **0,031 ± 0,001 J** (240 encodages) | 9,4 W (-11 %) |
+| image d'occupation (`occupancy_video_generation`) | 0,9 ms | 30 % | **0,010 ± 0,001 J** (240 encodages) | 11,0 W (+4 %) |
 
 **À retenir :** ces 3 valeurs sont des **moyennes sur 60 à 240 encodages**, pas des mesures encodage par encodage. Elles
 sont à environ ±11 % près de la puissance des étapes longues (`occupancy_map` est la plus éloignée).
