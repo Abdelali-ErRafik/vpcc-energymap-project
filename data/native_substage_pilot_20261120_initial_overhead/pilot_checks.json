@@ -1,0 +1,7 @@
+{
+  "baseline_bitstream_identical": true,
+  "profile_on_wall_s": 73.84799119799936,
+  "profile_off_wall_s": 45.62097974400058,
+  "observed_wall_change_pct": 61.87287430562207,
+  "note": "One pair only: not a precise overhead estimate. Timing-only runs do not validate energy."
+}

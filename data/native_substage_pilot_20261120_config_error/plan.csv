@@ -1,0 +1,4 @@
+iterationCountRefineSegmentation,nnNormalEstimation,geometryQP,attributeQP,parameter,parameter_value,is_reference,repetition,block_id,sequence,frame,profile_enabled,run_id
+10,16,24,32,nnNormalEstimation,16,1,1,1,longdress,1300,1,native_0001_longdress_nnNormalEstimation_16_b1
+10,16,24,32,nnNormalEstimation,16,1,1,1,longdress,1300,0,native_0002_longdress_nnNormalEstimation_16_b1
+10,8,24,32,nnNormalEstimation,8,0,1,1,longdress,1300,1,native_0003_longdress_nnNormalEstimation_8_b1

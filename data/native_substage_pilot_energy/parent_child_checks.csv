@@ -1,0 +1,10 @@
+run_id,parent_stage,parent_records,child_records,parent_energy_j,child_raw_energy_sum_j,child_wall_sum_ms,parent_wall_ms,note
+native_0001_longdress_nnNormalEstimation_16_b1,attribute_video_encoding_t0,1,5,162.81113,162.8111300003748,11969.79025985,11969.79026,HM energy closure follows from allocation; it does not validate attribution
+native_0001_longdress_nnNormalEstimation_16_b1,geometry_video_encoding_d0,1,5,180.337094,180.3370940003184,12474.02647278,12474.026473,HM energy closure follows from allocation; it does not validate attribution
+native_0001_longdress_nnNormalEstimation_16_b1,patch_generation,1,5,116.542099,116.542099,9123.584841,9123.584841,HM energy closure follows from allocation; it does not validate attribution
+native_0002_longdress_nnNormalEstimation_16_b1,attribute_video_encoding_t0,0,0,,0,0,,HM energy closure follows from allocation; it does not validate attribution
+native_0002_longdress_nnNormalEstimation_16_b1,geometry_video_encoding_d0,0,0,,0,0,,HM energy closure follows from allocation; it does not validate attribution
+native_0002_longdress_nnNormalEstimation_16_b1,patch_generation,0,0,,0,0,,HM energy closure follows from allocation; it does not validate attribution
+native_0003_longdress_nnNormalEstimation_8_b1,attribute_video_encoding_t0,1,5,140.214108,140.2141079999298,11995.90007892,11995.900079,HM energy closure follows from allocation; it does not validate attribution
+native_0003_longdress_nnNormalEstimation_8_b1,geometry_video_encoding_d0,1,5,153.719894,153.7198939999827,12487.15122983,12487.15123,HM energy closure follows from allocation; it does not validate attribution
+native_0003_longdress_nnNormalEstimation_8_b1,patch_generation,1,5,74.649643,74.649643,6447.860837,6447.860837,HM energy closure follows from allocation; it does not validate attribution
