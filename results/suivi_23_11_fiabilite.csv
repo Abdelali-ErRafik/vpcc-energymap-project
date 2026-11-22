@@ -1,0 +1,13 @@
+sequence,enfant,nom,statut,appels,courts,duree_ms,energie_j,puissance_w
+longdress,normal_estimation,calcul des normales,ok,1.0,0.0,5842.17495162963,58.402305518518524,9.99667178782923
+longdress,segmentation_refinement,raffinement de la segmentation,ok,1.0,0.0,1123.7093746851851,11.293063601851854,10.04980812322197
+longdress,spatial_preparation,préparation spatiale,short_intervals_unreliable,5.0,1.0,1214.860351824074,18.095695749999997,14.895288765354707
+longdress,patch_construction_finalization,construction des patches,short_intervals_unreliable,8.833333333333334,5.0,1319.7455404444447,15.276258962962961,11.575154827057377
+longdress,connected_components,composantes connexes,short_intervals_unreliable,4.833333333333333,3.8333333333333335,75.95038526851852,0.6599735277777776,8.689534956860015
+longdress,run_complet,run complet,ok,1.0,0.0,42388.7572319907,534.3866685555555,12.647521531522306
+soldier,normal_estimation,calcul des normales,ok,1.0,0.0,7574.687648666667,71.78207505555555,9.476572287200645
+soldier,segmentation_refinement,raffinement de la segmentation,ok,1.0,0.0,9199.318736203702,98.95964810185187,10.75728007035983
+soldier,spatial_preparation,préparation spatiale,short_intervals_unreliable,5.0,1.0,1485.3366371574073,19.802617416666667,13.332073633196257
+soldier,patch_construction_finalization,construction des patches,short_intervals_unreliable,8.194444444444445,5.0,1414.5198333518517,19.606277972222227,13.86073034109611
+soldier,connected_components,composantes connexes,short_intervals_unreliable,4.194444444444445,3.1944444444444446,92.14436721296298,1.4386618518518517,15.613128565165937
+soldier,run_complet,run complet,ok,1.0,0.0,55033.41338164841,676.947361638889,12.339236506892055

@@ -220,6 +220,12 @@ du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le mê
 
 ![Le compteur d'énergie n'avance que toutes les 0,96 ms](../figures/seizieme/q2_compteur.png)
 
+**Comment lire ce graphique :** le compteur ressemble à un compteur de taxi qui ne se met à jour qu'une fois toutes les
+0,96 ms. La **ligne bleue** est la prédiction : plus la fenêtre de mesure est courte, plus le compteur a de
+chances de n'avoir pas bougé. Une fenêtre de 0,48 ms (la moitié de la période) donne environ 50 % de lectures à zéro ;
+à partir de 0,96 ms, il n'y en a plus. Les **points rouges** sont nos mesures (n = nombre de lectures) : ils
+suivent la ligne, ce qui confirme la période.
+
 Le compteur ne se met à jour que toutes les **0,96 ms** (IC 95 % : de 0,92 à 1,04 ms).
 Une étape de 1 ms voit donc parfois zéro mise à jour : 30 % de ses lectures valent exactement 0.
 Ce n'est pas un défaut du script : c'est la résolution du matériel.

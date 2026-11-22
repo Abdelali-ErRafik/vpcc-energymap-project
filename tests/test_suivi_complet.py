@@ -454,6 +454,10 @@ def test_le_tableau_et_le_graphique_ont_les_memes_noms_d_etapes(generes):
     for code, nom in FL.NOM_ETAPE.items():
         assert f"{nom} (`{code}`)" in q2, f"{code} : nom du graphique absent du tableau"
     assert "Le graphique montre **les 10 étapes**" in q2
+    # le graphique du compteur est explique, avec la periode et sa moitie tirees des donnees
+    assert "**Comment lire ce graphique :**" in q2
+    d16 = pd.read_csv(RES / "suivi_16_11_divers.csv").set_index("cle").valeur
+    assert f"Une fenêtre de {D.fr(d16.tau_compteur_ms / 2, 2)} ms (la moitié de la période)" in " ".join(q2.split())
 
 
 def test_ecarter_les_zeros_biaiserait_la_moyenne_de_l_etape_de_1_ms():

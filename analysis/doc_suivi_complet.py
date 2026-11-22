@@ -595,6 +595,12 @@ du 09/11 (sans perte, débits r1, r2, r4, r5) sont encore à refaire avec le mê
 
 ![Le compteur d'énergie n'avance que toutes les 0,96 ms]({SEC}q2_compteur.png)
 
+**Comment lire ce graphique :** le compteur ressemble à un compteur de taxi qui ne se met à jour qu'une fois toutes les
+{fr(d16.tau_compteur_ms, 2)} ms. La **ligne bleue** est la prédiction : plus la fenêtre de mesure est courte, plus le compteur a de
+chances de n'avoir pas bougé. Une fenêtre de {fr(d16.tau_compteur_ms / 2, 2)} ms (la moitié de la période) donne environ 50 % de lectures à zéro ;
+à partir de {fr(d16.tau_compteur_ms, 2)} ms, il n'y en a plus. Les **points rouges** sont nos mesures (n = nombre de lectures) : ils
+suivent la ligne, ce qui confirme la période.
+
 Le compteur ne se met à jour que toutes les **{fr(d16.tau_compteur_ms, 2)} ms** (IC 95 % : de {fr(d16.tau_ic_bas_ms, 2)} à {fr(d16.tau_ic_haut_ms, 2)} ms).
 Une étape de 1 ms voit donc parfois zéro mise à jour : {fr(courte('occupancy_video_generation').lectures_nulles_pct, 0)} % de ses lectures valent exactement 0.
 Ce n'est pas un défaut du script : c'est la résolution du matériel.

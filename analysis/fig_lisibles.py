@@ -337,7 +337,7 @@ def fig_compteur(s, t):
     """Ce qui reste : le compteur n'avance que toutes les ~1 ms."""
     tau, lo, hi, T, z = B.periode_compteur(s)
     bornes = [0.0, 0.5, 0.6, 0.7, 0.8, 0.9, 1.3]
-    centres, fracs, bas, haut = [], [], [], []
+    centres, fracs, bas, haut, ns = [], [], [], [], []
     for b0, b1 in zip(bornes[:-1], bornes[1:]):
         m = (T > b0) & (T <= b1)
         n_, k_ = int(m.sum()), int(z[m].sum())
@@ -352,7 +352,8 @@ def fig_compteur(s, t):
         fracs.append(100 * p_)
         bas.append(100 * (p_ - (ctr - dem)))
         haut.append(100 * ((ctr + dem) - p_))
-    fig, ax = nouvelle(4.9)
+        ns.append(n_)
+    fig, ax = nouvelle(5.2)
     xs = np.linspace(0.3, 1.3, 100)
     ax.plot(xs, 100 * np.clip(1 - xs / tau, 0, 1), color="#2f7ed8", linewidth=2.8,
             label=f"modèle : le compteur avance toutes les {fr(tau, 2)} ms", zorder=2)
@@ -366,11 +367,23 @@ def fig_compteur(s, t):
     axes_lisibles(ax, t, xlabel="durée de la fenêtre de mesure (ms)",
                   ylabel="lectures qui valent exactement 0 (%)")
     titre(fig, f"Limite physique : le compteur avance toutes les {fr(tau, 2)} ms", t)
-    pied(fig, f"Période estimée {fr(tau, 2)} ms (IC 95 % : {fr(lo, 2)} à {fr(hi, 2)} ms). Une mesure plus courte voit parfois "
-              "zéro mise à jour :\nsous ~10 ms une lecture isolée n'est pas fiable, mais la moyenne de nombreuses lectures "
-              "l'est.\nCe n'est pas un défaut du script : c'est la résolution du matériel.", t)
-    fig.tight_layout(rect=(0, 0.15, 1, 0.94))
-    return fig, (tau, lo, hi)
+    demi = tau / 2
+    pied(fig, f"Exemple : une fenêtre de {fr(demi, 2)} ms (la moitié de la période) donne environ 50 % de lectures à zéro ; "
+              f"dès {fr(tau, 2)} ms, plus aucune.\n"
+              f"Point rouge : pourcentage mesuré (n = nombre de lectures). Période estimée {fr(tau, 2)} ms "
+              f"(IC 95 % : {fr(lo, 2)} à {fr(hi, 2)} ms).\n"
+              "Sous ~10 ms une lecture isolée n'est pas fiable, mais la moyenne de nombreuses lectures l'est. "
+              "C'est la résolution du matériel.", t)
+    ax.axvline(tau, color="#2f7ed8", linestyle=":", linewidth=1.3, zorder=1)
+    ax.plot([demi, tau], [50.0, 0.0], "o", color="#2f7ed8", markersize=8, zorder=4)
+    fig.tight_layout(rect=(0, 0.17, 1, 0.94))
+    # Les nombres : pourcentage et effectif de chaque point rouge, deux valeurs cles du modele.
+    pts = [(c, f_, f"{fr(f_, 0)} % (n = {n_})", "#e15759") for c, f_, n_ in zip(centres, fracs, ns)]
+    pts.append((demi, 50.0, f"50 % à {fr(demi, 2)} ms", "#2f7ed8"))
+    pts.append((tau, 0.0, f"0 % dès {fr(tau, 2)} ms", "#2f7ed8"))
+    fig.canvas.draw()
+    textes = FCP.etiqueter(fig, ax, pts, fontsize=POLICE["note"])
+    return fig, (tau, lo, hi, dict(textes=textes, bins=list(zip(centres, fracs, ns))))
 
 
 def fig_ou_va_energie(ref, courtes_seq, borne_pct, t):

@@ -242,11 +242,38 @@ def test_plancher_cite_des_valeurs_physiquement_absurdes_pour_l_ancien_lot(figur
 
 
 def test_compteur_reprend_la_periode_du_document(figures):
-    _, (tau, lo, hi) = figures["q2_compteur.png"]
+    _, (tau, lo, hi, _) = figures["q2_compteur.png"]
     d16 = pd.read_csv(RES / "suivi_16_11_divers.csv").set_index("cle").valeur
     assert tau == pytest.approx(d16.tau_compteur_ms, abs=1e-9)
     assert (lo, hi) == pytest.approx((d16.tau_ic_bas_ms, d16.tau_ic_haut_ms), abs=1e-9)
     assert lo < tau < hi
+
+
+def test_compteur_chaque_point_porte_son_pourcentage_et_son_effectif(figures):
+    """Les nombres ecrits sur le graphe du compteur se recalculent depuis les lectures brutes."""
+    fig, (tau, lo, hi, extra) = figures["q2_compteur.png"]
+    brut = pd.read_csv(LOT / "stage_energy.csv")
+    g = brut[brut.stage_name == "occupancy_video_generation"]
+    T = (g.sample_interval_s * 1000).to_numpy(float)
+    z = ((g.energy_after_uj - g.energy_before_uj) == 0).to_numpy(float)
+    attendus = []
+    for b0, b1 in zip([0, .5, .6, .7, .8, .9], [.5, .6, .7, .8, .9, 1.3]):
+        m = (T > b0) & (T <= b1)
+        if m.sum() >= 3:
+            attendus.append(f"{B.fr(100 * z[m].mean(), 0)} % (n = {int(m.sum())})")
+    textes = extra["textes"]
+    ecrits = [t.get_text() for t in textes]
+    assert len(attendus) >= 5
+    for a in attendus:
+        assert a in ecrits, (a, ecrits)
+    # les deux valeurs cles du modele (1 - fenetre / periode) sont ecrites avec la periode estimee
+    assert f"50 % à {B.fr(tau / 2, 2)} ms" in ecrits and f"0 % dès {B.fr(tau, 2)} ms" in ecrits
+    assert len(textes) == len(attendus) + 2
+    # aucun chevauchement entre les nombres
+    boites = FCP.boites_pixels(fig, textes)
+    for i in range(len(boites)):
+        for j in range(i + 1, len(boites)):
+            assert not boites[i].overlaps(boites[j]), (ecrits[i], ecrits[j])
 
 
 def test_ou_va_l_energie_montre_les_10_etapes_et_les_3_courtes_en_moyenne(figures):

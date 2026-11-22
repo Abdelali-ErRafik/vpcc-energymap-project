@@ -1,0 +1,8 @@
+type,source,avec_s,sans_s,pct,flux_identique,cv_puissance_pct,cv_energie_pct,seuil_pct,reussi
+surcout,native_substage_pilot_20261120_initial_overhead,73.84799119799936,45.62097974400058,61.87287430562207,True,,,,
+surcout,native_substage_pilot_20261120_timing,47.440281253999274,45.84151663500052,3.487591023064196,True,,,,
+surcout,native_substage_pilot_energy,41.698447155000395,39.706816634999996,5.015840323610465,True,,,,
+stabilite,whole_process_including_metrics,,,,,3.5740085948482694,2.869154314813729,5.0,False
+stabilite,attribute_video_encoding_t0,,,,,5.65640773004955,4.46162006680011,5.0,False
+stabilite,geometry_video_encoding_d0,,,,,3.425607930662193,2.516145941021978,5.0,False
+stabilite,patch_generation,,,,,3.0086368781338564,2.9305679411435612,5.0,False

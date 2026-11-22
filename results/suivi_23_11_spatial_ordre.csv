@@ -1,0 +1,7 @@
+sequence,block_id,rang_bas_min,rang_bas_max,rang_haut_min,rang_haut_max,entrelace
+longdress,1,29,33,27,35,True
+longdress,2,108,116,110,114,True
+longdress,3,180,188,182,187,True
+soldier,1,37,42,36,44,True
+soldier,2,120,124,117,125,True
+soldier,3,144,152,145,151,True
