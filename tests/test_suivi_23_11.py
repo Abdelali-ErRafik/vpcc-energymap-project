@@ -48,6 +48,7 @@ sys.path.insert(0, str(RACINE / "analysis"))
 LOT = RACINE / "data" / "native_substage_two_sequences_v1"
 ANCIEN = RACINE / "data" / "repeated_energy_ci_v1"
 DOC = RACINE / "docs" / "SUIVI_23_11_2026.md"
+ANNEXES = RACINE / "docs" / "ANNEXES_23_11_2026.md"
 PDF = RACINE / "docs" / "SUIVI_23_11_2026.pdf"
 RES = RACINE / "results"
 FIGS = RACINE / "figures" / "vingt_trois"
@@ -78,6 +79,19 @@ def doc():
     if not DOC.exists():
         pytest.skip("document non genere")
     return DOC.read_text(encoding="utf-8")
+
+
+@pytest.fixture(scope="module")
+def annexes():
+    if not ANNEXES.exists():
+        pytest.skip("annexes non generees")
+    return ANNEXES.read_text(encoding="utf-8")
+
+
+@pytest.fixture(params=["suivi", "annexes"])
+def texte(request, doc, annexes):
+    """Les deux documents : les garde-fous de fond s'appliquent a l'un comme a l'autre."""
+    return doc if request.param == "suivi" else annexes
 
 
 @pytest.fixture(scope="module")
@@ -549,10 +563,10 @@ def test_q1_courbes_formes_recalculees(brut):
         assert abs(e.run_pct - hauts[-1]) < 1e-9
 
 
-def test_q1_section_courbes_dans_le_document(doc):
-    assert re.search(r"^### 1\.1 Ce que fait l'énergie sur tout le domaine testé", doc, re.M)
-    assert doc.index("### 1.1 ") < doc.index("## Q2 —")
-    assert "même échelle verticale" in doc and "analyse de Mohamed" in doc
+def test_q1_section_courbes_dans_le_document(annexes):
+    assert re.search(r"^### 1\.1 Ce que fait l'énergie sur tout le domaine testé", annexes, re.M)
+    assert annexes.index("### 1.1 ") < annexes.index("## Q2 —")
+    assert "même échelle verticale" in annexes and "analyse de Mohamed" in annexes
 
 
 # ---------------------------------------------------------------- 4 bis. Q4
@@ -691,14 +705,14 @@ def test_q4_le_lot_du_21_11_est_mono_fil_donc_muet_sur_les_threads(brut):
     assert 4 not in F.SWEEPS[K] and 12 not in F.SWEEPS[K]
 
 
-def test_q4_document(doc):
-    assert "## Q4 —" in doc
+def test_q4_document(annexes):
+    assert "## Q4 —" in annexes
     for h in ["4.1", "4.2", "4.3", "4.4", "4.5", "4.6", "4.7"]:
-        assert re.search(rf"^### {re.escape(h)} ", doc, re.M), h
-    assert "2 des 4 séquences" in doc and "Deux séquences sur quatre" in doc
-    assert "**Non couvert**" in doc and "**Pas faite**" in doc
+        assert re.search(rf"^### {re.escape(h)} ", annexes, re.M), h
+    assert "2 des 4 séquences" in annexes and "Deux séquences sur quatre" in annexes
+    assert "**Non couvert**" in annexes and "**Pas faite**" in annexes
     # la section Q4 vient APRES la Q3 et AVANT les propositions
-    assert doc.index("## Q3 —") < doc.index("## Q4 —") < doc.index("## Ce que nous proposons")
+    assert annexes.index("## Q3 —") < annexes.index("## Q4 —") < annexes.index("## Ce que nous proposons")
 
 
 # ---------------------------------------------------------------- 5. lisibilite
@@ -711,7 +725,8 @@ def png_px(p):
 NOMS = ["q1_domaine.png", "q2_racines.png", "q2_patch_generation.png", "q2_encodages_video.png",
         "q2_qp_enfants.png", "q2_gain_visibilite.png", "q2_prediction.png", "q2_cout_unitaire.png",
         "q2_spatial.png", "q3_qualite.png", "q3_arbitrage.png", "q3_debit.png",
-        "q4_replication.png", "q4_mecanisme.png", "q4_k_fin.png", "q1_courbes_energie.png"]
+        "q4_replication.png", "q4_mecanisme.png", "q4_k_fin.png", "q1_courbes_energie.png",
+        "q5_compromis_k.png"]
 
 
 @pytest.mark.parametrize("nom", NOMS)
@@ -725,7 +740,7 @@ def test_figure_largeur_lisible(nom):
 
 
 def test_aucun_texte_sous_9_pt_sur_le_rendu_reel(rendu):
-    """Lit les polices REELLES (etiquettes, graduations, legendes) de chacune des 16 figures."""
+    """Lit les polices REELLES (etiquettes, graduations, legendes) de chacune des 17 figures."""
     assert set(rendu["audit"]) == set(NOMS)
     petits = {k: v for k, v in rendu["audit"].items() if v}
     assert not petits, petits
@@ -768,8 +783,8 @@ def test_pdf_contient_toutes_les_figures():
 
 
 # ---------------------------------------------------------------- 6. document
-def test_document_coherent_moyennes_et_intervalles(doc):
-    D.coherent(doc)
+def test_document_coherent_moyennes_et_intervalles(texte):
+    D.coherent(texte)
 
 
 def test_document_repond_aux_trois_questions(doc):
@@ -783,9 +798,9 @@ def test_document_ne_melange_pas_les_lots(doc):
     assert "On ne mélange donc pas les joules absolus des deux lots" in doc
 
 
-def test_document_sans_residu_de_generation(doc):
+def test_document_sans_residu_de_generation(texte):
     # Hors blocs et extraits de code : `++iter` est legitime dans un extrait C++.
-    sans_code = re.sub(r"```.*?```", "", doc, flags=re.S)
+    sans_code = re.sub(r"```.*?```", "", texte, flags=re.S)
     sans_code = re.sub(r"`[^`]*`", "", sans_code)
     for motif in [r"\bnan\b", r"\bNaN\b", r"\bNone\b", r"\bnone\b", r"\binf\b",
                   r"bound method", r"\[\+0,0\s*;\s*\+0,0\]", r"<[a-z_]+ object at",
@@ -794,7 +809,7 @@ def test_document_sans_residu_de_generation(doc):
     assert not re.search(r"±\s*(?![0-9])", sans_code)
 
 
-def test_document_ne_reaffirme_pas_les_erreurs_corrigees(doc):
+def test_document_ne_reaffirme_pas_les_erreurs_corrigees(texte):
     """Chaque phrase retiree pour cause de FAUSSETE ne doit pas revenir."""
     interdits = [
         "QP de 0 à 51", "QP de **0 à 51**", "de 0 à 51",              # le minimum est -12
@@ -814,30 +829,160 @@ def test_document_ne_reaffirme_pas_les_erreurs_corrigees(doc):
         # U et V : « moins de 0,2 dB » etait faux (U de soldier : 0,22 dB sur tout le domaine de k)
         "déplace la qualité de moins de 0,2 dB", "en géométrie comme en couleur."]
     for phrase in interdits:
-        assert phrase not in doc, phrase
+        assert phrase not in texte, phrase
 
 
-def test_document_renvois_vers_les_bonnes_sections(doc):
-    titres = set(re.findall(r"^### (\d+\.\d+) ", doc, re.M))
-    for ref in set(re.findall(r"§(\d+\.\d+)", doc)):
+def test_document_renvois_vers_les_bonnes_sections(annexes):
+    titres = set(re.findall(r"^### (\d+\.\d+) ", annexes, re.M))
+    for ref in set(re.findall(r"§(\d+\.\d+)", annexes)):
         assert ref in titres, f"renvoi vers une section inexistante : §{ref}"
     # La phrase sur Holm doit renvoyer a la section qui CONTIENT le tableau Holm.
-    ref = re.search(r"avant et après correction \(§(\d+\.\d+)\)", doc).group(1)
-    section = re.split(r"^### ", doc, flags=re.M)
+    ref = re.search(r"avant et après correction \(§(\d+\.\d+)\)", annexes).group(1)
+    section = re.split(r"^### ", annexes, flags=re.M)
     cible = [s for s in section if s.startswith(ref + " ")][0]
     assert "Holm" in cible and "Combien de cellules" in cible
-    ref2 = re.search(r"palier de la préparation spatiale \(§(\d+\.\d+)\)", doc).group(1)
+    ref2 = re.search(r"palier de la préparation spatiale \(§(\d+\.\d+)\)", annexes).group(1)
     assert "préparation spatiale" in [s for s in section if s.startswith(ref2 + " ")][0]
 
 
-def test_numerotation_des_figures_et_des_tableaux(doc):
-    figs = [int(n) for n in re.findall(r"^\*Figure (\d+) — ", doc, re.M)]
-    assert figs == list(range(1, len(NOMS) + 1))
-    tabs = [int(n) for n in re.findall(r"^\*\*Tableau (\d+) — ", doc, re.M)]
+def test_numerotation_des_figures_et_des_tableaux(doc, annexes):
+    # Memes numeros de figures dans le suivi et dans les annexes.
+    for texte in (doc, annexes):
+        figs = [int(n) for n in re.findall(r"^\*Figure (\d+) — ", texte, re.M)]
+        assert figs == list(range(1, len(NOMS) + 1))
+    tabs = [int(n) for n in re.findall(r"^\*\*Tableau (\d+) — ", annexes, re.M)]
     assert tabs == list(range(1, len(tabs) + 1)) and len(tabs) >= 6
     # chaque « la figure N » du texte designe la bonne figure (celle du debit)
-    for n in re.findall(r"la figure (\d+)", doc):
-        assert re.search(rf"^\*Figure {n} — Débit total", doc, re.M)
+    for texte in (doc, annexes):
+        for n in re.findall(r"la figure (\d+)", texte):
+            assert re.search(rf"^\*Figure {n} — Débit total", texte, re.M)
+
+
+def test_q5_defaut_16_lu_dans_les_fichiers_et_documente_avec_sa_ligne(doc, annexes):
+    """Les numeros de ligne cites sont ceux des fichiers (verification independante)."""
+    src = source("source", "lib", "PccLibEncoder", "source", "PCCEncoderParameters.cpp").splitlines()
+    cfg = source("cfg", "common", "ctc-common.cfg").splitlines()
+    l_code = next(i for i, l in enumerate(src, 1) if re.search(r"nnNormalEstimation_\s*=\s*16;", l))
+    l_cfg = next(i for i, l in enumerate(cfg, 1) if re.match(r"nnNormalEstimation:\s+16\b", l))
+    for texte in (doc, annexes):
+        assert f"`PCCEncoderParameters.cpp`, ligne {l_code}" in texte
+        assert f"`ctc-common.cfg`, ligne {l_cfg}" in texte
+
+
+def test_q5_aucune_justification_n_est_inventee(doc, annexes):
+    """On ne doit jamais affirmer connaitre la raison du choix de 16."""
+    for texte in (doc, annexes):
+        assert "Nous ne le savons pas" in texte or "Nous ne savons pas" in texte
+        for phrase in ["MPEG a choisi 16 pour", "16 a été choisi pour", "la raison est que",
+                       "16 est un coude", "16 est le meilleur"]:
+            assert phrase not in texte, phrase
+    assert "pas un coude net" in doc and "pas un coude net" in annexes
+    assert "non consultés" in annexes.lower()      # ce qui n'a PAS ete lu est dit
+
+
+def test_q5_debit_selon_k_recalcule_a_la_main(brut):
+    deb = csv("debit")
+    for q in SEQS:
+        g = brut[(brut.parameter == K) & (brut.sequence == q)].groupby("parameter_value").total_bpp.mean()
+        for v in (8, 32, 64):
+            x = deb[(deb.parametre == K) & (deb.sequence == q) & (deb.valeur == v)].iloc[0]
+            assert abs(x.debit_pct - 100 * (g[v] / g[16] - 1)) < 1e-9
+        assert g[8] > g[16] > g[32]                 # le flux rétrécit quand k grandit jusqu'a 32
+        assert abs(100 * (g[64] / g[16] - 1) - 100 * (g[32] / g[16] - 1)) < 0.6     # puis il est plat
+
+
+def test_q5_quatre_sequences_du_15_11_debit_k8_et_k32():
+    q16 = pd.read_csv(RES / "suivi_16_11_qualite.csv")
+    k = q16[q16.parametre == K]
+    assert 0.5 < k[k.valeur == 8].d_bpp_pct.mean() < 1.5
+    assert -1.5 < k[k.valeur == 32].d_bpp_pct.mean() < -0.5
+    # « pas un coude net » : le gain de 16 a 32 est du meme ordre que celui de 8 a 16
+    assert abs(k[k.valeur == 32].d_bpp_pct.mean()) > 0.5 * k[k.valeur == 8].d_bpp_pct.mean()
+
+
+def test_q5_perimetre_des_mesures_avec_perte_r3_six_plans(brut):
+    """Ce que le texte dit n'avoir PAS teste doit etre vrai : un seul cas, un seul mode de plans."""
+    assert set(brut.case.unique()) == {"case3_lossy"}
+    assert all("r3" in x for x in brut.rate_point.unique())
+    modes = set()
+    for rid in brut.run_id:
+        txt = (LOT / "logs" / f"{rid}.log").read_text(errors="replace")
+        modes.update(re.findall(r"additionalProjectionPlaneMode\s+(\d+)", txt))
+    assert modes == {"0"}
+
+
+def test_q5_liu_2019_decrit_bien_le_mecanisme_cite():
+    pymupdf = pytest.importorskip("pymupdf")
+    pdf = RACINE / "docs" / "articles" / "liu2019_comprehensive_study_mpeg_pcc.pdf"
+    if not pdf.exists():
+        pytest.skip("article absent")
+    with pymupdf.open(str(pdf)) as d:
+        pages = [i for i, pg in enumerate(d, 1)
+                 if "six predefined planes" in " ".join(pg.get_text().split()).replace("ﬁ", "fi")
+                 and "principal component analysis" in " ".join(pg.get_text().split())]
+    assert pages, "le passage cite n'existe plus"
+    txt = DOC.read_text(encoding="utf-8")
+    assert f"Liu et al. (2019, page {pages[0]})" in txt
+
+
+def test_q5_dans_les_annexes(annexes):
+    for h in ["5.1", "5.2", "5.3", "5.4", "5.5"]:
+        assert re.search(rf"^### {re.escape(h)} ", annexes, re.M), h
+    assert annexes.index("## Q4 —") < annexes.index("## Q5 —") < annexes.index("## Ce que nous proposons")
+    assert "(`additionalProjectionPlaneMode` = 0, vérifié dans les 216 journaux)" in annexes
+
+
+def nb_tableaux(texte):
+    return len(re.findall(r"^\| ?(?:---|--:|:--)", texte, re.M))
+
+
+def test_suivi_court_est_court_et_garde_toutes_les_images(doc):
+    """Consigne du 22/11 : texte minimal, AUCUNE image supprimee."""
+    mots = len(doc.split())
+    assert mots <= 2600, f"le suivi redevient trop long : {mots} mots"
+    images = re.findall(r"^!\[\]\(\.\./figures/vingt_trois/([^)]+)\)", doc, re.M)
+    assert sorted(images) == sorted(NOMS) and len(images) == len(NOMS)
+    # chaque image est suivie de sa legende numerotee
+    for n, nom in enumerate(images, 1):
+        assert re.search(rf"!\[\]\(\.\./figures/vingt_trois/{re.escape(nom)}\)\n\n\*Figure {n} — ", doc)
+    assert nb_tableaux(doc) <= 6, nb_tableaux(doc)
+
+
+def test_suivi_court_renvoie_aux_annexes_sans_renvois_internes(doc):
+    assert "ANNEXES_23_11_2026.md" in doc
+    assert "§" not in doc, "un renvoi de section subsiste dans le suivi court"
+    for titre in ["## En résumé", "## Q1 —", "## Q2 —", "## Q3 —", "## Q4 —", "## Q5 —",
+                  "## Prochaines mesures", "## Limites"]:
+        assert titre in doc, titre
+    assert doc.index("## Q3 —") < doc.index("## Q4 —") < doc.index("## Q5 —") < doc.index("## Prochaines mesures")
+
+
+def test_suivi_court_dit_ce_qui_n_est_pas_prouve(doc):
+    """Le raccourcissement ne doit pas faire disparaitre les reserves."""
+    for phrase in ["**Non couvert**", "2 séquences sur 4", "étayée par le code et les données, pas démontrée",
+                   "énergie **prédite**, pas mesurée", "Holm", "estimée", "On ne mélange donc pas les joules",
+                   "−12", "Anomalie non expliquée", "un seul point de débit", "Nous ne le savons pas",
+                   "Hypothèse, non démontrée", "**Non testé :**"]:
+        assert phrase in doc, phrase
+
+
+def test_annexes_gardent_le_detail_sans_image(annexes):
+    """Rien n'est supprime : le detail est en annexe, sans figure (elles sont dans le suivi)."""
+    assert "![](" not in annexes
+    assert len(annexes.split()) > 6000
+    assert nb_tableaux(annexes) >= 12        # 14 au 22/11 ; le suivi court n'en garde que 4
+    for titre in ["### 1.1 ", "### 2.4 ", "### 3.3 ", "### 4.1 ", "### 4.7 ", "## Limites de ce lot",
+                  "## Où sont les fichiers"]:
+        assert titre in annexes, titre
+    assert annexes.count("(image : voir le suivi)") == len(NOMS)
+
+
+def test_les_chiffres_du_resume_sont_aussi_dans_les_annexes(doc, annexes):
+    """Les deux documents sortent des memes variables : un chiffre cle du suivi doit se retrouver."""
+    for chiffre in ["16 effets", "61 cellules sur 64", "−12", "0,22 dB", "3 à 5 fois moins",
+                    "7 cellules sur 64"]:
+        assert chiffre in doc, chiffre
+        assert chiffre in annexes, chiffre
 
 
 def test_domaine_du_document_correspond_au_csv(doc):
@@ -1102,6 +1247,30 @@ def test_sabotage_composantes_connexes_deviennent_plausibles(monkeypatch):
         t.loc[t.enfant == "connected_components", "puissance_w"] = 12.0
         return t
     _sabote(monkeypatch, "fiabilite", f)
+
+
+def test_sabotage_q5_le_debit_n_est_plus_decroissant_avec_k(monkeypatch):
+    def f(t):
+        m = (t.parametre == "nnNormalEstimation") & (t.valeur == 32)
+        t.loc[m, "debit_pct"] = 1.0
+        return t
+    _sabote(monkeypatch, "debit", f)
+
+
+def test_sabotage_q5_le_debit_continue_de_baisser_apres_32(monkeypatch):
+    def f(t):
+        m = (t.parametre == "nnNormalEstimation") & (t.valeur == 64)
+        t.loc[m, "debit_pct"] = -4.0
+        return t
+    _sabote(monkeypatch, "debit", f, match="plat")
+
+
+def test_sabotage_q5_k8_deplace_la_qualite_de_plus_de_0_05_db(monkeypatch):
+    def f(t):
+        m = (t.parametre == "nnNormalEstimation") & (t.valeur == 8)
+        t.loc[m, "d_psnr_geo_db"] = 0.3
+        return t
+    _sabote(monkeypatch, "debit", f)
 
 
 def test_le_garde_fou_de_coherence_rejette_une_moyenne_hors_intervalle():

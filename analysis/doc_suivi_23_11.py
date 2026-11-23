@@ -12,6 +12,7 @@ protegees par des ASSERTIONS : si les donnees changent et contredisent la
 phrase, la generation echoue au lieu de publier une affirmation devenue fausse.
 """
 
+import glob
 import os
 import re
 import subprocess
@@ -27,6 +28,7 @@ import fig_suivi_23_11 as F  # noqa: E402
 
 RES = os.path.join(RACINE, "results")
 SORTIE = os.path.join(RACINE, "docs", "SUIVI_23_11_2026.md")
+SORTIE_ANNEXES = os.path.join(RACINE, "docs", "ANNEXES_23_11_2026.md")
 NBSP = " "
 fr = F.fr
 
@@ -103,9 +105,10 @@ def tableau(entetes, lignes, aligns=None):
 class Numeros:
     """Numerotation automatique des figures et tableaux (plus de numero tape a la main)."""
 
-    def __init__(self):
+    def __init__(self, images=True):
         self.fig = {}
         self.tab = 0
+        self.images = images      # False : annexes (legende seule, la figure est dans le suivi)
 
     def figure(self, nom, legende):
         """Image + legende, SANS doublon de legende dans le PDF.
@@ -117,6 +120,8 @@ class Numeros:
         """
         self.fig[nom] = len(self.fig) + 1
         ital = legende.replace("*k*", "k")   # pas de `*` imbrique dans l'italique
+        if not self.images:
+            return f"*Figure {self.fig[nom]} — {ital} (image : voir le suivi)*"
         return f"![](../figures/vingt_trois/{nom})\n\n*Figure {self.fig[nom]} — {ital}*"
 
     def titre_tableau(self, titre):
@@ -126,7 +131,7 @@ class Numeros:
 
 # =====================================================================
 def construire():
-    N = Numeros()
+    N = Numeros(images=False)   # texte detaille = annexes
     dom = lire("domaine")
     rac = lire("racines")
     sous = lire("sous_etapes")
@@ -415,6 +420,56 @@ def construire():
     assert set(r.nbThread.unique()) == {1}, "le lot n'est plus mono-fil : la question des threads change"
     assert 4 not in F.SWEEPS[K] and 12 not in F.SWEEPS[K]
 
+    # ====================== Q5 : pourquoi TMC2 ne prend pas k = 8 comme reference ? ======================
+    def ligne_de(chemin, motif):
+        assert os.path.exists(chemin), f"fichier absent : {chemin} (la Q5 cite sa ligne)"
+        with open(chemin, encoding="utf-8", errors="replace") as fh:
+            for i_, l_ in enumerate(fh, 1):
+                if re.search(motif, l_):
+                    return i_
+        raise AssertionError(f"motif introuvable dans {chemin} : {motif}")
+    tmc2 = os.path.join(F.RACINE, "mpeg-pcc-tmc2-clean")
+    l_code = ligne_de(os.path.join(tmc2, "source", "lib", "PccLibEncoder", "source", "PCCEncoderParameters.cpp"),
+                      r"nnNormalEstimation_\s*=\s*16;")
+    l_cfg = ligne_de(os.path.join(tmc2, "cfg", "common", "ctc-common.cfg"), r"^nnNormalEstimation:\s+16\b")
+    assert "Number of points used for normal estimation" in open(
+        os.path.join(tmc2, "doc", "README.options.md"), encoding="utf-8", errors="replace").read()
+    # Liu et al. 2019 decrit bien le mecanisme (PCA sur les voisins, puis 6 plans) : on le LIT dans le PDF.
+    import pymupdf
+    liu_page = None
+    with pymupdf.open(os.path.join(F.RACINE, "docs", "articles", "liu2019_comprehensive_study_mpeg_pcc.pdf")) as pdf_liu:
+        for i_, pg_ in enumerate(pdf_liu, 1):
+            tx_ = " ".join(pg_.get_text().split()).replace("ﬁ", "fi")
+            if "six predefined planes" in tx_ and "principal component analysis" in tx_:
+                liu_page = i_
+                break
+    assert liu_page is not None, "le passage de Liu et al. 2019 sur les six plans est introuvable"
+    # Perimetre REEL de nos mesures : avec perte, point r3, 6 plans.
+    assert set(r.case.unique()) == {"case3_lossy"} and all("r3" in x_ for x_ in r.rate_point.unique())
+    modes_plans = set()
+    for f_ in glob.glob(os.path.join(F.LOT, "logs", "*.log")):
+        with open(f_, encoding="utf-8", errors="replace") as fh:
+            modes_plans.update(re.findall(r"additionalProjectionPlaneMode\s+(\d+)", fh.read()))
+    assert modes_plans == {"0"}, modes_plans
+    run_k = {(q, v): (0.0 if v == 16 else float(un(eff, parametre=K, sequence=q, valeur=v).run_pct))
+             for q in F.SEQS for v in F.SWEEPS[K]}
+    deb_k5 = {(q, v): float(un(deb, parametre=K, sequence=q, valeur=v).debit_pct)
+              for q in F.SEQS for v in F.SWEEPS[K]}
+    d4 = q16[q16.parametre == K]
+    bit4_8 = float(d4[d4.valeur == 8].d_bpp_pct.mean())
+    bit4_32 = float(d4[d4.valeur == 32].d_bpp_pct.mean())
+    assert 0.5 < bit4_8 < 1.5 and -1.5 < bit4_32 < -0.5, (bit4_8, bit4_32)
+    plat64 = max(abs(deb_k5[(q, 64)] - deb_k5[(q, 32)]) for q in F.SEQS)
+    assert plat64 < 0.6, "le debit n'est plus plat au-dela de k = 32"
+    assert all(deb_k5[(q, 8)] > 0 > deb_k5[(q, 32)] for q in F.SEQS), "le debit n'est plus croissant quand k baisse"
+    assert all(run_k[(q, 8)] < 0 < run_k[(q, 32)] for q in F.SEQS)
+    assert abs(bit4_32) > 0.5 * bit4_8, "16 devient un coude net : la phrase « pas un coude net » serait fausse"
+    q5_qual8 = max(max(abs(dk(K, q, 8).d_psnr_geo_db), abs(dk(K, q, 8).d_psnr_y_db)) for q in F.SEQS)
+    assert q5_qual8 < 0.05, q5_qual8
+    # Memes 2 sequences pour le debit ET l'energie de k = 8, dans l'ordre croissant.
+    e8v = sorted(abs(run_k[(q, 8)]) for q in F.SEQS)
+    b8v = sorted(deb_k5[(q, 8)] for q in F.SEQS)
+
     # lots
     assert lots.d_energie_pct.between(15, 30).all(), lots.d_energie_pct.tolist()
     assert lots.d_duree_pct.between(0, 10).all(), lots.d_duree_pct.tolist()
@@ -444,14 +499,18 @@ def construire():
     T = []
     A = T.append
 
-    A("# Suivi du 23 novembre 2026 — réponses aux trois questions")
+    A("# Annexes du suivi du 23 novembre 2026 — version détaillée")
     A("")
     A("**Groupe G9** — Abdelaali ER-RAFIK, Mohamed MOUSSAAIF · projet *V-PCC EnergyMap*")
+    A("")
+    A("*Ce fichier garde le détail (tableaux, preuves dans le code, explications, limites). Le suivi court, "
+      "avec toutes les figures, est `SUIVI_23_11_2026.md` ; les numéros de figures sont les mêmes.*")
     A("")
     A("Après le suivi du 16/11, vous nous avez demandé trois choses. Ce document "
       "répond aux trois, dans l'ordre, avec des graphes à chaque réponse. Nous y reprenons "
       "aussi, en quatrième question, celle de la semaine dernière (« comment minimiser "
-      "l'énergie ? »), pour vérifier si le nouveau lot de mesures **confirme** notre réponse.")
+      "l'énergie ? »), pour vérifier si le nouveau lot de mesures **confirme** notre réponse, et, "
+      "en cinquième, une question posée à l'oral : pourquoi TMC2 ne prend pas *k* = 8 comme référence ?")
     A("")
     A("1. **Q1** — donner le domaine de définition (minimum, maximum) de chaque paramètre ;")
     A("2. **Q2** — découper la génération des patches, l'encodage géométrie et l'encodage "
@@ -459,6 +518,7 @@ def construire():
     A("3. **Q3** — expliquer pourquoi la qualité ne change pas quand on modifie *k* ;")
     A("4. **Q4** — la réponse du 16/11 à « comment minimiser l'énergie ? » (passer *k* de 16 "
       "à 8) est-elle confirmée par ce nouveau lot ?")
+    A("5. **Q5** — si *k* = 8 marche aussi bien, pourquoi la référence de TMC2 n'est-elle pas *k* = 8 ?")
     A("")
 
     # ---------------- Comment lire ----------------
@@ -535,7 +595,13 @@ def construire():
           f"l'octet** (donc qualité et débit inchangés) et le coût par voisin est retrouvé puis mesuré "
           f"directement. Réserves : 2 séquences sur 4 seulement, {n_rep} comparaisons par cellule, et "
           f"descendre sous *k* = 8 rapporte {fr(facteur_min, 0)} à {fr(facteur_max, 0)} fois moins "
-          f"d'énergie par point de débit."]],
+          f"d'énergie par point de débit."],
+         ["**Q5** — pourquoi pas *k* = 8 comme référence ?",
+          f"**Nous ne le savons pas** : 16 est le défaut du code et des conditions de test MPEG, sans "
+          f"justification écrite dans ce que nous avons lu. Mesuré : *k* = 16 donne un flux "
+          f"{fr(b8v[0], 1)} à {fr(b8v[1], 1)} % plus petit que *k* = 8 pour {fr(e8v[0], 1)} à "
+          f"{fr(e8v[1], 1)} % d'énergie en plus. *k* = 8 n'est démontré sûr que dans notre "
+          f"configuration (avec perte, point r3, 6 plans)."]],
         ["---", "---"]))
     A("")
 
@@ -965,7 +1031,8 @@ def construire():
     A("2. **Cette normale ne sert qu'à choisir un plan de projection.** C'est le point "
       "décisif. La normale n'est pas stockée dans le flux ; elle sert à une seule "
       "décision : parmi **6 directions possibles**, laquelle est la plus proche de la "
-      "normale. Le code prend simplement le maximum :")
+      f"normale (c'est aussi ce que décrivent Liu et al., 2019, page {liu_page}). Le code prend "
+      f"simplement le maximum :")
     A("")
     A("   ```cpp")
     A("   // PCCPatchSegmenter.cpp — initialSegmentation")
@@ -1396,6 +1463,87 @@ def construire():
     A("")
 
     # =================================================================
+    # =================================================================
+    # Q5 : pourquoi TMC2 ne prend pas k = 8 comme reference ?
+    # =================================================================
+    A("## Q5 — Pourquoi TMC2 ne prend-il pas *k* = 8 comme référence ?")
+    A("")
+    A("La question vient de la discussion de la semaine dernière : si *k* = 8 marche aussi bien que "
+      "*k* = 16, pourquoi la référence de TMC2 n'est-elle pas *k* = 8 ?")
+    A("")
+    A("### 5.1 Réponse courte")
+    A("")
+    A("**Nous ne le savons pas.** Le choix de 16 n'est expliqué ni dans le code ni dans les articles dont nous "
+      "disposons, et nous n'avons consulté ni les documents MPEG ni l'historique du dépôt officiel de TMC2. Ce que "
+      "nous pouvons montrer, c'est le **compromis que ce choix fait** (§5.3).")
+    A("")
+    A("### 5.2 Ce que nous avons cherché")
+    A("")
+    A(f"- **Le code et la configuration de test de MPEG.** 16 est la valeur par défaut "
+      f"(`PCCEncoderParameters.cpp`, ligne {l_code}) et celle des conditions de test (`ctc-common.cfg`, ligne "
+      f"{l_cfg}, ainsi que ses variantes sans perte). Notre référence est donc celle du standard.")
+    A("- **La documentation des options** (`README.options.md`) dit seulement « nombre de points utilisés pour "
+      "l'estimation des normales », sans justification.")
+    A(f"- **Les articles du dépôt.** Le seul passage trouvé chez Liu et al. (2019, page {liu_page}) décrit le même "
+      f"mécanisme que notre Q3 (normale par analyse en composantes principales sur les voisins, puis projection sur "
+      f"six plans prédéfinis par produit scalaire maximal) et ne dit rien du choix de 16. Aucun passage n'a été "
+      f"trouvé chez Graziosi et al. (2020). Alexiou et al. (2019) citent 12 voisins avec PCL dans leur protocole "
+      f"d'évaluation (page 12), sans lien avec le réglage de TMC2.")
+    A("- **Non consultés :** les documents d'entrée MPEG et l'historique du dépôt officiel de TMC2, où se trouverait "
+      "la vraie raison.")
+    A("")
+    A("### 5.3 Le compromis, mesuré")
+    A("")
+    A(N.figure("q5_compromis_k.png", "Énergie du run complet et débit pour chaque valeur de *k* (variation par "
+                                     "rapport à *k* = 16)."))
+    A("")
+    lignes = []
+    for v in F.SWEEPS[K]:
+        l = [f"*k* = {v}" + (" (référence)" if v == 16 else "")]
+        for q in F.SEQS:
+            if v == 16:
+                l += ["0", "0"]
+            else:
+                e = un(eff, parametre=K, sequence=q, valeur=v)
+                l += [f"{sg(e.run_pct, 1)} % {borne(e.run_pct, e.run_ic95)}", f"{sg(deb_k5[(q, v)], 2)} %"]
+        lignes.append(l)
+    A(N.titre_tableau("Énergie du run complet et débit selon *k*, par rapport à *k* = 16."))
+    A("")
+    A(tableau(["", "longdress : énergie", "longdress : débit", "soldier : énergie", "soldier : débit"], lignes,
+              ["---", "--:", "--:", "--:", "--:"]))
+    A("")
+    A(f"**À *k* = 8**, l'énergie du run baisse de {fr(abs(run_k[('longdress', 8)]), 1)} % et "
+      f"{fr(abs(run_k[('soldier', 8)]), 1)} %, le débit monte de {fr(deb_k5[('longdress', 8)], 2)} % et "
+      f"{fr(deb_k5[('soldier', 8)], 2)} % à QP identique, et la qualité reste à {fr(q5_qual8, 3)} dB près. "
+      f"**De 16 à 32**, c'est l'inverse : le débit baisse de {fr(abs(deb_k5[('longdress', 32)]), 2)} % et "
+      f"{fr(abs(deb_k5[('soldier', 32)]), 2)} % pour {sg(run_k[('longdress', 32)], 1)} % et "
+      f"{sg(run_k[('soldier', 32)], 1)} % d'énergie. Au-delà de 32, le débit ne bouge plus (de {fr(plat64, 1)} "
+      f"point au plus jusqu'à 64) alors que l'énergie continue de monter.")
+    A("")
+    A(f"Sur les 4 séquences du lot du 15/11, le flux est {sg(bit4_8, 1)} % à *k* = 8 et {sg(bit4_32, 2)} % à "
+      f"*k* = 32 : il rétrécit d'environ 1 % par doublement de *k* jusqu'à 32. 16 n'est donc **pas un coude "
+      f"net**. Une référence pensée pour compresser peut accepter ce petit gain de débit en échange d'un temps de "
+      f"calcul que personne ne comptait en énergie : c'est une **hypothèse**, que nos mesures ne démontrent pas.")
+    A("")
+    A("### 5.4 Ce que nous n'avons pas testé")
+    A("")
+    A("Tous nos encodages sont des **cas avec perte, au point de débit r3, avec 6 plans de projection** "
+      "(`additionalProjectionPlaneMode` = 0, vérifié dans les 216 journaux), sur 2 séquences denses et une seule "
+      "image chacune. Rien ne dit que *k* = 8 reste sans effet sur la qualité dans les cas suivants :")
+    A("")
+    A("- les autres points de débit (r1 à r5) et le codage sans perte ;")
+    A("- 10 ou 18 plans de projection (modes 1 à 4) : les plans sont plus rapprochés, la frontière entre deux "
+      "groupes est plus proche, donc la normale compte davantage (raisonnement, non testé) ;")
+    A("- les nuages bruités ou clairsemés, et d'autres images (séquences dynamiques).")
+    A("")
+    A("### 5.5 Comment trancher")
+    A("")
+    A("1. Chercher la raison dans les documents d'entrée MPEG et dans l'historique du dépôt officiel de TMC2.")
+    A("2. Mesurer *k* = 8 contre 16 pour les modes de plans 0 à 4, puis pour les points de débit r1 à r5, sur "
+      "2 séquences et 3 blocs : environ 60 encodages chacun (à vérifier que le script de Mohamed permet ces "
+      "changements de configuration).")
+    A("")
+
     A("## Ce que nous proposons pour la semaine prochaine")
     A("")
     reps_prop = (len(F.SWEEPS[K]) + len(F.SWEEPS[IT])) * len(F.SEQS) * 5
@@ -1420,6 +1568,11 @@ def construire():
           "le plan de 432 encodages est déjà écrit ; il n'en a été exécuté que la moitié, "
           "donc nos conclusions reposent sur 2 contenus seulement, et la confirmation de la Q4 "
           "ne couvre que 2 des 4 séquences du 16/11", "216 encodages"],
+         ["*k* = 8 contre 16 sous d'autres conditions : modes de plans 0 à 4, points de débit r1 à r5, sans perte",
+          "répondre à la Q5 : le défaut 16 protège-t-il des cas que nous n'avons pas testés ?",
+          "environ 60 encodages chacun"],
+         ["Chercher la raison du défaut 16 dans les documents MPEG et l'historique de TMC2",
+          "répondre à la Q5 à la source", "aucun encodage"],
          ["Faire varier les réglages de recherche de mode de HM",
           "la Q2 montre que la décision de mode pèse les deux tiers de l'encodage "
           "vidéo : c'est là qu'il y a de l'énergie à récupérer", "à chiffrer"]],
@@ -1464,36 +1617,326 @@ def construire():
                ["Tableaux recalculés", "`results/suivi_23_11_*.csv`"]],
               ["---", "---"]))
     A("")
-    texte = "\n".join(T) + "\n"
-    coherent(texte)
-    return texte
+    annexes = "\n".join(T) + "\n"
+    coherent(annexes)
+
+    # =====================================================================
+    # LE SUIVI COURT : figures d'abord, quelques lignes par figure. Tous les chiffres
+    # viennent des memes variables garanties par les assertions ci-dessus.
+    # =====================================================================
+    NP = Numeros()
+    P = []
+    a = P.append
+    a("# Suivi du 23 novembre 2026 — réponses aux cinq questions")
+    a("")
+    a("**Groupe G9** — Abdelaali ER-RAFIK, Mohamed MOUSSAAIF · projet *V-PCC EnergyMap*")
+    a("")
+    a(f"Nouveau lot de **{len(r)} encodages** (Mohamed, 21/11) : 2 séquences, 4 paramètres × 9 valeurs × "
+      f"{n_rep} blocs, avec un encodeur instrumenté qui publie les sous-étapes. Les tableaux, les preuves "
+      f"(fichier et ligne du code) et les explications détaillées sont dans `ANNEXES_23_11_2026.md`.")
+    a("")
+    a("1. **Q1** — domaine de définition (minimum, maximum) de chaque paramètre ;")
+    a("2. **Q2** — découpage de la génération des patches et des deux encodages vidéo ;")
+    a("3. **Q3** — pourquoi la qualité ne change pas quand on change *k* ;")
+    a("4. **Q4** — la réponse du 16/11 (« minimiser l'énergie » : *k* de 16 à 8) est-elle confirmée ?")
+    a("5. **Q5** — si *k* = 8 marche aussi bien, pourquoi la référence de TMC2 n'est-elle pas *k* = 8 ?")
+    a("")
+    a(f"> **À garder en tête.** Les joules de ce lot sont {fr(lots.d_energie_pct.min(), 0)} à "
+      f"{fr(lots.d_energie_pct.max(), 0)} % plus élevés que ceux du 15/11. **On ne mélange donc pas les joules "
+      f"absolus des deux lots**, seulement les variations relatives. Intervalles de confiance à 95 %, non "
+      f"corrigés des comparaisons multiples : avec {n_rep} répétitions ils sont larges, et la correction de "
+      f"Holm est très sévère ({ho_run} cellules sur {n_cells} pour le run complet, {ho_et} pour une "
+      f"sous-étape). L'énergie des sous-étapes vidéo est **estimée** (part de temps).")
+    a("")
+
+    a("## En résumé")
+    a("")
+    a(tableau(["", "Réponse courte"], [
+        ["**Q1**", f"Bornes lues dans le code : *k* au moins 3, aucun maximum ; itérations à partir de 0 (0 se "
+                   f"comporte comme 1), aucun maximum ; QP de **−12 à 51** (vérifié par HM, 10 bits). "
+                   f"Aucune borne n'est atteinte par nos essais."],
+        ["**Q2**", f"Les trois étapes pèsent plus de {fr(min(part_trois.values()), 0)} % de l'énergie. La "
+                   f"décision de mode coûte {fr(md_min, 0)} à {fr(md_max, 0)} % des encodages vidéo. Le poids "
+                   f"normales/raffinement **s'inverse selon le contenu**. Le découpage prédit le run complet "
+                   f"({n_pred} cellules sur {n_cells})."],
+        ["**Q3**", f"*k* ne sert qu'à orienter une normale, qui ne choisit qu'un plan parmi 6 : pour un facteur "
+                   f"{fr(k_max / k_min, 1)} sur *k*, la qualité bouge de {fr(k_q_max, 2)} dB au plus (contre près "
+                   f"de 10 dB pour les QP). Explication étayée ; la mesure directe reste à faire."],
+        ["**Q4**", f"**Confirmée** sur longdress et soldier : {len(rep)} effets sur {len(rep)} de même signe, flux "
+                   f"identiques à l'octet. Réserves : 2 séquences sur 4, {n_rep} comparaisons par cellule, et sous "
+                   f"*k* = 8 un point de débit rapporte {fr(facteur_min, 0)} à {fr(facteur_max, 0)} fois moins "
+                   f"d'énergie."],
+        ["**Q5**", f"**Nous ne savons pas** pourquoi 16 : le code et les articles lus ne l'expliquent pas. Mesuré : "
+                   f"16 donne un flux {fr(b8v[0], 1)} à {fr(b8v[1], 1)} % plus petit que 8 pour {fr(e8v[0], 1)} "
+                   f"à {fr(e8v[1], 1)} % d'énergie en plus. *k* = 8 n'est sûr que dans notre "
+                   f"configuration (avec perte, r3, 6 plans)."]], ["---", "---"]))
+    a("")
+
+    # ------------------------------- Q1 -------------------------------
+    a("## Q1 — Domaine de définition de chaque paramètre")
+    a("")
+    a(NP.figure("q1_domaine.png", "Domaine autorisé par le code (gris), plage testée (bleu) et les 9 valeurs "
+                                  "testées (points)."))
+    a("")
+    lignes = []
+    for _, d in dom.iterrows():
+        lignes.append([f"**{d.nom_param}** (`{d.parametre}`)", fr(d.min_code, 0),
+                       f"{int(d.max_code)}" if pd.notna(d.max_code) else "aucun",
+                       f"{int(d.min_teste)} à {int(d.max_teste)}", int(d.defaut_tmc2)])
+    a(tableau(["Paramètre", "Minimum", "Maximum", "Testé", "Défaut TMC2"], lignes,
+              ["---", "--:", "--:", "--:", "--:"]))
+    a("")
+    a("TMC2 ne vérifie lui-même aucun paramètre ; HM vérifie les deux QP. Le minimum **−12** vient de la "
+      "profondeur interne de 10 bits (0 en 8 bits), relevée dans les 216 journaux. *k* = 1 donne une normale nulle. "
+      "Preuves (fichier et ligne) en annexe.")
+    a("")
+    a(NP.figure("q1_courbes_energie.png", "Énergie du run complet sur les 9 valeurs testées de chaque "
+                                          "paramètre (même échelle verticale)."))
+    a("")
+    a(f"*k* est plat de 5 à 8 puis monte (jusqu'à {sg(kh['longdress'][-1], 1)} % et {sg(kh['soldier'][-1], 1)} % à 64) ; "
+      f"le QP géométrie fait baisser l'énergie ; le QP attribut n'en fait plus gagner à partir de 42 ; les "
+      f"itérations restent dans ±{fr(abs(it_pire[0]), 1)} %.")
+    a("")
+    a("**Reste à faire :** aucune borne n'a été atteinte par nos essais. Environ 14 encodages suffisent : "
+      "*k* = 1, 2, 3 ; itérations = 0 ; QP −12, 0, 51, et −13, 52 que HM doit refuser.")
+    a("")
+
+    # ------------------------------- Q2 -------------------------------
+    a("## Q2 — Découper la génération des patches et les deux encodages vidéo")
+    a("")
+    a(NP.figure("q2_racines.png", "Les 10 étapes de l'encodeur ; en bleu, les trois qu'on découpe."))
+    a("")
+    a(f"Ces trois étapes pèsent {fr(part_trois['longdress'], 0)} % (longdress) et {fr(part_trois['soldier'], 0)} % "
+      f"(soldier) de l'énergie.")
+    a("")
+    a(NP.figure("q2_patch_generation.png", "Génération des patches, en 5 sous-étapes (hachuré : énergie brute, "
+                                           "à lire avec prudence)."))
+    a("")
+    a(f"Deux sous-étapes dominent, mais **laquelle dépend du contenu** : normales {fr(ns['longdress'].part_energie_pct, 0)} % "
+      f"et raffinement {fr(sr['longdress'].part_energie_pct, 0)} % sur longdress, "
+      f"{fr(ns['soldier'].part_energie_pct, 0)} % et {fr(sr['soldier'].part_energie_pct, 0)} % sur soldier.")
+    a("")
+    a(NP.figure("q2_encodages_video.png", "Encodages géométrie et attribut, en 5 sous-étapes (énergie estimée "
+                                          "à partir du temps)."))
+    a("")
+    a(f"La décision de mode pèse {fr(md_min, 0)} à {fr(md_max, 0)} % des deux encodages vidéo.")
+    a("")
+    a(NP.figure("q2_qp_enfants.png", "Énergie des encodages vidéo selon le QP (hauteur = énergie mesurée de "
+                                     "l'étape ; découpage interne estimé)."))
+    a("")
+    a(f"Quand le QP monte, la transformée et la quantification perdent {fr(tq_min, 0)} à {fr(tq_max, 0)} % de leur "
+      f"énergie estimée, la décision de mode {fr(md_min_c, 0)} à {fr(md_max_c, 0)} %. Au-delà de QP 42, le QP attribut "
+      f"ne fait plus rien gagner (au plus {fr(max(plateau.values()), 0)} %) alors que la couleur perd encore "
+      f"{fr(min(couleur_perdue.values()), 1)} dB.")
+    a("")
+    a(NP.figure("q2_gain_visibilite.png", "Effet de *k* sur le run complet (carrés creux) et sur la sous-étape "
+                                          "qu'il pilote (ronds pleins)."))
+    a("")
+    a(f"Sur la sous-étape, l'effet de *k* est {fr(amp.min(), 0)} à {fr(amp.max(), 0)} fois plus grand que sur le run "
+      f"complet. Mais avec {n_rep} répétitions, seules {ho_et} cellules sur {n_cells} résistent à Holm (contre "
+      f"{ho_run} pour le run complet).")
+    a("")
+    a(NP.figure("q2_prediction.png", "Variation prédite à partir de la sous-étape contre variation mesurée sur "
+                                     "le run complet (64 cellules)."))
+    a("")
+    a(f"La sous-étape prédit le run complet pour {n_pred} cellules sur {n_cells} (pente {fr(pente, 2)}, "
+      f"R² {fr(rv ** 2, 2)}) : le découpage est cohérent.")
+    a("")
+    a(NP.figure("q2_cout_unitaire.png", "Coût d'un voisin et d'une itération supplémentaires, mesuré sur la "
+                                        "sous-étape."))
+    a("")
+    a(f"Coût mesuré : {fr(k_pente['longdress'].j_par_unite, 2)} et {fr(k_pente['soldier'].j_par_unite, 2)} J par voisin ; "
+      f"{fr(it_pente['longdress'].j_par_unite, 2)} et {fr(it_pente['soldier'].j_par_unite, 2)} J par itération "
+      f"(longdress, soldier). À {it_max} itérations la sous-étape consomme {sg(it_haut['longdress'].etape_pct, 0)} % et "
+      f"{sg(it_haut['soldier'].etape_pct, 0)} % de plus : un vrai levier sur elle, mais petit sur l'ensemble.")
+    a("")
+    a(NP.figure("q2_spatial.png", "Énergie et durée de la préparation spatiale selon *k*."))
+    a("")
+    a(f"**Anomalie non expliquée.** Sur longdress, l'énergie de la préparation spatiale baisse de "
+      f"{fr(abs(palier_e), 0)} % pour *k* de 5 à 8, alors que sa durée ne baisse que de {fr(abs(palier_d), 0)} % ; "
+      f"absente sur soldier. À relancer en alternant *k* = 8 et 16.")
+    a("")
+
+    # ------------------------------- Q3 -------------------------------
+    a("## Q3 — Pourquoi la qualité ne change-t-elle pas quand on change *k* ?")
+    a("")
+    a(NP.figure("q3_qualite.png", "Écart de qualité sur tout le domaine testé : géométrie et couleur Y, U, V."))
+    a("")
+    a(f"Seuls les QP déplacent la qualité (près de 10 dB). Pour un facteur {fr(k_max / k_min, 1)} sur *k*, la "
+      f"géométrie et la couleur ne bougent que de {fr(k_q_max, 2)} dB au plus ; pour les itérations, de "
+      f"{fr(it_q_max, 2)} dB au plus. Le QP attribut laisse la géométrie **exactement** inchangée (0,00 dB).")
+    a("")
+    a(NP.figure("q3_arbitrage.png", "Qualité en fonction de l'énergie dépensée : QP géométrie (gauche), "
+                                    "*k* (droite)."))
+    a("")
+    a("Le QP échange de la qualité contre de l'énergie (la courbe monte) ; *k* ne change que l'énergie (la "
+      "courbe est plate).")
+    a("")
+    a("**Pourquoi.** *k* sert à calculer une normale, et cette normale ne sert qu'à choisir **un plan de "
+      "projection parmi 6** (les trois axes et leurs opposés ; un `argmax` dans `PCCPatchSegmenter.cpp`). Deux plans "
+      "voisins sont à 90°, la frontière est à 45° : lisser la normale de quelques degrés change rarement le choix, "
+      f"donc les patches, et la qualité, bougent très peu. Liu et al. (2019, page {liu_page}) décrivent le même "
+      f"mécanisme.")
+    a("")
+    a(NP.figure("q3_debit.png", "Débit total et métadonnées des patches selon *k* (gauche) et selon les "
+                                "itérations (droite)."))
+    a("")
+    a(f"**Preuve :** sur un facteur {fr(k_max / k_min, 1)} en *k*, le débit ne varie que de "
+      f"{fr(min(deb[deb.parametre == K].debit_pct), 1)} à {sg(max(deb[deb.parametre == K].debit_pct), 1)} % (petite "
+      f"tendance : *k* petit, flux plus gros). Les itérations, elles, changent beaucoup les patches "
+      f"(à {it_min} itération, leurs métadonnées grossissent de "
+      f"{paire(dk(IT, 'longdress', it_min).meta_pct, dk(IT, 'soldier', it_min).meta_pct, 0, True)}) pour{sg(dk(IT, 'longdress', it_min).debit_pct, 1)} % à "
+      f"{sg(dk(IT, 'soldier', it_min).debit_pct, 1)} % de débit, sans changer la qualité.")
+    a("")
+    a("**Reste à faire :** compter les patches et la part des points qui changent de plan. L'explication est "
+      "étayée par le code et les données, pas démontrée.")
+    a("")
+
+    # ------------------------------- Q4 -------------------------------
+    a("## Q4 — Comment minimiser l'énergie ? (reprise du 16/11)")
+    a("")
+    a(f"> **Passer *k* de 16 à 8 reste notre réponse, et elle est confirmée** sur longdress et soldier : "
+      f"{len(rep)} effets sur {len(rep)} de même signe sur les 8 réglages du 16/11, flux binaires identiques à l'octet, "
+      f"coût par voisin retrouvé. Réserves : 2 séquences sur 4 ; {n_rep} comparaisons par cellule ; sous *k* = 8, un "
+      f"point de débit rapporte {fr(facteur_min, 0)} à {fr(facteur_max, 0)} fois moins d'énergie.")
+    a("")
+    lignes = [
+        [f"*k* de 16 à 8 : {sg(h16.variation_pct, 2)} % (4 séquences)", "**Confirmé** (2 séquences sur 4)",
+         f"longdress {sg(r8c['longdress'].enc15_pct, 1)} % puis {sg(r8c['longdress'].enc21_pct, 1)} % ; soldier "
+         f"{sg(r8c['soldier'].enc15_pct, 1)} % puis {sg(r8c['soldier'].enc21_pct, 1)} % (15/11, puis 21/11)"],
+        [f"Qualité inchangée, {sg(bpp16, 1)} % de débit", "**Confirmé exactement**",
+         f"flux identiques à l'octet dans {len(flux)} cellules ; débit à *k* = 8 : {fr(deb8['longdress'], 2)} % et "
+         f"{fr(deb8['soldier'], 2)} %"],
+        [f"Un voisin coûte {fr(mk['longdress'].moyenne_4_sequences_15_ms, 0)} ms", "**Confirmé, mesuré**",
+         f"{fr(mk['longdress'].ms_par_unite_mesure_21, 0)} et {fr(mk['soldier'].ms_par_unite_mesure_21, 0)} ms "
+         f"mesurés (écart au plus {fr(100 * ecart_k, 0)} %)"],
+        ["Itérations : effet « non détecté »", "**Confirmé**, nuancé",
+         f"coût par itération {fr(rap_it_mes, 1)} fois plus grand sur soldier ; {sg(it_haut['longdress'].etape_pct, 0)} % "
+         f"et {sg(it_haut['soldier'].etape_pct, 0)} % sur leur sous-étape à {it_max}"],
+        ["QP : économies payantes ou surcoûts", "**Confirmé**", "les 8 effets des QP ont le même signe"],
+        ["loot, redandblack ; chaque effet isolé", "**Non couvert**",
+         f"2 séquences ; {n_rep} comparaisons (seuls {n_ic21} effets sur {len(rep)} ont un IC sans zéro)"]]
+    a(tableau(["Affirmation du 16/11", "Verdict", "Lot du 21/11"], lignes, ["---", "---", "---"]))
+    a("")
+    a(NP.figure("q4_replication.png", "Les 8 réglages du 16/11 mesurés deux fois (carré creux : 15/11 ; rond "
+                                      "plein : 21/11)."))
+    a("")
+    a(f"La valeur du 21/11 tombe dans l'intervalle du 15/11 pour {n_dans15} cellules sur {len(rep)}{exc_txt}. Le 21/11 "
+      f"seul ne démontre pas chaque effet : la confirmation, c'est l'accord d'ensemble des deux lots.")
+    a("")
+    a(NP.figure("q4_mecanisme.png", "Coût d'un voisin et d'une itération : déduit en 15/11, déduit en 21/11, "
+                                    "mesuré directement."))
+    a("")
+    a(f"Le coût d'un voisin déduit au 16/11 ({fr(mk['longdress'].ms_par_unite_deduit_15, 0)} et "
+      f"{fr(mk['soldier'].ms_par_unite_deduit_15, 0)} ms) est retrouvé par la mesure directe. Celui d'une itération "
+      f"dépend du contenu : {fr(mi['longdress'].ms_par_unite_mesure_21, 0)} contre "
+      f"{fr(mi['soldier'].ms_par_unite_mesure_21, 0)} ms.")
+    a("")
+    a(NP.figure("q4_k_fin.png", "Descendre sous *k* = 8 : énergie de l'encodeur (mesurée et prédite) et débit."))
+    a("")
+    a(f"Sous *k* = 8, la qualité ne bouge pas (au plus {fr(kf_qual, 2)} dB) mais le débit est multiplié par "
+      f"{fr(min(rat67), 1)} à {fr(max(rat67), 1)} entre *k* = 7 et *k* = 6, et un point de débit rapporte "
+      f"{fr(facteur_min, 0)} à {fr(facteur_max, 0)} fois moins d'énergie (énergie **prédite**, pas mesurée). "
+      f"*k* = 8 et *k* = 7 sont indiscernables à notre précision.")
+    a("")
+    a("**À décider avec vous :**")
+    a("")
+    a(f"1. Le gain de *k* = 8 (de l'ordre de {fr(abs(moy_com15), 0)} à {fr(abs(moy_com21), 0)} % d'énergie de "
+      f"l'encodeur, qualité inchangée, {fr(min(deb8.values()), 1)} à {fr(max(deb8.values()), 1)} % de débit) suffit-il, "
+      f"ou faut-il chercher d'autres leviers (réglages de l'encodeur vidéo HM) ?")
+    a("2. Faut-il tester le nombre de threads, que ce lot (un seul fil) n'explore pas ?")
+    a("3. Des comparaisons relatives sur une seule machine, sans wattmètre externe, suffisent-elles pour l'article ?")
+    a("")
+
+    # ------------------------------- Q5 -------------------------------
+    a("## Q5 — Pourquoi TMC2 ne prend-il pas *k* = 8 comme référence ?")
+    a("")
+    a("> **Nous ne le savons pas** : le choix de 16 n'est expliqué ni dans le code ni dans les articles lus (documents "
+      "MPEG et historique de TMC2 non consultés). Nos mesures montrent le **compromis** qu'il fait.")
+    a("")
+    a(f"16 est le défaut du code (`PCCEncoderParameters.cpp`, ligne {l_code}) et des conditions de test de MPEG "
+      f"(`ctc-common.cfg`, ligne {l_cfg}).")
+    a("")
+    a(NP.figure("q5_compromis_k.png", "Énergie du run complet et débit pour chaque valeur de *k* (variation par "
+                                      "rapport à *k* = 16)."))
+    a("")
+    a(f"- **À *k* = 8** : énergie {sg(run_k[('longdress', 8)], 1)} % et {sg(run_k[('soldier', 8)], 1)} %, débit "
+      f"{sg(deb_k5[('longdress', 8)], 1)} % et {sg(deb_k5[('soldier', 8)], 1)} %, qualité à {fr(q5_qual8, 3)} dB près.")
+    a(f"- **De 16 à 32** : débit {sg(deb_k5[('longdress', 32)], 2)} % et {sg(deb_k5[('soldier', 32)], 2)} % pour "
+      f"{sg(run_k[('longdress', 32)], 1)} % et {sg(run_k[('soldier', 32)], 1)} % d'énergie ; au-delà de 32, il ne "
+      f"bouge plus. 16 n'est donc **pas un coude net**.")
+    a("- **Hypothèse, non démontrée** : une référence pensée pour compresser accepte ce petit gain de débit sans "
+      "compter l'énergie.")
+    a("")
+    a("**Non testé :** autres points de débit, codage sans perte, 10 ou 18 plans de projection, nuages bruités ou "
+      "clairsemés. *k* = 8 n'est sûr que dans notre configuration (avec perte, point r3, 6 plans). **Pour "
+      "trancher :** documents MPEG et historique de TMC2 ; *k* = 8 contre 16 pour les modes de plans 0 à 4 et les "
+      "points de débit r1 à r5 (environ 60 encodages chacun).")
+    a("")
+
+    # ---------------------- prochaines mesures et limites ----------------------
+    a("## Prochaines mesures")
+    a("")
+    a(tableau(["Mesure", "Pourquoi", "Coût"], [
+        ["Essais aux bornes : *k* = 1, 2, 3 ; itérations = 0 ; QP −13, −12, 0, 51, 52", "finir la Q1",
+         "environ 14 encodages"],
+        ["Comparer `partition[]` et compter les patches (*k* = 8 contre 16 ; 1 contre 10 itérations)",
+         "démontrer la Q3", "4 encodages"],
+        ["*k* = 4 et 12 ; *k* = 8 et 16 en alternance sur longdress", "finir la mesure fine de *k* ; comprendre "
+         "l'anomalie", f"{2 * len(F.SEQS) * n_rep} + 40 encodages"],
+        ["Les deux séquences manquantes (loot, redandblack)", "confirmer la Q4 sur les 4 séquences", "216 encodages"],
+        [f"5 répétitions de *k* et des itérations", f"résister à Holm (aujourd'hui {ho_et} cellules sur {n_cells})",
+         f"{reps_prop} encodages"],
+        ["*k* = 8 contre 16 : modes de plans 0 à 4, points de débit r1 à r5, sans perte", "répondre à la Q5",
+         "environ 60 encodages chacun"],
+        ["Réglages de l'encodeur vidéo HM ; nombre de threads", "plus gros levier connu ; non testé", "à chiffrer"]],
+        ["---", "---", "---"]))
+    a("")
+    a("## Limites")
+    a("")
+    a(f"- **Deux séquences, une image chacune, {n_rep} répétitions** ; qualité mesurée par PSNR sur un seul point "
+      f"de débit (avec perte). Pas de généralisation à d'autres contenus.")
+    a(f"- **Trois sous-étapes de la génération des patches** reposent sur des intervalles trop courts : puissance "
+      f"implicite de {fr(min(cc_w + [puiss(q, c) for q in F.SEQS for c in ['spatial_preparation', 'patch_construction_finalization']]), 1)} "
+      f"à {fr(max(cc_w + [puiss(q, c) for q in F.SEQS for c in ['spatial_preparation', 'patch_construction_finalization']]), 1)} W, "
+      f"contre {fr(min(fiables_w), 1)} à {fr(max(fiables_w), 1)} W pour les sous-étapes fiables.")
+    a(f"- **Machine et instrumentation :** le test de stabilité a échoué ({fr(cv_max, 2)} % pour un seuil de "
+      f"{fr(seuil, 0)} %) ; l'instrumentation ajoute {pil[0]} à {pil[1]} de temps sur deux pilotes (un troisième à "
+      f"{pil[2]}, inexpliqué). Le flux de référence est identique avec et sans instrumentation.")
+    a("")
+    principal = "\n".join(P) + "\n"
+    coherent(principal)
+    return principal, annexes
 
 
 def main():
-    texte = construire()
+    principal, annexes = construire()
     os.makedirs(os.path.dirname(SORTIE), exist_ok=True)
-    with open(SORTIE, "w", encoding="utf-8") as f:
-        f.write(texte)
-    print("écrit", os.path.relpath(SORTIE, RACINE), f"({len(texte.splitlines())} lignes)")
+    for chemin, texte in [(SORTIE, principal), (SORTIE_ANNEXES, annexes)]:
+        with open(chemin, "w", encoding="utf-8") as f:
+            f.write(texte)
+        print("écrit", os.path.relpath(chemin, RACINE), f"({len(texte.splitlines())} lignes, "
+                                                        f"{len(texte.split())} mots)")
     if "--pdf" in sys.argv:
-        pdf = SORTIE.replace(".md", ".pdf")
         # Les chemins d'images sont relatifs au document (`../figures/...`) :
         # pandoc doit donc tourner depuis docs/, sinon il ne les trouve pas et
         # remplace silencieusement chaque figure par sa legende.
         docs = os.path.join(RACINE, "docs")
-        cmd = ["pandoc", os.path.basename(SORTIE), "-o", os.path.basename(pdf),
-               "--pdf-engine=xelatex", "--include-in-header=pdf_header.tex",
-               "-V", "geometry:margin=2.2cm", "-V", "fontsize=11pt"]
-        res = subprocess.run(cmd, cwd=docs, capture_output=True, text=True)
-        if res.returncode != 0:
-            print(res.stderr[-2000:])
-            raise SystemExit("pandoc a echoue")
-        # Une figure absente est une erreur, pas un avertissement a ignorer.
-        manquantes = [l for l in res.stderr.splitlines() if "Could not fetch resource" in l]
-        assert not manquantes, "figures absentes du PDF :\n" + "\n".join(manquantes)
-        absents = [l for l in res.stderr.splitlines() if "Missing character" in l]
-        assert not absents, "glyphes absents de la police :\n" + "\n".join(absents[:6])
-        print("écrit", os.path.relpath(pdf, RACINE))
+        for chemin in (SORTIE, SORTIE_ANNEXES):
+            pdf = chemin.replace(".md", ".pdf")
+            cmd = ["pandoc", os.path.basename(chemin), "-o", os.path.basename(pdf),
+                   "--pdf-engine=xelatex", "--include-in-header=pdf_header.tex",
+                   "-V", "geometry:margin=2.2cm", "-V", "fontsize=11pt"]
+            res = subprocess.run(cmd, cwd=docs, capture_output=True, text=True)
+            if res.returncode != 0:
+                print(res.stderr[-2000:])
+                raise SystemExit("pandoc a echoue")
+            # Une figure absente est une erreur, pas un avertissement a ignorer.
+            manquantes = [l for l in res.stderr.splitlines() if "Could not fetch resource" in l]
+            assert not manquantes, "figures absentes du PDF :\n" + "\n".join(manquantes)
+            absents = [l for l in res.stderr.splitlines() if "Missing character" in l]
+            assert not absents, "glyphes absents de la police :\n" + "\n".join(absents[:6])
+            print("écrit", os.path.relpath(pdf, RACINE))
 
 
 if __name__ == "__main__":

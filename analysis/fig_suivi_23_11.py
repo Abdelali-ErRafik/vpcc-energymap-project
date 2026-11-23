@@ -1569,6 +1569,55 @@ def fig_q4_mecanisme(mec):
                 "« Mesuré » = pente de la durée de la sous-étape concernée, sur les mêmes 3 niveaux.")
 
 
+def fig_q5_compromis_k(eff, deb):
+    """Q5 : le compromis que fait le defaut k = 16 — energie du run contre debit, pour chaque valeur de k."""
+    t = theme(False)
+    fig, ax = plt.subplots(figsize=(LARGEUR, 5.8), dpi=DPI)
+    fig.subplots_adjust(left=0.105, right=0.975, top=0.865, bottom=0.185)
+    _ax(ax, t)
+    p = "nnNormalEstimation"
+    vals = SWEEPS[p]
+    pts, tx, ty = [], [], []
+    for i, q in enumerate(SEQS):
+        xs, ys, hs = [], [], []
+        for v in vals:
+            if v == BASE[p]:
+                e, h = 0.0, 0.0
+            else:
+                row = eff[(eff.parametre == p) & (eff.sequence == q) & (eff.valeur == v)].iloc[0]
+                e, h = float(row.run_pct), float(row.run_ic95)
+            d = float(deb[(deb.parametre == p) & (deb.sequence == q) & (deb.valeur == v)].debit_pct.iloc[0])
+            xs.append(e)
+            ys.append(d)
+            hs.append(h)
+        c = COUL_SEQ[i]
+        ax.errorbar(xs, ys, xerr=hs, fmt="o-", color=c, mfc=c, mec=t["surface"], mew=0.8, ms=6.2, lw=1.4,
+                    elinewidth=0.9, capsize=2.6, label=q, zorder=4)
+        pts += [(x, y, str(v), c) for x, y, v in zip(xs, ys, vals) if v != BASE[p]]
+        tx += [x - h for x, h in zip(xs, hs)] + [x + h for x, h in zip(xs, hs)]
+        ty += ys
+    ax.set_xlim(min(tx) - 2.0, max(tx) + 4.0)
+    ax.set_ylim(min(ty + [0.0]) - 0.7, max(ty + [0.0]) + 0.9)
+    FCP.etiqueter(fig, ax, pts, fontsize=POLICE["pied"], marge=1.4)
+    ax.axhline(0, color=t["axis"], lw=1.0, zorder=2)
+    ax.axvline(0, color=t["axis"], lw=1.0, zorder=2)
+    ax.plot([0], [0], "D", ms=8.5, mfc="#eda100", mec="#6b4a00", mew=1.0, zorder=6, label="référence k = 16")
+    ax.annotate("moins d'énergie, flux plus gros", (0.015, 0.965), xycoords="axes fraction", ha="left",
+                va="top", fontsize=POLICE["pied"], color=t["ink_soft"])
+    ax.annotate("plus d'énergie, flux plus petit", (0.985, 0.04), xycoords="axes fraction", ha="right",
+                va="bottom", fontsize=POLICE["pied"], color=t["ink_soft"])
+    ax.set_xlabel("variation de l'énergie du run complet vs k = 16 (%)", fontsize=POLICE["pied"])
+    ax.set_ylabel("variation du débit vs k = 16 (%)", fontsize=POLICE["pied"])
+    ax.grid(color=t["grid"], lw=0.7, zorder=0)
+    ax.legend(frameon=False, fontsize=POLICE["pied"], loc="upper right")
+    fig.suptitle("Q5 — Le défaut k = 16 échange un flux un peu plus petit contre plus d'énergie",
+                 fontsize=POLICE["titre"], y=0.975)
+    return _fin(fig, "q5_compromis_k.png",
+                "Chaque point porte la valeur de k. Énergie : variation du run complet (barre = IC 95 %, 3 encodages). "
+                "Débit : variation à QP identique, flux déterministe donc sans incertitude. La qualité (PSNR) reste à "
+                "moins de 0,2 dB près pour tous les k.")
+
+
 def toutes():
     r, s = charger()
     os.makedirs(RES, exist_ok=True)
@@ -1609,6 +1658,7 @@ def toutes():
         fig_q4_replication(q4_rep),
         fig_q4_mecanisme(q4_mec),
         fig_q4_k_fin(q4_k),
+        fig_q5_compromis_k(eff, deb),
     ]
     return dict(racines=rac, sous=sous, effets=eff, prediction=pred, qualite=qual,
                 debit=deb, qp_enfants=qpe, spatial=sp, fiabilite=fia, lots=lots,
