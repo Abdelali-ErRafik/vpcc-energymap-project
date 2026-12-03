@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Reproduce the two-sequence Markdown analysis and exactly 16 PNG figures.
+"""Reproduce the parameter analysis and stage/sub-stage energy/time figures.
 
 Requires Matplotlib; calculations otherwise use Python's standard library.
 All means and paired changes are recalculated from results.csv, not copied
@@ -19,6 +19,9 @@ DATA = ROOT / 'data/native_substage_two_sequences_v1'
 FIGURES = ROOT / 'figures/native_substage_two_sequences_v1_analysis'
 REPORT = ROOT / 'docs/ANALYSIS_NATIVE_SUBSTAGE_TWO_SEQUENCES_V1.md'
 SUMMARY = ROOT / 'results/native_substage_two_sequences_v1_analysis_summary.csv'
+STAGE_SUMMARY = ROOT / 'results/native_substage_two_sequences_v1_stage_analysis.csv'
+STAGE_SECTION_START = '<!-- native-stage-analysis:start -->'
+STAGE_SECTION_END = '<!-- native-stage-analysis:end -->'
 PARAMETERS = {
     'iterationCountRefineSegmentation': 'Refinement iterations',
     'nnNormalEstimation': 'Normal-estimation neighbours (k)',
@@ -30,6 +33,267 @@ METRICS = ['rapl_package_energy_j', 'psnr_p2point', 'psnr_y', 'psnr_u', 'psnr_v'
            'total_bpp', 'process_wall_s_including_metrics']
 # Every cell contains exactly three repetitions: Student t(0.975, df=2).
 T95_DF2 = 4.302652729911275
+STAGE_LABELS = {
+    'patch_generation': 'Patch generation',
+    'patch_packing': 'Patch packing',
+    'occupancy_map_generation': 'Occupancy-map generation',
+    'occupancy_video_generation': 'Occupancy-video generation',
+    'occupancy_video_encoding': 'Occupancy encoding',
+    'geometry_video_generation': 'Geometry-image generation',
+    'geometry_video_encoding_d0': 'Geometry encoding',
+    'point_cloud_reconstruction': 'Point-cloud reconstruction',
+    'attribute_video_generation': 'Attribute-image generation',
+    'attribute_video_encoding_t0': 'Attribute encoding',
+}
+CHILD_LABELS = {
+    'patch_generation': {
+        'spatial_preparation': 'Spatial preparation',
+        'normal_estimation': 'Normal estimation',
+        'segmentation_refinement': 'Segmentation + refinement',
+        'connected_components': 'Connected components',
+        'patch_construction_finalization': 'Patch construction + finalization',
+    },
+    'geometry_video_encoding_d0': {
+        'preparation_finalization': 'Preparation + finalization',
+        'prediction_mode_decisions': 'Prediction + mode decisions',
+        'transform_quantization_reconstruction': 'Transform + quantization + reconstruction',
+        'final_entropy_coding': 'Final entropy coding',
+        'reconstruction_filtering': 'Reconstruction filtering',
+    },
+    'attribute_video_encoding_t0': {
+        'preparation_finalization': 'Preparation + finalization',
+        'prediction_mode_decisions': 'Prediction + mode decisions',
+        'transform_quantization_reconstruction': 'Transform + quantization + reconstruction',
+        'final_entropy_coding': 'Final entropy coding',
+        'reconstruction_filtering': 'Reconstruction filtering',
+    },
+}
+
+
+def stage_groups():
+    return [('stages', 'Pipeline stages', STAGE_LABELS)] + [
+        (parent, STAGE_LABELS[parent] + ': sub-stages',
+         {parent + '.' + child: label for child, label in children.items()})
+        for parent, children in CHILD_LABELS.items()]
+
+
+def calculate_stages(runs, stages):
+    """Summarise each homogeneous cell; never average only accepted survivors."""
+    by_id = {r['run_id']: r for r in runs}
+    grouped = defaultdict(list)
+    seen = set()
+    for r in stages:
+        if r['run_id'] not in by_id:
+            raise ValueError('Orphan native stage record')
+        key = (r['run_id'], r['stage_name'])
+        if key in seen:
+            raise ValueError('Repeated stage occurrence needs per-run aggregation first')
+        seen.add(key)
+        run = by_id[r['run_id']]
+        for field in ['parameter', 'parameter_value', 'sequence', 'block_id']:
+            if r[field] != run[field]:
+                raise ValueError('Stage metadata differs from run metadata')
+        grouped[(r['parameter'], r['sequence'], int(r['parameter_value']), r['stage_name'])].append(r)
+    expected_names = set(STAGE_LABELS) | {'whole_process_including_metrics'}
+    expected_names |= {parent + '.' + name for parent, children in CHILD_LABELS.items() for name in children}
+    for run in runs:
+        if {name for run_id, name in seen if run_id == run['run_id']} != expected_names:
+            raise ValueError('Incomplete stage hierarchy')
+    result = []
+    for (parameter, sequence, value, name), records in grouped.items():
+        if len(records) != 3:
+            raise ValueError('Stage cell must contain all three repetitions')
+        methods = {r['energy_method'] for r in records}
+        if len(methods) != 1:
+            raise ValueError('Mixed energy measurement methods')
+        valid = [r for r in records if r['stage_energy_j'] and r['measurement_status'] in ('ok', 'estimated')]
+        wall, wall_ci = mean_ci([float(r['stage_wall_ms']) / 1000 for r in records])
+        energy, energy_ci = mean_ci([float(r['stage_energy_j']) for r in valid]) if len(valid) == 3 else ('', '')
+        method = next(iter(methods))
+        result.append(dict(parameter=parameter, sequence=sequence, parameter_value=value,
+            stage_name=name, parent_stage=records[0]['parent_stage'], energy_method=method,
+            n_runs=3, n_valid_energy=len(valid), mean_wall_s=wall, ci95_wall_s=wall_ci,
+            mean_energy_j=energy, ci95_energy_j=energy_ci,
+            energy_status='estimated' if len(valid) == 3 and method == 'sampled_time_attribution' else
+                          'direct' if len(valid) == 3 else 'unavailable' if not valid else 'partial_not_plotted',
+            raw_status_counts=json.dumps(dict(Counter(r['measurement_status'] for r in records)), sort_keys=True)))
+    return sorted(result, key=lambda r: (r['parameter'], r['sequence'], r['parameter_value'], r['stage_name']))
+
+
+def stage_figures(summary, manifest):
+    import matplotlib
+    matplotlib.use('Agg')
+    import matplotlib.pyplot as plt
+    from matplotlib.lines import Line2D
+
+    colours = ['#2563eb', '#d97706', '#16825d', '#9333ea', '#dc2626',
+               '#0891b2', '#92400e', '#64748b', '#be185d', '#4d7c0f']
+    reference_parameter = 'nnNormalEstimation'
+    reference_value = manifest['baseline'][reference_parameter]
+    reference = [r for r in summary if r['parameter'] == reference_parameter
+                 and r['parameter_value'] == reference_value]
+    for sequence in SEQUENCES:
+        ref = {r['stage_name']: r for r in reference if r['sequence'] == sequence}
+        for group, title, labels in stage_groups():
+            names = list(labels)
+            fig, axes = plt.subplots(1, 2, figsize=(14, 2.4 + len(names) * .49))
+            for ax, metric, ci, unit in [(axes[0], 'mean_energy_j', 'ci95_energy_j', 'Energy (J)'),
+                                         (axes[1], 'mean_wall_s', 'ci95_wall_s', 'Wall time (s)')]:
+                finite = [ref[n][metric] + ref[n][ci] for n in names if ref[n][metric] != '']
+                limit = max(finite, default=1) * 1.48
+                for i, name in enumerate(names):
+                    r = ref[name]
+                    if r[metric] == '':
+                        ax.text(limit * .02, i, f'Unavailable ({r["n_valid_energy"]}/3 accepted)',
+                                va='center', fontsize=9, color='#64748b')
+                        continue
+                    estimated = metric == 'mean_energy_j' and r['energy_status'] == 'estimated'
+                    ax.barh(i, r[metric], color=colours[i], alpha=.82,
+                            hatch='///' if estimated else None, edgecolor='white', height=.64)
+                    ax.errorbar(r[metric], i, xerr=r[ci], fmt='none', ecolor='#334155', capsize=3)
+                    digits = 4 if metric == 'mean_wall_s' and r[metric] < .01 else 3
+                    value = f'{r[metric]:.{digits}f}' + (' (est.)' if estimated else '')
+                    ax.text(r[metric] + r[ci] + limit * .015, i, value, va='center', fontsize=9)
+                ax.set_yticks(range(len(names)), [labels[n] for n in names])
+                ax.set_ylim(len(names) - .6, -.6)
+                ax.set_xlim(0, limit)
+                ax.set_xlabel(unit)
+                ax.grid(axis='x', alpha=.2)
+                ax.set_axisbelow(True)
+                ax.spines[['top', 'right']].set_visible(False)
+            if group in CHILD_LABELS:
+                parent = ref[group]
+                context = f'Parent: {parent["mean_energy_j"]:.2f} J; {parent["mean_wall_s"]:.3f} s'
+            else:
+                parent = ref['whole_process_including_metrics']
+                context = f'Whole process: {parent["mean_energy_j"]:.2f} J; {parent["mean_wall_s"]:.3f} s (includes work outside stage probes)'
+            fig.suptitle(f'{sequence} | {title}\nReference k=16, iterations=10, geometry QP=24, attribute QP=32\n{context}', fontsize=12)
+            fig.text(.5, .012, '3 reference runs from the k sweep; error bars = 95% CI. Hatched energy = estimate. Missing energy is not zero.',
+                     ha='center', fontsize=9, color='#475569')
+            fig.tight_layout(rect=(0, .055, 1, 1))
+            fig.savefig(FIGURES / f'reference_{sequence}_{group}_energy_time.png', dpi=160)
+            plt.close(fig)
+
+        for parameter, title in PARAMETERS.items():
+            fig, axes = plt.subplots(4, 2, figsize=(15, 19))
+            for row_index, (group, group_title, labels) in enumerate(stage_groups()):
+                available = [r for r in summary if r['sequence'] == sequence and r['parameter'] == parameter]
+                values = sorted(manifest['sweeps'][parameter])
+                xs = list(range(len(values)))
+                ref_x = values.index(manifest['baseline'][parameter])
+                for ax, metric, ylabel in [(axes[row_index, 0], 'mean_energy_j', 'Energy (J, logarithmic scale)'),
+                                           (axes[row_index, 1], 'mean_wall_s', 'Wall time (s, logarithmic scale)')]:
+                    handles = []
+                    for i, (name, label) in enumerate(labels.items()):
+                        records = {r['parameter_value']: r for r in available if r['stage_name'] == name}
+                        ys = [records[v][metric] if records[v][metric] != '' else math.nan for v in values]
+                        estimated = metric == 'mean_energy_j' and any(records[v]['energy_status'] == 'estimated' for v in values)
+                        ax.plot(xs, ys, marker='o', markersize=3, linewidth=1.6, color=colours[i],
+                                linestyle='--' if estimated else '-')
+                        missing = all(math.isnan(y) for y in ys)
+                        handles.append(Line2D([], [], color=colours[i],
+                            linestyle=':' if missing else '--' if estimated else '-', marker=None if missing else 'o',
+                            markersize=3, label=label + (' [unavailable]' if missing else ' [est.]' if estimated else '')))
+                    ax.set_yscale('log')
+                    ax.set_xticks(xs, values)
+                    ax.set_xlabel(title + ' (equally spaced tested levels)')
+                    ax.set_ylabel(ylabel)
+                    ax.set_title(group_title)
+                    ax.axvline(ref_x, color='#64748b', linestyle=':', linewidth=1)
+                    ax.grid(axis='y', which='both', alpha=.18)
+                    ax.margins(x=.06, y=.14)
+                    ax.spines[['top', 'right']].set_visible(False)
+                    if metric == 'mean_energy_j':
+                        ax.legend(handles=handles, loc='upper center', bbox_to_anchor=(.5, -.24),
+                                  ncol=2, fontsize=7.5, frameon=False)
+            fig.suptitle(f'{sequence} | {title}\nEnergy and time of each stage/sub-stage across all 9 tested values', fontsize=15)
+            fig.text(.5, .012, 'Means of 3 runs per value; no CI bars here (see CSV and reference plots). Dashed energy curves are estimates; unavailable energy is not plotted.',
+                     ha='center', fontsize=9, color='#475569')
+            fig.subplots_adjust(left=.08, right=.98, top=.94, bottom=.10, wspace=.26, hspace=.88)
+            fig.savefig(FIGURES / f'{sequence}_{parameter}_stage_energy_time.png', dpi=160)
+            plt.close(fig)
+
+
+def stage_section(summary, manifest):
+    def interval(r, metric, ci):
+        digits = 6 if metric == 'mean_wall_s' and r[metric] < .01 else 4
+        return f'{r[metric]:.{digits}f} ± {r[ci]:.{digits}f}' if r[metric] != '' else 'Unavailable'
+
+    lines = [STAGE_SECTION_START, '## Energy and time by stage and sub-stage', '',
+        'This section adds **16 figures** to the original 16 energy/PSNR figures: '
+        '**8 reference breakdowns** (four hierarchy groups × two sequences), plus '
+        '**8 parameter-dependent hierarchy figures** (four parameters × two sequences). '
+        'Every new figure includes both energy and wall-clock time.', '',
+        '**Reference selection:** the breakdowns use only the three k = 16 reference runs '
+        'from the `nnNormalEstimation` sweep for each sequence. All have 10 refinement iterations, '
+        'geometry QP 24 and attribute QP 32. References from other sweeps are not pooled. '
+        'The parameter-dependent figures use all 216 runs, grouped into homogeneous cells of three repetitions.', '',
+        '**Measurement interpretation:** solid energy bars/curves are accepted direct RAPL measurements. '
+        'Hatched energy bars and dashed energy curves are HM estimates. Unreliable or partially accepted '
+        'energy cells are left unavailable; they are never replaced by zero or by their raw rejected energy. '
+        'Timing remains visible for every stage. The time plotted is elapsed wall time, not CPU time.', '',
+        'Reference error bars and table ± values are exploratory 95% Student-t intervals across three runs. '
+        'Parameter-dependent hierarchy plots show means without CI bars to keep the lines readable; '
+        'all CI half-widths and accepted sample counts are in the '
+        '[stage-analysis CSV](../results/native_substage_two_sequences_v1_stage_analysis.csv). '
+        'Their vertical axes are logarithmic so millisecond operations and long stages remain visible. '
+        'Their horizontal axes use equal spacing for the nine tested values.', '',
+        '**Avoid double counting:** the pipeline overview contains the ten native parent measurements, '
+        'including the separate geometry, attribute and occupancy encoding operations. '
+        'The three detailed breakdowns are children inside their parents; do not add both levels. '
+        'Uninstrumented work, such as metric calculation, explains part of the difference between '
+        'the parent-stage total and the separately measured whole process.', '']
+    for sequence in SEQUENCES:
+        refs = {r['stage_name']: r for r in summary if r['sequence'] == sequence and
+                r['parameter'] == 'nnNormalEstimation' and r['parameter_value'] == manifest['baseline']['nnNormalEstimation']}
+        lines += [f'### {sequence}: reference breakdowns', '']
+        for group, title, labels in stage_groups():
+            lines += [f'#### {title}', '',
+                f'![{sequence}: {title}, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_{sequence}_{group}_energy_time.png)', '',
+                '| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |',
+                '|---|---:|---:|---|']
+            for name, label in labels.items():
+                r = refs[name]
+                method = 'HM estimate' if r['energy_status'] == 'estimated' else 'Direct RAPL' if r['energy_status'] == 'direct' else 'Unreliable interval(s)'
+                lines.append(f'| {label} | {interval(r,"mean_energy_j","ci95_energy_j")} '
+                    f'| {interval(r,"mean_wall_s","ci95_wall_s")} | {method}; {r["n_valid_energy"]}/3 |')
+            lines.append('')
+            if group in CHILD_LABELS:
+                parent = refs[group]
+                child_time = sum(refs[n]['mean_wall_s'] for n in labels)
+                lines += [f'Parent measured separately: **{parent["mean_energy_j"]:.3f} J** and '
+                    f'**{parent["mean_wall_s"]:.4f} s**. Child wall times sum to **{child_time:.4f} s**.', '']
+                if group == 'patch_generation':
+                    lines += ['Three child energy values remain unavailable because their accumulated '
+                        'work contains short individual intervals. A long total duration does not by itself '
+                        'make those individual energy differences reliable.', '']
+                else:
+                    lines += ['HM child energy sums to the parent by the allocation method. '
+                        'That agreement is not an independent validation of function-level energy.', '']
+        lines += [f'### {sequence}: stage responses to each parameter', '',
+            'In each figure, the top row shows the ten native parent stages. The next rows show '
+            'the five children of patch generation, geometry encoding and attribute encoding, respectively. '
+            'Colours identify matching operations in the energy and time columns; dotted vertical lines mark references.', '']
+        for parameter, title in PARAMETERS.items():
+            lines += [f'#### {title}', '',
+                f'![{sequence}: stage and sub-stage energy/time versus {parameter}](../figures/native_substage_two_sequences_v1_analysis/{sequence}_{parameter}_stage_energy_time.png)', '']
+    lines += [STAGE_SECTION_END, '']
+    return '\n'.join(lines)
+
+
+def update_stage_section(text, section):
+    """Preserve all existing report prose/graphs outside our generated section."""
+    text = text.replace('**16 figures**: 2 features', '**16 parameter energy/PSNR figures**: 2 features', 1)
+    text = text.replace('The figures use direct **whole-process** energy',
+                        'The parameter energy/PSNR figures use direct **whole-process** energy', 1)
+    if STAGE_SECTION_START in text:
+        start = text.index(STAGE_SECTION_START)
+        end = text.index(STAGE_SECTION_END, start) + len(STAGE_SECTION_END)
+        return text[:start] + section.rstrip() + text[end:]
+    anchor = '## Power and measurement credibility'
+    if anchor in text:
+        return text.replace(anchor, section.rstrip() + '\n\n' + anchor, 1)
+    return text.rstrip() + '\n\n' + section
 
 
 def read_csv(path):
@@ -217,7 +481,7 @@ def report(runs, stages, manifest, summaries):
     lines = [
         '# Native V-PCC sweep: energy and PSNR for longdress and soldier', '',
         'Analysis of **`data/native_substage_two_sequences_v1/`**. '
-        '**16 figures**: 2 features × 4 parameters × 2 sequences. Each curve contains all **9 tested values**. '
+        '**16 parameter energy/PSNR figures**: 2 features × 4 parameters × 2 sequences. Each curve contains all **9 tested values**. '
         'Sequences are analysed separately; no averaging between longdress and soldier.', '',
         '## Dataset and verification', '',
         '- **216/216 successful encodings**, 216 unique run IDs, matching the saved plan.',
@@ -335,7 +599,7 @@ def report(runs, stages, manifest, summaries):
     for status, count in sorted(status_counts.items()):
         lines.append(f'| `{status}` | {count} | {meanings.get(status,"Inspect the raw record.")} |')
     lines += ['',
-        'The figures use direct **whole-process** energy, so they do not depend on accepting unreliable '
+        'The parameter energy/PSNR figures use direct **whole-process** energy, so they do not depend on accepting unreliable '
         'short-stage values or summing estimated children. HM children summing to their parent is true '
         'by allocation and does not independently verify their energy attribution. All parent/child raw records remain in the source folder.', '',
         '## Scope of conclusions', '',
@@ -359,16 +623,25 @@ def report(runs, stages, manifest, summaries):
 
 
 def main():
+    previous_report = REPORT.read_text(encoding='utf-8') if REPORT.exists() else None
     runs, stages, manifest = load()
     summaries = calculate(runs, manifest)
+    stage_summary = calculate_stages(runs, stages)
     SUMMARY.parent.mkdir(parents=True, exist_ok=True)
     with SUMMARY.open('w', newline='') as f:
         writer = csv.DictWriter(f, fieldnames=list(summaries[0]))
         writer.writeheader(); writer.writerows(summaries)
+    with STAGE_SUMMARY.open('w', newline='') as f:
+        writer = csv.DictWriter(f, fieldnames=list(stage_summary[0]))
+        writer.writeheader(); writer.writerows(stage_summary)
     figures(summaries, manifest)
-    report(runs, stages, manifest, summaries)
+    stage_figures(stage_summary, manifest)
+    if previous_report is None:
+        report(runs, stages, manifest, summaries)
+        previous_report = REPORT.read_text(encoding='utf-8')
+    REPORT.write_text(update_stage_section(previous_report, stage_section(stage_summary, manifest)), encoding='utf-8')
     print(f'Validated {len(runs)} runs and {len(summaries)} complete cells.')
-    print(f'Generated 16 PNG figures, {SUMMARY.relative_to(ROOT)} and {REPORT.relative_to(ROOT)}.')
+    print(f'Generated 16 parameter PNGs and 16 stage PNGs, two summary CSVs, and updated {REPORT.relative_to(ROOT)}.')
 
 
 if __name__ == '__main__':

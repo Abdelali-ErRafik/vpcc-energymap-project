@@ -1,6 +1,6 @@
 # Native V-PCC sweep: energy and PSNR for longdress and soldier
 
-Analysis of **`data/native_substage_two_sequences_v1/`**. **16 figures**: 2 features × 4 parameters × 2 sequences. Each curve contains all **9 tested values**. Sequences are analysed separately; no averaging between longdress and soldier.
+Analysis of **`data/native_substage_two_sequences_v1/`**. **16 parameter energy/PSNR figures**: 2 features × 4 parameters × 2 sequences. Each curve contains all **9 tested values**. Sequences are analysed separately; no averaging between longdress and soldier.
 
 ## Dataset and verification
 
@@ -231,6 +231,195 @@ Geometry PSNR is unchanged throughout this sweep. Colour PSNR decreases as attri
 
 Endpoint comparison to the reference: value **16** gives +14.55% energy, +0.000 dB geometry and +6.292 dB Y. Value **48** gives -1.42% energy, +0.000 dB geometry and -7.483 dB Y. Consult the intervals above before interpreting small energy changes.
 
+<!-- native-stage-analysis:start -->
+## Energy and time by stage and sub-stage
+
+This section adds **16 figures** to the original 16 energy/PSNR figures: **8 reference breakdowns** (four hierarchy groups × two sequences), plus **8 parameter-dependent hierarchy figures** (four parameters × two sequences). Every new figure includes both energy and wall-clock time.
+
+**Reference selection:** the breakdowns use only the three k = 16 reference runs from the `nnNormalEstimation` sweep for each sequence. All have 10 refinement iterations, geometry QP 24 and attribute QP 32. References from other sweeps are not pooled. The parameter-dependent figures use all 216 runs, grouped into homogeneous cells of three repetitions.
+
+**Measurement interpretation:** solid energy bars/curves are accepted direct RAPL measurements. Hatched energy bars and dashed energy curves are HM estimates. Unreliable or partially accepted energy cells are left unavailable; they are never replaced by zero or by their raw rejected energy. Timing remains visible for every stage. The time plotted is elapsed wall time, not CPU time.
+
+Reference error bars and table ± values are exploratory 95% Student-t intervals across three runs. Parameter-dependent hierarchy plots show means without CI bars to keep the lines readable; all CI half-widths and accepted sample counts are in the [stage-analysis CSV](../results/native_substage_two_sequences_v1_stage_analysis.csv). Their vertical axes are logarithmic so millisecond operations and long stages remain visible. Their horizontal axes use equal spacing for the nine tested values.
+
+**Avoid double counting:** the pipeline overview contains the ten native parent measurements, including the separate geometry, attribute and occupancy encoding operations. The three detailed breakdowns are children inside their parents; do not add both levels. Uninstrumented work, such as metric calculation, explains part of the difference between the parent-stage total and the separately measured whole process.
+
+### longdress: reference breakdowns
+
+#### Pipeline stages
+
+![longdress: Pipeline stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_longdress_stages_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Patch generation | 100.8241 ± 19.7629 | 8.6923 ± 0.3947 | Direct RAPL; 3/3 |
+| Patch packing | Unavailable | 0.009450 ± 0.000095 | Unreliable interval(s); 0/3 |
+| Occupancy-map generation | Unavailable | 0.002887 ± 0.000088 | Unreliable interval(s); 0/3 |
+| Occupancy-video generation | Unavailable | 0.000893 ± 0.000014 | Unreliable interval(s); 0/3 |
+| Occupancy encoding | 1.8471 ± 0.1136 | 0.1557 ± 0.0019 | Direct RAPL; 3/3 |
+| Geometry-image generation | 3.4695 ± 0.7296 | 0.2958 ± 0.0073 | Direct RAPL; 3/3 |
+| Geometry encoding | 161.3153 ± 10.6284 | 12.4697 ± 0.0214 | Direct RAPL; 3/3 |
+| Point-cloud reconstruction | 0.7858 ± 0.1156 | 0.0659 ± 0.0012 | Direct RAPL; 3/3 |
+| Attribute-image generation | 14.2702 ± 1.1824 | 1.2094 ± 0.0182 | Direct RAPL; 3/3 |
+| Attribute encoding | 149.0172 ± 16.2665 | 11.9564 ± 0.0267 | Direct RAPL; 3/3 |
+
+#### Patch generation: sub-stages
+
+![longdress: Patch generation: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_longdress_patch_generation_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Spatial preparation | Unavailable | 1.2214 ± 0.0191 | Unreliable interval(s); 0/3 |
+| Normal estimation | 53.2056 ± 13.5371 | 4.9211 ± 0.3136 | Direct RAPL; 3/3 |
+| Segmentation + refinement | 10.9799 ± 2.0766 | 1.0943 ± 0.0276 | Direct RAPL; 3/3 |
+| Connected components | Unavailable | 0.0748 ± 0.0019 | Unreliable interval(s); 0/3 |
+| Patch construction + finalization | Unavailable | 1.3807 ± 0.0371 | Unreliable interval(s); 0/3 |
+
+Parent measured separately: **100.824 J** and **8.6923 s**. Child wall times sum to **8.6923 s**.
+
+Three child energy values remain unavailable because their accumulated work contains short individual intervals. A long total duration does not by itself make those individual energy differences reliable.
+
+#### Geometry encoding: sub-stages
+
+![longdress: Geometry encoding: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_longdress_geometry_video_encoding_d0_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Preparation + finalization | 0.8316 ± 0.0463 | 0.0823 ± 0.0013 | HM estimate; 3/3 |
+| Prediction + mode decisions | 103.8483 ± 7.2790 | 8.0421 ± 0.0459 | HM estimate; 3/3 |
+| Transform + quantization + reconstruction | 56.0032 ± 3.3728 | 4.2899 ± 0.0674 | HM estimate; 3/3 |
+| Final entropy coding | 0.0307 ± 0.0023 | 0.002961 ± 0.000082 | HM estimate; 3/3 |
+| Reconstruction filtering | 0.6014 ± 0.0494 | 0.0525 ± 0.0005 | HM estimate; 3/3 |
+
+Parent measured separately: **161.315 J** and **12.4697 s**. Child wall times sum to **12.4697 s**.
+
+HM child energy sums to the parent by the allocation method. That agreement is not an independent validation of function-level energy.
+
+#### Attribute encoding: sub-stages
+
+![longdress: Attribute encoding: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_longdress_attribute_video_encoding_t0_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Preparation + finalization | 3.4845 ± 1.8530 | 0.2483 ± 0.0239 | HM estimate; 3/3 |
+| Prediction + mode decisions | 95.1756 ± 11.8626 | 7.6545 ± 0.0263 | HM estimate; 3/3 |
+| Transform + quantization + reconstruction | 49.1805 ± 5.3889 | 3.9813 ± 0.0413 | HM estimate; 3/3 |
+| Final entropy coding | 0.1438 ± 0.1676 | 0.009732 ± 0.001393 | HM estimate; 3/3 |
+| Reconstruction filtering | 1.0329 ± 1.5410 | 0.0626 ± 0.0162 | HM estimate; 3/3 |
+
+Parent measured separately: **149.017 J** and **11.9564 s**. Child wall times sum to **11.9564 s**.
+
+HM child energy sums to the parent by the allocation method. That agreement is not an independent validation of function-level energy.
+
+### longdress: stage responses to each parameter
+
+In each figure, the top row shows the ten native parent stages. The next rows show the five children of patch generation, geometry encoding and attribute encoding, respectively. Colours identify matching operations in the energy and time columns; dotted vertical lines mark references.
+
+#### Refinement iterations
+
+![longdress: stage and sub-stage energy/time versus iterationCountRefineSegmentation](../figures/native_substage_two_sequences_v1_analysis/longdress_iterationCountRefineSegmentation_stage_energy_time.png)
+
+#### Normal-estimation neighbours (k)
+
+![longdress: stage and sub-stage energy/time versus nnNormalEstimation](../figures/native_substage_two_sequences_v1_analysis/longdress_nnNormalEstimation_stage_energy_time.png)
+
+#### Geometry QP
+
+![longdress: stage and sub-stage energy/time versus geometryQP](../figures/native_substage_two_sequences_v1_analysis/longdress_geometryQP_stage_energy_time.png)
+
+#### Attribute QP
+
+![longdress: stage and sub-stage energy/time versus attributeQP](../figures/native_substage_two_sequences_v1_analysis/longdress_attributeQP_stage_energy_time.png)
+
+### soldier: reference breakdowns
+
+#### Pipeline stages
+
+![soldier: Pipeline stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_soldier_stages_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Patch generation | 197.3210 ± 9.5426 | 18.3260 ± 0.0934 | Direct RAPL; 3/3 |
+| Patch packing | 0.3068 ± 0.0193 | 0.0262 ± 0.0008 | Direct RAPL; 3/3 |
+| Occupancy-map generation | Unavailable | 0.003606 ± 0.000031 | Unreliable interval(s); 0/3 |
+| Occupancy-video generation | Unavailable | 0.000866 ± 0.000036 | Unreliable interval(s); 0/3 |
+| Occupancy encoding | 1.8499 ± 0.1912 | 0.1627 ± 0.0016 | Direct RAPL; 3/3 |
+| Geometry-image generation | 4.3487 ± 0.1967 | 0.3846 ± 0.0027 | Direct RAPL; 3/3 |
+| Geometry encoding | 166.1184 ± 7.1394 | 13.1421 ± 0.1644 | Direct RAPL; 3/3 |
+| Point-cloud reconstruction | 1.0729 ± 0.0873 | 0.0891 ± 0.0029 | Direct RAPL; 3/3 |
+| Attribute-image generation | 21.9382 ± 0.9239 | 1.5820 ± 0.0082 | Direct RAPL; 3/3 |
+| Attribute encoding | 139.2866 ± 10.1138 | 11.2752 ± 0.0667 | Direct RAPL; 3/3 |
+
+#### Patch generation: sub-stages
+
+![soldier: Patch generation: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_soldier_patch_generation_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Spatial preparation | Unavailable | 1.4776 ± 0.0093 | Unreliable interval(s); 0/3 |
+| Normal estimation | 63.0429 ± 10.5934 | 6.4202 ± 0.1268 | Direct RAPL; 3/3 |
+| Segmentation + refinement | 93.6361 ± 1.9354 | 9.0032 ± 0.0365 | Direct RAPL; 3/3 |
+| Connected components | Unavailable | 0.0935 ± 0.0060 | Unreliable interval(s); 0/3 |
+| Patch construction + finalization | Unavailable | 1.3315 ± 0.0336 | Unreliable interval(s); 0/3 |
+
+Parent measured separately: **197.321 J** and **18.3260 s**. Child wall times sum to **18.3260 s**.
+
+Three child energy values remain unavailable because their accumulated work contains short individual intervals. A long total duration does not by itself make those individual energy differences reliable.
+
+#### Geometry encoding: sub-stages
+
+![soldier: Geometry encoding: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_soldier_geometry_video_encoding_d0_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Preparation + finalization | 0.5998 ± 0.0584 | 0.0581 ± 0.0013 | HM estimate; 3/3 |
+| Prediction + mode decisions | 105.3010 ± 4.6937 | 8.3421 ± 0.0983 | HM estimate; 3/3 |
+| Transform + quantization + reconstruction | 59.5971 ± 2.3747 | 4.6855 ± 0.0655 | HM estimate; 3/3 |
+| Final entropy coding | 0.0376 ± 0.0019 | 0.003678 ± 0.000105 | HM estimate; 3/3 |
+| Reconstruction filtering | 0.5829 ± 0.0284 | 0.0527 ± 0.0010 | HM estimate; 3/3 |
+
+Parent measured separately: **166.118 J** and **13.1421 s**. Child wall times sum to **13.1421 s**.
+
+HM child energy sums to the parent by the allocation method. That agreement is not an independent validation of function-level energy.
+
+#### Attribute encoding: sub-stages
+
+![soldier: Attribute encoding: sub-stages, reference energy and time](../figures/native_substage_two_sequences_v1_analysis/reference_soldier_attribute_video_encoding_t0_energy_time.png)
+
+| Stage / sub-stage | Energy (J), mean ± 95% CI | Wall time (s), mean ± 95% CI | Energy method / accepted runs |
+|---|---:|---:|---|
+| Preparation + finalization | 2.4697 ± 0.0808 | 0.2126 ± 0.0024 | HM estimate; 3/3 |
+| Prediction + mode decisions | 91.4485 ± 6.2465 | 7.3808 ± 0.0666 | HM estimate; 3/3 |
+| Transform + quantization + reconstruction | 44.6845 ± 3.8457 | 3.6192 ± 0.0125 | HM estimate; 3/3 |
+| Final entropy coding | 0.0642 ± 0.0014 | 0.006321 ± 0.000169 | HM estimate; 3/3 |
+| Reconstruction filtering | 0.6197 ± 0.0513 | 0.0563 ± 0.0020 | HM estimate; 3/3 |
+
+Parent measured separately: **139.287 J** and **11.2752 s**. Child wall times sum to **11.2752 s**.
+
+HM child energy sums to the parent by the allocation method. That agreement is not an independent validation of function-level energy.
+
+### soldier: stage responses to each parameter
+
+In each figure, the top row shows the ten native parent stages. The next rows show the five children of patch generation, geometry encoding and attribute encoding, respectively. Colours identify matching operations in the energy and time columns; dotted vertical lines mark references.
+
+#### Refinement iterations
+
+![soldier: stage and sub-stage energy/time versus iterationCountRefineSegmentation](../figures/native_substage_two_sequences_v1_analysis/soldier_iterationCountRefineSegmentation_stage_energy_time.png)
+
+#### Normal-estimation neighbours (k)
+
+![soldier: stage and sub-stage energy/time versus nnNormalEstimation](../figures/native_substage_two_sequences_v1_analysis/soldier_nnNormalEstimation_stage_energy_time.png)
+
+#### Geometry QP
+
+![soldier: stage and sub-stage energy/time versus geometryQP](../figures/native_substage_two_sequences_v1_analysis/soldier_geometryQP_stage_energy_time.png)
+
+#### Attribute QP
+
+![soldier: stage and sub-stage energy/time versus attributeQP](../figures/native_substage_two_sequences_v1_analysis/soldier_attributeQP_stage_energy_time.png)
+
+<!-- native-stage-analysis:end -->
+
 ## Power and measurement credibility
 
 Average whole-process power was independently recalculated as energy divided by wall-clock seconds:
@@ -251,7 +440,7 @@ The saved native stage records have the following statuses:
 | `short_interval_unreliable` | 530 | Individual parent interval is below the reliability threshold; accepted energy is empty. |
 | `short_intervals_unreliable` | 648 | One or more constituent patch-child intervals are below the reliability threshold; accepted energy is empty. |
 
-The figures use direct **whole-process** energy, so they do not depend on accepting unreliable short-stage values or summing estimated children. HM children summing to their parent is true by allocation and does not independently verify their energy attribution. All parent/child raw records remain in the source folder.
+The parameter energy/PSNR figures use direct **whole-process** energy, so they do not depend on accepting unreliable short-stage values or summing estimated children. HM children summing to their parent is true by allocation and does not independently verify their energy attribution. All parent/child raw records remain in the source folder.
 
 ## Scope of conclusions
 
