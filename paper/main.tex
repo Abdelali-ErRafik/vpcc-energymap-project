@@ -1,0 +1,52 @@
+% V-PCC EnergyMap -- SUBMISSION version, IEEE conference format (IEEEtran).
+% Same text as the modern preprint (preprint.tex): both \input sections/body.tex.
+% Figures are drawn at their final size (3.4 in or 6.4 in wide) and included at scale 1:1.
+% Build: cd paper && pdflatex main && bibtex main && pdflatex main && pdflatex main
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx,array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/article/pdf/}}
+
+% --- float spacing: the IEEE defaults leave too much white space around wide floats
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
+
+% --- macros shared with the preprint
+\newcommand{\widefig}[1]{\includegraphics{#1}}   % 6.4 in, centred in the 7.16 in text block
+\newcommand{\onefig}[1]{\includegraphics{#1}}    % 3.4 in, one column
+\newcommand{\singlefig}[3]{\begin{figure}[t]\centering\includegraphics{#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\tabw}{\linewidth}
+\newcommand{\tabfont}{\footnotesize\renewcommand{\arraystretch}{1.12}}
+\newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
+\newcommand{\toverify}[1]{\textcolor{orange}{[TO VERIFY: #1]}}
+
+\begin{document}
+\title{Where Does the Energy Go in V-PCC?\\ A Stage- and Sub-Stage-Level Energy Map of the MPEG TMC2 Encoder}
+\author{\IEEEauthorblockN{Abdelaali ER-RAFIK and Mohamed MOUSSAAIF}
+\IEEEauthorblockA{Master S3, Advanced Multimedia Data Processing\\Group G9}}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract.tex}
+\end{abstract}
+\begin{IEEEkeywords}
+point cloud compression, V-PCC, TMC2, energy measurement, RAPL, profiling, cost model
+\end{IEEEkeywords}
+
+\input{sections/body.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

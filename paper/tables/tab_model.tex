@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\tabfont
+\caption{MAPE (\%) on the held-out sequence for the encoder energy (time in brackets). Bold: best pre-registered model per fold.}
+\label{tab:model}
+\setlength{\tabcolsep}{2.6pt}
+\begin{tabular*}{\tabw}{@{}l@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+Held out & M0 & M1 & M2 & M3 & M4$^\ast$ \\
+\midrule
+longdress & 14.1 (16.0) & 12.5 (14.1) & 12.8 & \textbf{7.2 (8.6)} & 2.7 (3.1) \\
+loot & 5.3 (5.3) & 3.9 (4.4) & \textbf{2.2} & 2.3 (2.1) & 2.9 (1.9) \\
+redandblack & 2.8 (2.9) & 10.4 (11.2) & 7.6 & \textbf{2.4 (2.1)} & 2.1 (2.1) \\
+soldier & \textbf{17.3 (18.7)} & 35.8 (39.1) & 40.8 & 21.2 (23.1) & 1.6 (1.2) \\
+\bottomrule
+\multicolumn{6}{@{}l}{\footnotesize $^\ast$ post hoc (Sec.~\ref{sec:m4}); M2 is defined for energy only.}
+\end{tabular*}
+\end{table}

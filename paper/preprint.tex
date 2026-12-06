@@ -1,0 +1,24 @@
+% V-PCC EnergyMap -- PREPRINT version, modern single-column layout (energymap-preprint.sty).
+% Same text as the submission version (main.tex): both \input sections/body.tex.
+% Build: cd paper && pdflatex preprint && bibtex preprint && pdflatex preprint && pdflatex preprint
+\documentclass[11pt,a4paper]{article}
+\usepackage{energymap-preprint}
+\graphicspath{{../figures/article/pdf/}}
+
+\preprinttitle{Where Does the Energy Go in V-PCC?}{A Stage- and Sub-Stage-Level Energy Map of the MPEG TMC2 Encoder}
+\preprintauthors{Abdelaali ER-RAFIK \quad\textbullet\quad Mohamed MOUSSAAIF}
+\preprintaffil{Master S3, Advanced Multimedia Data Processing \textbullet\ Group G9}
+\preprintkeywords{point cloud compression, V-PCC, TMC2, energy measurement, RAPL, profiling, cost model}
+
+\begin{document}
+\makepreprinttitle
+\begin{preprintabstract}
+\input{sections/abstract.tex}
+\end{preprintabstract}
+
+\input{sections/body.tex}
+
+\bibliographystyle{unsrtnat}
+\setlength{\bibsep}{2pt}
+{\small\bibliography{refs}}
+\end{document}

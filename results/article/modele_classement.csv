@@ -1,0 +1,5 @@
+sequence_test,ordre_mesure,ordre_predit,identique
+longdress,E_attribute_video_encoding_t0 > E_geometry_video_encoding_d0 > E_patch_generation > E_attribute_video_generation,E_geometry_video_encoding_d0 > E_patch_generation > E_attribute_video_encoding_t0 > E_attribute_video_generation,False
+loot,E_geometry_video_encoding_d0 > E_patch_generation > E_attribute_video_encoding_t0 > E_attribute_video_generation,E_geometry_video_encoding_d0 > E_attribute_video_encoding_t0 > E_patch_generation > E_attribute_video_generation,False
+redandblack,E_geometry_video_encoding_d0 > E_attribute_video_encoding_t0 > E_patch_generation > E_attribute_video_generation,E_geometry_video_encoding_d0 > E_attribute_video_encoding_t0 > E_patch_generation > E_attribute_video_generation,True
+soldier,E_patch_generation > E_geometry_video_encoding_d0 > E_attribute_video_encoding_t0 > E_attribute_video_generation,E_geometry_video_encoding_d0 > E_attribute_video_encoding_t0 > E_attribute_video_generation > E_patch_generation,False
