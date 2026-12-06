@@ -1,128 +1,35 @@
-# Tests — tâches B2 et B3
+# Tests
 
 ```bash
-pip install -r requirements.txt     # pytest est inclus
-pytest tests/ -v
+pip install -r requirements.txt
+pytest tests -q          # about 600 tests, about a minute
 ```
 
-Attendu : **34 tests passés** — 19 pour le validateur (B2), 15 pour les
-statistiques (B3).
+The suite checks the analysis code and the runners' logic, not TMC2 itself.
 
-| Fichier | Couvre |
+| Group | Files |
 |---|---|
-| [`test_validate.py`](test_validate.py) | [`analysis/validate.py`](../analysis/validate.py) — les 9 contrôles |
-| [`test_stats.py`](test_stats.py) | [`analysis/stats.py`](../analysis/stats.py) — IC 95 %, agrégation, énergie |
+| article and follow-up reports | `test_suivi_16_11.py`, `test_suivi_23_11.py`, `test_suivi_complet.py`, `test_courbes_parametres.py`, `test_figures_lisibles.py` |
+| statistics and uncertainty | `test_stats.py`, `test_stats_detailed_denominateur.py`, `test_incertitude.py`, `test_mesure_fine.py` |
+| data contract and conversion | `test_validate.py`, `test_pipeline.py`, `test_convert_mohamed_format.py`, `test_adapt_stage_energy.py`, `test_stage_energy_filter.py` |
+| runners and campaigns | `test_native_substages.py`, `test_parameter_sweep.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_probe_parity.py`, `test_chemins_ply.py` |
+| instrumentation | `test_instrumentation_files.py` (patch application and hash checks) |
 
----
+## Tests that skip themselves
 
-## Pourquoi tester un validateur
+A test that needs something this machine does not have is skipped, not failed:
 
-[`analysis/validate.py`](../analysis/validate.py) est un détecteur d'erreurs. Un détecteur
-cassé ne crie pas : il affiche `RESULTAT : valide.` sur des données fausses, et on le croit.
+- `test_native_substages.py` compiles the C++ counter probe and needs `g++`.
+- `test_campagne_bdrate_reprise.py` and `test_probe_parity.py` read TMC2's own configuration files and sources, so they need a TMC2 tree in the repository root.
+- `test_suivi_23_11.py` needs the lot B data and `results/` tables.
+- One test of `test_instrumentation_files.py` applies the patch to a real upstream checkout: set `TMC2_UPSTREAM` to a clone of `MPEGGroup/mpeg-pcc-tmc2` at commit `d47e6ce` to run it.
 
-Ces tests vérifient qu'il sait dire **NON**. Chacun fabrique un CSV minuscule portant
-**une seule** violation, puis vérifie que le validateur la rejette — une à la fois, pour
-qu'un test qui échoue désigne une fonction précise.
+In a clone without any TMC2 tree (checked on 6 Dec 2026) the suite gives 470 passed, 135 skipped and no failure. With the TMC2 trees present, nothing is skipped except the `g++` test on a machine without a compiler.
 
-Les CSV sont écrits dans un dossier temporaire fourni par pytest (`tmp_path`), détruit
-après chaque test. **Les fichiers de `data/raw/` ne sont jamais lus ni modifiés.**
+Running the suite rewrites `results/run_report.md` (the date line), because `test_pipeline.py` writes into the real `results/` folder; discard that change before committing.
 
----
+Run `pytest tests -q -rs` to see which were skipped and why.
 
-## Couverture — les 9 contrôles du livrable
+## Why the validator is tested
 
-| # | Contrôle | Test |
-|---|---|---|
-| 1 | Colonnes obligatoires | `test_colonne_manquante_est_rejetee` |
-| 2 | Noms d'étape hors liste fermée | `test_nom_etape_inconnu_est_rejete` |
-| 3 | Durées nulles, négatives, non numériques | `test_duree_invalide_est_rejetee` (×3) |
-| 4 | Doublons (run, gof, étape) | `test_doublon_est_rejete` |
-| 5 | **`energy_j = 0`** | `test_energie_zero_est_rejetee` |
-| 6 | `energy_domain` obligatoire si énergie | `test_energie_sans_domaine_est_rejetee` |
-| 7 | Exécutions incomplètes | `test_execution_incomplete_est_signalee` |
-| 8 | Lien avec `run_metadata` | `test_run_id_orphelin_est_rejete` |
-| 9 | Ordre d'exécution non randomisé | `test_ordre_groupe_est_signale` |
-
-### Les tests qui vérifient l'inverse
-
-Un validateur qui refuse tout est aussi inutile qu'un qui accepte tout. Ces tests-là
-vérifient qu'il sait aussi dire **OUI** :
-
-- `test_donnees_propres_sont_acceptees` — sans lui, tous les autres passeraient avec un
-  `return False` écrit en dur
-- `test_energie_vide_est_acceptee` — **vide ≠ zéro.** Les mesures Windows ont `energy_j`
-  vide (RAPL inaccessible sans droits admin) : elles doivent passer
-- `test_ordre_alterne_ne_declenche_pas_l_alerte` — sinon l'alerte n°9 se déclencherait sur
-  toutes les données, y compris correctement randomisées, et deviendrait un bruit ignoré
-
----
-
-## Vérifier que les tests servent à quelque chose
-
-Un test qui n'a jamais échoué n'a rien prouvé. Pour s'en convaincre, casser volontairement
-le contrôle central dans [`analysis/validate.py`](../analysis/validate.py) :
-
-```python
-zeros = df[(~is_blank) & (numeric == 0)]
-if False:          # au lieu de : if len(zeros):
-```
-
-`pytest tests/ -q` doit alors afficher :
-
-```
-FAILED tests/test_validate.py::test_energie_zero_est_rejetee
-1 failed, 18 passed
-```
-
-Le validateur saboté affiche `RESULTAT : valide.` sur des données contenant `energy_j = 0` —
-c'est précisément la panne silencieuse que ces tests rendent impossible. **Rétablir le code
-ensuite.**
-
----
-
-## B3 — les statistiques
-
-### Pourquoi ces tests sont encore plus critiques
-
-Un validateur cassé affiche « valide » à tort : c'est grave, mais visible si on le cherche.
-
-Une statistique cassée produit des nombres **d'apparence parfaitement normale**. Un
-intervalle de confiance deux fois trop étroit ne se voit pas à l'œil nu — il se voit à la
-soutenance, quand quelqu'un refait le calcul.
-
-### Ce qui est vérifié
-
-| Propriété | Test |
-|---|---|
-| Valeurs identiques → intervalle nul | `test_ci95_valeurs_identiques_donne_zero` |
-| **n=1 → NaN, jamais 0** | `test_ci95_une_seule_mesure_donne_nan_pas_zero` |
-| Plus de dispersion → intervalle plus large | `test_ci95_plus_de_dispersion_...` |
-| Plus d'exécutions → intervalle plus étroit | `test_ci95_plus_de_mesures_...` |
-| Calcul exact, vérifié à la main | `test_ci95_encadre_bien_la_moyenne` |
-| **Les GOF d'une exécution = 1 observation** | `test_les_gof_d_une_execution_comptent_pour_une_seule_observation` |
-| **`energy_j` vide ne baisse pas la moyenne** | `test_energie_vide_ne_tire_pas_la_moyenne_vers_le_bas` |
-| Exécution sans énergie → NaN, pas 0 | `test_execution_entierement_non_mesuree_reste_nan` |
-| Fedora et Windows jamais mélangés | `test_les_plateformes_ne_sont_jamais_melangees` |
-| Les parts totalisent 100 % | `test_les_parts_totalisent_cent_pour_cent` |
-
-### Le même sabotage, côté statistiques
-
-Dans [`analysis/stats.py`](../analysis/stats.py), retirer `min_count=1` :
-
-```python
-.sum())            # au lieu de : .sum(min_count=1))
-```
-
-`pytest tests/ -q` affiche alors :
-
-```
-FAILED test_energie_vide_ne_tire_pas_la_moyenne_vers_le_bas
-FAILED test_execution_entierement_non_mesuree_reste_nan
-2 failed, 32 passed
-```
-
-**Le plus instructif :** `python analysis/stats.py --metric energy_j` continue d'afficher un
-tableau d'apparence normale, avec les mêmes chiffres et aucun avertissement. Sans `min_count=1`,
-une somme entièrement vide vaut `0` en pandas — et chaque exécution Windows apparaîtrait avec
-0 J, écrasant les moyennes d'énergie. Seuls les tests voient la différence. **Rétablir le code
-ensuite.**
+The validator of the measurement files is an error detector, and a broken detector does not complain: it prints "valid" on wrong data. Its tests each build a tiny CSV with a single violation and check that it is rejected, plus the opposite checks (clean data is accepted, an empty energy is not zero). The original guide to those tests, with the list of the nine checks, is kept in [`../docs/History/TESTS_B2_B3_validateur_2026-10.md`](../docs/History/TESTS_B2_B3_validateur_2026-10.md).

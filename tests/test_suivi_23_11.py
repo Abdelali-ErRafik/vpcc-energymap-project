@@ -995,6 +995,10 @@ def test_domaine_du_document_correspond_au_csv(doc):
 # ---------------------------------------------------------------- 7. SABOTAGE
 def _sabote(monkeypatch, nom, fonction, match=None):
     """Injecte une donnee fausse ; la generation doit echouer, et sur LE bon garde-fou si `match`."""
+    if not (TMC2 / "source").is_dir():
+        # sans les sources TMC2 la generation s'arrete plus tot (elle cite des lignes de code) :
+        # le test passerait ou echouerait pour la mauvaise raison
+        pytest.skip("source TMC2 absente : la generation du suivi s'arrete avant ce garde-fou")
     vrai = D.lire
 
     def faux(n):

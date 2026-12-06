@@ -101,18 +101,25 @@ fg)) (main.out) (main.out) (sections/abstract.tex) (sections/body.tex
 [1{C:/Users/abdel/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/ab
 del/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}]
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd)
-[2] [3 <../figures/article/pdf/fig0_pipeline.pdf>] (tables/tab_stages.tex)
-(tables/tab_power.tex) [4 <../figures/article/pdf/fig10_substage_validation.pdf
->] [5 <../figures/article/pdf/fig9_drift.pdf> <../figures/article/pdf/fig6_repl
-ication_across_lots.pdf>]
-Underfull \vbox (badness 10000) has occurred while \output is active [6 <../fig
-ures/article/pdf/fig1_energy_time_by_stage.pdf> <../figures/article/pdf/fig2_su
-bstage_shares.pdf> <../figures/article/pdf/fig3_power_per_stage.pdf>]
-(tables/tab_model.tex) (tables/tab_ablation.tex)
-Underfull \vbox (badness 10000) has occurred while \output is active [7 <../fig
-ures/article/pdf/fig8_sensitivity_curves.pdf> <../figures/article/pdf/fig4_fact
-or_importance.pdf>] [8 <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf
-> <../figures/article/pdf/fig5_prediction_error.pdf>]) (main.bbl)
+[2] [3 <../figures/article/pdf/fig0_pipeline.pdf>]
+Underfull \hbox (badness 5077) in paragraph at lines 170--171
+[]\T1/ptm/m/n/10 (+20) Code, raw mea-sure-ments and the sources of this
+
+Underfull \hbox (badness 3713) in paragraph at lines 170--171
+\T1/ptm/m/n/10 (+20) pa-per are pub-lic at []$https : / / github . com / Abdela
+li-[]ErRa^^\k /
+(tables/tab_stages.tex) [4 <../figures/article/pdf/fig10_substage_validation.pd
+f>]
+Underfull \vbox (badness 7613) has occurred while \output is active
+(tables/tab_power.tex) [5 <../figures/article/pdf/fig9_drift.pdf> <../figures/a
+rticle/pdf/fig6_replication_across_lots.pdf>]
+Underfull \vbox (badness 3919) has occurred while \output is active [6 <../figu
+res/article/pdf/fig1_energy_time_by_stage.pdf> <../figures/article/pdf/fig2_sub
+stage_shares.pdf> <../figures/article/pdf/fig3_power_per_stage.pdf>]
+(tables/tab_model.tex) (tables/tab_ablation.tex) [7 <../figures/article/pdf/fig
+8_sensitivity_curves.pdf> <../figures/article/pdf/fig4_factor_importance.pdf>]
+[8 <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figures/articl
+e/pdf/fig5_prediction_error.pdf>]) (main.bbl [9])
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -124,7 +131,7 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[9] (main.aux) )
+[10] (main.aux) )
 (see the transcript file for additional information)<C:/Users/abdel/AppData/Loc
 al/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/abdel/Ap
 pData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users
@@ -152,6 +159,6 @@ iKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/abdel/AppData/Local/Programs/M
 iKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/abdel/AppData/Local/Programs/
 MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/abdel/AppData/Local/Programs/
 MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (9 pages, 709622 bytes).
+Output written on main.pdf (10 pages, 712452 bytes).
 Transcript written on main.log.
 pdflatex: major issue: So far, you have not checked for MiKTeX updates.

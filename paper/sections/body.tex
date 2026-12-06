@@ -21,7 +21,7 @@ Point clouds are the native representation of volumetric video, immersive telepr
 \item A cost model evaluated on held-out sequences against success criteria fixed in advance: the a priori model fails, and one calibration encoding fixes it (Sec.~\ref{sec:model}).
 \end{enumerate}
 
-The paper is organized as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the encoder, the sensor and the models, and Section~\ref{sec:protocol} the experimental protocol. Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} discusses their implications and the threats to validity, and Section~\ref{sec:concl} concludes.
+The paper is organized as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the encoder, the sensor and the models, and Section~\ref{sec:protocol} the experimental protocol. Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} discusses their implications and the threats to validity, and Section~\ref{sec:concl} concludes. The code and data behind every figure and table are public at \url{https://github.com/Abdelali-ErRafik/vpcc-energymap-project} (Section~\ref{sec:repro}).
 
 % ================================================================ 2. Related work
 \section{Related Work}
@@ -167,7 +167,7 @@ Data, models M0--M3, validation and four success criteria were written down befo
 
 \subsection{Reproducibility}
 \label{sec:repro}
-The repository versions the instrumentation patch, the run scripts and their configuration snapshots, one manifest per lot (binary SHA-256, seed, parameters, plan), the raw log of every encoding, and the scripts that regenerate every figure and table of this paper from the raw CSV files (\texttt{analysis/article\_*.py}; tables are generated, never typed). Runs refuse to start on an unprepared machine and can be resumed without duplicates. TMC2 is built at commit \texttt{d47e6ce} from a full clone.
+Code, raw measurements and the sources of this paper are public at \url{https://github.com/Abdelali-ErRafik/vpcc-energymap-project} (MIT licence). The repository holds the instrumentation as a patch against TMC2 commit \texttt{d47e6ce} plus two new source files, and a manifest with the SHA-256 of every instrumented file as compiled into the lot~C encoder; applying the patch to that commit reproduces the instrumented TMC2 sources (checked by a script and a test). It also holds the run scripts and their configuration snapshots, one manifest per lot (binary SHA-256, seed, parameters, plan), the raw log of every encoding, and the scripts that regenerate every figure and table of this paper from the raw CSV files (\texttt{analysis/article\_*.py}; tables are generated, never typed). Runs refuse to start on an unprepared machine and can be resumed without duplicates. TMC2 is built at commit \texttt{d47e6ce} from a full clone. \pending{HM probes: the 16 instrumented HM files are still on the measuring machine, so the HM sub-stage figures cannot yet be rebuilt from the repository alone} The point clouds and the TMC2 and HM sources themselves are not redistributed.
 
 % ================================================================ 5. Results
 \section{Results}

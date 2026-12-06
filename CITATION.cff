@@ -1,0 +1,24 @@
+cff-version: 1.2.0
+message: "If you use this repository or its measurements, please cite it as below."
+title: "V-PCC EnergyMap: where does the energy go in the MPEG TMC2 encoder?"
+abstract: >-
+  Stage- and sub-stage-level energy and time measurements of the MPEG V-PCC reference
+  encoder (TMC2), measured with the processor's RAPL package counter on four MPEG
+  sequences, with sensitivity to four encoder parameters and a cost model validated on a
+  held-out sequence. Contains the instrumentation patch, the measurement runners, the raw
+  data of three campaigns and the code that regenerates every figure and table of the article.
+authors:
+  - family-names: "ER-RAFIK"
+    given-names: "Abdelaali"
+  - family-names: "MOUSSAAIF"
+    given-names: "Mohamed"
+repository-code: "https://github.com/Abdelali-ErRafik/vpcc-energymap-project"
+license: MIT
+keywords:
+  - point cloud compression
+  - V-PCC
+  - TMC2
+  - energy measurement
+  - RAPL
+  - profiling
+  - cost model

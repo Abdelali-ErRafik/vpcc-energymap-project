@@ -3,6 +3,7 @@ import csv
 import importlib.util
 import os
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 import unittest
@@ -64,6 +65,8 @@ class SweepTests(unittest.TestCase):
 class NativeCounterTests(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
+        if shutil.which('g++') is None:
+            raise unittest.SkipTest('g++ not available: this test compiles the C++ counter probe')
         cls.tmp=tempfile.TemporaryDirectory()
         cls.folder=Path(cls.tmp.name)
         cls.program=cls.folder/'counter_test.cpp'
@@ -96,7 +99,7 @@ int main(int argc,char**argv) {
  }
 }
 ''')
-        source=ROOT/'mpeg-pcc-tmc2-clean_copy/instrumentation'
+        source=ROOT/'instrumentation/tmc2'
         cls.binary=cls.folder/'counter_test'
         subprocess.run(['g++','-std=c++14','-pthread','-I'+str(source),str(cls.program),
                         str(source/'EnergyMapNative.cpp'),'-o',str(cls.binary)],check=True,capture_output=True)
