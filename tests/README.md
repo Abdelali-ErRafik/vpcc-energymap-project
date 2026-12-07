@@ -14,6 +14,7 @@ The suite checks the analysis code and the runners' logic, not TMC2 itself.
 | data contract and conversion | `test_validate.py`, `test_pipeline.py`, `test_convert_mohamed_format.py`, `test_adapt_stage_energy.py`, `test_stage_energy_filter.py` |
 | runners and campaigns | `test_native_substages.py`, `test_parameter_sweep.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_probe_parity.py`, `test_chemins_ply.py` |
 | instrumentation | `test_instrumentation_files.py` (patch application and hash checks) |
+| article, two languages | `test_article_langues.py`: the French text must equal the English one on every number, reference, label, figure and table, and no English word may remain in the French prose |
 
 ## Tests that skip themselves
 

@@ -13,6 +13,8 @@ Tables computed from [`../data/`](../data/README.md). Everything here is generat
 | `modele_puissance.csv` | per-stage average power and the linear fit energy against time |
 | `modele_relatif_15_11.csv` | relative effects of lot A reproduced from the other lots |
 | `ablation_m4.csv`, `ablation_appariement.csv`, `erreurs_m4.csv` | ablations of the calibrated model, paired against unpaired intervals, the cells where M4 errs by more than 5 % |
+| `threads_effets.csv` | lot D: change of time, energy and power against one thread, per sequence and thread count, with 95 % intervals over blocks |
+| `surcout_paires.csv`, `surcout_resume.csv` | lot E: the 12 paired encodings (probes off and on) and the per-sequence cost of the probes |
 | `valeurs_brutes_reference.csv` | raw reference-configuration values behind the dominant-stage table |
 
 Regenerate with `python analysis/article_donnees.py` then the other `article_*.py` scripts, in the order given in the [analysis README](../analysis/README.md).

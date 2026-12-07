@@ -26,16 +26,20 @@ import sys
 from pathlib import Path
 
 import matplotlib
+import matplotlib.ticker
 
 matplotlib.use("pdf")
 import matplotlib.pyplot as plt  # noqa: E402
 from matplotlib.lines import Line2D  # noqa: E402
 from matplotlib.patches import Patch  # noqa: E402
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from article_lang import LANG, SUFFIXE, T, nb  # noqa: E402  (langue : --lang fr ou ARTICLE_LANG=fr)
+
 RACINE = Path(__file__).resolve().parents[1]
 DOSSIER = RACINE / "results" / "article"
-PDF = RACINE / "figures" / "article" / "pdf"
-APERCU = RACINE / "figures" / "article" / "apercu"
+PDF = RACINE / "figures" / "article" / ("pdf" + SUFFIXE)          # pdf, pdf_fr
+APERCU = RACINE / "figures" / "article" / ("apercu" + SUFFIXE)   # apercu, apercu_fr
 
 # ---------------------------------------------------------------- dimensions finales (pouces)
 W1 = 3.4        # une colonne IEEE (3,5 pouces) / 0,55 de la largeur du préprint
@@ -54,10 +58,10 @@ SEQS = ["longdress", "loot", "redandblack", "soldier"]
 SEQ_COLOR = dict(zip(SEQS, ["#4a3aa7", "#eda100", "#e87ba4", "#008300"]))
 SEQ_MARK = dict(zip(SEQS, ["o", "s", "^", "D"]))
 PARAM = {   # parametre -> (nom, couleur, marqueur plein ?)
-    "nnNormalEstimation": ("neighbours $k$", STAGE["patch"], True),
-    "iterationCountRefineSegmentation": ("iterations", STAGE["patch"], False),
-    "geometryQP": ("geometry QP", STAGE["geo"], True),
-    "attributeQP": ("attribute QP", STAGE["att"], True),
+    "nnNormalEstimation": (T("neighbours $k$"), STAGE["patch"], True),
+    "iterationCountRefineSegmentation": (T("iterations"), STAGE["patch"], False),
+    "geometryQP": (T("geometry QP"), STAGE["geo"], True),
+    "attributeQP": (T("attribute QP"), STAGE["att"], True),
 }
 
 PREAMBULE = r"\usepackage[T1]{fontenc}\usepackage{helvet}\usepackage{sfmath}\usepackage{amsmath}\usepackage{xcolor}"
@@ -111,9 +115,16 @@ def L(texte):
 
 def pc(x, d=0, signe=False):
     """Pourcentage formaté (« +12 % », « 32.8 % »), avec un vrai signe moins."""
-    s = f"{x:+.{d}f}" if signe else f"{x:.{d}f}"
+    s = nb(x, d, signe)                                  # virgule décimale en français
     s = s.replace("-", "$-$") if USETEX else s.replace("-", "−")
     return L(s + " %")
+
+
+class _FormatNombres(matplotlib.ticker.ScalarFormatter):
+    """Graduations avec virgule décimale (français) : « 9,5 » au lieu de « 9.5 »."""
+
+    def __call__(self, x, pos=None):
+        return super().__call__(x, pos).replace(".", "{,}")
 
 
 def axe(ax, grille="y"):
@@ -121,6 +132,9 @@ def axe(ax, grille="y"):
     ax.grid(axis=grille, zorder=0)
     ax.set_axisbelow(True)
     ax.tick_params(length=2.5, width=0.6, labelsize=T_TICK)
+    if LANG == "fr":
+        ax.xaxis.set_major_formatter(_FormatNombres())
+        ax.yaxis.set_major_formatter(_FormatNombres())
 
 
 def panneau(ax, lettre, texte="", note=""):

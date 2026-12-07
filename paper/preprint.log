@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  6 DEC 2026 18:58
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  7 DEC 2026 22:22
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -24,7 +24,8 @@ File: size11.clo 2023/05/17 v1.4n Standard LaTeX file (size option)
 \bibindent=\dimen140
 )
 (energymap-preprint.sty
-Package: energymap-preprint 2026/12/06 modern preprint style
+Package: energymap-preprint 2026/12/07 modern preprint style, english or french
+
 
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/base\fontenc.sty
 Package: fontenc 2021/04/29 v2.0v Standard LaTeX package
@@ -746,7 +747,7 @@ LaTeX Font Info:    Font shape `T1/phv/b/n' will be
 (Font)              scaled to size 8.36993pt on input line 41.
 LaTeX Font Info:    Font shape `T1/phv/b/n' will be
 (Font)              scaled to size 9.76492pt on input line 61.
-<../figures/article/pdf/fig0_pipeline.pdf, id=204, 462.52798pt x 155.38051pt>
+<../figures/article/pdf/fig0_pipeline.pdf, id=208, 462.52798pt x 155.38051pt>
 File: ../figures/article/pdf/fig0_pipeline.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig0_pipeline.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig0_pipeline.pdf  used on inpu
@@ -758,111 +759,135 @@ LaTeX Font Info:    Font shape `T1/LibertinusSerif-TLF/m/n' will be
 LaTeX Font Info:    Font shape `T1/LibertinusSerif-TLF/m/n' will be
 (Font)              scaled to size 6.0pt on input line 82.
  [4 <../figures/article/pdf/fig0_pipeline.pdf>] [5]
-[6]
-<../figures/article/pdf/fig10_substage_validation.pdf, id=268, 245.718pt x 216.
+[6] (tables/tab_overhead.tex)
+<../figures/article/pdf/fig10_substage_validation.pdf, id=274, 245.718pt x 216.
 81pt>
 File: ../figures/article/pdf/fig10_substage_validation.pdf Graphic file (type p
 df)
 <use ../figures/article/pdf/fig10_substage_validation.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig10_substage_validation.pdf  
-used on input line 182.
+used on input line 190.
 (pdftex.def)             Requested size: 245.71739pt x 216.80946pt.
-<../figures/article/pdf/fig9_drift.pdf, id=269, 462.52798pt x 151.767pt>
+<../figures/article/pdf/fig9_drift.pdf, id=275, 462.52798pt x 151.767pt>
 File: ../figures/article/pdf/fig9_drift.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig9_drift.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig9_drift.pdf  used on input l
-ine 186.
+ine 194.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
-<../figures/article/pdf/fig6_replication_across_lots.pdf, id=270, 245.718pt x 2
+<../figures/article/pdf/fig6_replication_across_lots.pdf, id=276, 245.718pt x 2
 16.81pt>
 File: ../figures/article/pdf/fig6_replication_across_lots.pdf Graphic file (typ
 e pdf)
 <use ../figures/article/pdf/fig6_replication_across_lots.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig6_replication_across_lots.pd
-f  used on input line 191.
+f  used on input line 199.
 (pdftex.def)             Requested size: 245.71739pt x 216.80946pt.
-<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=273, 462.52798pt x 15
+<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=279, 462.52798pt x 15
 1.767pt>
 File: ../figures/article/pdf/fig1_energy_time_by_stage.pdf Graphic file (type p
 df)
 <use ../figures/article/pdf/fig1_energy_time_by_stage.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig1_energy_time_by_stage.pdf  
-used on input line 199.
+used on input line 207.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
- (tables/tab_stages.tex) [7 <../figures/article/pdf/fig10_substage_validation.p
-df> <../figures/article/pdf/fig9_drift.pdf>]
-<../figures/article/pdf/fig2_substage_shares.pdf, id=327, 462.52798pt x 158.993
+ (tables/tab_stages.tex) [7]
+<../figures/article/pdf/fig2_substage_shares.pdf, id=293, 462.52798pt x 158.993
 99pt>
 File: ../figures/article/pdf/fig2_substage_shares.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig2_substage_shares.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig2_substage_shares.pdf  used 
-on input line 210.
+on input line 218.
 (pdftex.def)             Requested size: 462.52684pt x 158.99359pt.
-<../figures/article/pdf/fig3_power_per_stage.pdf, id=330, 245.718pt x 173.448pt
+<../figures/article/pdf/fig3_power_per_stage.pdf, id=296, 245.718pt x 173.448pt
 >
 File: ../figures/article/pdf/fig3_power_per_stage.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig3_power_per_stage.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig3_power_per_stage.pdf  used 
-on input line 217.
+on input line 225.
 (pdftex.def)             Requested size: 245.71739pt x 173.44757pt.
- (tables/tab_power.tex) [8 <../figures/article/pdf/fig6_replication_across_lots
-.pdf> <../figures/article/pdf/fig1_energy_time_by_stage.pdf>]
-<../figures/article/pdf/fig8_sensitivity_curves.pdf, id=362, 462.52798pt x 281.
+ (tables/tab_power.tex) [8 <../figures/article/pdf/fig10_substage_validation.pd
+f> <../figures/article/pdf/fig9_drift.pdf>]
+<../figures/article/pdf/fig8_sensitivity_curves.pdf, id=351, 462.52798pt x 281.
 85298pt>
 File: ../figures/article/pdf/fig8_sensitivity_curves.pdf Graphic file (type pdf
 )
 <use ../figures/article/pdf/fig8_sensitivity_curves.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig8_sensitivity_curves.pdf  us
-ed on input line 227.
+ed on input line 235.
 (pdftex.def)             Requested size: 462.52684pt x 281.8523pt.
-<../figures/article/pdf/fig4_factor_importance.pdf, id=363, 245.718pt x 144.54p
+<../figures/article/pdf/fig4_factor_importance.pdf, id=352, 245.718pt x 144.54p
 t>
 File: ../figures/article/pdf/fig4_factor_importance.pdf Graphic file (type pdf)
 
 <use ../figures/article/pdf/fig4_factor_importance.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig4_factor_importance.pdf  use
-d on input line 232.
+d on input line 240.
 (pdftex.def)             Requested size: 245.71739pt x 144.53963pt.
- [9 <../figures/article/pdf/fig2_substage_shares.pdf> <../figures/article/pdf/f
-ig3_power_per_stage.pdf>]
-<../figures/article/pdf/fig7_energy_quality_tradeoff.pdf, id=394, 462.52798pt x
+<../figures/article/pdf/fig7_energy_quality_tradeoff.pdf, id=354, 462.52798pt x
  158.99399pt>
 File: ../figures/article/pdf/fig7_energy_quality_tradeoff.pdf Graphic file (typ
 e pdf)
 <use ../figures/article/pdf/fig7_energy_quality_tradeoff.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig7_energy_quality_tradeoff.pd
-f  used on input line 238.
+f  used on input line 246.
 (pdftex.def)             Requested size: 462.52684pt x 158.99359pt.
- [10 <../figures/article/pdf/fig8_sensitivity_curves.pdf>] (tables/tab_model.te
-x)
-<../figures/article/pdf/fig5_prediction_error.pdf, id=471, 462.52798pt x 166.22
+ [9 <../figures/article/pdf/fig6_replication_across_lots.pdf> <../figures/artic
+le/pdf/fig1_energy_time_by_stage.pdf>]
+<../figures/article/pdf/fig11_threads.pdf, id=383, 462.52798pt x 151.767pt>
+File: ../figures/article/pdf/fig11_threads.pdf Graphic file (type pdf)
+<use ../figures/article/pdf/fig11_threads.pdf>
+Package pdftex.def Info: ../figures/article/pdf/fig11_threads.pdf  used on inpu
+t line 259.
+(pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
+ [10 <../figures/article/pdf/fig2_substage_shares.pdf> <../figures/article/pdf/
+fig3_power_per_stage.pdf>] (tables/tab_model.tex [11 <../figures/article/pdf/fi
+g8_sensitivity_curves.pdf>])
+<../figures/article/pdf/fig5_prediction_error.pdf, id=487, 462.52798pt x 166.22
 101pt>
 File: ../figures/article/pdf/fig5_prediction_error.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig5_prediction_error.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig5_prediction_error.pdf  used
- on input line 254.
+ on input line 275.
 (pdftex.def)             Requested size: 462.52684pt x 166.22058pt.
- [11 <../figures/article/pdf/fig4_factor_importance.pdf> <../figures/article/pd
-f/fig7_energy_quality_tradeoff.pdf>] (tables/tab_ablation.tex) [12 <../figures/
-article/pdf/fig5_prediction_error.pdf>] [13]) (preprint.bbl
+ (tables/tab_ablation.tex) [12 <../figures/article/pdf/fig4_factor_importance.p
+df> <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figures/artic
+le/pdf/fig11_threads.pdf>] [13 <../figures/article/pdf/fig5_prediction_error.pd
+f>]
+LaTeX Font Info:    Trying to load font information for TS1+LibertinusSerif-TLF
+ on input line 307.
+
+(C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/libertinus-type1\ts1lib
+ertinusserif-tlf.fd
+File: TS1LibertinusSerif-TLF.fd 2024/09/22 (autoinst) Font definitions for TS1/
+LibertinusSerif-TLF.
+)
+LaTeX Font Info:    Font shape `TS1/LibertinusSerif-TLF/m/n' will be
+(Font)              scaled to size 10.95pt on input line 307.
+Package microtype Info: Loading generic protrusion settings for font family
+(microtype)             `LibertinusSerif-TLF' (encoding: TS1).
+(microtype)             For optimal results, create family-specific settings.
+(microtype)             See the microtype manual for details.
+ [14{C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertinus-ty
+pe1/lbn1_rlktsf.enc}]) (preprint.bbl
 LaTeX Font Info:    Font shape `T1/LibertinusSerif-TLF/m/it' will be
 (Font)              scaled to size 10.0pt on input line 18.
- [14]) [15] (preprint.aux)
+ [15]) [16]
+(preprint.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-04>
  ***********
 Package rerunfilecheck Info: File `preprint.out' has not changed.
-(rerunfilecheck)             Checksum: 25C3210553E6CCCB1EB0452614893BBA;4107.
+(rerunfilecheck)             Checksum: B97C23E519A3991E5E4FAF30ACBE83E4;4256.
  ) 
 Here is how much of TeX's memory you used:
- 17306 strings out of 474486
- 293857 string characters out of 5743756
- 1944542 words of memory out of 5000000
- 38775 multiletter control sequences out of 15000+600000
- 675815 words of font info for 385 fonts, out of 8000000 for 9000
+ 17415 strings out of 474486
+ 297309 string characters out of 5743756
+ 1946542 words of memory out of 5000000
+ 38836 multiletter control sequences out of 15000+600000
+ 678843 words of font info for 409 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 90i,13n,131p,1514b,670s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 90i,13n,131p,1522b,666s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertinus-t
 ype1/LibertinusMono-Regular.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/f
 onts/type1/public/libertinus-type1/LibertinusSerif-Bold.pfb><C:/Users/abdel/App
@@ -891,9 +916,9 @@ sfonts/symbols/msam10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/t
 ype1/urw/helvetic/uhvb8a.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/font
 s/type1/urw/helvetic/uhvr8a.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/f
 onts/type1/urw/helvetic/uhvro8a.pfb>
-Output written on preprint.pdf (15 pages, 989940 bytes).
+Output written on preprint.pdf (16 pages, 1014429 bytes).
 PDF statistics:
- 672 PDF objects out of 1000 (max. 8388607)
- 85 named destinations out of 1000 (max. 500000)
- 86800 words of extra memory for PDF output out of 89155 (max. 10000000)
+ 716 PDF objects out of 1000 (max. 8388607)
+ 89 named destinations out of 1000 (max. 500000)
+ 90909 words of extra memory for PDF output out of 106986 (max. 10000000)
 

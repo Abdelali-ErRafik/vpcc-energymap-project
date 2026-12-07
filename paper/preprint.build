@@ -133,43 +133,47 @@ rtinusmono-tlf.fd)
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msb.cfg)
 [2{C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertinus-type
 1/lbn1_or3pzs.enc}] [3] [4 <../figures/article/pdf/fig0_pipeline.pdf>] [5]
-[6] (tables/tab_stages.tex) [7 <../figures/article/pdf/fig10_substage_validatio
-n.pdf> <../figures/article/pdf/fig9_drift.pdf>] (tables/tab_power.tex) [8 <../f
-igures/article/pdf/fig6_replication_across_lots.pdf> <../figures/article/pdf/fi
-g1_energy_time_by_stage.pdf>] [9 <../figures/article/pdf/fig2_substage_shares.p
-df> <../figures/article/pdf/fig3_power_per_stage.pdf>] [10 <../figures/article/
-pdf/fig8_sensitivity_curves.pdf>] (tables/tab_model.tex) [11 <../figures/articl
-e/pdf/fig4_factor_importance.pdf> <../figures/article/pdf/fig7_energy_quality_t
-radeoff.pdf>] (tables/tab_ablation.tex) [12 <../figures/article/pdf/fig5_predic
-tion_error.pdf>] [13]) (preprint.bbl [14]) [15] (preprint.aux) )<C:/Users/abdel
-/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertinus-type1/LibertinusMo
-no-Regular.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public
-/libertinus-type1/LibertinusSerif-Bold.pfb><C:/Users/abdel/AppData/Local/Progra
-ms/MiKTeX/fonts/type1/public/libertinus-type1/LibertinusSerif-Italic.pfb><C:/Us
-ers/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertinus-type1/Lib
-ertinusSerif-Regular.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/ty
-pe1/public/amsfonts/cm/cmex10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/abdel/AppData/Local/Progra
-ms/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.pfb><C:/Users/abdel/AppData/Loca
-l/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/abdel/AppD
-ata/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/ab
-del/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi9.pfb><C:/
-Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.
-pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/c
-m/cmr6.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
-fonts/cm/cmr8.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/pub
-lic/amsfonts/cm/cmr9.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/ty
-pe1/public/amsfonts/cm/cmsy10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX
-/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/Users/abdel/AppData/Local/Program
-s/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/abdel/AppData/Local
-/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/abdel/AppDa
-ta/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy8.pfb><C:/Users/abd
-el/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy9.pfb><C:/U
-sers/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/symbols/ms
-am10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helvetic
-/uhvb8a.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/helve
-tic/uhvr8a.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/he
-lvetic/uhvro8a.pfb>
-Output written on preprint.pdf (15 pages, 989940 bytes).
+[6] (tables/tab_overhead.tex) (tables/tab_stages.tex) [7] (tables/tab_power.tex
+) [8 <../figures/article/pdf/fig10_substage_validation.pdf> <../figures/article
+/pdf/fig9_drift.pdf>] [9 <../figures/article/pdf/fig6_replication_across_lots.p
+df> <../figures/article/pdf/fig1_energy_time_by_stage.pdf>] [10 <../figures/art
+icle/pdf/fig2_substage_shares.pdf> <../figures/article/pdf/fig3_power_per_stage
+.pdf>] (tables/tab_model.tex [11 <../figures/article/pdf/fig8_sensitivity_curve
+s.pdf>]) (tables/tab_ablation.tex) [12 <../figures/article/pdf/fig4_factor_impo
+rtance.pdf> <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figur
+es/article/pdf/fig11_threads.pdf>] [13 <../figures/article/pdf/fig5_prediction_
+error.pdf>]
+(C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/libertinus-type1\ts1lib
+ertinusserif-tlf.fd) [14{C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/enc
+/dvips/libertinus-type1/lbn1_rlktsf.enc}]) (preprint.bbl [15]) [16]
+(preprint.aux) )<C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/publi
+c/libertinus-type1/LibertinusMono-Regular.pfb><C:/Users/abdel/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/public/libertinus-type1/LibertinusSerif-Bold.pfb><C:/U
+sers/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/libertinus-type1/Li
+bertinusSerif-Italic.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/ty
+pe1/public/libertinus-type1/LibertinusSerif-Regular.pfb><C:/Users/abdel/AppData
+/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/abde
+l/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/U
+sers/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi6.p
+fb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm
+/cmmi7.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
+fonts/cm/cmmi8.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/pu
+blic/amsfonts/cm/cmmi9.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/
+type1/public/amsfonts/cm/cmr10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTe
+X/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/abdel/AppData/Local/Program
+s/MiKTeX/fonts/type1/public/amsfonts/cm/cmr8.pfb><C:/Users/abdel/AppData/Local/
+Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr9.pfb><C:/Users/abdel/AppData
+/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/abde
+l/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy5.pfb><C:/Us
+ers/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pf
+b><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
+cmsy7.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsf
+onts/cm/cmsy8.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/pub
+lic/amsfonts/cm/cmsy9.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/t
+ype1/public/amsfonts/symbols/msam10.pfb><C:/Users/abdel/AppData/Local/Programs/
+MiKTeX/fonts/type1/urw/helvetic/uhvb8a.pfb><C:/Users/abdel/AppData/Local/Progra
+ms/MiKTeX/fonts/type1/urw/helvetic/uhvr8a.pfb><C:/Users/abdel/AppData/Local/Pro
+grams/MiKTeX/fonts/type1/urw/helvetic/uhvro8a.pfb>
+Output written on preprint.pdf (16 pages, 1014429 bytes).
 Transcript written on preprint.log.
 pdflatex: major issue: So far, you have not checked for MiKTeX updates.

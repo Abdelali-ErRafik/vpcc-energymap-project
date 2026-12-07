@@ -1,0 +1,57 @@
+% V-PCC EnergyMap -- version SOUMISSION en FRANÇAIS, format conférence IEEE (IEEEtran).
+% Même contenu que main.tex (anglais). Texte : sections/body.fr.tex ; figures : figures/article/pdf_fr ;
+% tableaux : paper/tables_fr (générés par `python analysis/article_tables.py --lang fr`).
+% Compilation : cd paper && pdflatex main-fr && bibtex main-fr && pdflatex main-fr && pdflatex main-fr
+\documentclass[conference]{IEEEtran}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage[french]{babel}
+\usepackage{microtype}
+\usepackage{graphicx}
+\usepackage{booktabs}
+\usepackage{tabularx,array}
+\usepackage{amsmath,amssymb}
+\usepackage{xcolor}
+\usepackage{cite}
+\usepackage{url}
+\usepackage[hidelinks]{hyperref}
+\graphicspath{{../figures/article/pdf_fr/}}
+
+% IEEEtran impose « Fig. », « TABLE » et « Index Terms » : on les met en français
+\addto\captionsfrench{\renewcommand{\figurename}{Fig.}\renewcommand{\tablename}{Tableau}%
+  \renewcommand{\IEEEkeywordsname}{Mots-cl\'es}}
+
+% --- espacement des flottants : les valeurs par défaut d'IEEE laissent trop de blanc autour des flottants larges
+\setlength{\floatsep}{9pt plus 2pt minus 2pt}
+\setlength{\textfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\intextsep}{9pt plus 2pt minus 2pt}
+\setlength{\dbltextfloatsep}{9pt plus 2pt minus 3pt}
+\setlength{\dblfloatsep}{9pt plus 2pt minus 2pt}
+
+% --- macros partagées avec la version préprint
+\newcommand{\widefig}[1]{\includegraphics{#1}}   % 6,4 in, centrée dans le bloc de texte de 7,16 in
+\newcommand{\onefig}[1]{\includegraphics{#1}}    % 3,4 in, une colonne
+\newcommand{\singlefig}[3]{\begin{figure}[t]\centering\includegraphics{#1}\caption{#2}\label{#3}\end{figure}}
+\newcommand{\tabw}{\linewidth}
+\newcommand{\tabfont}{\footnotesize\renewcommand{\arraystretch}{1.12}}
+\newcommand{\pending}[1]{\textcolor{red}{[EN ATTENTE : #1]}}
+\newcommand{\toverify}[1]{\textcolor{orange}{[\`A V\'ERIFIER : #1]}}
+
+\begin{document}
+\title{O\`u va l'\'energie dans V-PCC\,?\\ Une carte de l'\'energie et du temps de l'encodeur MPEG TMC2,\\ par \'etape et par sous-\'etape}
+\author{\IEEEauthorblockN{Abdelaali ER-RAFIK et Mohamed MOUSSAAIF}
+\IEEEauthorblockA{Master S3, Traitement de Donn\'ees Multim\'edia Avanc\'e\\Groupe G9}}
+\maketitle
+
+\begin{abstract}
+\input{sections/abstract.fr.tex}
+\end{abstract}
+\begin{IEEEkeywords}
+compression de nuages de points, V-PCC, TMC2, mesure d'\'energie, RAPL, profilage, mod\`ele de co\^ut
+\end{IEEEkeywords}
+
+\input{sections/body.fr.tex}
+
+\bibliographystyle{IEEEtran}
+\bibliography{refs}
+\end{document}

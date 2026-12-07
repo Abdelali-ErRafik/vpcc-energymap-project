@@ -6,18 +6,20 @@
 
 Master S3, *Traitement de Données Multimédia Avancé* (subject S1, group G9) · **Abdelaali ER-RAFIK** (analysis, statistics, figures, article) and **Mohamed MOUSSAAIF** (instrumentation, measurements).
 
-📄 **Read the article:** [`paper/preprint.pdf`](paper/preprint.pdf) (modern layout) · [`paper/main.pdf`](paper/main.pdf) (IEEE conference layout). Both are built from the same text, [`paper/sections/body.tex`](paper/sections/body.tex).
+📄 **Lire l'article (français, version recommandée) :** [`paper/preprint-fr.pdf`](paper/preprint-fr.pdf) (mise en page moderne) · [`paper/main-fr.pdf`](paper/main-fr.pdf) (format conférence IEEE).
+📄 **Read the article (English):** [`paper/preprint.pdf`](paper/preprint.pdf) (modern layout) · [`paper/main.pdf`](paper/main.pdf) (IEEE conference layout). The two languages say the same thing: a test checks that every number, reference, figure and table is identical ([`paper/README.md`](paper/README.md)).
 
 ---
 
 ## What we found
 
-Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG sequences, one all-intra frame each, 936 randomized and repeated encodings, 95 % confidence intervals.
+Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG sequences, one all-intra frame each, 1008 randomized and repeated encodings, 95 % confidence intervals.
 
 - **Three stages carry 94–96 % of the energy of the ten measured stages:** patch generation (24–39 %), geometry video encoding (30–36 %) and attribute video encoding (25–34 %).
 - **Inside the HM video encoder, mode decision takes about two thirds of the energy** (64–67 %, estimated from time shares). Summed over the two HM encodings it exceeds patch generation as a whole.
 - **Patch generation depends on the content.** Normal estimation dominates on one sequence, segmentation refinement on the three others.
 - **A nearly free lever:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % for +0.6–1.6 % bitrate, while over the whole tested range of `k` the PSNR moves by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
+- **The measurement itself is cheap and one thread is a fair choice.** The native probes add 3.4 % to the time and 3.9 % to the energy of an encoding; going from one to six threads shortens the encoding by 7–16 % but lowers its energy by only 2–6 %.
 - **A cost model needs one calibration encoding.** Models built from point count and parameters fail on a new sequence; one reference encoding of the new sequence plus relative effects learned elsewhere predicts the other configurations within 1.6–2.9 % (declared *post hoc*, not yet confirmed on an unseen sequence).
 
 ---
@@ -27,7 +29,7 @@ Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG seq
 | I want to… | Go to |
 |---|---|
 | read the result | [`paper/`](paper/README.md) |
-| see the raw measurements | [`data/`](data/README.md): lots A, B, C are the three used in the article |
+| see the raw measurements | [`data/`](data/README.md): lots A to E are the five used in the article |
 | regenerate the figures and tables | [`analysis/`](analysis/README.md), commands below |
 | see how the measurements were taken | [`instrumentation/`](instrumentation/README.md) (patch for TMC2 and HM) and [`harness/`](harness/README.md) (runners) |
 | check the code is tested | [`tests/`](tests/README.md): `pytest tests -q` |
@@ -69,21 +71,24 @@ cd vpcc-energymap-project
 python -m venv .venv && source .venv/bin/activate     # Windows: .venv\Scripts\activate
 pip install -r requirements.txt
 
-python analysis/article_donnees.py       # lots A/B/C  ->  results/article/runs.csv, stages.csv
-python analysis/article_modele_cout.py   # leave-one-sequence-out cost models
-python analysis/article_ablations.py     # ablations of the calibrated model
-python analysis/article_figures.py       # figures/article/pdf/*.pdf
-python analysis/article_tables.py        # paper/tables/*.tex
+python analysis/article_donnees.py          # lots A/B/C  ->  results/article/runs.csv, stages.csv
+python analysis/article_surcout_threads.py  # lots D/E (threads, probe cost)  ->  results/article/threads_effets.csv, surcout_*.csv
+python analysis/article_modele_cout.py      # leave-one-sequence-out cost models
+python analysis/article_ablations.py        # ablations of the calibrated model
+python analysis/article_figures.py          # figures/article/pdf/*.pdf          (add --lang fr for pdf_fr/)
+python analysis/article_tables.py           # paper/tables/*.tex                 (add --lang fr for tables_fr/)
 
-cd paper
+cd paper                                    # English: preprint, main    French: preprint-fr, main-fr
 pdflatex preprint && bibtex preprint && pdflatex preprint && pdflatex preprint
 pdflatex main     && bibtex main     && pdflatex main     && pdflatex main
 ```
 
-No number in the article is typed by hand: every figure and table is generated from `results/article/*.csv`, which are themselves computed from `data/`.
+For the French version run the two generators a second time with `--lang fr`, then build `preprint-fr` and `main-fr` the same way.
+
+No number in the article is typed by hand in the figures and tables: they are generated from `results/article/*.csv`, which are themselves computed from `data/`. The numbers quoted in the running text were copied from them by hand; a test keeps the French and English texts identical on every number, but none checks the text against the CSV files.
 
 ```bash
-pytest tests -q          # about 600 tests; the ones that need TMC2 or g++ skip themselves when absent
+pytest tests -q          # about 630 tests; the ones that need TMC2 or g++ skip themselves when absent
 ```
 
 ## Re-measure on your own machine
@@ -100,13 +105,11 @@ The 8i point clouds are **not** in this repository (see *Licences*); the runners
 
 ## Status
 
-The article is a preprint. What is still open, in the same words as the red `[PENDING]` markers of the PDF:
+The article is a preprint. Done since the first release: the cost of the instrumentation itself (lot E) and the thread count (lot D) are measured and in the article. What is still open, in the same words as the red `[PENDING]` markers of the PDF:
 
-- **Cost of the instrumentation itself** (instrumentation off vs. on): campaign not yet run.
-- **Thread count** (1, 2, 4, 6 threads): campaign not yet run.
 - **BD-rate of `k` = 8 vs 16** at equal quality over five rate points: package delivered to the measuring machine, not yet run.
 - **HM probes:** the 5 TMC2 files and 2 new files of the instrumentation are verified against the lot C build, but the 16 instrumented HM files are still on the measuring machine; `python instrumentation/instrumentation_files.py export-hm` copies and checks them. Until they are in `instrumentation/hm/`, the HM sub-stage figures cannot be rebuilt from this repository alone.
-- **Machine details** (RAM, kernel, governor, power profile, idle power).
+- **Machine details:** RAM, kernel and power source or profile are still to be recorded. The CPU governor (`powersave`) and the idle package power (3.3–3.5 W) come from three pilot encodings only and are marked indicative.
 - **Limits of the study:** one laptop, four sequences, one frame each, all-intra, one thread. On AMD processors the RAPL counter is modelled rather than measured, so absolute joules are less reliable than relative effects, and we never compare joules across lots.
 
 ## Licences and third-party material

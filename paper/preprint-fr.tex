@@ -1,0 +1,25 @@
+% V-PCC EnergyMap -- version PRÉPUBLICATION en FRANÇAIS, mise en page moderne (energymap-preprint.sty, option french).
+% Même contenu que preprint.tex (anglais). Texte : sections/body.fr.tex ; figures : figures/article/pdf_fr ;
+% tableaux : paper/tables_fr (générés par `python analysis/article_tables.py --lang fr`).
+% Compilation : cd paper && pdflatex preprint-fr && bibtex preprint-fr && pdflatex preprint-fr && pdflatex preprint-fr
+\documentclass[11pt,a4paper]{article}
+\usepackage[french]{energymap-preprint}
+\graphicspath{{../figures/article/pdf_fr/}}
+
+\preprinttitle{Où va l'énergie dans V-PCC ?}{Une carte de l'énergie et du temps de l'encodeur MPEG TMC2, par étape et par sous-étape}
+\preprintauthors{Abdelaali ER-RAFIK \quad\textbullet\quad Mohamed MOUSSAAIF}
+\preprintaffil{Master S3, Traitement de Données Multimédia Avancé \textbullet\ Groupe G9}
+\preprintkeywords{compression de nuages de points, V-PCC, TMC2, mesure d'énergie, RAPL, profilage, modèle de coût}
+
+\begin{document}
+\makepreprinttitle
+\begin{preprintabstract}
+\input{sections/abstract.fr.tex}
+\end{preprintabstract}
+
+\input{sections/body.fr.tex}
+
+\bibliographystyle{unsrtnat}
+\setlength{\bibsep}{2pt}
+{\small\bibliography{refs}}
+\end{document}

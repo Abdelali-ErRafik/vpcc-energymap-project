@@ -2,13 +2,17 @@
 
 Raw output of every measurement campaign, as written by the runners in [`../harness/`](../harness/README.md). Nothing here is edited by hand; analysis reads it and writes to [`../results/`](../results/README.md).
 
-## The three lots of the article
+## The five lots of the article
 
 | Lot | Folder | Date | Runner | Encodings | Used for |
 |---|---|---|---|---|---|
 | **A** | [`repeated_energy_ci_v1/`](repeated_energy_ci_v1) | 15 Nov | `run_tmc2_repeated_energy_ci.py` | 240 | absolute energy and time map, replication |
 | **B** | [`native_substage_two_sequences_v1/`](native_substage_two_sequences_v1) | 21 Nov | `run_tmc2_native_substages.py` | 216 | sub-stage validation, drift |
 | **C** | [`native_substage_four_sequences_v1/`](native_substage_four_sequences_v1) | 4 Dec | `run_tmc2_native_four_sequences.py` | 480 | sub-stages, power model, sensitivity, cost model |
+| **D** | `tmc2_threads_v1/` | 7 Dec | `run_tmc2_threads.py` | 48 | 1, 2, 4 and 6 threads, whole-process time, energy, power (native probes off) |
+| **E** | `native_instrumentation_overhead_v1/` | 7 Dec | `run_tmc2_instrumentation_overhead.py` | 24 | cost of the native probes (off against on, paired by block) |
+
+Lots D and E were measured by Mohamed on 7 December with the same encoder binary as lot C. They are analysed by `analysis/article_surcout_threads.py`, which stops if an encoding failed, the grid is incomplete, a bitstream differs between conditions or from lot C's reference, or the binary is not lot C's.
 
 Absolute joules **differ between lots** (same binary, identical bitstreams, different days), so the article only compares joules within a lot and compares relative effects across lots.
 

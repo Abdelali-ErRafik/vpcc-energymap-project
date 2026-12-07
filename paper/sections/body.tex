@@ -16,8 +16,8 @@ Point clouds are the native representation of volumetric video, immersive telepr
 \textbf{Contributions.}
 \begin{enumerate}
 \item A measured energy and time map of the TMC2 encoder at the level of ten stages and ten sub-stages, on four sequences, with randomized repeated measurements and 95\,\% confidence intervals (Sec.~\ref{sec:map}).
-\item A measurement-validation protocol: coverage, bitstream determinism, sub-stage consistency, drift diagnostics and replication of relative effects across independent lots (Sec.~\ref{sec:validation}).
-\item A sensitivity analysis of four encoder parameters over their full valid domain, with the energy--quality trade-off (Sec.~\ref{sec:sens}).
+\item A measurement-validation protocol: coverage, bitstream determinism, sub-stage consistency, drift diagnostics, the cost of the instrumentation itself and replication of relative effects across independent lots (Sec.~\ref{sec:validation}).
+\item A sensitivity analysis of four encoder parameters over their full valid domain, with the energy--quality trade-off, and of the number of encoding threads (Secs.~\ref{sec:sens} and~\ref{sec:threads}).
 \item A cost model evaluated on held-out sequences against success criteria fixed in advance: the a priori model fails, and one calibration encoding fixes it (Sec.~\ref{sec:model}).
 \end{enumerate}
 
@@ -96,7 +96,7 @@ that is, one measured encoding of the new sequence at the reference configuratio
 \section{Experimental Protocol}
 \label{sec:protocol}
 \subsection{Platform and energy perimeter}
-Table~\ref{tab:setup} describes the reference machine. We use one encoding thread (\texttt{--nbThread=1}) so that energy is attributed to stages without overlap \pending{Lot 2: 1, 2, 4, 6 threads}. We report the \emph{active} package energy during each stage, read without \texttt{sudo}; the idle energy of the package and the whole-system energy are not measured \pending{Lot 1: idle package power during the cool-down}.
+Table~\ref{tab:setup} describes the reference machine. Our main experiments use one encoding thread (\texttt{--nbThread=1}) so that energy is attributed to stages without overlap; Section~\ref{sec:threads} checks what this choice hides. We report the \emph{active} package energy during each stage, read without \texttt{sudo}. The whole-system energy is not measured. The idle power of the package was recorded only before three pilot encodings (5\,s windows, 3.3--3.5\,W, system 2\,\% busy), so it is indicative.
 
 \begin{table}[t]
 \centering\tabfont
@@ -107,12 +107,14 @@ Table~\ref{tab:setup} describes the reference machine. We use one encoding threa
 \toprule
 CPU & AMD Ryzen 5 5600H (Zen 3), 6 cores / 12 threads, 45\,W TDP \\
 OS & Fedora 44 \\
-RAM, kernel, governor & \pending{to be recorded} \\
+RAM, kernel & \pending{to be recorded} \\
+CPU governor & \texttt{powersave} (read before three pilot encodings) \\
 Power source, profile & \pending{to be recorded} \\
+Idle package power & 3.3--3.5\,W (three pilot windows, indicative) \\
 Energy sensor & RAPL package, \texttt{/sys/class/powercap}, direct read \\
 Encoder & TMC2 v25.0 (commit \texttt{d47e6ce}) with HM \\
 Binary identity & SHA-256 recorded per lot \\
-Threads & 1 \\
+Threads & 1 (1, 2, 4 and 6 in lot D) \\
 \bottomrule
 \end{tabularx}
 \end{table}
@@ -140,7 +142,7 @@ Attribute QP & $-$12, $-$6, 16--22, 32, 42--48 & 32 \\
 \end{table}
 
 \subsection{Lots, order and repetitions}
-Table~\ref{tab:lots} lists the three independent lots. In each lot every configuration appears once per block; the order of runs inside each block is randomized with a recorded seed, and a 120\,s cool-down separates runs.
+Table~\ref{tab:lots} lists the five independent lots. In each lot every configuration appears once per block; the order of runs inside each block is randomized with a recorded seed, and a 120\,s cool-down separates runs. Lots D and E, added at the end of the study, use the same binary as lot C and measure the whole-process time and energy only (native probes off in D; off against on in E).
 
 \begin{table}[t]
 \centering\tabfont
@@ -153,6 +155,8 @@ Lot & Seq. & Configs/seq. & Blocks & Runs & Used for \\
 A (15/11) & 4 & 12 & 5 & 240 & absolute map \\
 B (21/11) & 2 & 36 & 3 & 216 & sub-stage check \\
 C (04/12) & 4 & 40 & 3 & 480 & sub-stages, model \\
+D (07/12) & 4 & 4 & 3 & 48 & threads \\
+E (07/12) & 4 & 2 & 3 & 24 & probe cost \\
 \bottomrule
 \end{tabular*}
 \end{table}
@@ -160,7 +164,7 @@ C (04/12) & 4 & 40 & 3 & 480 & sub-stages, model \\
 \subsection{Metrics, statistics and exclusion rules}
 We measure energy (J), time (s), average power (W), bitrate (bpp), geometry PSNR (p2point) and colour PSNR (Y, U, V). Means carry Student-$t$ 95\,\% confidence intervals over blocks, and medians and raw values are in the supplementary tables. Effects are paired within blocks, multiple comparisons use Holm's correction, and drift is tested with Spearman's rank correlation against time. Model error is the MAPE on each held-out sequence together with the RMSE in joules, the four folds being reported individually.
 
-A run is excluded if its exit code is non-zero, if its effective parameters (read back from its log) differ from those requested, or if its bitstream is empty. No run met these rules (240/240, 216/216 and 480/480 kept). Three very short stages are kept with a flag: single readings are unreliable, but their mean over hundreds of runs is valid when zero readings are kept.
+A run is excluded if its exit code is non-zero, if its effective parameters (read back from its log) differ from those requested, or if its bitstream is empty. No run met these rules (240/240, 216/216, 480/480, 48/48 and 24/24 kept). Three very short stages are kept with a flag: single readings are unreliable, but their mean over hundreds of runs is valid when zero readings are kept.
 
 \subsection{Pre-registered model evaluation}
 Data, models M0--M3, validation and four success criteria were written down before any error was computed. C1: the best model beats M0 on every fold. C2: MAPE below 25\,\% on the held-out sequence for every stage above 10\,\% of the encoder energy. C3: the stage ranking is predicted correctly on every fold. C4: parameter effects have the expected sign.
@@ -177,7 +181,11 @@ Code, raw measurements and the sources of this paper are public at \url{https://
 \label{sec:validation}
 The ten stages cover 80--82\,\% of the whole-process energy; the remainder is work outside the instrumented stages, mainly quality metrics and I/O. Bitstreams are identical across all repetitions (160/160 cells in lot C) and byte-identical between lots B and C on their 72 common cells. In lot B, the whole-run effect predicted from the targeted sub-stage alone (its share times its change) falls inside the measured 95\,\% CI in 61 of 64 cells, with slope 1.02 and R$^2$ 0.97 (Fig.~\ref{fig:subval}).
 
-Within a lot, the energy of the reference encodings shows no significant trend in lot A (Spearman $\rho=0.18$, $p=0.11$) but a weak upward trend in lot C ($\rho=0.31$, $p=0.03$, over 22.5\,h; Fig.~\ref{fig:drift}). Because every configuration appears once per block and effects are computed within blocks, such a slow drift cancels in the relative effects. They indeed replicate across lots A and C: 31 of 32 cells have the same sign, $r=0.96$ (Fig.~\ref{fig:repl}). Absolute joules, however, drift \emph{between} lots with the same binary and identical bitstreams (lot C is 9.6--9.7\,\% below lot B on the same cells; lot B is 21--23\,\% above lot A). We therefore never compare joules across lots. Within a lot, time is far more repeatable than energy: the coefficient of variation of the whole-run time is 0.2--0.5\,\%, that of its energy 1.8--2.6\,\% (lot A). The overhead of the instrumentation itself is \pending{Lot 1: instrumentation off vs.\ on, 4 sequences, 5 blocks; three pilots gave 3.5--5\,\% extra time, with one outlier at 62\,\%}.
+Within a lot, the energy of the reference encodings shows no significant trend in lot A (Spearman $\rho=0.18$, $p=0.11$) but a weak upward trend in lot C ($\rho=0.31$, $p=0.03$, over 22.5\,h; Fig.~\ref{fig:drift}). Because every configuration appears once per block and effects are computed within blocks, such a slow drift cancels in the relative effects. They indeed replicate across lots A and C: 31 of 32 cells have the same sign, $r=0.96$ (Fig.~\ref{fig:repl}). Absolute joules, however, drift \emph{between} lots with the same binary and identical bitstreams (lot C is 9.6--9.7\,\% below lot B on the same cells; lot B is 21--23\,\% above lot A). We therefore never compare joules across lots. Within a lot, time is far more repeatable than energy: the coefficient of variation of the whole-run time is 0.2--0.5\,\%, that of its energy 1.8--2.6\,\% (lot A). The overhead of the instrumentation itself is measured in a dedicated lot.
+
+\textbf{Cost of the instrumentation.} In lot E each sequence was encoded with the native probes off and on, in random order within three paired blocks (24 encodings). Both arms print the stage markers, so the cost measured is that of the native probes. The probes add 3.3--3.6\,\% to the time and 3.7--4.5\,\% to the energy of an encoding (mean over four sequences: $+3.4\,\%$ and $+3.9\,\%$; Table~\ref{tab:overhead}), and the bitstreams are identical in all 12 pairs. The largest single-pair increases are $+3.9\,\%$ in time and $+6.3\,\%$ in energy: the outlier of $+62\,\%$ seen in one of three earlier pilots did not recur. With three blocks the energy interval is wide on soldier ($-4.9$ to $+12.4\,\%$). The overhead is a property of the whole encoding; whether it is spread evenly over the stages is not known.
+
+\input{tables/tab_overhead.tex}
 
 \singlefig{fig10_substage_validation}{Whole-run effect predicted from the targeted sub-stage alone against the measured whole-run effect (lot B, 64 cells). Bars: 95\,\% CI of the measurement; dashed line: identity.}{fig:subval}
 
@@ -240,6 +248,19 @@ The QPs trade quality for energy: from geometry QP 10 to 38 the whole-process en
 \label{fig:tradeoff}
 \end{figure*}
 
+\subsection{Number of threads}
+\label{sec:threads}
+All the results above use one encoding thread. To see what this choice hides, lot D encodes each sequence at the reference configuration with 1, 2, 4 and 6 threads (48 encodings, three randomized blocks, native probes off, so only the whole-process energy is measured). The bitstreams are identical for every thread count and equal to those of lot C. Going from 1 to 6 threads shortens the encoding by 6.9\,\% on longdress and by 14.3--16.3\,\% on the three other sequences, but lowers its energy by only 2.4--6.1\,\%, because the average power rises by 4.8--12.4\,\% (Fig.~\ref{fig:threads}). The 95\,\% CI of the energy change excludes zero on longdress, loot and redandblack at every thread count above one, and contains zero on soldier.
+
+\emph{Observation}: the number of threads is a time lever much more than an energy lever. \emph{Inference}: under Amdahl's law, the time reductions at six threads correspond to a parallelized fraction of the single-thread run of only about 8\,\% (longdress) to 20\,\% (soldier). Energy by stage was not measured with several threads, so the breakdown of Section~\ref{sec:map} is a one-thread result and its transfer to several threads is not established.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig11_threads}
+\caption{Change in the whole-process (a) time, (b) energy and (c) average power against one thread, as a function of the number of encoding threads (lot D). Bars: 95\,\% CI over three blocks.}
+\label{fig:threads}
+\end{figure*}
+
 \subsection{Cost model (H2)}
 \label{sec:model}
 Table~\ref{tab:model} and Fig.~\ref{fig:err} give the held-out errors. The a priori models fail C1, C2 and C3. On the encoder energy, the best (M3) reaches 2.3--7.2\,\% on three folds but 21.2\,\% on soldier, worse than M0 (17.3\,\%); the linear models reach 36--41\,\% on soldier, whose point count lies outside the training range. Patch generation is never predicted below 29\,\%, and the stage ranking is right on one fold of four. HM encodings are predicted within 4.3--8.3\,\%. C4 holds. \emph{H2 is rejected} in its a priori form: the point count does not capture what drives patch generation, and four sequences are too few to learn it (the effective sample size for content effects is 4, not 480). Permutation importance of M3 on the held-out sequences agrees with Fig.~\ref{fig:imp}: attribute QP first, then geometry QP, then $k$, with near-zero importance for the point count.
@@ -283,11 +304,11 @@ Rhyu et al.~\cite{rhyu2024} report 25.75\,s of patch segmentation out of 101.36\
 
 \subsection{Threats to validity}
 \label{sec:threats}
-\textbf{Internal validity.} Thermal drift and background activity are controlled by randomized blocks, a 120\,s cool-down and within-block comparisons. A weak drift remains within lot C, and absolute joules drift between lots by up to 23\,\%. We therefore report only within-lot absolute values and relative effects. The instrumentation may perturb the measured stages \pending{Lot 1}. M4 was designed after seeing the data.
+\textbf{Internal validity.} Thermal drift and background activity are controlled by randomized blocks, a 120\,s cool-down and within-block comparisons. The temperature was logged only for three pilot encodings: the processor read about 98\,\textdegree C at the end of an encoding and about 44\,\textdegree C before the next one, so the cool-down works, but the processor ran close to its thermal limit and may have slowed the late stages. A weak drift remains within lot C, and absolute joules drift between lots by up to 23\,\%. We therefore report only within-lot absolute values and relative effects. The instrumentation adds 3.3--3.6\,\% to the time and 3.7--4.5\,\% to the energy of an encoding (Section~\ref{sec:validation}); how this is spread over the stages is not known. M4 was designed after seeing the data.
 
 \textbf{Construct validity.} RAPL measures package energy, not wall-socket energy. On AMD Zen~2 the package energy is modelled rather than measured and reads lower than an external meter~\cite{schoene2021}, and our Zen~3 processor may share this property. Our absolute joules should therefore be read as RAPL joules, whereas relative effects, stage shares and rankings are less exposed. HM sub-stage energies are time-share estimates, not measurements. The encoder energy excludes 18--20\,\% of the whole-process energy (metrics, I/O).
 
-\textbf{External validity.} One laptop processor, one frame per sequence, all-intra, one thread, one reference rate point, four sequences at the same resolution. Stage powers and joules are platform-specific; the structure of the map is expected to transfer, the numbers are not. Resolution and density effects are not identifiable.
+\textbf{External validity.} One laptop processor, one frame per sequence, all-intra, one thread (up to six threads change the whole-process energy by at most 6.1\,\%, Section~\ref{sec:threads}), one reference rate point, four sequences at the same resolution. Stage powers and joules are platform-specific; the structure of the map is expected to transfer, the numbers are not. Resolution and density effects are not identifiable.
 
 \textbf{Statistical conclusion validity.} Three to five blocks per cell give wide per-cell intervals (after Holm correction, 7 of 64 sub-stage cells remain significant in lot B). Content effects rest on $n=4$ sequences, and one-factor-at-a-time sweeps do not estimate interactions.
 
@@ -296,6 +317,6 @@ Rhyu et al.~\cite{rhyu2024} report 25.75\,s of patch segmentation out of 101.36\
 \label{sec:concl}
 \textbf{Answer to the research question.} Three stages carry 94--96\,\% of the measured energy of the V-PCC reference encoder: patch generation and the two HM video encodings (H1 supported). Their cost cannot be predicted for a new sequence from its point count and the parameters (H2 rejected in its a priori form), because the fixed cost of segmentation refinement depends on the content. One calibration encoding is enough to predict all other configurations within about 3\,\%.
 
-\textbf{Scope.} One laptop processor, four sequences, one frame, all-intra, one thread, RAPL package energy.
+\textbf{Scope.} One laptop processor, four sequences, one frame, all-intra, one thread (six threads lower the whole-process energy by only 2--6\,\%), RAPL package energy.
 
 \textbf{Next steps.} Confirm M4 on an untouched sequence and on a second machine with an external power meter; identify the content property that drives the refinement cost; target HM's mode decision, which takes about 40\,\% of the energy of the ten stages.

@@ -21,17 +21,18 @@ from scipy import stats
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 import article_style as S  # noqa: E402
+from article_lang import nbm, verifier  # noqa: E402
 from article_style import (AXIS, DOSSIER, INK, L, MUTED, PARAM, RACINE, SEQ_COLOR, SEQ_MARK, SEQS,  # noqa: E402
-                           SOFT, STAGE, SURF, T_LABEL, T_NOTE, T_TICK, W1, W2, axe, panneau, pc, plt)
+                           SOFT, STAGE, SURF, T, T_LABEL, T_NOTE, T_TICK, W1, W2, axe, nb, panneau, pc, plt)
 
 STAGES_TOUS = ["patch_generation", "patch_packing", "occupancy_map_generation", "occupancy_video_generation",
                "geometry_video_generation", "attribute_video_generation", "occupancy_video_encoding",
                "geometry_video_encoding_d0", "attribute_video_encoding_t0", "point_cloud_reconstruction"]
-GROUPES = [("Patch generation", ["patch_generation"], "patch"),
-           ("Geometry video encoding (HM)", ["geometry_video_encoding_d0"], "geo"),
-           ("Attribute video encoding (HM)", ["attribute_video_encoding_t0"], "att"),
-           ("Other (7 stages)", [s for s in STAGES_TOUS if s not in
-                                 ("patch_generation", "geometry_video_encoding_d0", "attribute_video_encoding_t0")], "other")]
+GROUPES = [(T("Patch generation"), ["patch_generation"], "patch"),
+           (T("Geometry video encoding (HM)"), ["geometry_video_encoding_d0"], "geo"),
+           (T("Attribute video encoding (HM)"), ["attribute_video_encoding_t0"], "att"),
+           (T("Other (7 stages)"), [s for s in STAGES_TOUS if s not in
+                                    ("patch_generation", "geometry_video_encoding_d0", "attribute_video_encoding_t0")], "other")]
 PAD = dict(w_pad=2 / 72, h_pad=2 / 72)
 
 
@@ -71,7 +72,7 @@ def fig0_pipeline(runs):
     def pct(*etapes):
         v = sum(part[e] for e in etapes)
         if v < 0.1:
-            return "$<$0.1 \\%" if S.USETEX else "<0.1 %"
+            return ("$<$" + nb(0.1) + " \\%") if S.USETEX else ("<" + nb(0.1) + " %")
         return pc(v, 1)
 
     H, BH = 2.15, 0.62
@@ -83,18 +84,18 @@ def fig0_pipeline(runs):
     cols = {1: (0.00, 0.64), 2: (0.85, 1.25), 3: (2.30, 0.66), 4: (3.17, 1.02), 5: (4.40, 1.02), 6: (5.62, 0.78)}
     rows = {"top": 1.80, "mid": 1.075, "bot": 0.35}
     boites = {   # cle: (colonne, ligne, [lignes du nom], [lignes du sous-titre], pourcentage, couleur)
-        "in": (1, "mid", ["Input"], ["point cloud"], None, None),
-        "pg": (2, "mid", ["Patch generation"], ["normals, segmentation,", "refinement, patches"],
+        "in": (1, "mid", [T("Input")], [T("point cloud")], None, None),
+        "pg": (2, "mid", [T("Patch generation")], [T("normals, segmentation,"), T("refinement, patches")],
                pct("patch_generation"), "patch"),
-        "pk": (3, "mid", ["Patch", "packing"], [], pct("patch_packing"), "other"),
-        "om": (4, "top", ["Occupancy map"], ["and image"],
+        "pk": (3, "mid", [T("Patch"), T("packing")], [], pct("patch_packing"), "other"),
+        "om": (4, "top", [T("Occupancy map")], [T("and image")],
                pct("occupancy_map_generation", "occupancy_video_generation"), "other"),
-        "gi": (4, "bot", ["Geometry and"], ["attribute images"],
+        "gi": (4, "bot", [T("Geometry and")], [T("attribute images")],
                pct("geometry_video_generation", "attribute_video_generation"), "other"),
-        "ho": (5, "top", ["HM: occupancy"], ["video"], pct("occupancy_video_encoding"), "other"),
-        "hg": (5, "mid", ["HM: geometry"], ["video"], pct("geometry_video_encoding_d0"), "geo"),
-        "ha": (5, "bot", ["HM: attribute"], ["video"], pct("attribute_video_encoding_t0"), "att"),
-        "bs": (6, "mid", ["Bitstream"], ["and reconstruction"], pct("point_cloud_reconstruction"), "other"),
+        "ho": (5, "top", [T("HM: occupancy")], [T("video")], pct("occupancy_video_encoding"), "other"),
+        "hg": (5, "mid", [T("HM: geometry")], [T("video")], pct("geometry_video_encoding_d0"), "geo"),
+        "ha": (5, "bot", [T("HM: attribute")], [T("video")], pct("attribute_video_encoding_t0"), "att"),
+        "bs": (6, "mid", [T("Bitstream")], [T("and reconstruction")], pct("point_cloud_reconstruction"), "other"),
     }
     geom = {}
     for k, (c, r, nom, sous, pc_, cle) in boites.items():
@@ -145,8 +146,8 @@ def fig0_pipeline(runs):
 def fig1_etapes(runs):
     d = runs[(runs.lot == "15/11") & (runs.is_reference == 1)]
     fig, axes = figure(W2, 2.1, 1, 2, sharey=True)
-    for ax, (pref, unite, lab, lettre) in zip(axes, [("E_", "J", "energy per encoding (J)", "a"),
-                                                     ("T_", "s", "time per encoding (s)", "b")]):
+    for ax, (pref, unite, lab, lettre) in zip(axes, [("E_", "J", T("energy per encoding (J)"), "a"),
+                                                     ("T_", "s", T("time per encoding (s)"), "b")]):
         axe(ax, "x")
         total_max = 0
         for i, q in enumerate(SEQS):
@@ -177,15 +178,15 @@ def fig1_etapes(runs):
 def fig2_sous_etapes():
     s = pd.read_csv(RACINE / "data" / "native_substage_four_sequences_v1" / "stage_energy.csv")
     s = s[s.is_reference == 1]
-    parents = [("patch_generation", "Patch generation", "measured, direct RAPL"),
-               ("geometry_video_encoding_d0", "Geometry video (HM)", "estimated from time"),
-               ("attribute_video_encoding_t0", "Attribute video (HM)", "estimated from time")]
-    noms = {"normal_estimation": "normal estimation", "segmentation_refinement": "refinement",
-            "spatial_preparation": "spatial prep.", "patch_construction_finalization": "patch construction",
-            "connected_components": "connected comp.", "prediction_mode_decisions": "mode decision",
-            "transform_quantization_reconstruction": "transform + quant.",
-            "final_entropy_coding": "entropy coding", "reconstruction_filtering": "in-loop filter",
-            "preparation_finalization": "preparation"}
+    parents = [("patch_generation", T("Patch generation"), T("measured, direct RAPL")),
+               ("geometry_video_encoding_d0", T("Geometry video (HM)"), T("estimated from time")),
+               ("attribute_video_encoding_t0", T("Attribute video (HM)"), T("estimated from time"))]
+    noms = {"normal_estimation": T("normal estimation"), "segmentation_refinement": T("refinement"),
+            "spatial_preparation": T("spatial prep."), "patch_construction_finalization": T("patch construction"),
+            "connected_components": T("connected comp."), "prediction_mode_decisions": T("mode decision"),
+            "transform_quantization_reconstruction": T("transform + quant."),
+            "final_entropy_coding": T("entropy coding"), "reconstruction_filtering": T("in-loop filter"),
+            "preparation_finalization": T("preparation")}
     fig, axes = figure(W2, 2.2, 1, 3)
     for ax, lettre, (p, titre, mode) in zip(axes, "abc", parents):
         axe(ax, "x")
@@ -203,7 +204,7 @@ def fig2_sous_etapes():
         ax.set_yticklabels([noms[e] for e in m.index], fontsize=T_TICK)
         ax.invert_yaxis()
         ax.set_xlim(0, 72)
-        ax.set_xlabel(L("share of the stage (%)"))
+        ax.set_xlabel(L(T("share of the stage (%)")))
         panneau(ax, lettre, titre, note=mode)
     h, lab = S.poignees_points_sequences()
     S.legende_haut(fig, h, lab, ncol=4)
@@ -213,13 +214,13 @@ def fig2_sous_etapes():
 # ======================================================================================= fig3
 def fig3_puissance():
     p = pd.read_csv(DOSSIER / "modele_puissance.csv").set_index("etape")
-    lignes = [("patch_generation", "Patch generation", "patch"), ("geometry_video_encoding_d0", "Geometry video enc.", "geo"),
-              ("attribute_video_encoding_t0", "Attribute video enc.", "att"),
-              ("attribute_video_generation", "Attribute image gen.", "other"),
-              ("geometry_video_generation", "Geometry image gen.", "other"),
-              ("point_cloud_reconstruction", "Reconstruction", "other"),
-              ("occupancy_video_encoding", "Occupancy video enc.", "other"),
-              ("enc", "Encoder (7 stages)", None), ("run", "Whole process", None)]
+    lignes = [("patch_generation", T("Patch generation"), "patch"), ("geometry_video_encoding_d0", T("Geometry video enc."), "geo"),
+              ("attribute_video_encoding_t0", T("Attribute video enc."), "att"),
+              ("attribute_video_generation", T("Attribute image gen."), "other"),
+              ("geometry_video_generation", T("Geometry image gen."), "other"),
+              ("point_cloud_reconstruction", T("Reconstruction"), "other"),
+              ("occupancy_video_encoding", T("Occupancy video enc."), "other"),
+              ("enc", T("Encoder (7 stages)"), None), ("run", T("Whole process"), None)]
     fig, ax = figure(W1, 2.4)
     axe(ax, "x")
     for i, (k, nom, cle) in enumerate(lignes):
@@ -227,14 +228,14 @@ def fig3_puissance():
         coul = STAGE[cle] if cle else INK
         ax.errorbar(r.puissance_moy_w, i, xerr=r.puissance_ic95, fmt="o" if cle else "D", ms=4.2, color=coul,
                     mfc=coul if cle else SURF, mec=coul, mew=0.8, elinewidth=0.8, capsize=1.6, zorder=3)
-        ax.text(r.puissance_moy_w + 0.13, i, f"{r.puissance_moy_w:.2f}", va="center", fontsize=T_NOTE + 0.5, color=SOFT)
+        ax.text(r.puissance_moy_w + 0.13, i, nb(r.puissance_moy_w, 2), va="center", fontsize=T_NOTE + 0.5, color=SOFT)
     ax.axhline(6.5, color=AXIS, lw=0.5, ls=(0, (2, 2)))
     ax.set_yticks(range(len(lignes)))
     ax.set_yticklabels([n for _, n, _ in lignes], fontsize=T_TICK)
     ax.invert_yaxis()
     ax.set_xlim(9.4, 12.3)
     ax.set_xticks([9.5, 10, 10.5, 11, 11.5, 12])
-    ax.set_xlabel("average package power (W)")
+    ax.set_xlabel(T("average package power (W)"))
     S.sauver(fig, "fig3_power_per_stage", W1 + 0.05)
 
 
@@ -242,8 +243,8 @@ def fig3_puissance():
 def fig4_importance():
     s = pd.read_csv(DOSSIER / "modele_sensibilite.csv")
     ordre = ["attributeQP", "geometryQP", "nnNormalEstimation", "iterationCountRefineSegmentation"]
-    domaines = {"attributeQP": "-12 to 48", "geometryQP": "-12 to 38", "nnNormalEstimation": "5 to 64",
-                "iterationCountRefineSegmentation": "1 to 50"}
+    domaines = {"attributeQP": T("-12 to 48"), "geometryQP": T("-12 to 38"), "nnNormalEstimation": T("5 to 64"),
+                "iterationCountRefineSegmentation": T("1 to 50")}
     fig, ax = figure(W1, 2.0)
     axe(ax, "x")
     etiquettes = []
@@ -267,7 +268,7 @@ def fig4_importance():
     ax.set_yticklabels(etiquettes, fontsize=T_TICK)
     ax.invert_yaxis()
     ax.set_xlim(-14, 76)
-    ax.set_xlabel(L("change in encoder energy (% of reference)"))
+    ax.set_xlabel(L(T("change in encoder energy (% of reference)")))
     S.sauver(fig, "fig4_factor_importance", W1 + 0.05)
 
 
@@ -275,9 +276,9 @@ def fig4_importance():
 def fig5_modeles():
     r = pd.read_csv(DOSSIER / "modele_loso.csv")
     r = r[r.cible == "E_enc_j"]
-    modeles = [("M0", "M0 naive", STAGE["other"]), ("M1", "M1 linear", "#eda100"), ("M2", "M2 per stage", "#4a3aa7"),
-               ("M3", "M3 boosting", "#e87ba4"),
-               ("M4", "M4 calibrated$^\\ast$" if S.USETEX else "M4 calibrated*", STAGE["patch"])]
+    modeles = [("M0", T("M0 naive"), STAGE["other"]), ("M1", T("M1 linear"), "#eda100"), ("M2", T("M2 per stage"), "#4a3aa7"),
+               ("M3", T("M3 boosting"), "#e87ba4"),
+               ("M4", T("M4 calibrated$^\\ast$") if S.USETEX else T("M4 calibrated*"), STAGE["patch"])]
     fig, (ax, ax2) = figure(W2, 2.3, 1, 2, width_ratios=[2.2, 1])
     axe(ax, "y")
     larg = 0.155
@@ -287,15 +288,17 @@ def fig5_modeles():
                         hatch="////" if m == "M4" else None, edgecolor=SURF if m == "M4" else c, linewidth=0)
         if m == "M4":
             for b, val in zip(barres, v):
-                ax.text(b.get_x() + b.get_width() / 2, val + 0.7, f"{val:.1f}", ha="center", va="bottom",
+                ax.text(b.get_x() + b.get_width() / 2, val + 0.7, nb(val, 1), ha="center", va="bottom",
                         fontsize=T_NOTE, color=INK)
     ax.axhline(25, color=SOFT, lw=0.7, ls=(0, (3, 2)), zorder=2)
-    ax.text(3.48, 25.8, L("25 % bar"), fontsize=T_NOTE, color=SOFT, va="bottom", ha="right")
+    # l'étiquette française est plus longue : elle passe entre les groupes, où aucune barre ne monte à 25 %
+    x_seuil, ha_seuil = (3.48, "right") if S.LANG == "en" else (1.5, "center")
+    ax.text(x_seuil, 25.8, L(T("25 % bar")), fontsize=T_NOTE, color=SOFT, va="bottom", ha=ha_seuil)
     ax.set_xticks(range(4))
     ax.set_xticklabels(SEQS)
     ax.set_ylim(0, 52)
     ax.set_xlim(-0.5, 3.5)
-    ax.set_ylabel(L("MAPE on the held-out sequence (%)"))
+    ax.set_ylabel(L(T("MAPE on the held-out sequence (%)")))
     ax.legend(loc="upper left", ncol=1, fontsize=T_NOTE + 0.3, bbox_to_anchor=(0.0, 1.0))
     panneau(ax, "a")
     p = pd.read_csv(DOSSIER / "modele_predictions.csv")
@@ -309,8 +312,8 @@ def fig5_modeles():
     ax2.set_xlim(lim)
     ax2.set_ylim(lim)
     ax2.set_box_aspect(1)
-    ax2.set_xlabel("measured encoder energy (J)")
-    ax2.set_ylabel("predicted by M4 (J)")
+    ax2.set_xlabel(T("measured encoder energy (J)"))
+    ax2.set_ylabel(T("predicted by M4 (J)"))
     ax2.legend(loc="upper left", fontsize=T_NOTE + 0.3, markerscale=1.3)
     panneau(ax2, "b")
     S.sauver(fig, "fig5_prediction_error", W2)
@@ -346,10 +349,10 @@ def fig6_replication(runs):
     y = np.array([b[c][0] for c in com])
     meme = int((np.sign(x) == np.sign(y)).sum())
     r_ = np.corrcoef(x, y)[0, 1]
-    ax.text(0.04, 0.96, f"{meme}/{len(com)} same sign\n$r={r_:.2f}$" if S.USETEX else
-            f"{meme}/{len(com)} same sign\nr = {r_:.2f}", transform=ax.transAxes, va="top", fontsize=T_TICK, color=INK)
-    ax.set_xlabel(L("effect in lot A (%)"))
-    ax.set_ylabel(L("effect in lot C (%)"))
+    ax.text(0.04, 0.96, f"{meme}/{len(com)} {T('same sign')}\n$r={nbm(r_)}$" if S.USETEX else
+            f"{meme}/{len(com)} {T('same sign')}\nr = {nb(r_, 2)}", transform=ax.transAxes, va="top", fontsize=T_TICK, color=INK)
+    ax.set_xlabel(L(T("effect in lot A (%)")))
+    ax.set_ylabel(L(T("effect in lot C (%)")))
     ax.legend(loc="lower right", fontsize=T_NOTE + 0.3, markerscale=1.3)
     S.sauver(fig, "fig6_replication_across_lots", W1 + 0.05)
     return len(com), meme, float(r_)
@@ -359,7 +362,8 @@ def fig6_replication(runs):
 def fig7_compromis(runs):
     d = runs[runs.lot == "04/12"]
     fig, axes = figure(W2, 2.2, 1, 2, sharey=True)
-    for ax, lettre, (p, nom) in zip(axes, "ab", [("geometryQP", "geometry QP"), ("nnNormalEstimation", "neighbours $k$")]):
+    for ax, lettre, (p, nom) in zip(axes, "ab", [("geometryQP", T("varying geometry QP")),
+                                                  ("nnNormalEstimation", T("varying neighbours $k$"))]):
         axe(ax, "both")
         for q in SEQS:
             g = d[(d.sequence == q) & (d.parameter == p)]
@@ -380,9 +384,9 @@ def fig7_compromis(runs):
         ax.axhline(0, color=AXIS, lw=0.6, zorder=2)
         ax.axvline(0, color=AXIS, lw=0.6, zorder=2)
         ax.margins(x=0.09)
-        ax.set_xlabel(L("change in encoder energy (%)"))
-        panneau(ax, lettre, "varying " + (nom if S.USETEX else nom.replace("$", "")))
-    axes[0].set_ylabel("change in geometry PSNR (dB)")
+        ax.set_xlabel(L(T("change in encoder energy (%)")))
+        panneau(ax, lettre, nom if S.USETEX else nom.replace("$", ""))
+    axes[0].set_ylabel(T("change in geometry PSNR (dB)"))
     h, lab = S.poignees_sequences()
     S.legende_haut(fig, h, lab, ncol=4)
     S.sauver(fig, "fig7_energy_quality_tradeoff", W2)
@@ -391,8 +395,9 @@ def fig7_compromis(runs):
 # ======================================================================================= fig8
 def fig8_courbes(runs):
     d = runs[runs.lot == "04/12"]
-    jeux = [("nnNormalEstimation", "neighbours $k$", 16), ("iterationCountRefineSegmentation", "refinement iterations", 10),
-            ("geometryQP", "geometry QP", 24), ("attributeQP", "attribute QP", 32)]
+    jeux = [("nnNormalEstimation", T("neighbours $k$"), 16),
+            ("iterationCountRefineSegmentation", T("refinement iterations"), 10),
+            ("geometryQP", T("geometry QP"), 24), ("attributeQP", T("attribute QP"), 32)]
     fig, axes = figure(W2, 3.9, 2, 2)
     for ax, lettre, (p, titre, ref_v) in zip(axes.ravel(), "abcd", jeux):
         axe(ax, "both")
@@ -410,10 +415,12 @@ def fig8_courbes(runs):
         ax.axhline(0, color=AXIS, lw=0.6, zorder=2)
         ax.axvline(ref_v, color=AXIS, lw=0.6, ls=(0, (2, 2)), zorder=2)
         panneau(ax, lettre, titre if S.USETEX else titre.replace("$", ""))
+    # étiquette française longue : sur deux lignes, sinon elle déborde sur la rangée voisine
+    ylab = T("change in encoder energy (%)") if S.LANG == "en" else T("change in encoder energy (%)\n(2 lines)")
     for ax in axes[:, 0]:
-        ax.set_ylabel(L("change in encoder energy (%)"))
+        ax.set_ylabel(L(ylab))
     for ax in axes[1]:
-        ax.set_xlabel("parameter value")
+        ax.set_xlabel(T("parameter value"))
     h, lab = S.poignees_sequences()
     S.legende_haut(fig, h, lab, ncol=4)
     S.sauver(fig, "fig8_sensitivity_curves", W2)
@@ -440,11 +447,11 @@ def fig9_derive(runs):
         rho, pval = stats.spearmanr(ref.h, ref.ecart)
         resultat[lot] = (round(float(rho), 3), round(float(pval), 3), len(ref), round(float(pente), 3))
         ax.axhline(0, color=AXIS, lw=0.6, zorder=2)
-        ax.set_xlabel("hours since the start of the lot")
-        ax.text(0.97, 0.05, f"$\\rho={rho:.2f}$, $p={pval:.2f}$" if S.USETEX else f"rho = {rho:.2f}, p = {pval:.2f}",
+        ax.set_xlabel(T("hours since the start of the lot"))
+        ax.text(0.97, 0.05, f"$\\rho={nbm(rho)}$, $p={nbm(pval)}$" if S.USETEX else f"rho = {nb(rho, 2)}, p = {nb(pval, 2)}",
                 transform=ax.transAxes, ha="right", va="bottom", fontsize=T_TICK, color=INK)
-        panneau(ax, lettre, nom)
-    axes[0].set_ylabel("deviation from the sequence\nmean (\\%)" if S.USETEX else "deviation from the sequence\nmean (%)")
+        panneau(ax, lettre, T(nom))
+    axes[0].set_ylabel(T("deviation from the sequence\nmean (\\%)") if S.USETEX else T("deviation from the sequence\nmean (%)"))
     h, lab = S.poignees_points_sequences()
     S.legende_haut(fig, h, lab, ncol=4)
     S.sauver(fig, "fig9_drift", W2)
@@ -466,14 +473,38 @@ def fig10_validation_sous_etapes():
     ax.set_xlim(lim)
     ax.set_ylim(lim)
     ax.set_box_aspect(1)
-    ax.set_xlabel(L("predicted from the targeted sub-stage (%)"))
-    ax.set_ylabel(L("measured on the whole run (%)"))
+    ax.set_xlabel(L(T("predicted from the targeted sub-stage (%)")))
+    ax.set_ylabel(L(T("measured on the whole run (%)")))
     pente, _, r, _, _ = stats.linregress(p.predit_pct, p.run_pct)
-    ax.text(0.04, 0.96, (f"{int(p.dans_ic.sum())}/{len(p)} within the 95\\% CI\nslope {pente:.2f}, $R^2={r ** 2:.2f}$" if S.USETEX
-                         else f"{int(p.dans_ic.sum())}/{len(p)} within the 95% CI\nslope {pente:.2f}, R2 = {r ** 2:.2f}"),
+    dans_ic = T("within the 95\\% CI") if S.USETEX else T("within the 95% CI")
+    pente_txt = T("slope")
+    ax.text(0.04, 0.96, (f"{int(p.dans_ic.sum())}/{len(p)} {dans_ic}\n{pente_txt} {nb(pente, 2)}, $R^2={nbm(r ** 2)}$"
+                         if S.USETEX else
+                         f"{int(p.dans_ic.sum())}/{len(p)} {dans_ic}\n{pente_txt} {nb(pente, 2)}, R2 = {nb(r ** 2, 2)}"),
             transform=ax.transAxes, va="top", fontsize=T_TICK, color=INK)
     ax.legend(loc="lower right", fontsize=T_NOTE + 0.3)
     S.sauver(fig, "fig10_substage_validation", W1 + 0.05)
+
+
+# ======================================================================================= fig11
+def fig11_threads():
+    """Lot D : variation du temps, de l'énergie et de la puissance quand le nombre de threads passe de 1 à 6."""
+    t = pd.read_csv(DOSSIER / "threads_effets.csv")
+    fig, axes = figure(W2, 2.1, 1, 3, sharex=True)
+    for ax, lettre, (cle, titre) in zip(axes, "abc", [("temps", T("time")), ("energie", T("energy")), ("puissance", T("power"))]):
+        axe(ax, "both")
+        for q in SEQS:
+            g = t[t.sequence == q].sort_values("nbThread")
+            ax.errorbar(g.nbThread, g[f"d_{cle}_pct"], yerr=g[f"d_{cle}_ic"], fmt="-" + SEQ_MARK[q], ms=3.3, lw=0.9, capsize=1.3,
+                        elinewidth=0.5, color=SEQ_COLOR[q], mec=SURF, mew=0.3, zorder=3)
+        ax.axhline(0, color=AXIS, lw=0.6, zorder=2)
+        ax.set_xticks([1, 2, 4, 6])
+        ax.set_xlabel(T("encoding threads"))
+        panneau(ax, lettre, titre)
+    axes[0].set_ylabel(L(T("change against 1 thread (%)")))
+    h, lab = S.poignees_sequences()
+    S.legende_haut(fig, h, lab, ncol=4)
+    S.sauver(fig, "fig11_threads", W2)
 
 
 FIGURES = {
@@ -483,6 +514,7 @@ FIGURES = {
     "fig6": lambda runs: print("réplication : %d cellules, %d même signe, r = %.3f" % fig6_replication(runs)),
     "fig7": lambda runs: fig7_compromis(runs), "fig8": lambda runs: fig8_courbes(runs),
     "fig9": lambda runs: print("dérive :", fig9_derive(runs)), "fig10": lambda runs: fig10_validation_sous_etapes(),
+    "fig11": lambda runs: fig11_threads(),
 }
 
 
@@ -490,6 +522,7 @@ def main():
     runs = pd.read_csv(DOSSIER / "runs.csv")
     for nom in sys.argv[1:] or list(FIGURES):
         FIGURES[nom](runs)
+    verifier()                    # en français : échoue si un texte visible n'est pas traduit
 
 
 if __name__ == "__main__":

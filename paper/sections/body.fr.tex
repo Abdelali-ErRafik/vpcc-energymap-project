@@ -1,0 +1,324 @@
+% Corps de l'article EN FRANÇAIS (version IEEE : main-fr.tex ; version préprint : preprint-fr.tex).
+% Traduction de body.tex : même structure, mêmes étiquettes, mêmes références, mêmes nombres (virgule décimale).
+% tests/test_article_langues.py vérifie que les nombres, les étiquettes et les références sont identiques à body.tex.
+% Macros fournies par les enveloppes : \widefig{fichier}, \onefig{fichier}, \singlefig{fichier}{légende}{étiquette}, \tabw, \tabfont, \pending, \toverify.
+% Tableaux : paper/tables_fr (générés) ; figures : figures/article/pdf_fr (échelle 1:1).
+
+% ================================================================ 1. Introduction
+\section{Introduction}
+Les nuages de points sont la représentation native de la vidéo volumétrique, de la télé-présence immersive et de la capture 3D. MPEG a normalisé deux codecs pour eux~\cite{schwarz2019,graziosi2020} : G-PCC pour les nuages épars et V-PCC pour les nuages denses et dynamiques. V-PCC projette le nuage sur des patchs 2D, les empaquette dans des images, et compresse les images avec un encodeur vidéo classique (HEVC, via le logiciel HM). Son implémentation de référence, TMC2, est comparée dans la littérature par des courbes débit-distorsion~\cite{alexiou2019,graziosi2020}. Son coût est rapporté comme le temps d'une exécution entière~\cite{liu2019,rhyu2024} ou, dans les travaux qui accélèrent un outil, comme le temps gagné par cet outil~\cite{luo2024,jia2024,freneau2026tomm}.
+
+\textbf{Problème et lacune.} L'énergie est désormais un critère de conception du codage multimédia, de la capture mobile aux centres de données. Pourtant l'énergie de l'encodeur V-PCC n'a pas été mesurée, et son temps n'a pas été décomposé en dessous du niveau de quelques outils, sur un protocole commun et avec des intervalles de confiance. Sans une telle carte, l'effort d'optimisation est dirigé à l'aveugle et les affirmations d'un encodage plus rapide ou plus sobre ne peuvent pas être mises en perspective. Dans les travaux que nous avons examinés (Section~\ref{sec:related}), aucun ne mesure l'énergie et aucun ne rapporte une décomposition par étape avec répétitions et intervalles de confiance.
+
+\textbf{Question de recherche.} \emph{Quelles étapes de l'encodeur V-PCC dominent réellement l'énergie et le temps, et leur coût peut-il être prédit à partir de variables de contenu et de paramètres d'exécution ?}
+
+\textbf{Hypothèses.} \textbf{H1} : l'énergie n'est pas répartie uniformément entre les étapes ; quelques étapes dominent, et l'ensemble des étapes dominantes est le même pour tout contenu. \textbf{H2} : l'énergie de l'encodeur d'une séquence jamais vue peut être prédite à 25\,\% près à partir du nombre de points et de quatre paramètres de l'encodeur. La métrique principale est l'énergie de l'encodeur par frame encodée, en joules.
+
+\textbf{Contributions.}
+\begin{enumerate}
+\item Une carte mesurée de l'énergie et du temps de l'encodeur TMC2 au niveau de dix étapes et dix sous-étapes, sur quatre séquences, avec des mesures répétées et randomisées et des intervalles de confiance à 95\,\% (Sec.~\ref{sec:map}).
+\item Un protocole de validation de la mesure : couverture, déterminisme des flux binaires, cohérence des sous-étapes, diagnostics de dérive, coût de l'instrumentation elle-même et réplication des effets relatifs entre lots indépendants (Sec.~\ref{sec:validation}).
+\item Une analyse de sensibilité de quatre paramètres de l'encodeur sur tout leur domaine valide, avec le compromis énergie--qualité, et du nombre de threads d'encodage (Sec.~\ref{sec:sens} et~\ref{sec:threads}).
+\item Un modèle de coût évalué sur des séquences tenues à l'écart selon des critères de succès fixés à l'avance : le modèle a priori échoue, et un encodage de calibration le corrige (Sec.~\ref{sec:model}).
+\end{enumerate}
+
+Le plan de l'article est le suivant. La Section~\ref{sec:related} passe en revue les travaux connexes, la Section~\ref{sec:method} décrit l'encodeur, le capteur et les modèles, et la Section~\ref{sec:protocol} le protocole expérimental. La Section~\ref{sec:results} présente les résultats, la Section~\ref{sec:discussion} discute leurs implications et les menaces à la validité, et la Section~\ref{sec:concl} conclut. Le code et les données derrière chaque figure et chaque tableau sont publics à l'adresse \url{https://github.com/Abdelali-ErRafik/vpcc-energymap-project} (Section~\ref{sec:repro}).
+
+% ================================================================ 2. Travaux connexes
+\section{Travaux connexes}
+\label{sec:related}
+Nous classons les travaux antérieurs par problème et par ce qu'ils mesurent (Tableau~\ref{tab:related}).
+
+\textbf{V-PCC et son évaluation.} La norme et son modèle de référence sont décrits dans~\cite{schwarz2019,graziosi2020}. Alexiou et al.~\cite{alexiou2019} évaluent les performances débit-distorsion des modèles de test MPEG avec une qualité subjective et objective ; ils définissent le contenu et les conditions de test que nous réutilisons. Ni~\cite{alexiou2019} ni~\cite{graziosi2020} ne rapportent de temps d'encodage ni de description matérielle, ce que nous avons vérifié sur leur texte intégral : ils valident notre protocole, pas nos nombres.
+
+\textbf{Coût d'une exécution entière et d'un outil de V-PCC.} Liu et al.~\cite{liu2019} mesurent les temps d'encodage d'exécutions entières (7443\,s par frame en moyenne pour TMC2 sans perte sur un i7-8700K). Rhyu et al.~\cite{rhyu2024} rapportent 101,36\,s par frame pour TMC2, dont 25,75\,s de segmentation des patchs, et remplacent la segmentation par une projection directe qui rend l'encodage 8,76 fois plus rapide au prix d'un surcoût de débit. Jia et al.~\cite{jia2024} indiquent que la génération des images de patchs représente environ 70\,\% du temps propre d'exécution de l'encodeur dans TMC2 v13.0 et ramènent le temps de segmentation par raffinement à environ 79\,\% de celui de la référence. Luo et al.~\cite{luo2024} accélèrent la segmentation par raffinement et adaptent l'empaquetage des patchs, réduisant le temps d'encodage jusqu'à 31,86\,\% pour un BD-rate de $-1{,}58\,\%$. Tohidi et al.~\cite{tohidi2022} attribuent le temps de calcul élevé de V-PCC au calcul des normales et à la segmentation. Fr\'eneau et al. explorent l'espace des outils de génération des patchs~\cite{freneau2024pcs}, construisent un encodeur libre pratique~\cite{freneau2025mmsys} et montrent que la génération de cartes d'attributs à faible complexité accélère l'encodage global jusqu'à 1,50$\times$~\cite{freneau2026tomm}. Tous ces travaux mesurent le \emph{temps}, la plupart pour l'outil qu'ils optimisent. Aucun ne mesure l'\emph{énergie}, et aucun ne rapporte de répétitions ni d'intervalles de confiance. Nous ne proposons pas d'optimisation : nous mesurons où vont l'énergie et le temps, ce qui est la référence par rapport à laquelle ces travaux optimisent.
+
+\textbf{Énergie des codecs vidéo.} Pour HEVC, Bossen et al.~\cite{bossen2012} analysent la complexité de l'implémentation HM. Herglotz et al.~\cite{herglotz2015} estiment l'énergie de décodage des décodeurs logiciels HEVC à partir de leur temps de traitement, et Ramasubbu et al.~\cite{ramasubbu2024} modélisent l'énergie de l'encodage logiciel HEVC à partir d'événements du processeur avec une erreur absolue moyenne en pourcentage de 5,36\,\% sur l'ensemble des presets. Ces travaux motivent deux de nos analyses : la relation entre l'énergie et le temps d'une étape (Sec.~\ref{sec:map}) et un modèle de coût avec une cible d'erreur relative (Sec.~\ref{sec:model}).
+
+\textbf{Mesure d'énergie logicielle avec RAPL.} RAPL expose un compteur d'énergie cumulatif du package du processeur. H\"ahnel et al.~\cite{hahnel2012} ont montré que des chemins de code courts peuvent être mesurés si les lectures sont alignées sur la mise à jour du compteur, avec une erreur d'environ 1\,\%. Khan et al.~\cite{khan2018} ont trouvé des lectures RAPL fortement corrélées à la puissance à la prise sur des serveurs Intel. Sur AMD Zen~2, en revanche, Sch\"one et al.~\cite{schoene2021} rapportent que l'énergie du package est modélisée plutôt que mesurée et se lit plus bas qu'un wattmètre externe. Cela compte pour notre plateforme (Sec.~\ref{sec:threats}).
+
+\begin{table}[t]
+\centering\tabfont
+\caption{Ce que mesurent les travaux connexes, comparés à cet article.}
+\label{tab:related}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\tabw}{@{}l@{\extracolsep{\fill}}ccccc@{}}
+\toprule
+Travail & Temps & Énergie & Granularité & Répété, IC & Optimise \\
+\midrule
+\cite{alexiou2019,graziosi2020} & -- & -- & -- & -- & -- \\
+\cite{liu2019} & \checkmark & -- & exécution entière & -- & -- \\
+\cite{rhyu2024,jia2024,luo2024} & \checkmark & -- & 1--2 outils & -- & \checkmark \\
+\cite{freneau2026tomm} & \checkmark & -- & génération de cartes & -- & \checkmark \\
+\cite{herglotz2015,ramasubbu2024} & \checkmark & \checkmark & HEVC seul & -- & -- \\
+\textbf{Cet article} & \checkmark & \checkmark & 10 + 10 étapes & \checkmark & -- \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+% ================================================================ 3. Méthode
+\section{Méthode}
+\label{sec:method}
+\subsection{L'encodeur V-PCC}
+La Fig.~\ref{fig:pipeline} montre le pipeline de l'encodeur de TMC2~\cite{graziosi2020,liu2019} avec la part d'énergie de chaque étape mesurée dans ce travail.
+
+\textbf{Génération des patchs.} Une normale est estimée pour chaque point par analyse en composantes principales de ses $k$ plus proches voisins (\texttt{nnNormalEstimation}, 16 par défaut). Chaque point est ensuite affecté à l'un des six plans de projection ($\pm X,\pm Y,\pm Z$), celui dont la direction a le plus grand produit scalaire avec la normale. Cette segmentation initiale est raffinée itérativement sur une grille de voxels pour que les points voisins tendent à partager un plan (\texttt{iterationCountRefineSegmentation}, 10 par défaut). Les composantes connexes de points partageant un plan deviennent des patchs.
+
+\textbf{Empaquetage, images et vidéo.} Les patchs sont empaquetés dans un atlas 2D, qui définit une carte d'occupation et deux images par frame : une image de géométrie (profondeur) et une image d'attribut (couleur). Dans nos conditions de test, chaque séquence tient dans $1280\times1280$ pixels ($1280\times1344$ pour redandblack). Les trois images sont compressées par HM, en all-intra, avec les QP de géométrie et d'attribut du point de débit. À l'intérieur de HM, la décision de mode cherche les modes de prédiction et les partitions de blocs, et la transformée et la quantification codent le résidu.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig0_pipeline}
+\caption{Pipeline de l'encodeur de TMC2. Pourcentages : part de l'énergie des dix étapes mesurées (configuration de référence, lot A, moyenne de quatre séquences). Les couleurs des boîtes suivent les couleurs d'étape utilisées dans toutes les figures.}
+\label{fig:pipeline}
+\end{figure*}
+
+\subsection{Mesure de l'énergie avec RAPL}
+RAPL expose un compteur d'énergie cumulatif pour le package du processeur, lisible par logiciel~\cite{hahnel2012,khan2018}. L'énergie d'un intervalle est la différence de deux lectures, corrigée du débordement du compteur. Comme le compteur est mis à jour périodiquement (toutes les 1\,ms sur les processeurs étudiés dans~\cite{hahnel2012,schoene2021}), les intervalles de quelques millisecondes ne sont pas fiables. Dans nos mesures, une lecture coûte 0,10\,ms (95\textsuperscript{e} centile), et nous signalons tout intervalle d'étape plus court que 10\,ms. RAPL ne couvre que le package : la DRAM, le stockage et l'alimentation sont hors de son périmètre.
+
+\subsection{Instrumentation}
+Nous avons inséré des marqueurs de début et de fin autour des dix étapes de premier niveau et lu le compteur RAPL du package à chaque marqueur. À l'intérieur de la génération des patchs, cinq sous-étapes sont encadrées et mesurées directement. À l'intérieur de chaque encodage HM, cinq sous-étapes sont trop entremêlées pour être encadrées : leur temps est échantillonné toutes les 5\,ms et leur énergie est \emph{estimée} comme leur part de temps multipliée par l'énergie mesurée de l'étape parente.
+
+\subsection{Définitions}
+Pour une exécution $r$ et une étape $s$ avec des lectures de compteur $C$, l'énergie de l'étape est $E_{s,r}=\sum_{\text{appels}}(C_{\text{fin}}-C_{\text{début}})$ et $T_{s,r}$ est son temps réel. L'\emph{énergie de l'encodeur} est $E^{\text{enc}}_r=\sum_{s\in\mathcal{S}_7}E_{s,r}$ sur les sept étapes mesurables de façon fiable dans toutes les exécutions. L'\emph{énergie du processus entier} inclut aussi les métriques de qualité de TMC2 et les E/S. L'effet d'une configuration $c$ par rapport à la référence $c_0$ dans le bloc $b$ est
+\begin{equation}
+\Delta_{c,b}=E^{\text{enc}}_{c,b}\,/\,E^{\text{enc}}_{c_0,b}-1,
+\end{equation}
+moyenné sur les blocs, de sorte que chaque comparaison est appariée au sein d'un bloc. La puissance moyenne d'une étape est $P_s=E_s/T_s$.
+
+\subsection{Modèles de coût}
+Soit $N$ le nombre de points et $\theta=(k,n_{\text{it}},QP_g,QP_a)$ les paramètres. \textbf{M0} (référence naïve) est la moyenne, sur les séquences d'entraînement, de la même configuration. \textbf{M1} est linéaire : $E=\beta_0+\beta_N N+\beta^\top\theta$. \textbf{M2} est structuré, avec une régression par étape, sommées : génération des patchs $\propto N,\,Nk,\,Nn_{\text{it}}$ (boucles sur les points), encodages HM quadratiques en leur QP (taille d'image fixe), autres étapes $\propto N$. \textbf{M3} est une référence non linéaire forte : gradient boosting sur $(N,\theta)$, 300 arbres de profondeur 3. \textbf{M4} est calibré et défini \emph{a posteriori} (Sec.~\ref{sec:m4}) :
+\begin{equation}
+\hat E_{c}=E^{\text{nouv}}_{c_0}\cdot\frac{1}{|\mathcal{T}|}\sum_{j\in\mathcal{T}}\frac{\bar E_{j,c}}{\bar E_{j,c_0}},
+\end{equation}
+c'est-à-dire un encodage mesuré de la nouvelle séquence à la configuration de référence, multiplié par l'effet relatif de $c$ moyenné sur les séquences d'entraînement $\mathcal{T}$. L'ajustement de n'importe quel modèle prend des millisecondes.
+
+% ================================================================ 4. Protocole
+\section{Protocole expérimental}
+\label{sec:protocol}
+\subsection{Plateforme et périmètre énergétique}
+Le Tableau~\ref{tab:setup} décrit la machine de référence. Nos expériences principales utilisent un seul thread d'encodage (\texttt{--nbThread=1}) pour que l'énergie soit attribuée aux étapes sans recouvrement ; la Section~\ref{sec:threads} vérifie ce que ce choix cache. Nous rapportons l'énergie \emph{active} du package pendant chaque étape, lue sans \texttt{sudo}. L'énergie du système entier n'est pas mesurée. La puissance du package au repos n'a été enregistrée qu'avant trois encodages pilotes (fenêtres de 5\,s, 3,3--3,5\,W, système occupé à 2\,\%), elle est donc indicative.
+
+\begin{table}[t]
+\centering\tabfont
+\caption{Machine de référence et logiciels.}
+\label{tab:setup}
+\setlength{\tabcolsep}{4pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X@{}}
+\toprule
+CPU & AMD Ryzen 5 5600H (Zen 3), 6 c\oe urs / 12 threads, 45\,W de TDP \\
+Système & Fedora 44 \\
+RAM, noyau & \pending{à renseigner} \\
+Gouverneur CPU & \texttt{powersave} (lu avant trois encodages pilotes) \\
+Source d'alimentation, profil & \pending{à renseigner} \\
+Puissance du package au repos & 3,3--3,5\,W (trois fenêtres pilotes, indicatif) \\
+Capteur d'énergie & RAPL package, \texttt{/sys/class/powercap}, lecture directe \\
+Encodeur & TMC2 v25.0 (commit \texttt{d47e6ce}) avec HM \\
+Identité du binaire & SHA-256 enregistré par lot \\
+Threads & 1 (1, 2, 4 et 6 dans le lot D) \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Contenu et configurations}
+Le Tableau~\ref{tab:factors} liste les quatre séquences 8i/MPEG de résolution $1024^3$ (une frame chacune, all-intra, avec perte) et les facteurs. Le point de débit r3 est la référence. Les paramètres sont balayés un à un autour de la référence sur leur domaine valide ; la borne inférieure du QP ($-12$) est le minimum accepté par HM en profondeur interne de 10 bits. Pour le modèle de coût, chaque séquence est mise à l'écart à tour de rôle, avec un regroupement strict par séquence ; une cinquième séquence jamais utilisée n'est pas disponible.
+
+\begin{table}[t]
+\centering\tabfont
+\caption{Contenu et facteurs expérimentaux.}
+\label{tab:factors}
+\setlength{\tabcolsep}{3.5pt}
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}Xl@{}}
+\toprule
+Facteur & Valeurs & Référence \\
+\midrule
+Séquence (points) & longdress (857\,966), loot (805\,285), & -- \\
+ & redandblack (757\,691), soldier (1\,089\,091) & \\
+Voisins $k$ & 5, 6, 7, 8, 16, 32, 40, 48, 64 & 16 \\
+Itérations $n_{\text{it}}$ & 1, 2, 4, 5, 10, 20, 25, 35, 50 & 10 \\
+QP géométrie & $-$12, $-$6, 10--16, 24, 32--38 & 24 \\
+QP attribut & $-$12, $-$6, 16--22, 32, 42--48 & 32 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Lots, ordre et répétitions}
+Le Tableau~\ref{tab:lots} liste les cinq lots indépendants. Dans chaque lot, chaque configuration apparaît une fois par bloc ; l'ordre des exécutions dans chaque bloc est randomisé avec une graine enregistrée, et un temps de repos de 120\,s sépare les exécutions. Les lots D et E, ajoutés à la fin de l'étude, utilisent le même binaire que le lot C et ne mesurent que le temps et l'énergie du processus entier (sondes natives inactives dans D ; inactives contre actives dans E).
+
+\begin{table}[t]
+\centering\tabfont
+\caption{Lots de mesure.}
+\label{tab:lots}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\tabw}{@{}l@{\extracolsep{\fill}}ccccl@{}}
+\toprule
+Lot & Séq. & Configs/séq. & Blocs & Exéc. & Usage \\
+\midrule
+A (15/11) & 4 & 12 & 5 & 240 & carte absolue \\
+B (21/11) & 2 & 36 & 3 & 216 & vérif. sous-étapes \\
+C (04/12) & 4 & 40 & 3 & 480 & sous-étapes, modèle \\
+D (07/12) & 4 & 4 & 3 & 48 & threads \\
+E (07/12) & 4 & 2 & 3 & 24 & coût des sondes \\
+\bottomrule
+\end{tabular*}
+\end{table}
+
+\subsection{Métriques, statistiques et règles d'exclusion}
+Nous mesurons l'énergie (J), le temps (s), la puissance moyenne (W), le débit (bpp), le PSNR de géométrie (p2point) et le PSNR de couleur (Y, U, V). Les moyennes portent des intervalles de confiance de Student à 95\,\% sur les blocs, et les médianes et valeurs brutes figurent dans les tableaux complémentaires. Les effets sont appariés au sein des blocs, les comparaisons multiples utilisent la correction de Holm, et la dérive est testée par la corrélation de rang de Spearman avec le temps. L'erreur du modèle est la MAPE sur chaque séquence tenue à l'écart, avec la RMSE en joules, les quatre plis étant rapportés individuellement.
+
+Une exécution est exclue si son code de sortie est non nul, si ses paramètres effectifs (relus dans son journal) diffèrent de ceux demandés, ou si son flux binaire est vide. Aucune exécution n'a rempli ces conditions (240/240, 216/216, 480/480, 48/48 et 24/24 conservées). Trois étapes très courtes sont conservées avec un drapeau : les lectures isolées ne sont pas fiables, mais leur moyenne sur des centaines d'exécutions est valide quand les lectures nulles sont conservées.
+
+\subsection{Évaluation pré-enregistrée du modèle}
+Les données, les modèles M0--M3, la validation et quatre critères de succès ont été écrits avant qu'aucune erreur ne soit calculée. C1 : le meilleur modèle bat M0 sur chaque pli. C2 : MAPE inférieure à 25\,\% sur la séquence tenue à l'écart pour chaque étape représentant plus de 10\,\% de l'énergie de l'encodeur. C3 : le classement des étapes est prédit correctement sur chaque pli. C4 : les effets des paramètres ont le signe attendu.
+
+\subsection{Reproductibilité}
+\label{sec:repro}
+Le code, les mesures brutes et les sources de cet article sont publics à l'adresse \url{https://github.com/Abdelali-ErRafik/vpcc-energymap-project} (licence MIT). Le dépôt contient l'instrumentation sous forme de patch contre le commit \texttt{d47e6ce} de TMC2 plus deux nouveaux fichiers source, et un manifeste avec le SHA-256 de chaque fichier instrumenté tel que compilé dans l'encodeur du lot~C ; appliquer le patch à ce commit reproduit les sources TMC2 instrumentées (vérifié par un script et un test). Il contient aussi les scripts d'exécution et leurs instantanés de configuration, un manifeste par lot (SHA-256 du binaire, graine, paramètres, plan), le journal brut de chaque encodage, et les scripts qui régénèrent chaque figure et chaque tableau de cet article à partir des fichiers CSV bruts (\texttt{analysis/article\_*.py} ; les tableaux sont générés, jamais saisis). Les exécutions refusent de démarrer sur une machine non préparée et peuvent être reprises sans doublons. TMC2 est compilé au commit \texttt{d47e6ce} à partir d'un clone complet. \pending{sondes HM : les 16 fichiers HM instrumentés sont encore sur la machine de mesure, donc les figures des sous-étapes HM ne peuvent pas encore être reconstruites depuis le dépôt seul} Les nuages de points et les sources de TMC2 et de HM ne sont pas redistribués.
+
+% ================================================================ 5. Résultats
+\section{Résultats}
+\label{sec:results}
+
+\subsection{Validation de la mesure}
+\label{sec:validation}
+Les dix étapes couvrent 80--82\,\% de l'énergie du processus entier ; le reste est du travail hors des étapes instrumentées, principalement les métriques de qualité et les E/S. Les flux binaires sont identiques entre toutes les répétitions (160/160 cellules dans le lot C) et identiques à l'octet entre les lots B et C sur leurs 72 cellules communes. Dans le lot B, l'effet sur l'exécution entière prédit à partir de la seule sous-étape visée (sa part multipliée par sa variation) tombe dans l'IC à 95\,\% mesuré dans 61 cellules sur 64, avec une pente de 1,02 et un R$^2$ de 0,97 (Fig.~\ref{fig:subval}).
+
+Au sein d'un lot, l'énergie des encodages de référence ne montre pas de tendance significative dans le lot A (Spearman $\rho=0{,}18$, $p=0{,}11$) mais une faible tendance à la hausse dans le lot C ($\rho=0{,}31$, $p=0{,}03$, sur 22,5\,h ; Fig.~\ref{fig:drift}). Comme chaque configuration apparaît une fois par bloc et que les effets sont calculés au sein des blocs, une telle dérive lente s'annule dans les effets relatifs. Ils se répliquent en effet entre les lots A et C : 31 cellules sur 32 ont le même signe, $r=0{,}96$ (Fig.~\ref{fig:repl}). Les joules absolus, en revanche, dérivent \emph{entre} les lots avec le même binaire et des flux binaires identiques (le lot C est 9,6--9,7\,\% sous le lot B sur les mêmes cellules ; le lot B est 21--23\,\% au-dessus du lot A). Nous ne comparons donc jamais les joules entre lots. Au sein d'un lot, le temps est bien plus répétable que l'énergie : le coefficient de variation du temps de l'exécution entière est de 0,2--0,5\,\%, celui de son énergie de 1,8--2,6\,\% (lot A). Le surcoût de l'instrumentation elle-même est mesuré dans un lot dédié.
+
+\textbf{Coût de l'instrumentation.} Dans le lot E, chaque séquence a été encodée avec les sondes natives inactives puis actives, dans un ordre aléatoire au sein de trois blocs appariés (24 encodages). Les deux bras impriment les marqueurs d'étape ; le coût mesuré est donc celui des sondes natives. Les sondes ajoutent 3,3--3,6\,\% au temps et 3,7--4,5\,\% à l'énergie d'un encodage (moyenne sur quatre séquences : $+3{,}4\,\%$ et $+3{,}9\,\%$ ; Tableau~\ref{tab:overhead}), et les flux binaires sont identiques dans les 12 paires. Les plus fortes hausses sur une paire sont de $+3{,}9\,\%$ en temps et de $+6{,}3\,\%$ en énergie : la valeur aberrante de $+62\,\%$ observée dans l'un de trois pilotes antérieurs ne s'est pas reproduite. Avec trois blocs, l'intervalle de l'énergie est large sur soldier ($-4{,}9$ à $+12{,}4\,\%$). Le surcoût est une propriété de l'encodage entier ; on ne sait pas s'il se répartit uniformément entre les étapes.
+
+\input{tables_fr/tab_overhead.tex}
+
+\singlefig{fig10_substage_validation}{Effet sur l'exécution entière prédit à partir de la seule sous-étape visée, contre l'effet mesuré sur l'exécution entière (lot B, 64 cellules). Barres : IC à 95\,\% de la mesure ; ligne tiretée : identité.}{fig:subval}
+
+\begin{figure*}[t]
+\centering
+\widefig{fig9_drift}
+\caption{Écart de chaque encodage de référence à la moyenne de sa séquence, en fonction du temps écoulé depuis le début du (a) lot A et du (b) lot C. Ligne noire : tendance des moindres carrés.}
+\label{fig:drift}
+\end{figure*}
+
+\singlefig{fig6_replication_across_lots}{Effet relatif de chaque valeur de paramètre sur l'énergie de l'encodeur, mesuré dans deux lots indépendants. Barres : IC à 95\,\% sur les blocs ; ligne : identité.}{fig:repl}
+
+\subsection{Carte de l'énergie et du temps (H1)}
+\label{sec:map}
+La Fig.~\ref{fig:map} et le Tableau~\ref{tab:stages} donnent un encodage à la configuration de référence. Trois étapes dominent sur chaque séquence : la génération des patchs (24--39\,\% de l'énergie mesurée), l'encodage vidéo de la géométrie (30--36\,\%) et l'encodage vidéo des attributs (25--34\,\%). La génération des images d'attributs ajoute 3--4\,\%, et les six autres étapes ensemble moins de 2\,\%. Le temps a la même structure. \emph{H1 est confirmée} : la distribution est loin d'être uniforme et l'ensemble des étapes dominantes est le même sur les quatre séquences, bien que leur ordre change (la génération des patchs est première sur soldier, troisième sur longdress).
+
+\begin{figure*}[t]
+\centering
+\widefig{fig1_energy_time_by_stage}
+\caption{(a) Énergie et (b) temps d'un encodage par étape, configuration de référence, lot A (20 encodages par séquence). Étiquettes : part du total (les parts inférieures à 10\,\% ne sont pas affichées). La demi-largeur de l'IC à 95\,\% de chaque total est d'au plus 1,2\,\% (Tableau~\ref{tab:stages}).}
+\label{fig:map}
+\end{figure*}
+
+\input{tables_fr/tab_stages.tex}
+
+Les deux encodages HM coûtent presque la même chose sur chaque séquence bien que les nombres de points diffèrent de 44\,\% : toutes les séquences sont empaquetées dans des images de taille presque identique, donc HM traite le même nombre de pixels. La génération des patchs est l'étape dépendante du contenu. À l'intérieur (Fig.~\ref{fig:sub}), l'estimation des normales domine sur longdress (52,8\,\%, raffinement 12,3\,\%), tandis que le raffinement de la segmentation domine sur les trois autres (48,7--52,5\,\%, normales 30,7--31,3\,\%). Le raffinement a un coût fixe élevé : à une seule itération, il prend déjà 9,4\,J sur longdress mais 57,6--80,3\,J sur les autres séquences, dont deux ont moins de points. À l'intérieur de HM, la décision de mode prend 63,8--66,7\,\% et la transformée avec quantification 30,6--35,4\,\%, de façon identique sur toutes les séquences.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig2_substage_shares}
+\caption{Parts des sous-étapes à l'intérieur de (a) la génération des patchs, mesurées directement, et (b, c) des deux encodages HM, estimées à partir du temps. Barres : moyenne sur les quatre séquences ; marqueurs : chaque séquence. Configuration de référence, lot C.}
+\label{fig:sub}
+\end{figure*}
+
+Sur les 480 encodages du lot C, l'énergie d'une étape est presque une fonction linéaire de son temps (R$^2$ de 0,958--0,995 pour les étapes de plus de 1\,J ; Tableau~\ref{tab:power}), mais à une puissance propre à chaque étape (Fig.~\ref{fig:power}) : 9,78\,W pendant la génération des patchs contre 11,35--11,54\,W pendant HM. \emph{Observation} : un profil de temps surestime la part d'énergie de la génération des patchs d'environ 15\,\% en relatif. \emph{Inférence} : la génération des patchs occupe moins le package, plausiblement parce qu'elle est limitée par la mémoire. \emph{Spéculation} : l'écart peut différer sur des processeurs à gestion d'énergie différente.
+
+\singlefig{fig3_power_per_stage}{Puissance moyenne du package par étape, moyenne $\pm$ IC à 95\,\% sur les 480 encodages du lot C. Couleurs comme dans la Fig.~\ref{fig:pipeline} ; losanges creux : sommes sur plusieurs étapes.}{fig:power}
+
+\input{tables_fr/tab_power.tex}
+
+\subsection{Sensibilité aux paramètres}
+\label{sec:sens}
+La Fig.~\ref{fig:curves} montre la réponse complète de l'énergie de l'encodeur à chaque paramètre, et la Fig.~\ref{fig:imp} la résume sous forme d'étendues. Sur leurs domaines testés, le QP d'attribut fait varier l'énergie de l'encodeur de 59,5--66,7\,\% de la valeur de référence, le QP de géométrie de 42,8--50,9\,\%, $k$ de 30,4--40,8\,\% et les itérations de raffinement de 4,3--9,6\,\%, avec le même classement sur toutes les séquences. L'énergie croît linéairement avec $k$ au-dessus de la référence, et l'effet des itérations est dans le bruit sur longdress. Les valeurs de QP $-12$ et $-6$ donnent une qualité identique sur chaque séquence (par exemple un PSNR de géométrie de 78,08\,dB sur longdress dans les deux cas) tout en coûtant plus de bits et d'énergie : en dessous de $-6$, le QP n'achète aucune qualité.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig8_sensitivity_curves}
+\caption{Variation de l'énergie de l'encodeur par rapport à la configuration de référence (ligne verticale pointillée) en fonction de (a) $k$, (b) les itérations de raffinement, (c) le QP de géométrie et (d) le QP d'attribut, lot C. Barres : IC à 95\,\% sur les blocs ; les lignes relient les seules valeurs testées.}
+\label{fig:curves}
+\end{figure*}
+
+\singlefig{fig4_factor_importance}{Étendue de la variation de l'énergie de l'encodeur produite par chaque paramètre sur son domaine testé (lot C). Barre : moyenne sur les quatre séquences du minimum et du maximum de l'effet ; moustache : extrêmes sur les séquences ; étiquette : étendue moyenne. Barre creuse : itérations.}{fig:imp}
+
+Les QP échangent la qualité contre l'énergie : du QP de géométrie 10 à 38, l'énergie du processus entier baisse de 15,7--20,4\,\% et le PSNR de géométrie de 9,3--10,0\,dB (lot C). Le nombre de voisins non : sur une plage de $k$ de 12,8$\times$, le PSNR ne bouge que de 0,27\,dB au plus tandis que l'énergie de l'encodeur varie jusqu'à 41\,\% (Fig.~\ref{fig:tradeoff}). La raison est qu'un changement de la normale ne déplace que les points proches de la frontière à 45$^\circ$ entre deux des six plans. Réduire $k$ de 16 (la valeur par défaut de TMC2 et des conditions de test) à 8 abaisse l'énergie de l'encodeur de 2,4--4,4\,\% (moyenne sur quatre séquences : $-3{,}74\,\%$ dans le lot C, $-3{,}76\,\%$ dans le lot A) et augmente le débit de 0,6--1,6\,\% à QP égal. Savoir si c'est un gain net à qualité égale demande un BD-rate sur plusieurs points de débit \pending{Lot 3 : BD-rate, $k\in\{8,16\}\times$ r1--r5}.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig7_energy_quality_tradeoff}
+\caption{Variation du PSNR de géométrie en fonction de la variation de l'énergie de l'encodeur quand on fait varier (a) le QP de géométrie et (b) le nombre de voisins $k$, lot C. Étiquettes : valeurs extrêmes du paramètre pour longdress ; origine : configuration de référence.}
+\label{fig:tradeoff}
+\end{figure*}
+
+\subsection{Nombre de threads}
+\label{sec:threads}
+Tous les résultats ci-dessus utilisent un seul thread d'encodage. Pour voir ce que ce choix cache, le lot D encode chaque séquence à la configuration de référence avec 1, 2, 4 et 6 threads (48 encodages, trois blocs randomisés, sondes natives inactives, donc seule l'énergie du processus entier est mesurée). Les flux binaires sont identiques pour tout nombre de threads et égaux à ceux du lot C. Passer de 1 à 6 threads raccourcit l'encodage de 6,9\,\% sur longdress et de 14,3--16,3\,\% sur les trois autres séquences, mais n'abaisse son énergie que de 2,4--6,1\,\%, parce que la puissance moyenne augmente de 4,8--12,4\,\% (Fig.~\ref{fig:threads}). L'IC à 95\,\% de la variation d'énergie exclut zéro sur longdress, loot et redandblack pour tout nombre de threads supérieur à un, et contient zéro sur soldier.
+
+\emph{Observation} : le nombre de threads est bien plus un levier de temps qu'un levier d'énergie. \emph{Inférence} : selon la loi d'Amdahl, les réductions de temps à six threads correspondent à une fraction parallélisée du temps mono-thread d'environ 8\,\% (longdress) à 20\,\% (soldier) seulement. L'énergie par étape n'a pas été mesurée avec plusieurs threads, donc la décomposition de la Section~\ref{sec:map} est un résultat mono-thread et son transfert à plusieurs threads n'est pas établi.
+
+\begin{figure*}[t]
+\centering
+\widefig{fig11_threads}
+\caption{Variation du (a) temps, (b) de l'énergie et (c) de la puissance moyenne du processus entier par rapport à un thread, en fonction du nombre de threads d'encodage (lot D). Barres : IC à 95\,\% sur trois blocs.}
+\label{fig:threads}
+\end{figure*}
+
+\subsection{Modèle de coût (H2)}
+\label{sec:model}
+Le Tableau~\ref{tab:model} et la Fig.~\ref{fig:err} donnent les erreurs sur séquence tenue à l'écart. Les modèles a priori échouent à C1, C2 et C3. Sur l'énergie de l'encodeur, le meilleur (M3) atteint 2,3--7,2\,\% sur trois plis mais 21,2\,\% sur soldier, pire que M0 (17,3\,\%) ; les modèles linéaires atteignent 36--41\,\% sur soldier, dont le nombre de points est hors de la plage d'entraînement. La génération des patchs n'est jamais prédite en dessous de 29\,\%, et le classement des étapes n'est juste que sur un pli sur quatre. Les encodages HM sont prédits à 4,3--8,3\,\% près. C4 est vérifié. \emph{H2 est rejetée} dans sa forme a priori : le nombre de points ne capture pas ce qui pilote la génération des patchs, et quatre séquences sont trop peu pour l'apprendre (la taille d'échantillon effective pour les effets de contenu est 4, pas 480). L'importance par permutation de M3 sur les séquences tenues à l'écart concorde avec la Fig.~\ref{fig:imp} : QP d'attribut d'abord, puis QP de géométrie, puis $k$, avec une importance quasi nulle pour le nombre de points.
+
+\label{sec:m4}
+Comme les effets relatifs sont semblables d'une séquence à l'autre (Fig.~\ref{fig:repl} et~\ref{fig:curves}), nous avons ajouté M4 après avoir vu ces résultats et l'avons déclaré comme tel. Avec un encodage de la nouvelle séquence, M4 prédit l'énergie de l'encodeur de toutes ses autres configurations à 1,6--2,9\,\% près (RMSE 11--16\,J) et leur temps à 1,2--3,1\,\% près, et bat M0 sur chaque pli. Un modèle entraîné sur le lot C reproduit les effets relatifs du lot A avec une erreur absolue moyenne de 1,1--2,6 points et le même signe dans 30--31 cellules sur 32. Comme M4 a été conçu après avoir regardé les données, ces erreurs sont optimistes tant qu'elles ne sont pas confirmées sur une séquence intacte.
+
+\input{tables_fr/tab_model.tex}
+
+\begin{figure*}[t]
+\centering
+\widefig{fig5_prediction_error}
+\caption{(a) MAPE de l'énergie de l'encodeur pour les cinq modèles, en laissant chaque séquence de côté à tour de rôle ; la ligne tiretée est le seuil de 25\,\% fixé à l'avance et M4 (hachuré) est a posteriori. (b) Prédictions de M4 contre mesures sur les séquences tenues à l'écart.}
+\label{fig:err}
+\end{figure*}
+
+\subsection{Ablations}
+\label{sec:ablation}
+Le Tableau~\ref{tab:abl} retire un à un les composants de M4. Sans les effets relatifs, c'est-à-dire en prédisant la valeur de calibration pour chaque configuration, l'erreur monte à 8,6--9,9\,\%. Sans la calibration, c'est-à-dire en appliquant les effets à la moyenne d'entraînement, elle monte à 2,8--17,3\,\%. Les deux composants sont nécessaires. M4 est robuste à la façon dont il est alimenté : des effets relatifs appris sur une seule séquence d'entraînement donnent 2,3--3,2\,\%, et une calibration sur une configuration non-référence tirée au hasard donne 2,6--3,5\,\%.
+
+\input{tables_fr/tab_ablation.tex}
+
+Pour l'effet de $k=8$, l'IC à 95\,\% apparié est plus étroit que le non apparié sur une seule séquence sur quatre (rapport non apparié/apparié 0,53--3,76). Avec trois blocs, l'appariement n'aide que lorsque la dérive entre blocs est grande ; nous le gardons parce qu'il supprime cette dérive quand elle est présente (Fig.~\ref{fig:drift}), mais son bénéfice n'est pas établi à cette taille d'échantillon.
+
+\subsection{Analyse des erreurs}
+\label{sec:errors}
+M4 se trompe de plus de 5\,\% sur 7 cellules sur 160. Cinq sont des QP d'attribut bas sur longdress (QP 16--22, sous-prédits de 6,4--8,8\,\%). Longdress a la texture la plus riche (débit d'attribut de 0,49\,bpp contre 0,14--0,23\,bpp pour les autres séquences), donc son encodage d'attribut réagit plus fortement au QP que l'effet relatif moyen supposé par M4. Les deux autres sont des cellules d'itérations : loot à 2 itérations ($-9{,}7\,\%$, un saut isolé également visible sur la Fig.~\ref{fig:curves}b) et longdress à 50 itérations ($+6{,}5\,\%$, dont le coût de raffinement est inhabituellement bas). Les modèles pré-enregistrés échouent pour une autre raison. Le coût fixe du raffinement de la segmentation varie d'un facteur 8,5 entre des séquences de taille voisine, donc tout modèle dont la seule entrée de contenu est le nombre de points est décalé d'un offset propre à la séquence. C'est le pire sur soldier, qui est aussi hors de la plage d'entraînement des nombres de points.
+
+\subsection{Comparaison avec les mesures publiées}
+Rhyu et al.~\cite{rhyu2024} rapportent 25,75\,s de segmentation des patchs sur 101,36\,s par frame (25\,\%), dans notre plage de 24--39\,\% pour la génération des patchs. Jia et al.~\cite{jia2024} rapportent environ 70\,\% du temps propre d'exécution de l'encodeur pour la génération des images de patchs dans TMC2 v13.0. La différence a plusieurs sources plausibles que nous ne pouvons pas séparer : une autre version (nous utilisons v25.0), un autre périmètre (leur chiffre peut inclure des étapes de génération d'images que nous comptons séparément), le temps propre au lieu de l'énergie, et d'autres configurations. Notre carte des sous-étapes concorde avec l'affirmation qualitative de~\cite{tohidi2022,luo2024,jia2024} selon laquelle l'estimation des normales et le raffinement sont les parties coûteuses de la génération des patchs, et ajoute que celle qui domine dépend du contenu. Comme dans le travail de Herglotz et al.~\cite{herglotz2015} sur l'énergie de décodage, l'énergie est presque proportionnelle au temps pour chaque étape de l'encodeur, avec une réserve pour les estimateurs fondés sur cette proportionnalité : la constante diffère entre les étapes d'environ 15\,\%.
+
+% ================================================================ 6. Discussion
+\section{Discussion}
+\label{sec:discussion}
+\subsection{Implications}
+\textbf{Où une optimisation paie.} La sous-étape la plus coûteuse est la décision de mode de HM : sommée sur les encodages de géométrie et d'attribut, elle prend 37,6--47,2\,\% de l'énergie des dix étapes (lot C, configuration de référence), plus que la génération des patchs dans son ensemble sur chaque séquence (21,9--36,7\,\% ; le cas le plus proche est soldier, 37,6 contre 36,7\,\%). Le raffinement de la segmentation prend 15,7--18,5\,\% sur ces trois séquences mais seulement 2,7\,\% sur longdress, et l'estimation des normales 9,4--11,5\,\% sur les quatre. Les travaux qui accélèrent la génération des patchs~\cite{rhyu2024,jia2024,luo2024} visent donc une étape dont le poids dépend du contenu, alors que la décision de mode de HM est une cible stable.
+
+\textbf{Un levier sans coût en qualité.} Le nombre de voisins change l'énergie jusqu'à 41\,\% et la qualité d'au plus 0,27\,dB, pour un coût de 0,6--1,6\,\% de débit quand on l'abaisse à 8. Ajouté à l'absence de toute raison documentée pour la valeur par défaut de 16 dans le code ou dans les documents que nous avons lus, cela fait de $k$ un candidat à une valeur par défaut sensible à l'énergie, en attendant le BD-rate.
+
+\textbf{Budgéter à partir d'un seul encodage.} Un seul encodage d'une nouvelle séquence à la configuration de référence, plus les effets relatifs mesurés une fois, prédit l'énergie des autres configurations à environ 3\,\% près, une fois le modèle confirmé sur une séquence intacte. Un opérateur d'encodeur pourrait ainsi estimer l'énergie d'un changement de paramètre sans le profiler.
+
+\subsection{Menaces à la validité}
+\label{sec:threats}
+\textbf{Validité interne.} La dérive thermique et l'activité de fond sont contrôlées par des blocs randomisés, un temps de repos de 120\,s et des comparaisons intra-bloc. La température n'a été journalisée que pour trois encodages pilotes : le processeur lisait environ 98\,\textdegree C à la fin d'un encodage et environ 44\,\textdegree C avant le suivant, donc le temps de repos fonctionne, mais le processeur a tourné près de sa limite thermique et a pu ralentir les dernières étapes. Une faible dérive subsiste au sein du lot C, et les joules absolus dérivent entre lots jusqu'à 23\,\%. Nous ne rapportons donc que des valeurs absolues intra-lot et des effets relatifs. L'instrumentation ajoute 3,3--3,6\,\% au temps et 3,7--4,5\,\% à l'énergie d'un encodage (Section~\ref{sec:validation}) ; on ne sait pas comment cela se répartit entre les étapes. M4 a été conçu après avoir vu les données.
+
+\textbf{Validité de construit.} RAPL mesure l'énergie du package, pas l'énergie à la prise. Sur AMD Zen~2, l'énergie du package est modélisée plutôt que mesurée et se lit plus bas qu'un wattmètre externe~\cite{schoene2021}, et notre processeur Zen~3 peut partager cette propriété. Nos joules absolus doivent donc être lus comme des joules RAPL, alors que les effets relatifs, les parts d'étape et les classements y sont moins exposés. Les énergies des sous-étapes HM sont des estimations par part de temps, pas des mesures. L'énergie de l'encodeur exclut 18--20\,\% de l'énergie du processus entier (métriques, E/S).
+
+\textbf{Validité externe.} Un processeur d'ordinateur portable, une frame par séquence, all-intra, un thread (jusqu'à six threads changent l'énergie du processus entier d'au plus 6,1\,\%, Section~\ref{sec:threads}), un point de débit de référence, quatre séquences de même résolution. Les puissances d'étape et les joules sont propres à la plateforme ; la structure de la carte devrait se transférer, pas les nombres. Les effets de résolution et de densité ne sont pas identifiables.
+
+\textbf{Validité de la conclusion statistique.} Trois à cinq blocs par cellule donnent de larges intervalles par cellule (après correction de Holm, 7 cellules de sous-étape sur 64 restent significatives dans le lot B). Les effets de contenu reposent sur $n=4$ séquences, et les balayages un facteur à la fois n'estiment pas les interactions.
+
+% ================================================================ 7. Conclusion
+\section{Conclusion}
+\label{sec:concl}
+\textbf{Réponse à la question de recherche.} Trois étapes portent 94--96\,\% de l'énergie mesurée de l'encodeur de référence V-PCC : la génération des patchs et les deux encodages vidéo HM (H1 confirmée). Leur coût ne peut pas être prédit pour une nouvelle séquence à partir de son nombre de points et des paramètres (H2 rejetée dans sa forme a priori), parce que le coût fixe du raffinement de la segmentation dépend du contenu. Un encodage de calibration suffit à prédire toutes les autres configurations à environ 3\,\% près.
+
+\textbf{Portée.} Un processeur d'ordinateur portable, quatre séquences, une frame, all-intra, un thread (six threads n'abaissent l'énergie du processus entier que de 2--6\,\%), énergie du package RAPL.
+
+\textbf{Prochaines étapes.} Confirmer M4 sur une séquence intacte et sur une seconde machine avec un wattmètre externe ; identifier la propriété du contenu qui pilote le coût du raffinement ; viser la décision de mode de HM, qui prend environ 40\,\% de l'énergie des dix étapes.

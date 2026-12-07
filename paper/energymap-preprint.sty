@@ -10,11 +10,19 @@
 % Measure: 15.4 cm (about 85 characters per line). Wide figures and tables (16.3 cm) extend slightly into
 % the margins on purpose (\widefig).
 \NeedsTeXFormat{LaTeX2e}
-\ProvidesPackage{energymap-preprint}[2026/12/06 modern preprint style]
+\ProvidesPackage{energymap-preprint}[2026/12/07 modern preprint style, english or french]
+
+% Language: \usepackage[french]{energymap-preprint} switches babel, the running head, the abstract labels
+% and the [PENDING] markers to French. English is the default (no babel).
+\newif\ifppfrench
+\DeclareOption{french}{\ppfrenchtrue}
+\DeclareOption{english}{\ppfrenchfalse}
+\ProcessOptions\relax
 
 \RequirePackage[T1]{fontenc}
 \RequirePackage[utf8]{inputenc}
 \RequirePackage{libertinus}
+\ifppfrench\RequirePackage[french]{babel}\fi
 \RequirePackage[scaled=0.93]{helvet}
 \renewcommand{\sfdefault}{phv}
 \RequirePackage[a4paper,textwidth=15.4cm,top=2.5cm,bottom=2.7cm,headheight=14pt,footskip=1.2cm]{geometry}
@@ -69,7 +77,8 @@
 \renewcommand{\headrulewidth}{0.4pt}
 \renewcommand{\headrule}{\color{rule}\hrule width\headwidth height\headrulewidth}
 \fancyhead[L]{\sffamily\scriptsize\color{inksoft}V-PCC EnergyMap}
-\fancyhead[R]{\sffamily\scriptsize\color{inksoft}Preprint, December 2026}
+\ifppfrench\newcommand{\pplabelrunning}{Pr\'epublication, d\'ecembre 2026}\else\newcommand{\pplabelrunning}{Preprint, December 2026}\fi
+\fancyhead[R]{\sffamily\scriptsize\color{inksoft}\pplabelrunning}
 \fancyfoot[C]{\sffamily\scriptsize\color{inksoft}\thepage}
 
 % ------------------------------------------------------------------ floats
@@ -94,8 +103,15 @@
 % numeric tables with few columns do not need the full measure
 \newcommand{\tabw}{0.78\linewidth}
 \newcommand{\tabfont}{\sffamily\footnotesize\renewcommand{\arraystretch}{1.12}}
-\newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
-\newcommand{\toverify}[1]{\textcolor{orange}{[TO VERIFY: #1]}}
+\ifppfrench
+  \newcommand{\pending}[1]{\textcolor{red}{[EN ATTENTE : #1]}}
+  \newcommand{\toverify}[1]{\textcolor{orange}{[\`A V\'ERIFIER : #1]}}
+\else
+  \newcommand{\pending}[1]{\textcolor{red}{[PENDING: #1]}}
+  \newcommand{\toverify}[1]{\textcolor{orange}{[TO VERIFY: #1]}}
+\fi
+
+\ifppfrench\addto\captionsfrench{\renewcommand{\tablename}{Tableau}}\fi
 
 % ------------------------------------------------------------------ title block
 \newcommand{\preprinttitle}[2]{\gdef\@pptitle{#1}\gdef\@ppsub{#2}}
@@ -116,10 +132,12 @@
     \vspace{0.7em}
     {\color{accent}\rule{3.2cm}{1.4pt}}
   \end{flushleft}\vspace{0.2em}}
+\ifppfrench\newcommand{\pplabelabstract}{R\'esum\'e}\newcommand{\pplabelkeywords}{Mots-cl\'es}
+\else\newcommand{\pplabelabstract}{Abstract}\newcommand{\pplabelkeywords}{Keywords}\fi
 \newenvironment{preprintabstract}{%
   \begin{flushleft}\small\linespread{1.06}\selectfont
-  {\sffamily\bfseries\color{accent}Abstract}\par\vspace{0.2em}}{%
-  \par\vspace{0.5em}{\sffamily\bfseries\color{accent}Keywords}\par\vspace{0.2em}\@ppkeywords
+  {\sffamily\bfseries\color{accent}\pplabelabstract}\par\vspace{0.2em}}{%
+  \par\vspace{0.5em}{\sffamily\bfseries\color{accent}\pplabelkeywords}\par\vspace{0.2em}\@ppkeywords
   \end{flushleft}\vspace{0.4em}}
 \makeatother
 \endinput

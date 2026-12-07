@@ -7,12 +7,13 @@ Python code that turns the measurements in [`../data/`](../data/README.md) into 
 | Step | Script | Reads → writes |
 |---|---|---|
 | 1 | [`article_donnees.py`](article_donnees.py) | the three lots (`LOTS` at the top of the file) → `results/article/runs.csv` (one row per encoding), `stages.csv` (one row per encoding and stage). Stops if a stage or an encoder total is missing. |
+| 1b | [`article_surcout_threads.py`](article_surcout_threads.py) | lots D (threads) and E (cost of the probes) → `results/article/threads_effets.csv`, `surcout_paires.csv`, `surcout_resume.csv`. `--threads-dir` and `--overhead-dir` point at other folders. Stops on any failed encoding, incomplete grid, differing bitstream or foreign binary. |
 | 2 | [`article_modele_cout.py`](article_modele_cout.py) | cost models M0–M4, leave-one-sequence-out → `results/article/modele_*.csv` |
 | 3 | [`article_ablations.py`](article_ablations.py) | ablations and error analysis of M4 → `results/article/ablation_*.csv`, `erreurs_m4.csv` |
 | 4 | [`article_figures.py`](article_figures.py) | `results/article/*.csv` → `figures/article/pdf/*.pdf` and `figures/article/apercu/*.png` (`python analysis/article_figures.py fig5` redraws one figure) |
 | 5 | [`article_tables.py`](article_tables.py) | `results/article/*.csv` → `paper/tables/*.tex` |
 
-[`article_style.py`](article_style.py) is imported by the figure script: figure widths (3.4 in and 6.4 in, drawn at their final size and included at 1:1), fonts, and the three colour palettes (stages, sequences, parameters).
+Steps 4 and 5 take `--lang fr` and then write the French figures to `figures/article/pdf_fr/` and the French tables to `paper/tables_fr/`. [`article_lang.py`](article_lang.py) holds every French string of the figures and tables and refuses to finish if a visible English text has no translation. [`article_style.py`](article_style.py) is imported by the figure script: figure widths (3.4 in and 6.4 in, drawn at their final size and included at 1:1), fonts, and the three colour palettes (stages, sequences, parameters).
 
 The cost-model protocol (success criteria C1–C4, fixed before the models were run) is in [`../docs/article/PROTOCOLE_MODELE_COUT.md`](../docs/article/PROTOCOLE_MODELE_COUT.md).
 

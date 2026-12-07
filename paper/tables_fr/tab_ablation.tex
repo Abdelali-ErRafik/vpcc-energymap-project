@@ -1,0 +1,17 @@
+\begin{table}[t]
+\centering\tabfont
+\caption{Ablation de M4 : MAPE (\%) de l'énergie de l'encodeur sur la séquence tenue à l'écart.}
+\label{tab:abl}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular*}{\tabw}{@{}l@{\extracolsep{\fill}}cccc@{}}
+\toprule
+Variante & longd. & loot & redand. & soldier \\
+\midrule
+M4 (complet) & 2,7 & 2,9 & 2,1 & 1,6 \\
+sans effets relatifs & 9,9 & 8,8 & 8,6 & 9,7 \\
+sans calibration & 14,0 & 5,2 & 2,8 & 17,3 \\
+effets appris sur 1 séquence & 2,9 & 3,2 & 2,5 & 2,3 \\
+calibration sur une autre config. & 3,5 & 2,6 & 2,8 & 2,6 \\
+\bottomrule
+\end{tabular*}
+\end{table}
