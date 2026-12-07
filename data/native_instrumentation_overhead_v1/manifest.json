@@ -1,0 +1,29 @@
+{
+  "args": {
+    "tmc2_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/mpeg-pcc-tmc2-clean_copy",
+    "dataset_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/datasets",
+    "output_dir": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/vpcc-energymap-project/data/native_instrumentation_overhead_v1",
+    "rapl_root": "/sys/class/powercap",
+    "time_binary": "/usr/bin/time",
+    "seed": 20261207,
+    "dry_run": false,
+    "sample_ms": 5,
+    "min_stage_ms": 10,
+    "power_bound_w": 120,
+    "run_timeout": 1800
+  },
+  "encoder_sha256": "ae58934c281f7378a1a038860a6eb7fdbbb134a538eeda8435d58beaf5969bbe",
+  "baseline": {
+    "iterationCountRefineSegmentation": 10,
+    "nnNormalEstimation": 16,
+    "geometryQP": 24,
+    "attributeQP": 32
+  },
+  "rate_point": "ctc-r3",
+  "repetitions": 3,
+  "cooldown_s": 120,
+  "planned_encodings": 24,
+  "rapl_read_p95_ms": 0.03677899803733453,
+  "energy_scope": "RAPL package during whole process including metrics",
+  "note": "ENERGYMAP_STAGE markers run in both modes. ENERGYMAP_NATIVE is the treatment."
+}
