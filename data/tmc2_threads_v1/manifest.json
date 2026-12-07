@@ -1,0 +1,22 @@
+{
+  "seed": 20261207,
+  "encoder_sha256": "ae58934c281f7378a1a038860a6eb7fdbbb134a538eeda8435d58beaf5969bbe",
+  "baseline": {
+    "iterationCountRefineSegmentation": 10,
+    "nnNormalEstimation": 16,
+    "geometryQP": 24,
+    "attributeQP": 32
+  },
+  "threads": [
+    1,
+    2,
+    4,
+    6
+  ],
+  "repetitions": 3,
+  "cooldown_s": 120,
+  "dataset_root": "/home/medmsf/Desktop/SDA/S3/TraiVideo/Project/datasets",
+  "rapl_root": "/sys/class/powercap",
+  "native_probes_enabled": false,
+  "energy_scope": "RAPL package during whole process, including metrics"
+}
