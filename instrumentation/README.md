@@ -8,7 +8,7 @@ Our changes to the MPEG TMC2 encoder and to the HM video library it links, which
 |---|---|
 | [`tmc2/tmc2-native.patch`](tmc2/tmc2-native.patch) | Changes to **5 upstream TMC2 files** (stage markers, native probes, one compile fix, CMake). Against upstream commit `d47e6ce879206b8a7881ecabce9e1ad2e8254a38` (release 25.0). |
 | [`tmc2/EnergyMapNative.cpp`](tmc2/EnergyMapNative.cpp), [`.h`](tmc2/EnergyMapNative.h) | The probe library: reads the RAPL counter, accumulates per-stage and per-category energy, prints `ENERGYMAP_NATIVE` records. New files, copied to `<tmc2>/instrumentation/`. |
-| [`hm/`](hm/README.md) | The **16 instrumented HM files** (mode decision, transform and quantization, entropy coding, …). *Not exported yet*, see below. |
+| [`hm/`](hm/README.md) | The **16 HM source files** of the lot C build, exported on 8 Dec 2026 and checked against the lot manifest. **Six carry our probes** (`TEncCu`, `TEncSearch`, `TComTrQuant`, `TEncSlice`, `TComLoopFilter`, `TEncSampleAdaptiveOffset`); the other ten are HM files that the lot manifest hashes with them, with no probe of ours. |
 | [`MANIFEST.json`](MANIFEST.json) | Every instrumented file with the SHA-256 it had in the lot C build. This is what `verify` checks against. |
 | [`instrumentation_files.py`](instrumentation_files.py) | `apply`, `apply-hm`, `verify`, `export-hm`. Tested in [`tests/test_instrumentation_files.py`](../tests/test_instrumentation_files.py). |
 
@@ -16,7 +16,8 @@ Our changes to the MPEG TMC2 encoder and to the HM video library it links, which
 
 - **Verified:** applying `tmc2-native.patch` and the two new files to upstream commit `d47e6ce` reproduces the instrumented TMC2 sources of the lot C build. The two files whose hash the lot manifest records (`PCCEncoder.cpp`, `PCCPatchSegmenter.cpp`) match exactly; the others are checked against the hashes of the instrumented copy.
 - **Not verified:** that a build from a fresh clone gives the same binary as the lot C one (`encoder_sha256` in the lot manifest). The build was done once, on the measuring machine (Fedora, GCC). Binary hashes also depend on the compiler and paths.
-- **Missing:** the **HM-side probes**. TMC2 clones HM at configure time into `dependencies/HM-16.20+SCM-8.8/`, and our probes there live only on the measuring machine. The lot manifest names the 16 files and their hashes, so they can be exported and checked, but until `hm/` is filled, the sub-stages inside the HM encodings (mode decision, transform and quantization, …) cannot be rebuilt from this repository alone. The parent stages and the five patch-generation sub-stages do not depend on HM and can be.
+- **Verified (HM side):** TMC2 clones HM at configure time into `dependencies/HM-16.20+SCM-8.8/`, so our probes there were only on the measuring machine until Mohamed exported the 16 HM files listed by the lot manifest (8 Dec 2026, commit `9ea5ef7`). All 16 match the lot C hashes, and the files are stored with the hash of their LF form. Six of them contain our probes; the other ten are HM encoder sources that the manifest hashes together with the probe files and contain no probe of ours (all 16 are also files touched by TMC2's own HM patch, which CMake applies; why the lot manifest lists exactly these ten was not investigated).
+- **Not replayed:** the overlay of these files onto a freshly cloned HM (`apply-hm`) and the build from a clean clone.
 
 ## Build the instrumented encoder
 
@@ -37,13 +38,15 @@ cmake --build mpeg-pcc-tmc2/build-native --target PccAppEncoder -j 4
 
 The compatibility flags let the bundled old TBB build with a current CMake and GCC. HM is linked as a library and the harness selects `HMLIB` by name. Steps 1–2 are tested; step 3 is the procedure used on the measuring machine and has not been replayed from a clean clone.
 
-### For the measuring machine: export the HM files
+### Exporting the HM files (done once, on the measuring machine)
+
+This was done on 8 December 2026. The command is kept for a future campaign with another build:
 
 ```sh
-python instrumentation/instrumentation_files.py export-hm --tmc2-root <tmc2 tree used for lot C>
+python instrumentation/instrumentation_files.py export-hm --tmc2-root <tmc2 tree used for the lot>
 ```
 
-It checks each of the 16 files against `MANIFEST.json`, copies them to `hm/` (LF line endings, as Git stores them) and marks them `in_repo`. It is all-or-nothing: if any file was edited after the lot was measured, it exports nothing and says which one.
+It checks each of the 16 HM files against `MANIFEST.json`, copies them to `hm/` (LF line endings, as Git stores them) and marks them `in_repo`. It is all-or-nothing: if any file was edited after the lot was measured, it exports nothing and says which one.
 
 ## Measurement semantics
 

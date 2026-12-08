@@ -1,13 +1,11 @@
-# Instrumented HM files (to be exported)
+# HM files of the lot C build
 
-This folder is meant to hold the **16 instrumented files of HM-16.20+SCM-8.8** (under `source/Lib/TLibEncoder/` and `source/Lib/TLibCommon/`) that were compiled into the lot C encoder. They hold the probes that split each HM encoding into mode decision, transform and quantization, entropy coding and so on.
+The **16 files of HM-16.20+SCM-8.8** (under `source/Lib/TLibEncoder/` and `source/Lib/TLibCommon/`) that the lot C manifest lists with their SHA-256, exported from the measuring machine on 8 December 2026 and checked against that manifest (16 of 16 match; see [`../MANIFEST.json`](../MANIFEST.json)). CMake clones HM (tag `HM-16.20+SCM-8.8`, from the Fraunhofer HHI GitLab) the first time TMC2 is configured, so these files cannot come from TMC2's own sources.
 
-**It is empty for now**: those files exist only in the tree on the measuring machine, because CMake clones HM (tag `HM-16.20+SCM-8.8`, from the Fraunhofer HHI GitLab) the first time TMC2 is configured. `../MANIFEST.json` lists them (state `missing`) with their SHA-256.
+**Six of them carry our probes**, which split each HM encoding into categories (prediction and mode decision, transform and quantization, entropy coding, filtering):
 
-To fill it, run on the measuring machine:
+`TEncCu.cpp`, `TEncSearch.cpp`, `TComTrQuant.cpp`, `TEncSlice.cpp`, `TComLoopFilter.cpp`, `TEncSampleAdaptiveOffset.cpp`.
 
-```sh
-python instrumentation/instrumentation_files.py export-hm --tmc2-root <tmc2 tree used for lot C>
-```
+The other ten (`TEncGOP`, `TEncTop`, `TEncSbac`, `TEncCavlc`, `TEncEntropy`, `TEncBinCoderCABAC`, `TEncBinCoderCABACCounter`, `TEncPic`, `TEncPreanalyzer`, `TEncRateCtrl`) contain no probe of ours. The lot manifest hashes them together with the six probe files; all 16 are also files touched by TMC2's own HM patch, which CMake applies. Why exactly these ten were listed was not investigated.
 
-Then commit `instrumentation/hm/` and `instrumentation/MANIFEST.json` together.
+`python instrumentation/instrumentation_files.py apply-hm --tmc2-root <tmc2>` overlays them onto the HM tree after the first CMake configure.

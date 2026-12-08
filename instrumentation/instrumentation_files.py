@@ -116,7 +116,7 @@ def apply_hm(tmc2_root, manifest_path=MANIFEST, hm_dir=HM_DIR):
 
 
 def export_hm(tmc2_root, manifest_path=MANIFEST, hm_dir=HM_DIR):
-    """Copy the instrumented HM files out of the measuring machine's tree, after checking their SHA-256.
+    """Copy the HM files listed by the lot manifest out of the measuring machine's tree, after checking their SHA-256.
 
     All-or-nothing: if any file differs from the lot C build, nothing is copied and the manifest is untouched."""
     root = Path(tmc2_root)

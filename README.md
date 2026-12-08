@@ -108,14 +108,14 @@ The 8i point clouds are **not** in this repository (see *Licences*); the runners
 The article is a preprint. Done since the first release: the cost of the instrumentation itself (lot E) and the thread count (lot D) are measured and in the article. What is still open, in the same words as the red `[PENDING]` markers of the PDF:
 
 - **BD-rate of `k` = 8 vs 16** at equal quality over five rate points: package delivered to the measuring machine, not yet run.
-- **HM probes:** the 5 TMC2 files and 2 new files of the instrumentation are verified against the lot C build, but the 16 instrumented HM files are still on the measuring machine; `python instrumentation/instrumentation_files.py export-hm` copies and checks them. Until they are in `instrumentation/hm/`, the HM sub-stage figures cannot be rebuilt from this repository alone.
+- **Rebuilding the encoder from a clean clone:** the instrumentation is complete in the repository (5 TMC2 files, 2 new files, and the 16 HM files of the lot C build, six of which carry our probes), and every file matches the lot C manifest. The overlay onto a fresh clone and the build itself have not been replayed.
 - **Machine details:** RAM, kernel and power source or profile are still to be recorded. The CPU governor (`powersave`) and the idle package power (3.3–3.5 W) come from three pilot encodings only and are marked indicative.
 - **Limits of the study:** one laptop, four sequences, one frame each, all-intra, one thread. On AMD processors the RAPL counter is modelled rather than measured, so absolute joules are less reliable than relative effects, and we never compare joules across lots.
 
 ## Licences and third-party material
 
 - **Our code and measurements:** MIT, see [`LICENSE`](LICENSE).
-- **TMC2 and HM:** not redistributed here. `instrumentation/` contains only our changes and two new files; the upstream projects keep their own licences ([MPEGGroup/mpeg-pcc-tmc2](https://github.com/MPEGGroup/mpeg-pcc-tmc2)).
+- **TMC2 and HM:** the upstream sources are not redistributed. `instrumentation/` contains our patch against TMC2, two new files of ours, and 16 complete HM source files exported from our build (six with our probes). The HM files keep HM's own licence, stated in their headers; TMC2 keeps its own too ([MPEGGroup/mpeg-pcc-tmc2](https://github.com/MPEGGroup/mpeg-pcc-tmc2)).
 - **Point clouds:** the 8i Voxelized Full Bodies sequences (longdress, loot, redandblack, soldier) are not included; obtain them from their owners under their licence.
 - **Cited papers:** not redistributed; see `paper/refs.bib`.
 

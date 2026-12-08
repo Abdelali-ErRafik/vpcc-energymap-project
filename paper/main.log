@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  7 DEC 2026 22:21
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  8 DEC 2026 18:43
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -623,7 +623,8 @@ e pdf)
 Package pdftex.def Info: ../figures/article/pdf/fig6_replication_across_lots.pd
 f  used on input line 199.
 (pdftex.def)             Requested size: 245.71739pt x 216.80946pt.
-<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=269, 462.52798pt x 15
+ [4]
+<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=280, 462.52798pt x 15
 1.767pt>
 File: ../figures/article/pdf/fig1_energy_time_by_stage.pdf Graphic file (type p
 df)
@@ -631,7 +632,7 @@ df)
 Package pdftex.def Info: ../figures/article/pdf/fig1_energy_time_by_stage.pdf  
 used on input line 207.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
- [4] (tables/tab_stages.tex)
+ (tables/tab_stages.tex)
 <../figures/article/pdf/fig2_substage_shares.pdf, id=284, 462.52798pt x 158.993
 99pt>
 File: ../figures/article/pdf/fig2_substage_shares.pdf Graphic file (type pdf)
@@ -731,13 +732,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 30E76C45771A389B9F0AA45AAC53E779;4351.
  ) 
 Here is how much of TeX's memory you used:
- 14235 strings out of 474486
- 230143 string characters out of 5743756
+ 14238 strings out of 474486
+ 230167 string characters out of 5743756
  1952542 words of memory out of 5000000
  35879 multiletter control sequences out of 15000+600000
- 692054 words of font info for 371 fonts, out of 8000000 for 9000
+ 692184 words of font info for 373 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,13n,79p,1499b,480s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,13n,79p,1499b,463s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -764,7 +765,7 @@ bdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/a
 bdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/
 abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/
 abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (10 pages, 735503 bytes).
+Output written on main.pdf (10 pages, 735537 bytes).
 PDF statistics:
  688 PDF objects out of 1000 (max. 8388607)
  84 named destinations out of 1000 (max. 500000)
