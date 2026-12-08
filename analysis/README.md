@@ -15,14 +15,16 @@ Python code that turns the measurements in [`../data/`](../data/README.md) into 
 
 Steps 4 and 5 take `--lang fr` and then write the French figures to `figures/article/pdf_fr/` and the French tables to `paper/tables_fr/`. [`article_lang.py`](article_lang.py) holds every French string of the figures and tables and refuses to finish if a visible English text has no translation. [`article_style.py`](article_style.py) is imported by the figure script: figure widths (3.4 in and 6.4 in, drawn at their final size and included at 1:1), fonts, and the three colour palettes (stages, sequences, parameters).
 
-The cost-model protocol (success criteria C1–C4, fixed before the models were run) is in [`../docs/article/PROTOCOLE_MODELE_COUT.md`](../docs/article/PROTOCOLE_MODELE_COUT.md).
+The cost-model protocol (success criteria C1–C4, written before the models were run) is in [`../paper/PROTOCOLE_MODELE_COUT.md`](../paper/PROTOCOLE_MODELE_COUT.md).
+
+**Only the six `article_*.py` scripts above are the reproduction chain.** Everything below is kept as a record of the weekly follow-ups and of the first pipeline. Several of these scripts read earlier pilot data or write follow-up documents that are not published in this repository, so they do not all run from a clean clone.
 
 ## Follow-up reports (16 and 23 November)
 
 | Script | Produces |
 |---|---|
-| `fig_suivi_16_11.py`, `fig_suivi_complet.py`, `fig_lisibles.py`, `doc_suivi_complet.py` | figures and `docs/SUIVI_COMPLET_16_11_2026.md` + annexes, from lot A |
-| `fig_suivi_23_11.py`, `doc_suivi_23_11.py` | figures and `docs/SUIVI_23_11_2026.md` + annexes, from lot B. The document quotes line numbers of TMC2's source, so regenerating it needs upstream TMC2 (commit `d47e6ce`) checked out as `mpeg-pcc-tmc2-clean/` in the repository root. |
+| `fig_suivi_16_11.py`, `fig_suivi_complet.py`, `fig_lisibles.py`, `doc_suivi_complet.py` | figures and the 16 November follow-up document (not published), from lot A |
+| `fig_suivi_23_11.py`, `doc_suivi_23_11.py` | figures and the 23 November follow-up document (not published), from lot B. The document quotes line numbers of TMC2's source, so regenerating it needs upstream TMC2 (commit `d47e6ce`) checked out as `mpeg-pcc-tmc2-clean/` in the repository root. |
 | `analyse_native_two_sequences.py` | parameter analysis and stage/sub-stage figures of lot B |
 | `bdrate_k.py` | BD-rate of `k` = 8 against 16 (for the campaign still to run) |
 
@@ -45,5 +47,3 @@ The first version of the analysis, built around a fixed CSV contract between the
 | `stats.py`, `stats_detailed.py` | means, 95 % intervals, ranking per stage; detail inside the seven stages |
 | `figures.py`, `palette.py`, `incertitude.py` | the first figures; validated palette; rule for drawing absent uncertainty |
 | `pipeline.py` | runs validation → consolidation → tables → figures in one command |
-
-The archived description of that contract is [`../docs/History/DATA_SCHEMA.md`](../docs/History/DATA_SCHEMA.md).

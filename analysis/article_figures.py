@@ -420,7 +420,7 @@ def fig8_courbes(runs):
     jeux = [("nnNormalEstimation", T("neighbours $k$"), 16),
             ("iterationCountRefineSegmentation", T("refinement iterations"), 10),
             ("geometryQP", T("geometry QP"), 24), ("attributeQP", T("attribute QP"), 32)]
-    fig, axes = figure(W2, 3.9, 2, 2)
+    fig, axes = figure(W2, 3.7, 2, 2)
     for ax, lettre, (p, titre, ref_v) in zip(axes.ravel(), "abcd", jeux):
         axe(ax, "both")
         for q in SEQS:
@@ -450,7 +450,7 @@ def fig8_courbes(runs):
 
 # ======================================================================================= fig9
 def fig9_derive(runs):
-    fig, axes = figure(W2, 2.1, 1, 2, sharey=True)
+    fig, axes = figure(W2, 1.95, 1, 2, sharey=True)
     resultat = {}
     for ax, lettre, (lot, dossier, nom) in zip(axes, "ab", [("15/11", "repeated_energy_ci_v1", "lot A"),
                                                             ("04/12", "native_substage_four_sequences_v1", "lot C")]):
@@ -513,7 +513,7 @@ def fig10_validation_sous_etapes():
 def fig11_threads():
     """Lot D : variation du temps, de l'énergie et de la puissance quand le nombre de threads passe de 1 à 6."""
     t = pd.read_csv(DOSSIER / "threads_effets.csv")
-    fig, axes = figure(W2, 2.1, 1, 3, sharex=True)
+    fig, axes = figure(W2, 1.95, 1, 3, sharex=True)
     for ax, lettre, (cle, titre) in zip(axes, "abc", [("temps", T("time")), ("energie", T("energy")), ("puissance", T("power"))]):
         axe(ax, "both")
         for q in SEQS:

@@ -18,7 +18,7 @@ Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG seq
 - **Three stages carry 94–96 % of the energy of the ten measured stages:** patch generation (24–39 %), geometry video encoding (30–36 %) and attribute video encoding (25–34 %).
 - **Inside the HM video encoder, mode decision takes about two thirds of the energy** (64–67 %, estimated from time shares). Summed over the two HM encodings it exceeds patch generation as a whole.
 - **Patch generation depends on the content.** Normal estimation dominates on one sequence, segmentation refinement on the three others.
-- **A nearly free lever:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % for +0.6–1.6 % bitrate, while over the whole tested range of `k` the geometry PSNR moves by at most 0.12 dB and the colour PSNR by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
+- **A cheap lever, still to be confirmed:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % on average (9.7–18.6 J out of 383–485 J; with three blocks the 95 % CI excludes zero on only 2 of the 4 sequences) for +0.6–1.6 % bitrate, while over the whole tested range of `k` the geometry PSNR moves by at most 0.12 dB and the colour PSNR by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
 - **The measurement itself is cheap and one thread is a fair choice.** The native probes add 3.4 % to the time and 3.9 % to the energy of an encoding; going from one to six threads shortens the encoding by 7–16 % but lowers its energy by only 2–6 %.
 - **Cost prediction with reference measurements.** The pre-specified models miss several evaluation criteria. In the four held-out folds, M4 uses the mean of four encodings at the reference configuration of each test sequence and obtains a mean absolute percentage error of 1.6–2.9 % for encoder energy. M4 was designed after inspecting the data. Its accuracy remains to be confirmed on an independent sequence.
 
@@ -33,7 +33,7 @@ Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG seq
 | regenerate the figures and tables | [`analysis/`](analysis/README.md), commands below |
 | see how the measurements were taken | [`instrumentation/`](instrumentation/README.md) (patch for TMC2 and HM) and [`harness/`](harness/README.md) (runners) |
 | check the code is tested | [`tests/`](tests/README.md): `pytest tests -q` |
-| follow how the project went | [`docs/`](docs/README.md): weekly follow-ups, protocol, history |
+| check what was fixed before the models were run | [`paper/PROTOCOLE_MODELE_COUT.md`](paper/PROTOCOLE_MODELE_COUT.md): hypotheses, models, success criteria C1–C4 |
 
 ## Repository map
 
@@ -48,7 +48,6 @@ vpcc-energymap-project/
 ├── figures/            figures (figures/article/ = the article's, drawn at final size)
 ├── tests/              pytest suite
 ├── scripts/            small utilities (format converters, synthetic data, board server)
-├── docs/               follow-ups, pre-registered protocol, research notes, archived team documents
 ├── web/                project board and pipeline explorer (static pages)
 ├── notes/              the authors' personal working notes (kept local, not published: git-ignored)
 ├── configs/            reserved (empty): each run's exact configuration is stored with its results
@@ -122,7 +121,3 @@ The article is a preprint and includes the thread-count experiment (lot D) and t
 ## Cite
 
 See [`CITATION.cff`](CITATION.cff) (GitHub shows a "Cite this repository" button).
-
-## Earlier team documents
-
-The October 2026 team guide (branches, board, CSV contract, pitfalls found in the TMC2 source) is kept in [`docs/History/README_team_2026-10.md`](docs/History/README_team_2026-10.md).

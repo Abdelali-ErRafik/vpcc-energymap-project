@@ -3,7 +3,7 @@
 
     python analysis/article_modele_cout.py
 
-Protocole fixé AVANT les calculs : docs/article/PROTOCOLE_MODELE_COUT.md.
+Protocole fixé AVANT les calculs : paper/PROTOCOLE_MODELE_COUT.md.
 
 Données : lot du 04/12 (480 encodages, 4 séquences, 3 répétitions). Validation : leave-one-sequence-
 out (4 plis), groupée par séquence. Contrôle externe : variations RELATIVES du lot du 15/11 (les

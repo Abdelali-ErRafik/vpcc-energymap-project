@@ -6,7 +6,7 @@ abstract: >-
   encoder (TMC2), measured with the processor's RAPL package counter on four MPEG
   sequences, with sensitivity to four encoder parameters and a cost model validated on a
   held-out sequence. Contains the instrumentation patch, the measurement runners, the raw
-  data of three campaigns and the code that regenerates every figure and table of the article.
+  data of the five campaigns (1,008 encodings) and the code that regenerates every figure and table of the article.
 authors:
   - family-names: "ER-RAFIK"
     given-names: "Abdelaali"

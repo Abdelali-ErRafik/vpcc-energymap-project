@@ -11,7 +11,7 @@ Run `python3 harness/<runner>.py --help` for the options of a runner. The two **
 | [`run_tmc2_repeated_energy_ci.py`](run_tmc2_repeated_energy_ci.py) | single-frame parameter sweep, 4 sequences × 12 configurations in 5 randomized blocks, whole-run and stage energy, counter read directly | **A** (15 Nov, 240 encodings) |
 | [`run_tmc2_native_substages.py`](run_tmc2_native_substages.py) | native RAPL parents and patch children, HM children estimated; 2 sequences, 3 blocks | **B** (21 Nov, 216) |
 | [`run_tmc2_native_four_sequences.py`](run_tmc2_native_four_sequences.py) | the same on four lossy r3 sequences, one parameter at a time | **C** (4 Dec, 480) |
-| [`run_tmc2_k_bdrate_campaign.py`](run_tmc2_k_bdrate_campaign.py) | `k` = 8 against 16 over rate points r1–r5, for the BD-rate; resumable | *not yet run* (see [`../docs/CAMPAGNE_BDRATE_K.md`](../docs/CAMPAGNE_BDRATE_K.md)) |
+| [`run_tmc2_k_bdrate_campaign.py`](run_tmc2_k_bdrate_campaign.py) | `k` = 8 against 16 over rate points r1–r5, for the BD-rate; resumable | *not yet run* |
 
 ## Building blocks
 

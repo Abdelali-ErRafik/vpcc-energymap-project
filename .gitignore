@@ -146,3 +146,6 @@ paper/*.synctex.gz
 # Copies of cited papers: not ours to redistribute (references are in paper/refs.bib)
 docs/articles/*.pdf
 /notes/
+
+# Internal project documents (weekly follow-ups, history, research notes, course brief): kept local, not published
+/docs/

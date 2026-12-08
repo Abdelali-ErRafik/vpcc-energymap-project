@@ -72,5 +72,3 @@ On AMD processors the counter is a model, not a measurement (see the article's v
 ## Running campaigns
 
 See [`harness/README.md`](../harness/README.md). The native runners write `results.csv`, `stage_energy.csv`, `manifest.json` (with the source and binary hashes) and the other files described there.
-
-The original specification of this folder (October 2026, before the patch existed) is archived in [`docs/History/INSTRUMENTATION_SPEC_A3_2026-10.md`](../docs/History/INSTRUMENTATION_SPEC_A3_2026-10.md).

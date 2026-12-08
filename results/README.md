@@ -21,4 +21,4 @@ Regenerate with `python analysis/article_donnees.py` then the other `article_*.p
 
 ## Other files
 
-`summary_*.csv` come from the early analysis pipeline and `suivi_complet_*.csv` from the 16 November follow-up (lot A); they feed `docs/SUIVI_*.md`.
+`summary_*.csv` come from the early analysis pipeline and `suivi_complet_*.csv` from the 16 November follow-up (lot A); they fed the follow-up documents, which are not published.
