@@ -154,7 +154,7 @@ def fig0_pipeline(runs):
 # ======================================================================================= fig1
 def fig1_etapes(runs):
     d = runs[(runs.lot == "15/11") & (runs.is_reference == 1)]
-    fig, axes = figure(W2, 2.1, 1, 2, sharey=True)
+    fig, axes = figure(W2, 1.95, 1, 2, sharey=True)
     for ax, (pref, unite, lab, lettre) in zip(axes, [("E_", "J", T("energy per encoding (J)"), "a"),
                                                      ("T_", "s", T("time per encoding (s)"), "b")]):
         axe(ax, "x")
@@ -196,7 +196,7 @@ def fig2_sous_etapes():
             "transform_quantization_reconstruction": T("transform + quant."),
             "final_entropy_coding": T("entropy coding"), "reconstruction_filtering": T("in-loop filter"),
             "preparation_finalization": T("preparation")}
-    fig, axes = figure(W2, 2.2, 1, 3)
+    fig, axes = figure(W2, 2.05, 1, 3)
     for ax, lettre, (p, titre, mode) in zip(axes, "abc", parents):
         axe(ax, "x")
         enf = s[s.stage_name.str.startswith(p + ".")].copy()
@@ -383,7 +383,7 @@ def fig6_replication(runs):
 # ======================================================================================= fig7
 def fig7_compromis(runs):
     d = runs[runs.lot == "04/12"]
-    fig, axes = figure(W2, 2.2, 1, 2, sharey=True)
+    fig, axes = figure(W2, 2.05, 1, 2, sharey=True)
     for ax, lettre, (p, nom) in zip(axes, "ab", [("geometryQP", T("varying geometry QP")),
                                                   ("nnNormalEstimation", T("varying neighbours $k$"))]):
         axe(ax, "both")

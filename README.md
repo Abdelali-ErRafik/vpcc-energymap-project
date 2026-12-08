@@ -43,14 +43,10 @@ vpcc-energymap-project/
 ├── analysis/           Python: data → models → figures → tables of the article (+ earlier follow-up scripts)
 ├── instrumentation/    our changes to TMC2 and HM (patch + probes) and the tool that applies and verifies them
 ├── harness/            runners that drive TMC2 and read RAPL (one per measurement campaign)
-├── data/               raw measurements of every campaign (CSV, manifests, logs)
+├── data/               raw measurements of the five lots used in the article (CSV, manifests, configuration snapshots, logs)
 ├── results/            tables computed from data/ (results/article/ feeds the article)
-├── figures/            figures (figures/article/ = the article's, drawn at final size)
-├── tests/              pytest suite
-├── scripts/            small utilities (format converters, synthetic data, board server)
-├── web/                project board and pipeline explorer (static pages)
-├── notes/              the authors' personal working notes (kept local, not published: git-ignored)
-├── configs/            reserved (empty): each run's exact configuration is stored with its results
+├── figures/article/    the figures of the article, drawn at final size
+├── tests/              pytest suite (numbers of the article, figures, analysis code, runners, instrumentation)
 ├── requirements.txt    Python dependencies
 ├── CITATION.cff        how to cite
 └── LICENSE             MIT (code and our measurements; third-party notices below)
@@ -84,10 +80,10 @@ pdflatex main     && bibtex main     && pdflatex main     && pdflatex main
 
 For the French version run the two generators a second time with `--lang fr`, then build `preprint-fr` and `main-fr` the same way.
 
-No number in the article is typed by hand in the figures and tables: they are generated from `results/article/*.csv`, which are themselves computed from `data/`. The numbers quoted in the running text were copied from them by hand; a test keeps the French and English texts identical on every number, but none checks the text against the CSV files.
+No number in the article is typed by hand in the figures and tables: they are generated from `results/article/*.csv`, which are themselves computed from `data/`. The numbers quoted in the running text were copied from them by hand; two tests protect them: `tests/test_article_chiffres.py` recomputes them from the CSV files and the raw data and requires them word for word in the English text, and `tests/test_article_langues.py` keeps the French text identical to the English one on every number.
 
 ```bash
-pytest tests -q          # about 630 tests; the ones that need TMC2 or g++ skip themselves when absent
+pytest tests -q          # 415 tests with a TMC2 tree present; in a clean clone 329 pass and 93 skip themselves (no TMC2, no g++)
 ```
 
 ## Re-measure on your own machine
@@ -108,7 +104,7 @@ The article is a preprint and includes the thread-count experiment (lot D) and t
 
 - **BD-rate of `k` = 8 vs 16** at equal quality over five rate points is outside the scope of this study. The reported comparison uses fixed QPs.
 - **Rebuilding the encoder from a clean clone:** the instrumentation is complete in the repository. Our change to TMC2 is a 5-file patch plus 2 new files; our change to HM is 21 added lines in six files, and the 16 HM files of the lot C build are included. Replayed on fresh upstream trees, every file matches the lot C manifest. The compilation itself has not been replayed.
-- **Measurement machine.** About 15 GiB of usable RAM. The Linux kernel was `7.2.15-300.fc45` for lots A–C and `7.3.6-300.fc45` for lots D–E. The TuneD logs show AC power and the `balanced` profile for all five lots. The CPU governor (`powersave`) and idle package power (3.3–3.5 W) were recorded in three pilots.
+- **Measurement machine.** About 15 GiB of usable RAM. The Linux kernel was `7.2.15-300.fc45` for lots A–C and `7.3.6-300.fc45` for lots D–E. The TuneD logs show AC power and the `balanced` profile for all five lots. The CPU governor (`powersave`) and idle package power (3.3–3.5 W) were recorded in three pilots. These platform values were reported by the measuring author; the raw command outputs and the pilot logs are not in this repository.
 - **Limits of the study:** one laptop, four sequences, one frame each, all-intra, one thread. On AMD processors the RAPL counter is modelled rather than measured, so absolute joules are less reliable than relative effects, and we never compare joules across lots.
 
 ## Licences and third-party material
