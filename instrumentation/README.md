@@ -1,74 +1,74 @@
-# Instrumentation of TMC2 and HM
+# Instrumentation de TMC2 et de HM
 
-Our changes to the MPEG TMC2 encoder and to the HM video library it links, which make the encoder report the **package energy of each stage and sub-stage** while it runs. The article's measurements were made with the encoder built from these sources.
+Nos modifications de l'encodeur MPEG TMC2 et de la bibliothèque vidéo HM à laquelle il est lié, qui font que l'encodeur indique **l'énergie du package de chaque étape et sous-étape** pendant son exécution. Les mesures de l'article ont été faites avec l'encodeur compilé à partir de ces sources.
 
-## Contents
+## Contenu
 
-| Path | What it is |
+| Chemin | Ce que c'est |
 |---|---|
-| [`tmc2/tmc2-native.patch`](tmc2/tmc2-native.patch) | Changes to **5 upstream TMC2 files** (stage markers, native probes, one compile fix, CMake). Against upstream commit `d47e6ce879206b8a7881ecabce9e1ad2e8254a38` (release 25.0). |
-| [`tmc2/EnergyMapNative.cpp`](tmc2/EnergyMapNative.cpp), [`.h`](tmc2/EnergyMapNative.h) | The probe library: reads the RAPL counter, accumulates per-stage and per-category energy, prints `ENERGYMAP_NATIVE` records. New files, copied to `<tmc2>/instrumentation/`. |
-| [`hm/hm-probes.patch`](hm/hm-probes.patch) | **Our whole change to HM: 21 added lines in six files**, none removed. Against HM-16.20+SCM-8.8 plus TMC2's own `with_RDO` HM patch. |
-| [`hm/`](hm/README.md) | The **16 HM source files** of the lot C build, exported on 8 Dec 2026 and checked against the lot manifest: six carry our probes, ten are byte-identical to HM + TMC2's patch. |
-| [`MANIFEST.json`](MANIFEST.json) | Every instrumented file with the SHA-256 it had in the lot C build. This is what `verify` checks against. |
-| [`instrumentation_files.py`](instrumentation_files.py) | `apply`, `apply-hm`, `verify`, `export-hm`. Tested in [`tests/test_instrumentation_files.py`](../tests/test_instrumentation_files.py). |
+| [`tmc2/tmc2-native.patch`](tmc2/tmc2-native.patch) | Modifications de **5 fichiers TMC2 amont** (marqueurs d'étape, sondes natives, une correction de compilation, CMake). Contre le commit amont `d47e6ce879206b8a7881ecabce9e1ad2e8254a38` (version 25.0). |
+| [`tmc2/EnergyMapNative.cpp`](tmc2/EnergyMapNative.cpp), [`.h`](tmc2/EnergyMapNative.h) | La bibliothèque de sondes : lit le compteur RAPL, accumule l'énergie par étape et par catégorie, affiche des enregistrements `ENERGYMAP_NATIVE`. Nouveaux fichiers, copiés dans `<tmc2>/instrumentation/`. |
+| [`hm/hm-probes.patch`](hm/hm-probes.patch) | **Toute notre modification de HM : 21 lignes ajoutées dans six fichiers**, aucune retirée. Contre HM-16.20+SCM-8.8 plus le patch HM `with_RDO` propre à TMC2. |
+| [`hm/`](hm/README.md) | Les **16 fichiers source HM** de la compilation du lot C, exportés le 8 déc. 2026 et vérifiés contre le manifeste du lot : six portent nos sondes, dix sont identiques octet pour octet à HM + patch de TMC2. |
+| [`MANIFEST.json`](MANIFEST.json) | Chaque fichier instrumenté avec le SHA-256 qu'il avait dans la compilation du lot C. C'est ce que contrôle `verify`. |
+| [`instrumentation_files.py`](instrumentation_files.py) | `apply`, `apply-hm`, `verify`, `export-hm`. Testé dans [`tests/test_instrumentation_files.py`](../tests/test_instrumentation_files.py). |
 
-## What was verified, and what was not
+## Ce qui a été vérifié, et ce qui ne l'a pas été
 
-- **Verified:** applying `tmc2-native.patch` and the two new files to upstream commit `d47e6ce` reproduces the instrumented TMC2 sources of the lot C build. The two files whose hash the lot manifest records (`PCCEncoder.cpp`, `PCCPatchSegmenter.cpp`) match exactly; the others are checked against the hashes of the instrumented copy.
-- **Not verified:** that a build from a fresh clone gives the same binary as the lot C one (`encoder_sha256` in the lot manifest). The build was done once, on the measuring machine (Fedora, GCC). Binary hashes also depend on the compiler and paths.
-- **Verified (HM side):** TMC2 clones HM at configure time into `dependencies/HM-16.20+SCM-8.8/`, so our probes there were only on the measuring machine until Mohamed exported the 16 HM files listed by the lot manifest (8 Dec 2026, commit `9ea5ef7`). All 16 match the lot C hashes, and the files are stored with the hash of their LF form. Six of them contain our probes; the other ten contain no probe of ours.
-- **Replayed on fresh upstream trees (8 Dec 2026):** upstream TMC2 at `d47e6ce` → `apply` → HM cloned at its tag and patched with TMC2's `with_RDO` patch as `hm.cmake` does it → `verify` flags exactly the six probe files → `apply-hm` → all 23 files match the manifest. The ten other files were already byte-identical to HM + patch, and `hm/hm-probes.patch` turns the six others into the exported files byte for byte. This is covered by tests that need two environment variables (see [`tests/README.md`](../tests/README.md)).
-- **Not replayed:** the compilation itself. This machine has no C++ compiler, and the encoder was built once, on the measuring machine.
+- **Vérifié :** appliquer `tmc2-native.patch` et les deux nouveaux fichiers au commit amont `d47e6ce` reproduit les sources TMC2 instrumentées de la compilation du lot C. Les deux fichiers dont le manifeste du lot enregistre l'empreinte (`PCCEncoder.cpp`, `PCCPatchSegmenter.cpp`) correspondent exactement ; les autres sont contrôlés contre les empreintes de la copie instrumentée.
+- **Non vérifié :** qu'une compilation depuis un clone neuf donne le même binaire que celui du lot C (`encoder_sha256` dans le manifeste du lot). La compilation a été faite une seule fois, sur la machine de mesure (Fedora, GCC). Les empreintes de binaire dépendent aussi du compilateur et des chemins.
+- **Vérifié (côté HM) :** TMC2 clone HM à la configuration dans `dependencies/HM-16.20+SCM-8.8/` ; nos sondes n'y existaient donc que sur la machine de mesure, jusqu'à ce que Mohamed exporte les 16 fichiers HM listés par le manifeste du lot (8 déc. 2026, commit `9ea5ef7`). Les 16 correspondent aux empreintes du lot C, et les fichiers sont stockés avec l'empreinte de leur forme LF. Six d'entre eux contiennent nos sondes ; les dix autres ne contiennent aucune sonde de notre part.
+- **Rejoué sur des arbres amont neufs (8 déc. 2026) :** TMC2 amont à `d47e6ce` → `apply` → HM cloné à son tag et patché avec le patch `with_RDO` de TMC2 comme le fait `hm.cmake` → `verify` signale exactement les six fichiers à sondes → `apply-hm` → les 23 fichiers correspondent au manifeste. Les dix autres fichiers étaient déjà identiques octet pour octet à HM + patch, et `hm/hm-probes.patch` transforme les six autres en fichiers exportés, octet pour octet. Des tests qui demandent deux variables d'environnement couvrent cela (voir [`tests/README.md`](../tests/README.md)).
+- **Non rejoué :** la compilation elle-même. Cette machine n'a pas de compilateur C++, et l'encodeur n'a été compilé qu'une fois, sur la machine de mesure.
 
-## Build the instrumented encoder
+## Compiler l'encodeur instrumenté
 
 ```sh
-# 1. upstream TMC2, at the commit used for every measurement (clone in full: a partial clone breaks CMake)
+# 1. TMC2 amont, au commit utilisé pour toutes les mesures (cloner en entier : un clone partiel casse CMake)
 git clone https://github.com/MPEGGroup/mpeg-pcc-tmc2.git
 cd mpeg-pcc-tmc2 && git checkout d47e6ce879206b8a7881ecabce9e1ad2e8254a38 && cd ..
 
-# 2. our TMC2 changes (also checks every file against MANIFEST.json)
+# 2. nos modifications de TMC2 (contrôle aussi chaque fichier contre MANIFEST.json)
 python vpcc-energymap-project/instrumentation/instrumentation_files.py apply --tmc2-root mpeg-pcc-tmc2
 
-# 3. configure once so that CMake clones HM, then overlay our HM files and build
+# 3. configurer une fois pour que CMake clone HM, puis superposer nos fichiers HM et compiler
 cmake -S mpeg-pcc-tmc2 -B mpeg-pcc-tmc2/build-native -DCMAKE_BUILD_TYPE=Release \
       -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_CXX_FLAGS=-Wno-changes-meaning -DCONFORMANCE_TRACE=OFF
 python vpcc-energymap-project/instrumentation/instrumentation_files.py apply-hm --tmc2-root mpeg-pcc-tmc2
 cmake --build mpeg-pcc-tmc2/build-native --target PccAppEncoder -j 4
 ```
 
-The compatibility flags let the bundled old TBB build with a current CMake and GCC. HM is linked as a library and the harness selects `HMLIB` by name. TMC2's option `USE_HM_PCC_RDO` is `TRUE` by default, so CMake applies the `with_RDO` HM patch, which is the one our changes sit on. Steps 1 and 2, the HM overlay and the final check are tested on real upstream trees; the compilation in step 3 is the procedure used on the measuring machine and has not been replayed from a clean clone.
+Les options de compatibilité permettent de compiler l'ancien TBB fourni avec un CMake et un GCC récents. HM est lié comme bibliothèque et le programme de mesure choisit `HMLIB` par son nom. L'option `USE_HM_PCC_RDO` de TMC2 vaut `TRUE` par défaut : CMake applique donc le patch HM `with_RDO`, celui sur lequel reposent nos modifications. Les étapes 1 et 2, la superposition HM et le contrôle final sont testés sur de vrais arbres amont ; la compilation de l'étape 3 est la procédure utilisée sur la machine de mesure et n'a pas été rejouée depuis un clone propre.
 
-### Exporting the HM files (done once, on the measuring machine)
+### Exporter les fichiers HM (fait une fois, sur la machine de mesure)
 
-This was done on 8 December 2026. The command is kept for a future campaign with another build:
+Cela a été fait le 8 décembre 2026. La commande est conservée pour une future campagne avec une autre compilation :
 
 ```sh
-python instrumentation/instrumentation_files.py export-hm --tmc2-root <tmc2 tree used for the lot>
+python instrumentation/instrumentation_files.py export-hm --tmc2-root <arbre tmc2 utilisé pour le lot>
 ```
 
-It checks each of the 16 HM files against `MANIFEST.json`, copies them to `hm/` (LF line endings, as Git stores them) and marks them `in_repo`. It is all-or-nothing: if any file was edited after the lot was measured, it exports nothing and says which one.
+Elle contrôle chacun des 16 fichiers HM contre `MANIFEST.json`, les copie dans `hm/` (fins de ligne LF, comme Git les stocke) et les marque `in_repo`. C'est tout ou rien : si un fichier a été modifié après la mesure du lot, elle n'exporte rien et dit lequel.
 
-## Measurement semantics
+## Sémantique de la mesure
 
-`ENERGYMAP_NATIVE=1` enables profiling; without it the probes read no counter and create no thread.
+`ENERGYMAP_NATIVE=1` active le profilage ; sans lui, les sondes ne lisent aucun compteur et ne créent aucun thread.
 
-- **Parent stages** (the ten top-level stages) are bracketed by direct counter reads.
-- **Patch generation** has five children (spatial preparation, normal estimation, segmentation and refinement, connected components, patch construction), also read directly.
-- **HM encodings** (geometry and attribute) have five categories each: preparation and finalization, prediction and mode decision, transform and quantization with local reconstruction, final entropy coding, reconstruction filtering. HM runs millions of very short category intervals, so reading a counter at each one would perturb the encoder. A background thread instead samples package energy and process CPU about every 5 ms and splits each sample over the categories in proportion to their exclusive wall time. **HM child energies are therefore estimates** (`sampled_time_attribution`), not direct measurements; the children add up to the parent by construction, which does not validate the split.
-- RAPL reports the whole package, including other CPU work and the profiler's own cost. Keep other work low and use one encoder thread (the harness enforces it and checks the logged parameters).
+- Les **étapes parentes** (les dix étapes de premier niveau) sont encadrées par des lectures directes du compteur.
+- La **génération des patches** a cinq enfants (préparation spatiale, estimation des normales, segmentation et raffinement, composantes connexes, construction des patches), eux aussi lus directement.
+- Les **encodages HM** (géométrie et attributs) ont chacun cinq catégories : préparation et finalisation, prédiction et décision de mode, transformée et quantification avec reconstruction locale, codage entropique final, filtrage de reconstruction. HM exécute des millions d'intervalles de catégorie très courts : lire un compteur à chacun perturberait l'encodeur. Un thread d'arrière-plan échantillonne donc l'énergie du package et le temps CPU du processus environ toutes les 5 ms et répartit chaque échantillon entre les catégories au prorata de leur temps d'horloge exclusif. **Les énergies des enfants HM sont donc des estimations** (`sampled_time_attribution`), non des mesures directes ; les enfants s'additionnent au parent par construction, ce qui ne valide pas la répartition.
+- RAPL rapporte le package entier, y compris le travail des autres processus du CPU et le coût propre du profileur. Garder la charge annexe faible et utiliser un seul thread d'encodeur (le programme de mesure l'impose et contrôle les paramètres enregistrés).
 
-## Hardware access
+## Accès au matériel
 
-The package counter must be readable by the user running the encoder. The harness checks this before encoding and never falls back to `sudo`. On the measuring machine an administrator grants read access once per boot:
+Le compteur du package doit être lisible par l'utilisateur qui lance l'encodeur. Le programme de mesure le vérifie avant d'encoder et ne se replie jamais sur `sudo`. Sur la machine de mesure, un administrateur accorde l'accès en lecture une fois par démarrage :
 
 ```sh
 sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj
 ```
 
-On AMD processors the counter is a model, not a measurement (see the article's validity section).
+Sur les processeurs AMD, le compteur est un modèle et non une mesure (voir la section sur la validité de l'article).
 
-## Running campaigns
+## Lancer des campagnes
 
-See [`harness/README.md`](../harness/README.md). The native runners write `results.csv`, `stage_energy.csv`, `manifest.json` (with the source and binary hashes) and the other files described there.
+Voir [`harness/README.md`](../harness/README.md). Les programmes natifs écrivent `results.csv`, `stage_energy.csv`, `manifest.json` (avec les empreintes des sources et du binaire) et les autres fichiers décrits là-bas.

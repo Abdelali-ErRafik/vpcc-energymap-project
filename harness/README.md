@@ -1,36 +1,36 @@
-# Harness
+# Programmes de mesure (harness)
 
-Runners that drive TMC2, read the RAPL package counter and write the raw measurements in [`../data/`](../data/README.md). They run on the **measuring machine** (Linux, readable RAPL counter, built TMC2); see [`../instrumentation/`](../instrumentation/README.md) for the build.
+Programmes qui pilotent TMC2, lisent le compteur RAPL du package et écrivent les mesures brutes dans [`../data/`](../data/README.md). Ils tournent sur la **machine de mesure** (Linux, compteur RAPL lisible, TMC2 compilé) ; voir [`../instrumentation/`](../instrumentation/README.md) pour la compilation.
 
-Run `python3 harness/<runner>.py --help` for the options of a runner. The two **native** runners (lots B and C) and the BD-rate campaign take the TMC2 tree with `--tmc2-root`, write to the folder given with `--output-dir`, offer `--dry-run` (write the plan without encoding), and contain no `sudo` fallback. In addition, the native runners write to a **fresh** folder (an existing campaign is never overwritten), randomize the order of encodings within blocks, record the exact configuration of every run, and check the energy counter **before** encoding.
+Lancer `python3 harness/<programme>.py --help` pour les options d'un programme. Les deux programmes **natifs** (lots B et C) et la campagne BD-rate prennent l'arbre de TMC2 avec `--tmc2-root`, écrivent dans le dossier donné par `--output-dir`, proposent `--dry-run` (écrire le plan sans encoder) et ne contiennent aucun repli sur `sudo`. De plus, les programmes natifs écrivent dans un dossier **neuf** (une campagne existante n'est jamais écrasée), randomisent l'ordre des encodages à l'intérieur des blocs, enregistrent la configuration exacte de chaque exécution et vérifient le compteur d'énergie **avant** d'encoder.
 
-## Runners of the article's lots
+## Programmes des lots de l'article
 
-| Runner | Campaign | Lot |
+| Programme | Campagne | Lot |
 |---|---|---|
-| [`run_tmc2_repeated_energy_ci.py`](run_tmc2_repeated_energy_ci.py) | single-frame parameter sweep, 4 sequences × 12 configurations in 5 randomized blocks, whole-run and stage energy, counter read directly | **A** (15 Nov, 240 encodings) |
-| [`run_tmc2_native_substages.py`](run_tmc2_native_substages.py) | native RAPL parents and patch children, HM children estimated; 2 sequences, 3 blocks | **B** (21 Nov, 216) |
-| [`run_tmc2_native_four_sequences.py`](run_tmc2_native_four_sequences.py) | the same on four lossy r3 sequences, one parameter at a time | **C** (4 Dec, 480) |
-| [`run_tmc2_k_bdrate_campaign.py`](run_tmc2_k_bdrate_campaign.py) | `k` = 8 against 16 over rate points r1–r5, for the BD-rate; resumable | *not yet run* |
+| [`run_tmc2_repeated_energy_ci.py`](run_tmc2_repeated_energy_ci.py) | balayage des paramètres sur une image, 4 séquences × 12 configurations en 5 blocs randomisés, énergie du processus entier et par étape, compteur lu directement | **A** (15 nov., 240 encodages) |
+| [`run_tmc2_native_substages.py`](run_tmc2_native_substages.py) | étapes parentes lues directement par RAPL et enfants de la génération des patches, enfants HM estimés ; 2 séquences, 3 blocs | **B** (21 nov., 216) |
+| [`run_tmc2_native_four_sequences.py`](run_tmc2_native_four_sequences.py) | la même chose sur quatre séquences avec pertes, au point de débit r3, un paramètre à la fois | **C** (4 déc., 480) |
+| [`run_tmc2_k_bdrate_campaign.py`](run_tmc2_k_bdrate_campaign.py) | `k` = 8 contre 16 sur les points de débit r1–r5, pour le BD-rate ; reprenable | *pas encore lancée* |
 
-## Building blocks
+## Briques de base
 
-| File | Role |
+| Fichier | Rôle |
 |---|---|
-| [`rapl_linux.py`](rapl_linux.py) | reads the RAPL counters through `/sys/class/powercap` |
-| [`runner.py`](runner.py) | randomized run plan |
-| [`stage_probe.py`](stage_probe.py) | per-stage timing profile without recompiling TMC2 |
+| [`rapl_linux.py`](rapl_linux.py) | lit les compteurs RAPL via `/sys/class/powercap` |
+| [`runner.py`](runner.py) | plan d'exécution randomisé |
+| [`stage_probe.py`](stage_probe.py) | profil de temps par étape sans recompiler TMC2 |
 
-## Earlier or auxiliary runners
+## Programmes anciens ou auxiliaires
 
-`run_tmc2_energy_modules.py` and `_v2.py` (first stage-level campaigns), `run_tmc2_paper_experiments.py` and `run_liu_protocol.py` (protocol inspired by Liu et al.), `run_tmc2_parameter_energy_v1.py` and `run_parameter_sweep.py` (one-factor sweeps), `run_rate_sweep.py` (rate points), `run_short_stages.py` (energy of the short stages), `run_quality_validation.py` and `run_decoder_validation.py` (encoder/decoder round trip), `run_energymap.py` (whole run plus per-stage records).
+`run_tmc2_energy_modules.py` et `_v2.py` (premières campagnes par étape), `run_tmc2_paper_experiments.py` et `run_liu_protocol.py` (protocole inspiré de Liu et al.), `run_tmc2_parameter_energy_v1.py` et `run_parameter_sweep.py` (balayages un facteur à la fois), `run_rate_sweep.py` (points de débit), `run_short_stages.py` (énergie des étapes courtes), `run_quality_validation.py` et `run_decoder_validation.py` (aller-retour encodeur/décodeur), `run_energymap.py` (processus entier plus enregistrements par étape).
 
-These were written for the first campaigns and do **not** all share the conventions above. Several fall back to reading the counter with `sudo cat` when it is not readable by the user, which is slower and adds its own cost to the measurement; each file documents this near the top. Prefer the native runners for new campaigns.
+Ils ont été écrits pour les premières campagnes et ne partagent **pas** tous les conventions ci-dessus. Plusieurs se rabattent sur `sudo cat` pour lire le compteur quand il n'est pas lisible par l'utilisateur, ce qui est plus lent et ajoute son propre coût à la mesure ; chaque fichier le documente en haut. Pour toute nouvelle campagne, préférer les programmes natifs.
 
-## Enabling the counter
+## Activer le compteur
 
 ```sh
-sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj     # once per boot, by an administrator
+sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj     # une fois par démarrage, par un administrateur
 ```
 
-The native runners check before encoding that the counter is readable and advances, and refuse to start otherwise.
+Les programmes natifs vérifient avant d'encoder que le compteur est lisible et avance, et refusent de démarrer sinon.

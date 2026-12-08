@@ -2,37 +2,37 @@
 
 ```bash
 pip install -r requirements.txt
-pytest tests -q          # 415 tests with a TMC2 tree present, under a minute
+pytest tests -q          # 415 tests avec un arbre TMC2 présent, moins d'une minute
 ```
 
-The suite checks the analysis code, the numbers and figures of the article, and the runners' logic, not TMC2 itself. In a clean clone (no TMC2 tree, no compiler) 329 tests pass, 93 skip themselves and none fails.
+La suite vérifie le code d'analyse, les nombres et les figures de l'article et la logique des programmes de mesure, pas TMC2 lui-même. Sur un clone propre (ni arbre TMC2, ni compilateur), 329 tests réussissent, 93 se sautent d'eux-mêmes et aucun n'échoue.
 
-| Group | Files |
+| Groupe | Fichiers |
 |---|---|
-| numbers in the article | `test_article_chiffres.py`: recomputes the numbers typed in the English text from `results/article/*.csv` and the raw data, and requires them word for word in the text. Writing it exposed six inaccuracies in the text, now corrected. |
-| article, two languages | `test_article_langues.py`: the French text must equal the English one on every number, reference, label, figure and table, and no English word may remain in the French prose. |
-| figures of the article | `test_article_figures.py`: no error bar cut by the frame, the sub-stages with unreliable short intervals hatched, M4 declared post hoc and calibrated on four encodings. It builds the figures without drawing them. |
-| statistics and uncertainty | `test_stats.py`, `test_incertitude.py`, `test_mesure_fine.py`, `test_courbes_parametres.py` |
-| data contract | `test_validate.py`, `test_pipeline.py`, `test_stage_energy_filter.py` |
-| runners and campaigns | `test_native_substages.py`, `test_parameter_sweep.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_chemins_ply.py` |
-| instrumentation | `test_instrumentation_files.py` (patch application and hash checks) |
+| nombres de l'article | `test_article_chiffres.py` : recalcule les nombres tapés dans le texte anglais à partir de `results/article/*.csv` et des mesures brutes, et exige leur présence mot pour mot dans le texte. Son écriture a révélé six imprécisions dans le texte, maintenant corrigées. |
+| article, deux langues | `test_article_langues.py` : le texte français doit être égal à l'anglais sur chaque nombre, référence, étiquette, figure et tableau, et aucun mot anglais ne doit rester dans la prose française. |
+| figures de l'article | `test_article_figures.py` : aucune barre d'erreur coupée par le cadre, sous-étapes aux intervalles courts peu fiables hachurées, M4 déclaré *a posteriori* et calibré sur quatre encodages. Il construit les figures sans les dessiner. |
+| statistiques et incertitude | `test_stats.py`, `test_incertitude.py`, `test_mesure_fine.py`, `test_courbes_parametres.py` |
+| contrat des données | `test_validate.py`, `test_pipeline.py`, `test_stage_energy_filter.py` |
+| programmes de mesure et campagnes | `test_native_substages.py`, `test_parameter_sweep.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_chemins_ply.py` |
+| instrumentation | `test_instrumentation_files.py` (application du patch et contrôle des empreintes) |
 
-The tests of the weekly follow-up reports and of the early format converters are not published: they need data folders and documents that are not in this repository.
+Les tests des rapports de suivi hebdomadaires et des anciens convertisseurs de format ne sont pas publiés : ils demandent des dossiers de données et des documents qui ne sont pas dans ce dépôt.
 
-## Tests that skip themselves
+## Tests qui se sautent d'eux-mêmes
 
-A test that needs something this machine does not have is skipped, not failed:
+Un test qui a besoin de quelque chose que cette machine n'a pas est sauté, pas échoué :
 
-- `test_native_substages.py` compiles the C++ counter probe and needs `g++`.
-- `test_campagne_bdrate_reprise.py` (86 tests) reads TMC2's own configuration files, so it needs a TMC2 tree in the repository root.
-- Five tests of `test_instrumentation_files.py` use real upstream trees: three replay the instrumentation, one checks that TMC2 writes the atlas bitstream after the encoder proper, one that the encoder sources contain no GPU code. `TMC2_UPSTREAM` is a clone of `MPEGGroup/mpeg-pcc-tmc2` at commit `d47e6ce`. `HM_PRISTINE_RDO` is a clone of HM at tag `HM-16.20+SCM-8.8` with TMC2's `dependencies` patch for `with_RDO` applied.
+- `test_native_substages.py` compile la sonde C++ du compteur et a besoin de `g++`.
+- `test_campagne_bdrate_reprise.py` (86 tests) lit les fichiers de configuration propres à TMC2 : il lui faut donc un arbre TMC2 à la racine du dépôt.
+- Cinq tests de `test_instrumentation_files.py` utilisent de vrais arbres amont : trois rejouent l'instrumentation, un vérifie que TMC2 écrit le flux d'atlas après l'encodeur proprement dit, un que les sources de l'encodeur ne contiennent aucun code GPU. `TMC2_UPSTREAM` est un clone de `MPEGGroup/mpeg-pcc-tmc2` au commit `d47e6ce`. `HM_PRISTINE_RDO` est un clone de HM au tag `HM-16.20+SCM-8.8` avec le patch `dependencies` de TMC2 pour `with_RDO` appliqué.
 
-Run `pytest tests -q -rs` to see which were skipped and why.
+Lancer `pytest tests -q -rs` pour voir lesquels ont été sautés et pourquoi.
 
-## Side effects
+## Effets de bord
 
-`test_pipeline.py` writes into the real `results/` and `data/` folders: it rewrites the date line of `results/run_report.md` and creates `data/processed/`. Discard both before committing.
+`test_pipeline.py` écrit dans les vrais dossiers `results/` et `data/` : il réécrit la ligne de date de `results/run_report.md` et crée `data/processed/`. Annuler les deux avant de commiter.
 
-## Why the validator is tested
+## Pourquoi le validateur est testé
 
-The validator of the measurement files is an error detector, and a broken detector does not complain: it prints "valid" on wrong data. Its tests each build a tiny CSV with a single violation and check that it is rejected, plus the opposite checks (clean data is accepted).
+Le validateur des fichiers de mesure est un détecteur d'erreurs, et un détecteur en panne ne se plaint pas : il affiche « valide » sur des données fausses. Ses tests construisent chacun un minuscule CSV avec une seule violation et vérifient qu'il est rejeté, plus les vérifications inverses (des données propres sont acceptées).

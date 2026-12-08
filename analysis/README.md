@@ -1,49 +1,49 @@
-# Analysis
+# Analyse
 
-Python code that turns the measurements in [`../data/`](../data/README.md) into the models, figures and tables of the article, plus the scripts of the earlier weekly follow-ups. Run everything from the repository root. Comments and docstrings are mostly in French.
+Code Python qui transforme les mesures de [`../data/`](../data/README.md) en modèles, figures et tableaux de l'article, plus les scripts des anciens suivis hebdomadaires. Tout se lance depuis la racine du dépôt. Les commentaires et les docstrings sont en français pour la plupart.
 
-## The article pipeline (run in this order)
+## La chaîne de l'article (à lancer dans cet ordre)
 
-| Step | Script | Reads → writes |
+| Étape | Script | Lit → écrit |
 |---|---|---|
-| 1 | [`article_donnees.py`](article_donnees.py) | the three lots (`LOTS` at the top of the file) → `results/article/runs.csv` (one row per encoding), `stages.csv` (one row per encoding and stage). Stops if a stage or an encoder total is missing. |
-| 1b | [`article_surcout_threads.py`](article_surcout_threads.py) | lots D (threads) and E (cost of the probes) → `results/article/threads_effets.csv`, `surcout_paires.csv`, `surcout_resume.csv`. `--threads-dir` and `--overhead-dir` point at other folders. Stops on any failed encoding, incomplete grid, differing bitstream or foreign binary. |
-| 2 | [`article_modele_cout.py`](article_modele_cout.py) | cost models M0–M4, leave-one-sequence-out → `results/article/modele_*.csv` |
-| 3 | [`article_ablations.py`](article_ablations.py) | ablations and error analysis of M4 → `results/article/ablation_*.csv`, `erreurs_m4.csv` |
-| 4 | [`article_figures.py`](article_figures.py) | `results/article/*.csv` → `figures/article/pdf/*.pdf` and `figures/article/apercu/*.png` (`python analysis/article_figures.py fig5` redraws one figure) |
+| 1 | [`article_donnees.py`](article_donnees.py) | les trois lots (`LOTS` en haut du fichier) → `results/article/runs.csv` (une ligne par encodage), `stages.csv` (une ligne par encodage et par étape). S'arrête s'il manque une étape ou un total d'encodeur. |
+| 1b | [`article_surcout_threads.py`](article_surcout_threads.py) | lots D (threads) et E (coût des sondes) → `results/article/threads_effets.csv`, `surcout_paires.csv`, `surcout_resume.csv`. `--threads-dir` et `--overhead-dir` désignent d'autres dossiers. S'arrête sur tout encodage échoué, grille incomplète, flux binaire différent ou binaire étranger. |
+| 2 | [`article_modele_cout.py`](article_modele_cout.py) | modèles de coût M0–M4, une séquence laissée de côté à tour de rôle → `results/article/modele_*.csv` |
+| 3 | [`article_ablations.py`](article_ablations.py) | ablations et analyse des erreurs de M4 → `results/article/ablation_*.csv`, `erreurs_m4.csv` |
+| 4 | [`article_figures.py`](article_figures.py) | `results/article/*.csv` → `figures/article/pdf/*.pdf` et `figures/article/apercu/*.png` (`python analysis/article_figures.py fig5` redessine une seule figure) |
 | 5 | [`article_tables.py`](article_tables.py) | `results/article/*.csv` → `paper/tables/*.tex` |
 
-Steps 4 and 5 take `--lang fr` and then write the French figures to `figures/article/pdf_fr/` and the French tables to `paper/tables_fr/`. [`article_lang.py`](article_lang.py) holds every French string of the figures and tables and refuses to finish if a visible English text has no translation. [`article_style.py`](article_style.py) is imported by the figure script: figure widths (3.4 in and 6.4 in, drawn at their final size and included at 1:1), fonts, and the three colour palettes (stages, sequences, parameters).
+Les étapes 4 et 5 acceptent `--lang fr` et écrivent alors les figures françaises dans `figures/article/pdf_fr/` et les tableaux français dans `paper/tables_fr/`. [`article_lang.py`](article_lang.py) contient tous les textes français des figures et des tableaux et refuse de terminer si un texte anglais visible n'a pas de traduction. [`article_style.py`](article_style.py) est importé par le script des figures : largeurs de figure (3,4 in et 6,4 in, dessinées à leur taille finale et incluses à l'échelle 1:1), polices et les trois palettes de couleurs (étapes, séquences, paramètres).
 
-The cost-model protocol (success criteria C1–C4, written before the models were run) is in [`../paper/PROTOCOLE_MODELE_COUT.md`](../paper/PROTOCOLE_MODELE_COUT.md).
+Le protocole du modèle de coût (critères de succès C1–C4, écrits avant de lancer les modèles) est dans [`../paper/PROTOCOLE_MODELE_COUT.md`](../paper/PROTOCOLE_MODELE_COUT.md).
 
-**Only the six `article_*.py` scripts above are the reproduction chain.** Everything below is kept as a record of the weekly follow-ups and of the first pipeline. Several of these scripts read earlier pilot data or write follow-up documents that are not published in this repository, so they do not all run from a clean clone.
+**Seuls les six scripts `article_*.py` ci-dessus forment la chaîne de reproduction.** Tout ce qui suit est conservé comme trace des suivis hebdomadaires et du premier pipeline. Plusieurs de ces scripts lisent d'anciennes données de pilotes ou écrivent des documents de suivi qui ne sont pas publiés dans ce dépôt : ils ne s'exécutent donc pas tous depuis un clone propre.
 
-## Follow-up reports (16 and 23 November)
+## Rapports de suivi (16 et 23 novembre)
 
-| Script | Produces |
+| Script | Produit |
 |---|---|
-| `fig_suivi_16_11.py`, `fig_suivi_complet.py`, `fig_lisibles.py`, `doc_suivi_complet.py` | figures and the 16 November follow-up document (not published), from lot A |
-| `fig_suivi_23_11.py`, `doc_suivi_23_11.py` | figures and the 23 November follow-up document (not published), from lot B. The document quotes line numbers of TMC2's source, so regenerating it needs upstream TMC2 (commit `d47e6ce`) checked out as `mpeg-pcc-tmc2-clean/` in the repository root. |
-| `analyse_native_two_sequences.py` | parameter analysis and stage/sub-stage figures of lot B |
-| `bdrate_k.py` | BD-rate of `k` = 8 against 16 (for the campaign still to run) |
+| `fig_suivi_16_11.py`, `fig_suivi_complet.py`, `fig_lisibles.py`, `doc_suivi_complet.py` | figures et document de suivi du 16 novembre (non publié), à partir du lot A |
+| `fig_suivi_23_11.py`, `doc_suivi_23_11.py` | figures et document de suivi du 23 novembre (non publié), à partir du lot B. Le document cite des numéros de ligne du source de TMC2 : le régénérer demande TMC2 amont (commit `d47e6ce`) extrait sous le nom `mpeg-pcc-tmc2-clean/` à la racine du dépôt. |
+| `analyse_native_two_sequences.py` | analyse des paramètres et figures par étape et sous-étape du lot B |
+| `bdrate_k.py` | BD-rate de `k` = 8 contre 16 (pour la campagne encore à lancer) |
 
-## Other figure and analysis scripts
+## Autres scripts de figures et d'analyse
 
-`fig_courbes_parametres.py` (a metric against each parameter), `fig_etapes_vpcc.py` (seven stages split into sub-modules), `fig_parametres.py` (QP controls energy), `fig_rate_cost.py` (cost against bitrate), `fig_validation.py` (validation figures for review).
+`fig_courbes_parametres.py` (une métrique en fonction de chaque paramètre), `fig_etapes_vpcc.py` (sept étapes découpées en sous-modules), `fig_parametres.py` (le QP commande l'énergie), `fig_rate_cost.py` (coût en fonction du débit), `fig_validation.py` (figures de validation pour relecture).
 
-## Comparison with Liu et al. (2019)
+## Comparaison avec Liu et al. (2019)
 
-`compare_liu2019.py`, `tables_liu.py`, `fig_compare_liu.py`: plausibility check of our configuration against a published study.
+`compare_liu2019.py`, `tables_liu.py`, `fig_compare_liu.py` : vérification de plausibilité de notre configuration contre une étude publiée.
 
-## Early pipeline (October, CSV contract)
+## Premier pipeline (octobre, contrat CSV)
 
-The first version of the analysis, built around a fixed CSV contract between the two authors.
+La première version de l'analyse, construite autour d'un contrat CSV fixe entre les deux auteurs.
 
-| Script | Role |
+| Script | Rôle |
 |---|---|
-| `schema.py` | the contract (columns, closed list of stage names) |
-| `validate.py` | validator of the measurement files; the pipeline stops if it fails |
-| `stats.py`, `stats_detailed.py` | means, 95 % intervals, ranking per stage; detail inside the seven stages |
-| `figures.py`, `palette.py`, `incertitude.py` | the first figures; validated palette; rule for drawing absent uncertainty |
-| `pipeline.py` | runs validation → consolidation → tables → figures in one command |
+| `schema.py` | le contrat (colonnes, liste fermée des noms d'étapes) |
+| `validate.py` | validateur des fichiers de mesure ; le pipeline s'arrête s'il échoue |
+| `stats.py`, `stats_detailed.py` | moyennes, intervalles à 95 %, classement par étape ; détail à l'intérieur des sept étapes |
+| `figures.py`, `palette.py`, `incertitude.py` | les premières figures ; palette validée ; règle pour dessiner l'incertitude absente |
+| `pipeline.py` | enchaîne validation → consolidation → tableaux → figures en une seule commande |
