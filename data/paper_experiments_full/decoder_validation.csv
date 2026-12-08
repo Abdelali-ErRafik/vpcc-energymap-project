@@ -1,9 +1,0 @@
-run_id,sequence,case,verdict,detail,psnr_decodeur,psnr_encodeur,ecart_db,duree_s
-V001,longdress,case3_lossy,OK,PSNR decodeur 71.30 dB = encodeur 71.30 dB (ecart 0.000),71.296,71.2956,0.0,11.9
-V003,redandblack,case1_lossless,DIVERGENCE,PSNR decodeur 77.38 dB vs encodeur 75.96 dB — ecart 1.42 dB. Encodeur et decodeur n'interpretent pas le flux de la meme facon.,77.384,75.9638,1.42,6.4
-V005,redandblack,case3_lossy,OK,PSNR decodeur 70.19 dB = encodeur 69.91 dB (ecart 0.284),70.19,69.9057,0.284,6.3
-V007,soldier,case3_lossy,ECHEC_DECODAGE,code de sortie 255,,70.4202,,1.8
-V008,loot,case1_lossless,DIVERGENCE,PSNR decodeur 80.46 dB vs encodeur 77.90 dB — ecart 2.55 dB. Encodeur et decodeur n'interpretent pas le flux de la meme facon.,80.456,77.9038,2.553,6.6
-V009,loot,case3_lossy,OK,PSNR decodeur 68.10 dB = encodeur 68.10 dB (ecart 0.000),68.097,68.0972,0.0,6.1
-V012,longdress,case1_lossless,OK,PSNR decodeur 78.00 dB = encodeur 78.00 dB (ecart 0.000),77.998,77.998,0.0,7.1
-V017,soldier,case1_lossless,ECHEC_DECODAGE,code de sortie 255,,77.4529,,1.9

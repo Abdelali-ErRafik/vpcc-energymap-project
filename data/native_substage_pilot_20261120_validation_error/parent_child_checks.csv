@@ -1,4 +1,0 @@
-run_id,parent_stage,parent_records,child_records,parent_energy_j,child_raw_energy_sum_j,child_wall_sum_ms,parent_wall_ms,note
-native_0001_longdress_nnNormalEstimation_16_b1,attribute_video_encoding_t0,1,5,,0,11987.46624689,11987.466247,HM energy closure follows from allocation; it does not validate attribution
-native_0001_longdress_nnNormalEstimation_16_b1,geometry_video_encoding_d0,1,5,,0,12651.26416483,12651.264165,HM energy closure follows from allocation; it does not validate attribution
-native_0001_longdress_nnNormalEstimation_16_b1,patch_generation,1,5,,0,13961.297375,13961.297375,HM energy closure follows from allocation; it does not validate attribution

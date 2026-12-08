@@ -1,2 +1,0 @@
-parameter,parameter_value,is_reference,repetition,block_id,sequence,frame,profile_enabled,iterationCountRefineSegmentation,nnNormalEstimation,geometryQP,attributeQP,run_id,stage_name,parent_stage,stage_wall_ms,stage_cpu_ms,raw_stage_energy_j,stage_energy_j,energy_method,measurement_status,occurrences,short_intervals
-nnNormalEstimation,16,1,1,1,longdress,1300,1,10,16,24,32,native_0001_longdress_nnNormalEstimation_16_b1,whole_process_including_metrics,,8.25562899990473,0.0,,,direct_rapl_external,rapl_unavailable,1,0

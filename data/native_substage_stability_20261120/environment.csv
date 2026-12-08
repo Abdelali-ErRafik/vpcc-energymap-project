@@ -1,7 +1,0 @@
-run_id,when,idle_window_s,idle_package_power_w,system_cpu_busy_pct,cpu_temperature_c,cpu_governor,cpu_frequency_khz
-native_0001_longdress_nnNormalEstimation_16_b1,before,5.000036641999031,3.524102173970311,1.9237147595356552,42.75,powersave,2396955
-native_0001_longdress_nnNormalEstimation_16_b1,after,,,,98.75,powersave,4167567
-native_0002_longdress_nnNormalEstimation_16_b2,before,5.0001018550010485,3.3192187841934513,2.1876035797149473,47.625,powersave,1396194
-native_0002_longdress_nnNormalEstimation_16_b2,after,,,,98.75,powersave,4153039
-native_0003_longdress_nnNormalEstimation_16_b3,before,5.000120650998724,3.27364380632106,2.0255686534949358,42.75,powersave,1108930
-native_0003_longdress_nnNormalEstimation_16_b3,after,,,,97.625,powersave,1108930

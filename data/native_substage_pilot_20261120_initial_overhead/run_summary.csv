@@ -1,3 +1,0 @@
-parameter,parameter_value,sequence,n_runs,mean_rapl_package_energy_j,mean_process_wall_s_including_metrics,mean_psnr_p2point,mean_psnr_p2plane,mean_psnr_y,mean_psnr_u,mean_psnr_v,mean_total_bpp
-nnNormalEstimation,16,longdress,1,,73.84799119799936,69.3913504,0.0,32.0685282,35.6982322,35.2592272,0.5919115675912565
-nnNormalEstimation,8,longdress,1,,72.3325338350005,69.3888005,0.0,32.065683,35.6880202,35.2285394,0.5962474037432719
