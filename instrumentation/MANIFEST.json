@@ -45,113 +45,113 @@
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncBinCoderCABAC.cpp",
       "built_sha256": "e853c87df352f2d91bedbbe03227c257cef57ff005f18ad92a3bef9a0255c88f",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "e853c87df352f2d91bedbbe03227c257cef57ff005f18ad92a3bef9a0255c88f",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncBinCoderCABAC.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncBinCoderCABACCounter.cpp",
       "built_sha256": "038e173d9d12443886047ada0dbcd6cf98ba4fa17d286ff8bf1224d61326fca4",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "038e173d9d12443886047ada0dbcd6cf98ba4fa17d286ff8bf1224d61326fca4",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncBinCoderCABACCounter.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncCavlc.cpp",
       "built_sha256": "ceba04c613cde5b69940973b00cad0304a216820ebaa0b171b825cd822fcda8d",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "ceba04c613cde5b69940973b00cad0304a216820ebaa0b171b825cd822fcda8d",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncCavlc.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncCu.cpp",
       "built_sha256": "39ac69e5a7464c66d8fc3c6c212126b8fdb93ba2af250ff06e3d193d72c3f7a3",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "39ac69e5a7464c66d8fc3c6c212126b8fdb93ba2af250ff06e3d193d72c3f7a3",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncCu.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncEntropy.cpp",
       "built_sha256": "7cb0b68e639f1effb56b3cf421ea12ae4213be8a723294f92e92125a8ce9cb67",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "7cb0b68e639f1effb56b3cf421ea12ae4213be8a723294f92e92125a8ce9cb67",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncEntropy.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncGOP.cpp",
       "built_sha256": "4afc99577dc9a83c6b93b20a651ec030d95e1838930140f3549817ffd13e6de1",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "4afc99577dc9a83c6b93b20a651ec030d95e1838930140f3549817ffd13e6de1",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncGOP.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncPic.cpp",
       "built_sha256": "878ed8b5254e9500e9895b631364186fca5fec93c40bc8f9bed5ae366990010a",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "878ed8b5254e9500e9895b631364186fca5fec93c40bc8f9bed5ae366990010a",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncPic.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncPreanalyzer.cpp",
       "built_sha256": "21a5c1f13626f93bc578af1d32dc2f455269658cb83202a12543f187a3482933",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "21a5c1f13626f93bc578af1d32dc2f455269658cb83202a12543f187a3482933",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncPreanalyzer.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncRateCtrl.cpp",
       "built_sha256": "d1fa727d5e37f78f52c5896210cba14b01231687e518f13617d7286b2840002c",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "d1fa727d5e37f78f52c5896210cba14b01231687e518f13617d7286b2840002c",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncRateCtrl.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp",
       "built_sha256": "747e8c9a23c6cb739151d18aefab861164866839303a81d3c0254b35cd09fc50",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "747e8c9a23c6cb739151d18aefab861164866839303a81d3c0254b35cd09fc50",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncSbac.cpp",
       "built_sha256": "351c46b34c8b62b58a51c24fece033f191929a1fed8890a34a727285a9e7750a",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "351c46b34c8b62b58a51c24fece033f191929a1fed8890a34a727285a9e7750a",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncSbac.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncSearch.cpp",
       "built_sha256": "275be8fc1bebd8fd15a6f18b1d90a4e157df560c4714bf416d7b93dd00681d0d",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "275be8fc1bebd8fd15a6f18b1d90a4e157df560c4714bf416d7b93dd00681d0d",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncSearch.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncSlice.cpp",
       "built_sha256": "2dde3ef17d0fac1122fc4b556282c0f53eaa490c44f08e6ea8e0015dec6b70be",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "2dde3ef17d0fac1122fc4b556282c0f53eaa490c44f08e6ea8e0015dec6b70be",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncSlice.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibEncoder/TEncTop.cpp",
       "built_sha256": "3c6cc31acc0f3c9a1f40f0f460e3f38a0f471a54aa67975768cece9c36e3dd0b",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "3c6cc31acc0f3c9a1f40f0f460e3f38a0f471a54aa67975768cece9c36e3dd0b",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibEncoder/TEncTop.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibCommon/TComTrQuant.cpp",
       "built_sha256": "5ebec418911c6b651c89a6b7350a0df9bb2451837e609fff4fe21a9152cc33cf",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "5ebec418911c6b651c89a6b7350a0df9bb2451837e609fff4fe21a9152cc33cf",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibCommon/TComTrQuant.cpp"
     },
     {
       "built_path": "dependencies/HM-16.20+SCM-8.8/source/Lib/TLibCommon/TComLoopFilter.cpp",
       "built_sha256": "7e13ab39d4c5628e80001d21d07f1b8ce4bd2452fd084ac3a4bd5bb67d22782a",
-      "lf_sha256": null,
-      "state": "missing",
+      "lf_sha256": "7e13ab39d4c5628e80001d21d07f1b8ce4bd2452fd084ac3a4bd5bb67d22782a",
+      "state": "in_repo",
       "repo_path": "hm/source/Lib/TLibCommon/TComLoopFilter.cpp"
     },
     {
