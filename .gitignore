@@ -145,3 +145,4 @@ paper/*.synctex.gz
 
 # Copies of cited papers: not ours to redistribute (references are in paper/refs.bib)
 docs/articles/*.pdf
+/notes/

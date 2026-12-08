@@ -30,9 +30,9 @@ MANQUANTS = set()
 FR = {
     # ---- schéma du pipeline (fig. 1 de l'article)
     "Input": "Entrée", "point cloud": "nuage de points",
-    "Patch generation": "Génération des patchs",
-    "normals, segmentation,": "normales, segmentation,", "refinement, patches": "raffinement, patchs",
-    "Patch": "Empaquetage", "packing": "des patchs",
+    "Patch generation": "Génération des patches",
+    "normals, segmentation,": "normales, segmentation,", "refinement, patches": "raffinement, patches",
+    "Patch": "Empaquetage", "packing": "des patches",
     "Occupancy map": "Carte d'occupation", "and image": "et image",
     "Geometry and": "Images", "attribute images": "géométrie et attribut",
     "HM: occupancy": "HM : occupation", "video": "vidéo",
@@ -46,10 +46,11 @@ FR = {
     "measured, direct RAPL": "mesurée, RAPL direct", "estimated from time": "estimée à partir du temps",
     "Geometry video (HM)": "Vidéo géométrie (HM)", "Attribute video (HM)": "Vidéo attributs (HM)",
     "normal estimation": "normales", "refinement": "raffinement", "spatial prep.": "prép. spatiale",
-    "patch construction": "constr. patchs", "connected comp.": "comp. connexes",
+    "patch construction": "constr. patches", "connected comp.": "comp. connexes",
     "mode decision": "décision de mode", "transform + quant.": "transf. + quant.",
     "entropy coding": "codage entropique", "in-loop filter": "filtre en boucle", "preparation": "préparation",
     "share of the stage (%)": "part de l'étape (%)",
+    "short intervals:\nindicative": "intervalles courts :\nlecture indicative",
     # ---- puissance (fig. 7)
     "Geometry video enc.": "Encodage HM géométrie", "Attribute video enc.": "Encodage HM attributs",
     "Attribute image gen.": "Images d'attributs", "Geometry image gen.": "Images de géométrie",
@@ -66,9 +67,11 @@ FR = {
     "change in encoder energy (%)\n(2 lines)": "variation de l'énergie\nde l'encodeur (%)",
     # ---- modèles (fig. 11)
     "M0 naive": "M0 naïf", "M1 linear": "M1 linéaire", "M2 per stage": "M2 par étape", "M3 boosting": "M3 boosting",
-    "M4 calibrated$^\\ast$": "M4 calibré$^\\ast$", "M4 calibrated*": "M4 calibré*",
-    "25 % bar": "seuil de 25 %",
-    "MAPE on the held-out sequence (%)": "MAPE sur la séquence tenue à l'écart (%)",
+    "M4 calibrated": "M4 calibré",
+    "25 % bar (H2)": "seuil de 25 % (H2)",
+    "M4 (hatched): post hoc, calibrated\non four reference encodings of\nthe held-out sequence (M0 to M3\nnever see it).":
+        "M4 (hachuré) : a posteriori, calibré\nsur quatre encodages de référence\nde la séquence tenue à l'écart\n(M0 à M3 ne la voient pas).",
+    "MAPE on the held-out sequence (%)": "MAPE sur la séquence\ntenue à l'écart (%)",
     "measured encoder energy (J)": "énergie mesurée de l'encodeur (J)", "predicted by M4 (J)": "prédite par M4 (J)",
     # ---- réplication, compromis, dérive, validation
     "same sign": "même signe", "effect in lot A (%)": "effet dans le lot A (%)", "effect in lot C (%)": "effet dans le lot C (%)",
@@ -86,7 +89,7 @@ FR = {
     "time": "temps", "energy": "énergie", "power": "puissance",
     "change against 1 thread (%)": "variation par rapport à 1 thread (%)", "encoding threads": "threads d'encodage",
     # ---- tableaux
-    "Stage": "Étape", "Patch generation ": "Génération des patchs", "Held out": "Séquence testée",
+    "Stage": "Étape", "Patch generation ": "Génération des patches", "Held out": "Séquence testée",
     "Variant": "Variante", "M4 (full)": "M4 (complet)", "without relative effects": "sans effets relatifs",
     "without calibration": "sans calibration", "effects from 1 sequence": "effets appris sur 1 séquence",
     "calibration on another config.": "calibration sur une autre config.",

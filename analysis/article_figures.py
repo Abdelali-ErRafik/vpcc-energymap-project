@@ -15,6 +15,7 @@ from pathlib import Path
 
 import numpy as np
 import pandas as pd
+from matplotlib.colors import to_rgba
 from matplotlib.patches import FancyArrowPatch, FancyBboxPatch, Patch
 from matplotlib.path import Path as TPath
 from scipy import stats
@@ -54,6 +55,14 @@ def teinte(couleur, k=0.22):
 def nom_param(p):
     n = PARAM[p][0]
     return n if S.USETEX else n.replace("$", "")
+
+
+def limites_englobantes(*bornes, pas=5):
+    """Limites communes aux deux axes (arrondies au multiple de `pas`) qui contiennent TOUS les points et TOUTES
+    les extrémités des barres d'incertitude : le cadre ne coupe aucun intervalle de confiance."""
+    v = np.concatenate([np.ravel(np.asarray(b, float)) for b in bornes])
+    v = v[np.isfinite(v)]
+    return [float(pas * np.floor(v.min() / pas)), float(pas * np.ceil(v.max() / pas))]
 
 
 def figure(largeur, hauteur, *args, **kw):
@@ -196,7 +205,16 @@ def fig2_sous_etapes():
         m = enf.groupby(["enfant", "sequence"]).part.mean().unstack()
         m = m.loc[m.mean(axis=1).sort_values(ascending=False).index]
         y = np.arange(len(m))
-        ax.barh(y, m.mean(axis=1), height=0.62, color=STAGE["other"], alpha=0.55, zorder=2)
+        # sous-étapes que le protocole marque « intervalles trop courts » : lecture brute, donnée à titre indicatif
+        courts = set(enf[enf.measurement_status == "short_intervals_unreliable"].enfant)
+        court = np.array([e in courts for e in m.index])
+        gris = to_rgba(STAGE["other"], 0.55)
+        vals = m.mean(axis=1).to_numpy()
+        ax.barh(y[~court], vals[~court], height=0.62, color=gris, zorder=2)
+        if court.any():
+            ax.barh(y[court], vals[court], height=0.62, color=gris, hatch="////", edgecolor=SURF, linewidth=0, zorder=2)
+            ax.legend(handles=[Patch(facecolor=gris, hatch="////", edgecolor=SURF, linewidth=0)],
+                      labels=[T("short intervals:\nindicative")], loc="lower right", fontsize=T_NOTE)
         for j, q in enumerate(SEQS):
             ax.scatter(m[q], y + (j - 1.5) * 0.15, s=11, marker=SEQ_MARK[q], color=SEQ_COLOR[q], edgecolor=SURF,
                        linewidth=0.3, zorder=4)
@@ -278,8 +296,8 @@ def fig5_modeles():
     r = r[r.cible == "E_enc_j"]
     modeles = [("M0", T("M0 naive"), STAGE["other"]), ("M1", T("M1 linear"), "#eda100"), ("M2", T("M2 per stage"), "#4a3aa7"),
                ("M3", T("M3 boosting"), "#e87ba4"),
-               ("M4", T("M4 calibrated$^\\ast$") if S.USETEX else T("M4 calibrated*"), STAGE["patch"])]
-    fig, (ax, ax2) = figure(W2, 2.3, 1, 2, width_ratios=[2.2, 1])
+               ("M4", T("M4 calibrated"), STAGE["patch"])]
+    fig, (ax, ax2) = figure(W2, 1.98, 1, 2, width_ratios=[2.2, 1])
     axe(ax, "y")
     larg = 0.155
     for k, (m, nom, c) in enumerate(modeles):
@@ -291,9 +309,11 @@ def fig5_modeles():
                 ax.text(b.get_x() + b.get_width() / 2, val + 0.7, nb(val, 1), ha="center", va="bottom",
                         fontsize=T_NOTE, color=INK)
     ax.axhline(25, color=SOFT, lw=0.7, ls=(0, (3, 2)), zorder=2)
-    # l'étiquette française est plus longue : elle passe entre les groupes, où aucune barre ne monte à 25 %
-    x_seuil, ha_seuil = (3.48, "right") if S.LANG == "en" else (1.5, "center")
-    ax.text(x_seuil, 25.8, L(T("25 % bar")), fontsize=T_NOTE, color=SOFT, va="bottom", ha=ha_seuil)
+    # l'étiquette passe entre les groupes loot et redandblack, où aucune barre ne monte à 25 %
+    ax.text(1.5, 25.8, L(T("25 % bar (H2)")), fontsize=T_NOTE, color=SOFT, va="bottom", ha="center")
+    # M4 ne reçoit pas la même information que M0 à M3 : on le dit dans la figure, pas seulement dans la légende
+    ax.text(1.0, 50.5, T("M4 (hatched): post hoc, calibrated\non four reference encodings of\nthe held-out sequence (M0 to M3\nnever see it)."),
+            fontsize=T_NOTE, color=SOFT, va="top", ha="left", linespacing=1.25)
     ax.set_xticks(range(4))
     ax.set_xticklabels(SEQS)
     ax.set_ylim(0, 52)
@@ -335,7 +355,9 @@ def fig6_replication(runs):
     com = sorted(set(a) & set(b))
     fig, ax = figure(W1, 3.0)
     axe(ax, "both")
-    lim = [-12, 17]
+    # limites calculées sur les barres d'incertitude (pas seulement sur les points) : aucune barre n'est coupée
+    lim = limites_englobantes(*[[a[c][0] + s * a[c][1] for c in com] for s in (-1, 1)],
+                              *[[b[c][0] + s * b[c][1] for c in com] for s in (-1, 1)])
     ax.plot(lim, lim, color=SOFT, lw=0.7, zorder=2)
     for q in SEQS:
         ks = [c for c in com if c[0] == q]
@@ -468,7 +490,8 @@ def fig10_validation_sous_etapes():
         g = p[p.parametre == par]
         ax.errorbar(g.predit_pct, g.run_pct, yerr=g.run_ic95, fmt=marq[par], ms=3.8, color=coul,
                     mfc=coul if plein else SURF, mec=coul, mew=0.8, elinewidth=0.5, capsize=0, zorder=3, label=nom_param(par))
-    lim = [-14, 30]
+    # limites calculées sur les barres d'incertitude (pas seulement sur les points) : aucune barre n'est coupée
+    lim = limites_englobantes(p.run_pct - p.run_ic95, p.run_pct + p.run_ic95, p.predit_pct)
     ax.plot(lim, lim, color=SOFT, lw=0.7, ls=(0, (3, 2)), zorder=2)
     ax.set_xlim(lim)
     ax.set_ylim(lim)

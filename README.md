@@ -50,14 +50,14 @@ vpcc-energymap-project/
 ├── scripts/            small utilities (format converters, synthetic data, board server)
 ├── docs/               follow-ups, pre-registered protocol, research notes, archived team documents
 ├── web/                project board and pipeline explorer (static pages)
-├── notes/              the authors' personal working notes (not part of the deliverable)
+├── notes/              the authors' personal working notes (kept local, not published: git-ignored)
 ├── configs/            reserved (empty): each run's exact configuration is stored with its results
 ├── requirements.txt    Python dependencies
 ├── CITATION.cff        how to cite
 └── LICENSE             MIT (code and our measurements; third-party notices below)
 ```
 
-Every folder except `notes/` has its own `README.md` that says what is inside and which file to open first.
+Every published folder has its own `README.md` that says what is inside and which file to open first.
 
 ---
 

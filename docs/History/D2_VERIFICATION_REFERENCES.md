@@ -465,9 +465,9 @@ et c'est précisément le vide que le sujet S1 vient combler.
 > ne doit lui être attribuée** tant que le texte n'a pas été lu.
 
 **Si on veut vraiment le lire** : accès institutionnel via la bibliothèque universitaire,
-ou demande directe à l'auteur correspondant — **Wei Gao, `gaowei262@pku.edu.cn`**, adresse
-vérifiée sur la première page de Wang & Gao, *UniPCGC*, AAAI 2025 (arXiv:2503.18541), où il
-est désigné *« Corresponding Author »*. Brouillon de message prêt dans
+ou demande directe à l'auteur correspondant — **Wei Gao**, dont l'adresse figure sur la première
+page de Wang & Gao, *UniPCGC*, AAAI 2025 (arXiv:2503.18541), où il est désigné
+*« Corresponding Author »* (adresse non recopiée ici, ce dépôt étant public). Brouillon de message prêt dans
 [`EMAIL_DEMANDE_CHAPITRE.md`](EMAIL_DEMANDE_CHAPITRE.md).
 
 Dans ce cas, n'y chercher qu'une chose : un tableau de temps d'encodage par étape. À défaut,

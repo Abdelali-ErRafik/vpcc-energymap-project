@@ -12,7 +12,8 @@
 
 ## Destinataire
 
-**Wei Gao** — `gaowei262@pku.edu.cn`
+**Wei Gao** — adresse e-mail du correspondant : à relever sur la première page de l'article cité
+ci-dessous (elle n'est pas recopiée ici, ce dépôt étant public).
 
 Assistant professor, School of Electronic and Computer Engineering,
 Peking University, Shenzhen Graduate School.

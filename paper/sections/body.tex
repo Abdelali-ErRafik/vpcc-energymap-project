@@ -219,7 +219,7 @@ The two HM encodings cost nearly the same on every sequence although point count
 \begin{figure*}[t]
 \centering
 \widefig{fig2_substage_shares}
-\caption{Sub-stage shares inside (a) patch generation, measured directly, and (b, c) the two HM encodings, estimated from time. Bars: mean over the four sequences; markers: each sequence. Reference configuration, lot C.}
+\caption{Sub-stage shares inside (a) patch generation, measured directly, and (b, c) the two HM encodings, estimated from time. Bars: mean over the four sequences; markers: each sequence. Hatched in (a): sub-stages of intervals too short for a reliable single reading (17--35\,\% of the raw sum depending on the sequence), to be read as indicative. Reference configuration, lot C.}
 \label{fig:sub}
 \end{figure*}
 
@@ -276,7 +276,7 @@ Because relative effects are similar across sequences (Figs.~\ref{fig:repl} and~
 \begin{figure*}[t]
 \centering
 \widefig{fig5_prediction_error}
-\caption{(a) Leave-one-sequence-out MAPE of the encoder energy for the five models; the dashed line is the 25\,\% bar fixed in advance and M4 (hatched) is post hoc. (b) M4 predictions against measurements on the held-out sequences.}
+\caption{(a) Leave-one-sequence-out MAPE of the encoder energy for the five models. Dashes: 25\,\% bar fixed in advance for H2, which concerns the encoder energy; C2 applies it to each main stage. M0--M3 never see the held-out sequence; M4 (hatched, post hoc) is calibrated on four reference encodings of it. (b) M4 predictions against measurements, calibration encodings excluded.}
 \label{fig:err}
 \end{figure*}
 

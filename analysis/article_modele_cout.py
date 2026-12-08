@@ -72,8 +72,9 @@ def predire(modele, train, test, cible):
         m = LinearRegression().fit(variables_m2(train, cible), train[cible])
         return m.predict(variables_m2(test, cible))
     if modele == "M4":
-        # Post hoc (voir le protocole) : un encodage de calibration de la séquence testée, à la
-        # référence et au bloc 1, puis les variations relatives apprises sur les autres séquences.
+        # Post hoc (voir le protocole) : calibration sur les encodages de la séquence testée à la configuration
+        # de référence dans le bloc 1 (quatre encodages dans les données), puis variations relatives apprises
+        # sur les autres séquences.
         cle = ["parameter", "parameter_value"]
         rel = []
         for _, g in train.groupby("sequence"):

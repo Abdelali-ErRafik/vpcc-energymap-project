@@ -7,10 +7,10 @@ The article exists in two languages, each in two layouts. The two languages say 
 
 | File | Language, layout |
 |---|---|
-| [`preprint-fr.pdf`](preprint-fr.pdf) | **français**, modern layout (17 pages) |
+| [`preprint-fr.pdf`](preprint-fr.pdf) | **français**, modern layout (18 pages) |
 | [`main-fr.pdf`](main-fr.pdf) | **français**, IEEE conference layout (11 pages) |
-| [`preprint.pdf`](preprint.pdf) | English, modern layout (16 pages): serif text, sans-serif headings, captions and tables, captions beside one-column figures |
-| [`main.pdf`](main.pdf) | English, IEEE conference layout (10 pages), for submission |
+| [`preprint.pdf`](preprint.pdf) | English, modern layout (17 pages): serif text, sans-serif headings, captions and tables, captions beside one-column figures |
+| [`main.pdf`](main.pdf) | English, IEEE conference layout (11 pages), for submission |
 
 ## Sources
 

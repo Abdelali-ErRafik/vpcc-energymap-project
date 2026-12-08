@@ -285,7 +285,7 @@ def test_couverture_et_repetabilite(runs):
 
 
 def test_poids_des_sous_etapes_dans_l_energie_des_dix_etapes(runs):
-    """Lot C : part de la décision de mode de HM, de la génération des patchs, du raffinement et des normales."""
+    """Lot C : part de la décision de mode de HM, de la génération des patches, du raffinement et des normales."""
     s = pd.read_csv(RACINE / "data" / "native_substage_four_sequences_v1" / "stage_energy.csv")
     ref = s[s.is_reference == 1]
     c = runs[(runs.lot == "04/12") & (runs.is_reference == 1)]
@@ -297,7 +297,7 @@ def test_poids_des_sous_etapes_dans_l_energie_des_dix_etapes(runs):
     patch = pd.Series({q: c[c.sequence == q].E_patch_generation.mean() for q in SEQS})
     raff, norm = enfant("patch_generation", "segmentation_refinement"), enfant("patch_generation", "normal_estimation")
     dans_le_texte("it takes " + plage(100 * decision / total, 1) + " of the energy of the ten stages")
-    assert (decision / total > patch / total).all()                                  # « plus que la génération des patchs, sur chaque séquence »
+    assert (decision / total > patch / total).all()                                  # « plus que la génération des patches, sur chaque séquence »
     dans_le_texte(plage(100 * patch / total, 1))
     dans_le_texte("Segmentation refinement takes " + plage(100 * raff[["loot", "redandblack", "soldier"]] / total[["loot", "redandblack", "soldier"]], 1)
                   + " on those three sequences but only " + f(100 * raff["longdress"] / total["longdress"], 1) + PC + " on longdress")
@@ -328,3 +328,8 @@ def test_parts_des_sous_etapes():
     transf = pd.concat([part("geometry_video_encoding_d0", "transform_quantization_reconstruction"),
                         part("attribute_video_encoding_t0", "transform_quantization_reconstruction")])
     dans_le_texte("mode decision takes " + plage(decision, 1) + " and transform with quantization " + plage(transf, 1))
+    # légende de la fig. 6 : les trois sous-étapes marquées « intervalles trop courts » pèsent 17 à 35 % de la somme brute
+    enf = s[s.stage_name.str.startswith("patch_generation.")].copy()
+    enf["part"] = 100 * enf.raw_stage_energy_j / enf.groupby("run_id").raw_stage_energy_j.transform("sum")
+    courts = enf[enf.measurement_status == "short_intervals_unreliable"].groupby(["run_id", "sequence"]).part.sum()
+    dans_le_texte("(" + plage(courts.groupby("sequence").mean(), 0) + " of the raw sum depending on the sequence)")
