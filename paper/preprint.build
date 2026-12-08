@@ -133,19 +133,19 @@ rtinusmono-tlf.fd)
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/microtype\mt-msb.cfg)
 [2{C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/libertinus-type
 1/lbn1_or3pzs.enc}] [3] [4 <../figures/article/pdf/fig0_pipeline.pdf>] [5]
-[6] (tables/tab_overhead.tex) (tables/tab_stages.tex) [7] (tables/tab_power.tex
-) [8 <../figures/article/pdf/fig10_substage_validation.pdf> <../figures/article
-/pdf/fig9_drift.pdf>] [9 <../figures/article/pdf/fig6_replication_across_lots.p
-df> <../figures/article/pdf/fig1_energy_time_by_stage.pdf>] [10 <../figures/art
-icle/pdf/fig2_substage_shares.pdf> <../figures/article/pdf/fig3_power_per_stage
-.pdf>] (tables/tab_model.tex [11 <../figures/article/pdf/fig8_sensitivity_curve
-s.pdf>]) (tables/tab_ablation.tex) [12 <../figures/article/pdf/fig4_factor_impo
-rtance.pdf> <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figur
-es/article/pdf/fig11_threads.pdf>] [13 <../figures/article/pdf/fig5_prediction_
-error.pdf>]
+[6] (tables/tab_overhead.tex) (tables/tab_stages.tex) [7] [8 <../figures/articl
+e/pdf/fig10_substage_validation.pdf>] (tables/tab_power.tex) [9 <../figures/art
+icle/pdf/fig9_drift.pdf> <../figures/article/pdf/fig6_replication_across_lots.p
+df>] [10 <../figures/article/pdf/fig1_energy_time_by_stage.pdf> <../figures/art
+icle/pdf/fig2_substage_shares.pdf>] [11 <../figures/article/pdf/fig3_power_per_
+stage.pdf> <../figures/article/pdf/fig8_sensitivity_curves.pdf>] [12 <../figure
+s/article/pdf/fig4_factor_importance.pdf> <../figures/article/pdf/fig7_energy_q
+uality_tradeoff.pdf> <../figures/article/pdf/fig11_threads.pdf>]
+(tables/tab_model.tex) (tables/tab_ablation.tex) [13 <../figures/article/pdf/fi
+g5_prediction_error.pdf>] [14]
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/libertinus-type1\ts1lib
-ertinusserif-tlf.fd) [14{C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/enc
-/dvips/libertinus-type1/lbn1_rlktsf.enc}]) (preprint.bbl [15]) [16]
+ertinusserif-tlf.fd)) (preprint.bbl [15{C:/Users/abdel/AppData/Local/Programs/M
+iKTeX/fonts/enc/dvips/libertinus-type1/lbn1_rlktsf.enc}] [16]) [17]
 (preprint.aux) )<C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/publi
 c/libertinus-type1/LibertinusMono-Regular.pfb><C:/Users/abdel/AppData/Local/Pro
 grams/MiKTeX/fonts/type1/public/libertinus-type1/LibertinusSerif-Bold.pfb><C:/U
@@ -174,6 +174,6 @@ ype1/public/amsfonts/symbols/msam10.pfb><C:/Users/abdel/AppData/Local/Programs/
 MiKTeX/fonts/type1/urw/helvetic/uhvb8a.pfb><C:/Users/abdel/AppData/Local/Progra
 ms/MiKTeX/fonts/type1/urw/helvetic/uhvr8a.pfb><C:/Users/abdel/AppData/Local/Pro
 grams/MiKTeX/fonts/type1/urw/helvetic/uhvro8a.pfb>
-Output written on preprint.pdf (16 pages, 1014471 bytes).
+Output written on preprint.pdf (17 pages, 1019234 bytes).
 Transcript written on preprint.log.
 pdflatex: major issue: So far, you have not checked for MiKTeX updates.

@@ -1,7 +1,9 @@
-% Verification level of each entry (06/12/2026):
+% Verification level of each entry (updated 08/12/2026):
 %   [PDF]      full text read (docs/articles/)
+%   [WEB]      full text read through a web page reader; part of it came back truncated or summarised (stated below)
 %   [ABS]      metadata from Crossref/arXiv + abstract read; only abstract-level claims are cited
 %   [META]     metadata from Crossref only; cited for existence/topic, no content claim
+% Entries without a mark above them are [ABS] or [META] as in the first release.
 
 @article{alexiou2019,
   author  = {Alexiou, Evangelos and Viola, Irene and Borges, Tom{\'a}s M. and Fonseca, Tiago A. and de Queiroz, Ricardo L. and Ebrahimi, Touradj},
@@ -32,6 +34,8 @@
   journal = {IEEE Transactions on Circuits and Systems for Video Technology},
   volume  = {22}, number = {12}, pages = {1685--1696}, year = {2012}, doi = {10.1109/TCSVT.2012.2221255}
 }
+% [WEB] luo2024: HTML full text, about 39,400 of 83,400 characters read verbatim, the rest through a summary; tables are images.
+%       Verified: abstract figures, tools changed, TMC2 v18.0, all-intra, Xeon E5-2650; no energy measurement found.
 @article{luo2024,
   author  = {Luo, Hao and Chi, Yirong and Lu, Shiyu and Ding, Yang and Han, Cheng},
   title   = {Improved patch packing and refining segmentation for the {V-PCC} standard},
@@ -46,6 +50,24 @@
   author  = {Rhyu, Sungryeul and Kim, Junsik and Park, Gwang Hoon and Kim, Kyuheon},
   title   = {Low-complexity patch projection method for efficient and lightweight point-cloud compression},
   journal = {ETRI Journal}, volume = {46}, number = {4}, pages = {683--696}, year = {2024}, doi = {10.4218/etrij.2023-0242}
+}
+% [WEB] ying2022: full text of the PDF read locally; the paper builds on G-PCC (octree), implemented on an NVIDIA Jetson AGX Xavier.
+@inproceedings{ying2022,
+  author    = {Ying, Ziyu and Zhao, Shulin and Bhuyan, Sandeepa and Mishra, Cyan Subhra and Kandemir, Mahmut T. and Das, Chita R.},
+  title     = {Pushing point cloud compression to the edge},
+  booktitle = {55th IEEE/ACM International Symposium on Microarchitecture (MICRO)}, pages = {282--299}, year = {2022}, doi = {10.1109/MICRO56248.2022.00031}
+}
+% [META] santos2024: authors, title and DOI confirmed by Crossref; text not read.
+@inproceedings{santos2024,
+  author    = {Santos, Cristiano and Tavares, Leandro and Costa, Eduardo and Rehbein, Gustavo and Corr{\^e}a, Guilherme and Porto, Marcelo},
+  title     = {Coding efficiency and complexity analysis of the geometry-based point cloud encoder},
+  booktitle = {2024 IEEE 15th Latin America Symposium on Circuits and Systems (LASCAS)}, pages = {1--5}, year = {2024}, doi = {10.1109/LASCAS60203.2024.10506143}
+}
+% [META] freneau2026icip: authors, title, venue and DOI confirmed by Crossref; no abstract available, text not read.
+@inproceedings{freneau2026icip,
+  author    = {Fr{\'e}neau, Louis and Nguyen, Nhan Duc and Gautier, Guillaume and Sj{\"o}vall, Panu and Pelcat, Maxime and Mercat, Alexandre and Vanne, Jarno},
+  title     = {Energy consumption analysis of {FPGA}-accelerated {2D} {HEVC} encoding in a practical {V-PCC} encoder},
+  booktitle = {2026 IEEE International Conference on Image Processing (ICIP)}, pages = {1--6}, year = {2026}, doi = {10.1109/ICIP61757.2026.11630335}
 }
 @misc{tohidi2022,
   author  = {Tohidi, Faranak and Paul, Manoranjan and Ulhaq, Anwaar},

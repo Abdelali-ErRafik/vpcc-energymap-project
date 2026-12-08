@@ -1,0 +1,132 @@
+diff --git a/source/Lib/TLibCommon/TComLoopFilter.cpp b/source/Lib/TLibCommon/TComLoopFilter.cpp
+index a945cd5..9080674 100644
+--- a/source/Lib/TLibCommon/TComLoopFilter.cpp
++++ b/source/Lib/TLibCommon/TComLoopFilter.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -130,6 +131,8 @@ Void TComLoopFilter::destroy()
+  */
+ Void TComLoopFilter::loopFilterPic( TComPic* pcPic )
+ {
++  energy_map::Category nativeCategory4(4, energy_map::VIDEO);
++
+   // Horizontal filtering
+   for ( UInt ctuRsAddr = 0; ctuRsAddr < pcPic->getNumberOfCtusInFrame(); ctuRsAddr++ )
+   {
+diff --git a/source/Lib/TLibCommon/TComTrQuant.cpp b/source/Lib/TLibCommon/TComTrQuant.cpp
+index 18abca0..cea6b04 100644
+--- a/source/Lib/TLibCommon/TComTrQuant.cpp
++++ b/source/Lib/TLibCommon/TComTrQuant.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -1488,6 +1489,8 @@ Void TComTrQuant::transformNxN(       TComTU        & rTu,
+                                 const QpParam       & cQP
+                               )
+ {
++  energy_map::Category nativeCategory2(2, energy_map::VIDEO);
++
+   const TComRectangle &rect = rTu.getRect(compID);
+   const UInt uiWidth        = rect.width;
+   const UInt uiHeight       = rect.height;
+@@ -1571,6 +1574,8 @@ Void TComTrQuant::invTransformNxN(      TComTU        &rTu,
+                                   const QpParam       &cQP
+                                         DEBUG_STRING_FN_DECLAREP(psDebug))
+ {
++  energy_map::Category nativeCategory3(2, energy_map::VIDEO);
++
+   TComDataCU* pcCU=rTu.getCU();
+   const UInt uiAbsPartIdx = rTu.GetAbsPartIdxTU();
+   const TComRectangle &rect = rTu.getRect(compID);
+diff --git a/source/Lib/TLibEncoder/TEncCu.cpp b/source/Lib/TLibEncoder/TEncCu.cpp
+index 90ef0b2..604ca6b 100644
+--- a/source/Lib/TLibEncoder/TEncCu.cpp
++++ b/source/Lib/TLibEncoder/TEncCu.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -261,6 +262,8 @@ Void TEncCu::init( TEncTop* pcEncTop )
+  */
+ Void TEncCu::compressCtu( TComDataCU* pCtu, UChar* lastPaletteSize, Pel lastPalette[][MAX_PALETTE_PRED_SIZE] )
+ {
++  energy_map::Category nativeCategory0(1, energy_map::VIDEO);
++
+   // initialize CU data
+   m_ppcBestCU[0]->initCtu( pCtu->getPic(), pCtu->getCtuRsAddr() );
+   m_ppcTempCU[0]->initCtu( pCtu->getPic(), pCtu->getCtuRsAddr() );
+diff --git a/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp b/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp
+index e985358..d14a33a 100644
+--- a/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp
++++ b/source/Lib/TLibEncoder/TEncSampleAdaptiveOffset.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -247,6 +248,8 @@ Void TEncSampleAdaptiveOffset::SAOProcess(TComPic* pPic, Bool* sliceEnabled, con
+ Void TEncSampleAdaptiveOffset::SAOProcess(TComPic* pPic, Bool* sliceEnabled, const Double *lambdas, const Bool bTestSAODisableAtPictureLevel, const Double saoEncodingRate, const Double saoEncodingRateChroma, const Bool isPreDBFSamplesUsed, const Bool bResetStateAfterIRAP )
+ #endif
+ {
++  energy_map::Category nativeCategory5(4, energy_map::VIDEO);
++
+   TComPicYuv* orgYuv= pPic->getPicYuvOrg();
+   TComPicYuv* resYuv= pPic->getPicYuvRec();
+   memcpy(m_lambda, lambdas, sizeof(m_lambda));
+diff --git a/source/Lib/TLibEncoder/TEncSearch.cpp b/source/Lib/TLibEncoder/TEncSearch.cpp
+index bf7ee8d..ebb7b75 100644
+--- a/source/Lib/TLibEncoder/TEncSearch.cpp
++++ b/source/Lib/TLibEncoder/TEncSearch.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -1467,6 +1468,7 @@ Void TEncSearch::xIntraCodingTUBlock(       TComYuv*    pcOrgYuv,
+   }
+ 
+   //===== transform and quantization =====
++  energy_map::Category nativeReconstruction(2, energy_map::VIDEO);
+   //--- init rate estimation arrays for RDOQ ---
+   if( useTransformSkip ? m_pcEncCfg->getUseRDOQTS() : m_pcEncCfg->getUseRDOQ() )
+   {
+@@ -1606,6 +1608,7 @@ Void TEncSearch::xIntraCodingTUBlock(       TComYuv*    pcOrgYuv,
+     }
+   }
+ 
++  nativeReconstruction.finish();
+   //===== update distortion =====
+ #if PCC_RDO_EXT
+   ruiDist += m_pcRdCost->getDistPart(bitDepth, piReco, uiStride, piOrg, uiStride, uiWidth, uiHeight, compID, DF_SSE, piOccupancy, uiStride);
+@@ -6722,6 +6725,7 @@ TEncSearch::xIntraCodingTUBlockCSC(       TComYuv*    pcResiYuv,
+     TComTrQuant::crossComponentPrediction( rTu, compID, reconstructedLumaResidual, codedResi, codedResi, width, height, MAX_CU_SIZE, codedResiStride, codedResiStride, false );
+   }
+ 
++  energy_map::Category nativeCscReconstruction(2, energy_map::VIDEO);
+   //--- transform and quantization ---
+   if (useTransformSkip ? m_pcEncCfg->getUseRDOQTS() : m_pcEncCfg->getUseRDOQ())
+   {
+diff --git a/source/Lib/TLibEncoder/TEncSlice.cpp b/source/Lib/TLibEncoder/TEncSlice.cpp
+index 3f4d77a..5a7deb2 100644
+--- a/source/Lib/TLibEncoder/TEncSlice.cpp
++++ b/source/Lib/TLibEncoder/TEncSlice.cpp
+@@ -1,3 +1,4 @@
++#include "EnergyMapNative.h"
+ /* The copyright in this software is being made available under the BSD
+  * License, included below. This software may be subject to other third party
+  * and contributor rights, including patent rights, and no such rights are
+@@ -1384,6 +1385,8 @@ Void TEncSlice::compressSlice( TComPic* pcPic, const Bool bCompressEntireSlice,
+ 
+ Void TEncSlice::encodeSlice   ( TComPic* pcPic, TComOutputBitstream* pcSubstreams, UInt &numBinsCoded )
+ {
++  energy_map::Category nativeCategory1(3, energy_map::VIDEO);
++
+   TComSlice *const pcSlice           = pcPic->getSlice(getSliceIdx());
+ 
+   const UInt startCtuTsAddr          = pcSlice->getSliceSegmentCurStartCtuTsAddr();

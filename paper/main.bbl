@@ -81,6 +81,12 @@ L.~Fr{\'e}neau, G.~Gautier, A.~Mercat, and J.~Vanne, ``{uvgVPCCenc}: practical
   open-source encoder for fast {V-PCC} compression,'' in \emph{Proceedings of
   the 16th ACM Multimedia Systems Conference (MMSys)}, 2025, pp. 235--241.
 
+\bibitem{freneau2026icip}
+L.~Fr{\'e}neau, N.~D. Nguyen, G.~Gautier, P.~Sj{\"o}vall, M.~Pelcat, A.~Mercat,
+  and J.~Vanne, ``Energy consumption analysis of {FPGA}-accelerated {2D} {HEVC}
+  encoding in a practical {V-PCC} encoder,'' in \emph{2026 IEEE International
+  Conference on Image Processing (ICIP)}, 2026, pp. 1--6.
+
 \bibitem{bossen2012}
 F.~Bossen, B.~Bross, K.~S{\"u}hring, and D.~Flynn, ``{HEVC} complexity and
   implementation analysis,'' \emph{IEEE Transactions on Circuits and Systems
@@ -95,6 +101,17 @@ C.~Herglotz, E.~Walencik, and A.~Kaup, ``Estimating the {HEVC} decoding energy
 G.~Ramasubbu, A.~Kaup, and C.~Herglotz, ``Modeling the energy consumption of
   the {HEVC} software encoding process using processor events,''
   arXiv:2410.01158, 2024.
+
+\bibitem{ying2022}
+Z.~Ying, S.~Zhao, S.~Bhuyan, C.~S. Mishra, M.~T. Kandemir, and C.~R. Das,
+  ``Pushing point cloud compression to the edge,'' in \emph{55th IEEE/ACM
+  International Symposium on Microarchitecture (MICRO)}, 2022, pp. 282--299.
+
+\bibitem{santos2024}
+C.~Santos, L.~Tavares, E.~Costa, G.~Rehbein, G.~Corr{\^e}a, and M.~Porto,
+  ``Coding efficiency and complexity analysis of the geometry-based point cloud
+  encoder,'' in \emph{2024 IEEE 15th Latin America Symposium on Circuits and
+  Systems (LASCAS)}, 2024, pp. 1--5.
 
 \bibitem{hahnel2012}
 M.~H{\"a}hnel, B.~D{\"o}bel, M.~V{\"o}lp, and H.~H{\"a}rtig, ``Measuring energy

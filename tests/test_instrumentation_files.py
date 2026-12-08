@@ -183,3 +183,91 @@ def test_patch_on_real_upstream_reproduces_the_lot_c_sources(tmp_path):
     good, bad = inst.verify(tmp_path)
     assert bad == []
     assert len(good) == len(patched) + len(inst.NEW_FILES)  # 5 patched + 2 new files
+
+
+def test_verify_checks_hm_files_only_once_hm_exists_in_the_tree(tmp_path):
+    """After the HM export the manifest lists the HM files as in_repo; `apply` must still work before CMake clones HM."""
+    hm_rel = inst.HM_PREFIX + "a.cpp"
+    entry = {"built_path": hm_rel, "built_sha256": inst.sha(b"x\n"), "lf_sha256": inst.sha(b"x\n"), "state": "in_repo",
+             "repo_path": "hm/a.cpp"}
+    manifest = _manifest(tmp_path, [entry])
+    root = tmp_path / "tmc2"
+    root.mkdir()
+    assert inst.verify(root, manifest) == ([], [])                       # no HM folder yet: nothing to check, nothing missing
+    assert inst.verify(root, manifest, include_hm=True)[1] == [(hm_rel, "absent")]
+    (root / hm_rel).parent.mkdir(parents=True)
+    (root / hm_rel).write_bytes(b"x\n")
+    assert inst.verify(root, manifest) == ([hm_rel], [])                 # HM folder present: file checked and good
+    (root / hm_rel).write_bytes(b"y\n")
+    assert inst.verify(root, manifest)[1] == [(hm_rel, "differs")]
+
+
+@pytest.mark.skipif(not (os.environ.get("TMC2_UPSTREAM") and os.environ.get("HM_PRISTINE_RDO")) or not HAS_GIT,
+                    reason="set TMC2_UPSTREAM and HM_PRISTINE_RDO to replay the whole procedure except the compilation")
+def test_full_replay_apply_then_overlay_then_verify(tmp_path):
+    """The documented procedure on real upstream trees: apply, check HM, overlay HM, check everything."""
+    upstream, hm = Path(os.environ["TMC2_UPSTREAM"]), Path(os.environ["HM_PRISTINE_RDO"])
+    for rel in inst.patched_paths(inst.PATCH.read_text(encoding="utf-8")):
+        (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(upstream / rel, tmp_path / rel)
+    for e in _hm_entries():                                   # the HM files as CMake leaves them (HM + TMC2 patch)
+        dst = tmp_path / e["built_path"]
+        dst.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(hm / _rel(e), dst)
+
+    assert inst.apply_patch(tmp_path).startswith("applied")
+    good, bad = inst.verify(tmp_path)
+    assert {_rel_path.split("HM-16.20+SCM-8.8/")[1] for _rel_path, why in bad if why == "differs"} == \
+        {_rel(e) for e in _hm_entries() if b"energy_map::" in (inst.HM_DIR / e["repo_path"][3:]).read_bytes()}
+    done, todo = inst.apply_hm(tmp_path)
+    assert len(done) == 16 and todo == []
+    good, bad = inst.verify(tmp_path)
+    assert bad == [] and len(good) == 23                       # 7 TMC2 files + 16 HM files
+
+
+# ---------------------------------------------------------------- our HM changes: 21 added lines in six files
+HM_PROBES_PATCH = inst.HM_DIR / "hm-probes.patch"
+
+
+def _hm_entries():
+    return [e for e in inst.load_manifest()["files"] if e["repo_path"].startswith("hm/")]
+
+
+def _rel(entry):
+    return entry["built_path"].split("HM-16.20+SCM-8.8/")[1]
+
+
+def test_hm_probes_patch_only_adds_lines_to_the_files_that_carry_probes():
+    """The whole HM instrumentation is small and purely additive: 21 added lines, none removed, in six files."""
+    data = HM_PROBES_PATCH.read_bytes()
+    assert b"\r" not in data  # LF in Git
+    text = data.decode("utf-8")
+    added = [x for x in text.splitlines() if x.startswith("+") and not x.startswith("+++")]
+    removed = [x for x in text.splitlines() if x.startswith("-") and not x.startswith("---")]
+    assert len(added) == 21 and not removed
+    patched = inst.patched_paths(text)
+    with_probe = {_rel(e) for e in _hm_entries() if b"energy_map::" in (inst.HM_DIR / e["repo_path"][3:]).read_bytes()}
+    assert len(patched) == 6 and set(patched) == with_probe
+    assert all("EnergyMapNative.h" in "".join(x for x in added if "#include" in x) for _ in [0])  # the probe header is included
+
+
+@pytest.mark.skipif(not os.environ.get("HM_PRISTINE_RDO") or not HAS_GIT,
+                    reason="set HM_PRISTINE_RDO to HM-16.20+SCM-8.8 with TMC2's with_RDO patch applied")
+def test_hm_probes_patch_on_real_hm_reproduces_the_exported_files(tmp_path):
+    """Ten exported files are identical to HM + TMC2's patch; the patch turns the other six into the exported ones."""
+    hm = Path(os.environ["HM_PRISTINE_RDO"])
+    patched = inst.patched_paths(HM_PROBES_PATCH.read_text(encoding="utf-8"))
+    for e in _hm_entries():
+        rel = _rel(e)
+        exported = inst.lf((inst.HM_DIR / e["repo_path"][3:]).read_bytes())
+        if rel not in patched:
+            assert inst.lf((hm / rel).read_bytes()) == exported, f"{rel} should be identical to HM + TMC2 patch"
+        else:
+            (tmp_path / rel).parent.mkdir(parents=True, exist_ok=True)
+            (tmp_path / rel).write_bytes(inst.lf((hm / rel).read_bytes()))
+    r = subprocess.run(["git", "-c", "core.autocrlf=false", "apply", "--whitespace=nowarn", str(HM_PROBES_PATCH)],
+                       cwd=tmp_path, capture_output=True, text=True)
+    assert r.returncode == 0, r.stderr
+    for e in _hm_entries():
+        if _rel(e) in patched:
+            assert (tmp_path / _rel(e)).read_bytes() == inst.lf((inst.HM_DIR / e["repo_path"][3:]).read_bytes()), _rel(e)

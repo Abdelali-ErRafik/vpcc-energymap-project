@@ -18,7 +18,7 @@ Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG seq
 - **Three stages carry 94–96 % of the energy of the ten measured stages:** patch generation (24–39 %), geometry video encoding (30–36 %) and attribute video encoding (25–34 %).
 - **Inside the HM video encoder, mode decision takes about two thirds of the energy** (64–67 %, estimated from time shares). Summed over the two HM encodings it exceeds patch generation as a whole.
 - **Patch generation depends on the content.** Normal estimation dominates on one sequence, segmentation refinement on the three others.
-- **A nearly free lever:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % for +0.6–1.6 % bitrate, while over the whole tested range of `k` the PSNR moves by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
+- **A nearly free lever:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % for +0.6–1.6 % bitrate, while over the whole tested range of `k` the geometry PSNR moves by at most 0.12 dB and the colour PSNR by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
 - **The measurement itself is cheap and one thread is a fair choice.** The native probes add 3.4 % to the time and 3.9 % to the energy of an encoding; going from one to six threads shortens the encoding by 7–16 % but lowers its energy by only 2–6 %.
 - **A cost model needs one calibration encoding.** Models built from point count and parameters fail on a new sequence; one reference encoding of the new sequence plus relative effects learned elsewhere predicts the other configurations within 1.6–2.9 % (declared *post hoc*, not yet confirmed on an unseen sequence).
 
@@ -108,7 +108,7 @@ The 8i point clouds are **not** in this repository (see *Licences*); the runners
 The article is a preprint. Done since the first release: the cost of the instrumentation itself (lot E) and the thread count (lot D) are measured and in the article. What is still open, in the same words as the red `[PENDING]` markers of the PDF:
 
 - **BD-rate of `k` = 8 vs 16** at equal quality over five rate points: package delivered to the measuring machine, not yet run.
-- **Rebuilding the encoder from a clean clone:** the instrumentation is complete in the repository (5 TMC2 files, 2 new files, and the 16 HM files of the lot C build, six of which carry our probes), and every file matches the lot C manifest. The overlay onto a fresh clone and the build itself have not been replayed.
+- **Rebuilding the encoder from a clean clone:** the instrumentation is complete in the repository. Our change to TMC2 is a 5-file patch plus 2 new files; our change to HM is 21 added lines in six files, and the 16 HM files of the lot C build are included. Replayed on fresh upstream trees, every file matches the lot C manifest. The compilation itself has not been replayed.
 - **Machine details:** RAM, kernel and power source or profile are still to be recorded. The CPU governor (`powersave`) and the idle package power (3.3–3.5 W) come from three pilot encodings only and are marked indicative.
 - **Limits of the study:** one laptop, four sequences, one frame each, all-intra, one thread. On AMD processors the RAPL counter is modelled rather than measured, so absolute joules are less reliable than relative effects, and we never compare joules across lots.
 

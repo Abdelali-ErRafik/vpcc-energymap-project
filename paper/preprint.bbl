@@ -1,4 +1,4 @@
-\begin{thebibliography}{17}
+\begin{thebibliography}{20}
 \providecommand{\natexlab}[1]{#1}
 \providecommand{\url}[1]{\texttt{#1}}
 \expandafter\ifx\csname urlstyle\endcsname\relax
@@ -65,13 +65,13 @@ Qiong Jia, Kyutae Kim, Min~Ku Lee, and Euee~S. Jang.
 \newblock \emph{IEEE Access}, 12:\penalty0 23695--23706, 2024.
 \newblock \doi{10.1109/ACCESS.2024.3362340}.
 
-\bibitem[Fr{\'e}neau et~al.(2026)Fr{\'e}neau, Gautier, Mercat, and
-  Vanne]{freneau2026tomm}
+\bibitem[Fr{\'e}neau et~al.(2026{\natexlab{a}})Fr{\'e}neau, Gautier, Mercat,
+  and Vanne]{freneau2026tomm}
 Louis Fr{\'e}neau, Guillaume Gautier, Alexandre Mercat, and Jarno Vanne.
 \newblock Beyond the {V-PCC} reference model: a holistic approach to
   low-complexity attribute map generation.
 \newblock \emph{ACM Transactions on Multimedia Computing, Communications, and
-  Applications}, 22\penalty0 (11):\penalty0 1--23, 2026.
+  Applications}, 22\penalty0 (11):\penalty0 1--23, 2026{\natexlab{a}}.
 \newblock \doi{10.1145/3846172}.
 
 \bibitem[Tohidi et~al.(2022)Tohidi, Paul, and Ulhaq]{tohidi2022}
@@ -97,6 +97,16 @@ Louis Fr{\'e}neau, Guillaume Gautier, Alexandre Mercat, and Jarno Vanne.
   (MMSys)}, pages 235--241, 2025.
 \newblock \doi{10.1145/3712676.3718336}.
 
+\bibitem[Fr{\'e}neau et~al.(2026{\natexlab{b}})Fr{\'e}neau, Nguyen, Gautier,
+  Sj{\"o}vall, Pelcat, Mercat, and Vanne]{freneau2026icip}
+Louis Fr{\'e}neau, Nhan~Duc Nguyen, Guillaume Gautier, Panu Sj{\"o}vall, Maxime
+  Pelcat, Alexandre Mercat, and Jarno Vanne.
+\newblock Energy consumption analysis of {FPGA}-accelerated {2D} {HEVC}
+  encoding in a practical {V-PCC} encoder.
+\newblock In \emph{2026 IEEE International Conference on Image Processing
+  (ICIP)}, pages 1--6, 2026{\natexlab{b}}.
+\newblock \doi{10.1109/ICIP61757.2026.11630335}.
+
 \bibitem[Bossen et~al.(2012)Bossen, Bross, S{\"u}hring, and Flynn]{bossen2012}
 Frank Bossen, Benjamin Bross, Karsten S{\"u}hring, and David Flynn.
 \newblock {HEVC} complexity and implementation analysis.
@@ -117,6 +127,25 @@ Geetha Ramasubbu, Andr{\'e} Kaup, and Christian Herglotz.
 \newblock Modeling the energy consumption of the {HEVC} software encoding
   process using processor events.
 \newblock arXiv:2410.01158, 2024.
+
+\bibitem[Ying et~al.(2022)Ying, Zhao, Bhuyan, Mishra, Kandemir, and
+  Das]{ying2022}
+Ziyu Ying, Shulin Zhao, Sandeepa Bhuyan, Cyan~Subhra Mishra, Mahmut~T.
+  Kandemir, and Chita~R. Das.
+\newblock Pushing point cloud compression to the edge.
+\newblock In \emph{55th IEEE/ACM International Symposium on Microarchitecture
+  (MICRO)}, pages 282--299, 2022.
+\newblock \doi{10.1109/MICRO56248.2022.00031}.
+
+\bibitem[Santos et~al.(2024)Santos, Tavares, Costa, Rehbein, Corr{\^e}a, and
+  Porto]{santos2024}
+Cristiano Santos, Leandro Tavares, Eduardo Costa, Gustavo Rehbein, Guilherme
+  Corr{\^e}a, and Marcelo Porto.
+\newblock Coding efficiency and complexity analysis of the geometry-based point
+  cloud encoder.
+\newblock In \emph{2024 IEEE 15th Latin America Symposium on Circuits and
+  Systems (LASCAS)}, pages 1--5, 2024.
+\newblock \doi{10.1109/LASCAS60203.2024.10506143}.
 
 \bibitem[H{\"a}hnel et~al.(2012)H{\"a}hnel, D{\"o}bel, V{\"o}lp, and
   H{\"a}rtig]{hahnel2012}

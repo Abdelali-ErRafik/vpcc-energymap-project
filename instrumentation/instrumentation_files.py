@@ -79,12 +79,19 @@ def apply_patch(tmc2_root, patch=PATCH, new_files_dir=None):
     return status
 
 
-def verify(tmc2_root, manifest_path=MANIFEST):
-    """Compare every shipped or exported instrumented file of `tmc2_root` with the manifest."""
+def verify(tmc2_root, manifest_path=MANIFEST, include_hm=None):
+    """Compare every shipped or exported file of `tmc2_root` with the manifest.
+
+    HM files are checked only once HM exists in the tree (CMake clones it at the first configure):
+    `include_hm=None` decides by looking for the HM folder, True or False forces the choice."""
     root = Path(tmc2_root)
+    if include_hm is None:
+        include_hm = (root / HM_PREFIX).is_dir()
     good, bad = [], []
     for e in load_manifest(manifest_path)["files"]:
         if e["state"] != "in_repo":
+            continue
+        if e["repo_path"].startswith("hm/") and not include_hm:
             continue
         f = root / e["built_path"]
         if not f.is_file():
@@ -150,8 +157,8 @@ def main(argv=None):
     a = p.parse_args(argv)
     if a.command == "apply":
         print("TMC2 patch:", apply_patch(a.tmc2_root))
-        good, bad = verify(a.tmc2_root)
-        print(f"verified {len(good)} instrumented files against MANIFEST.json")
+        good, bad = verify(a.tmc2_root, include_hm=False)     # HM does not exist yet: CMake clones it later
+        print(f"verified {len(good)} TMC2 files against MANIFEST.json (HM files: run `verify` after `apply-hm`)")
         for path, why in bad:
             print(f"  {why}: {path}")
         return 1 if bad else 0

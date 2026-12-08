@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  8 DEC 2026 18:43
+This is pdfTeX, Version 3.141592653-2.6-1.40.25 (MiKTeX 24.1) (preloaded format=pdflatex 2026.7.6)  8 DEC 2026 19:20
 entering extended mode
  restricted \write18 enabled.
  %&-line parsing enabled.
@@ -572,7 +572,7 @@ del/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 64
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 66
 .
 
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
@@ -582,136 +582,135 @@ Package microtype Info: Loading generic protrusion settings for font family
 (microtype)             `pcr' (encoding: T1).
 (microtype)             For optimal results, create family-specific settings.
 (microtype)             See the microtype manual for details.
-<../figures/article/pdf/fig0_pipeline.pdf, id=197, 462.52798pt x 155.38051pt>
+<../figures/article/pdf/fig0_pipeline.pdf, id=200, 462.52798pt x 155.38051pt>
 File: ../figures/article/pdf/fig0_pipeline.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig0_pipeline.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig0_pipeline.pdf  used on inpu
-t line 70.
+t line 72.
 (pdftex.def)             Requested size: 462.52684pt x 155.38011pt.
 
 [2] [3 <../figures/article/pdf/fig0_pipeline.pdf>]
-Underfull \hbox (badness 5077) in paragraph at lines 174--175
+Underfull \hbox (badness 5077) in paragraph at lines 176--177
 []\T1/ptm/m/n/10 (+20) Code, raw mea-sure-ments and the sources of this
  []
 
 
-Underfull \hbox (badness 3713) in paragraph at lines 174--175
+Underfull \hbox (badness 3713) in paragraph at lines 176--177
 \T1/ptm/m/n/10 (+20) pa-per are pub-lic at []$https : / / github . com / Abdela
 li-[]ErRa^^\k /
  []
 
 (tables/tab_overhead.tex)
-<../figures/article/pdf/fig10_substage_validation.pdf, id=264, 245.718pt x 216.
+<../figures/article/pdf/fig10_substage_validation.pdf, id=270, 245.718pt x 216.
 81pt>
 File: ../figures/article/pdf/fig10_substage_validation.pdf Graphic file (type p
 df)
 <use ../figures/article/pdf/fig10_substage_validation.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig10_substage_validation.pdf  
-used on input line 190.
+used on input line 192.
 (pdftex.def)             Requested size: 245.71739pt x 216.80946pt.
-<../figures/article/pdf/fig9_drift.pdf, id=265, 462.52798pt x 151.767pt>
+<../figures/article/pdf/fig9_drift.pdf, id=271, 462.52798pt x 151.767pt>
 File: ../figures/article/pdf/fig9_drift.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig9_drift.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig9_drift.pdf  used on input l
-ine 194.
+ine 196.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
-<../figures/article/pdf/fig6_replication_across_lots.pdf, id=266, 245.718pt x 2
+<../figures/article/pdf/fig6_replication_across_lots.pdf, id=272, 245.718pt x 2
 16.81pt>
 File: ../figures/article/pdf/fig6_replication_across_lots.pdf Graphic file (typ
 e pdf)
 <use ../figures/article/pdf/fig6_replication_across_lots.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig6_replication_across_lots.pd
-f  used on input line 199.
+f  used on input line 201.
 (pdftex.def)             Requested size: 245.71739pt x 216.80946pt.
  [4]
-<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=280, 462.52798pt x 15
+<../figures/article/pdf/fig1_energy_time_by_stage.pdf, id=286, 462.52798pt x 15
 1.767pt>
 File: ../figures/article/pdf/fig1_energy_time_by_stage.pdf Graphic file (type p
 df)
 <use ../figures/article/pdf/fig1_energy_time_by_stage.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig1_energy_time_by_stage.pdf  
-used on input line 207.
+used on input line 209.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
  (tables/tab_stages.tex)
-<../figures/article/pdf/fig2_substage_shares.pdf, id=284, 462.52798pt x 158.993
+<../figures/article/pdf/fig2_substage_shares.pdf, id=290, 462.52798pt x 158.993
 99pt>
 File: ../figures/article/pdf/fig2_substage_shares.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig2_substage_shares.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig2_substage_shares.pdf  used 
-on input line 218.
+on input line 220.
 (pdftex.def)             Requested size: 462.52684pt x 158.99359pt.
-<../figures/article/pdf/fig3_power_per_stage.pdf, id=287, 245.718pt x 173.448pt
+<../figures/article/pdf/fig3_power_per_stage.pdf, id=293, 245.718pt x 173.448pt
 >
 File: ../figures/article/pdf/fig3_power_per_stage.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig3_power_per_stage.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig3_power_per_stage.pdf  used 
-on input line 225.
+on input line 227.
 (pdftex.def)             Requested size: 245.71739pt x 173.44757pt.
  (tables/tab_power.tex)
-<../figures/article/pdf/fig8_sensitivity_curves.pdf, id=292, 462.52798pt x 281.
+<../figures/article/pdf/fig8_sensitivity_curves.pdf, id=298, 462.52798pt x 281.
 85298pt>
 File: ../figures/article/pdf/fig8_sensitivity_curves.pdf Graphic file (type pdf
 )
 <use ../figures/article/pdf/fig8_sensitivity_curves.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig8_sensitivity_curves.pdf  us
-ed on input line 235.
+ed on input line 237.
 (pdftex.def)             Requested size: 462.52684pt x 281.8523pt.
-<../figures/article/pdf/fig4_factor_importance.pdf, id=293, 245.718pt x 144.54p
+<../figures/article/pdf/fig4_factor_importance.pdf, id=299, 245.718pt x 144.54p
 t>
 File: ../figures/article/pdf/fig4_factor_importance.pdf Graphic file (type pdf)
 
 <use ../figures/article/pdf/fig4_factor_importance.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig4_factor_importance.pdf  use
-d on input line 240.
+d on input line 242.
 (pdftex.def)             Requested size: 245.71739pt x 144.53963pt.
-<../figures/article/pdf/fig7_energy_quality_tradeoff.pdf, id=295, 462.52798pt x
+<../figures/article/pdf/fig7_energy_quality_tradeoff.pdf, id=301, 462.52798pt x
  158.99399pt>
 File: ../figures/article/pdf/fig7_energy_quality_tradeoff.pdf Graphic file (typ
 e pdf)
 <use ../figures/article/pdf/fig7_energy_quality_tradeoff.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig7_energy_quality_tradeoff.pd
-f  used on input line 246.
+f  used on input line 248.
 (pdftex.def)             Requested size: 462.52684pt x 158.99359pt.
-<../figures/article/pdf/fig11_threads.pdf, id=298, 462.52798pt x 151.767pt>
+<../figures/article/pdf/fig11_threads.pdf, id=304, 462.52798pt x 151.767pt>
 File: ../figures/article/pdf/fig11_threads.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig11_threads.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig11_threads.pdf  used on inpu
-t line 259.
+t line 261.
 (pdftex.def)             Requested size: 462.52684pt x 151.76662pt.
 
 [5 <../figures/article/pdf/fig10_substage_validation.pdf>]
-(tables/tab_model.tex
-Underfull \vbox (badness 7613) has occurred while \output is active []
+Underfull \vbox (badness 2495) has occurred while \output is active []
 
-)
-<../figures/article/pdf/fig5_prediction_error.pdf, id=336, 462.52798pt x 166.22
+
+(tables/tab_model.tex)
+<../figures/article/pdf/fig5_prediction_error.pdf, id=342, 462.52798pt x 166.22
 101pt>
 File: ../figures/article/pdf/fig5_prediction_error.pdf Graphic file (type pdf)
 <use ../figures/article/pdf/fig5_prediction_error.pdf>
 Package pdftex.def Info: ../figures/article/pdf/fig5_prediction_error.pdf  used
- on input line 275.
+ on input line 277.
 (pdftex.def)             Requested size: 462.52684pt x 166.22058pt.
- [6 <../figures/article/pdf/fig9_drift.pdf> <../figures/article/pdf/fig6_replic
-ation_across_lots.pdf>] (tables/tab_ablation.tex)
-Underfull \vbox (badness 3919) has occurred while \output is active []
+ (tables/tab_ablation.tex [6 <../figures/article/pdf/fig9_drift.pdf> <../figure
+s/article/pdf/fig6_replication_across_lots.pdf>])
+Underfull \vbox (badness 1286) has occurred while \output is active []
+
+
+Underfull \vbox (badness 1112) has occurred while \output is active []
 
  [7 <../figures/article/pdf/fig1_energy_time_by_stage.pdf> <../figures/article/
 pdf/fig2_substage_shares.pdf> <../figures/article/pdf/fig3_power_per_stage.pdf>
-]
-Underfull \vbox (badness 10000) has occurred while \output is active []
-
- [8 <../figures/article/pdf/fig8_sensitivity_curves.pdf> <../figures/article/pd
-f/fig4_factor_importance.pdf>]
+] [8 <../figures/article/pdf/fig8_sensitivity_curves.pdf> <../figures/article/p
+df/fig4_factor_importance.pdf>]
 LaTeX Font Info:    Trying to load font information for TS1+ptm on input line 3
-07.
+09.
 
 (C:\Users\abdel\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\ts1ptm.fd
 File: ts1ptm.fd 2001/06/04 font definitions for TS1/ptm.
 )
-Underfull \vbox (badness 1205) has occurred while \output is active []
-
- [9 <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figures/artic
-le/pdf/fig11_threads.pdf>]) (main.bbl)
+[9 <../figures/article/pdf/fig7_energy_quality_tradeoff.pdf> <../figures/articl
+e/pdf/fig11_threads.pdf>]) (main.bbl [10 <../figures/article/pdf/fig5_predictio
+n_error.pdf>])
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -723,7 +722,9 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[10 <../figures/article/pdf/fig5_prediction_error.pdf>] (main.aux)
+[11
+
+] (main.aux)
  ***********
 LaTeX2e <2023-11-01> patch level 1
 L3 programming layer <2024-01-04>
@@ -732,13 +733,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: 30E76C45771A389B9F0AA45AAC53E779;4351.
  ) 
 Here is how much of TeX's memory you used:
- 14238 strings out of 474486
- 230167 string characters out of 5743756
+ 14251 strings out of 474486
+ 230315 string characters out of 5743756
  1952542 words of memory out of 5000000
- 35879 multiletter control sequences out of 15000+600000
- 692184 words of font info for 373 fonts, out of 8000000 for 9000
+ 35882 multiletter control sequences out of 15000+600000
+ 692444 words of font info for 377 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,13n,79p,1499b,463s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,13n,79p,1773b,609s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/abdel/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -765,9 +766,9 @@ bdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/a
 bdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/
 abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/
 abdel/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (10 pages, 735537 bytes).
+Output written on main.pdf (11 pages, 739742 bytes).
 PDF statistics:
- 688 PDF objects out of 1000 (max. 8388607)
- 84 named destinations out of 1000 (max. 500000)
+ 700 PDF objects out of 1000 (max. 8388607)
+ 88 named destinations out of 1000 (max. 500000)
  65317 words of extra memory for PDF output out of 74296 (max. 10000000)
 
