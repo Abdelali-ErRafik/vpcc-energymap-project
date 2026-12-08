@@ -109,7 +109,7 @@ L'article est une prépublication ; il inclut l'expérience sur le nombre de thr
 
 - **Notre code et nos mesures :** MIT, voir [`LICENSE`](LICENSE).
 - **TMC2 et HM :** les sources amont ne sont pas redistribuées. `instrumentation/` contient notre patch contre TMC2, deux nouveaux fichiers de notre cru, et 16 fichiers source HM complets exportés de notre compilation (six avec nos sondes). Les fichiers HM gardent la licence propre à HM, indiquée dans leurs en-têtes ; TMC2 garde aussi la sienne ([MPEGGroup/mpeg-pcc-tmc2](https://github.com/MPEGGroup/mpeg-pcc-tmc2)).
-- **Nuages de points :** les séquences 8i Voxelized Full Bodies (longdress, loot, redandblack, soldier) ne sont pas incluses ; il faut les obtenir auprès de leurs propriétaires, selon leur licence.
+- **Nuages de points :** les séquences 8i Voxelized Full Bodies, version 2 (longdress, loot, redandblack, soldier) ne sont pas incluses ; il faut les obtenir auprès de leurs propriétaires, selon leur licence. [`data/ENTREES_PLY.md`](data/ENTREES_PLY.md) donne la page officielle, les quatre trames utilisées (1300, 1200, 1550, 690) et la façon de vérifier les fichiers.
 - **Articles cités :** non redistribués ; voir `paper/refs.bib`.
 
 ## Citer

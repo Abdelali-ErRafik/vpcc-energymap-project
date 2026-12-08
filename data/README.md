@@ -27,4 +27,4 @@ Seuls les cinq lots ci-dessus sont dans ce dépôt : ce sont les 1008 encodages 
 - `energy_j` vide signifie *non mesuré*, jamais zéro. Les étapes de moins de 10 ms sont signalées : une lecture isolée n'est pas fiable, mais leur moyenne sur des centaines d'exécutions est valide quand les lectures nulles sont conservées.
 - L'énergie des sous-étapes **à l'intérieur de HM est estimée** à partir des parts de temps (`sampled_time_attribution`) ; l'énergie des étapes parentes et des cinq sous-étapes de la génération des patches est lue directement.
 - Les chemins absolus des journaux et des manifestes (par exemple `/home/<utilisateur>/…`) sont ceux de la machine de mesure.
-- Les nuages de points eux-mêmes ne sont pas stockés ici.
+- Les nuages de points eux-mêmes ne sont pas stockés ici ; [`ENTREES_PLY.md`](ENTREES_PLY.md) liste les quatre trames utilisées, leur provenance et la façon de relever leurs empreintes SHA-256.
