@@ -4,7 +4,7 @@
 
 *Résumé : cartographie de l'énergie et du temps de l'encodeur V-PCC (TMC2) par étape et sous-étape, avec modèle de coût validé sur une séquence tenue à l'écart.*
 
-Master S3, *Traitement de Données Multimédia Avancé* (subject S1, group G9) · **Abdelaali ER-RAFIK** (analysis, statistics, figures, article) and **Mohamed MOUSSAAIF** (instrumentation, measurements).
+**Abdelaali ER-RAFIK** (analysis, statistics, figures, article) and **Mohamed MOUSSAAIF** (instrumentation, measurements).
 
 📄 **Lire l'article (français, version recommandée) :** [`paper/preprint-fr.pdf`](paper/preprint-fr.pdf) (mise en page moderne) · [`paper/main-fr.pdf`](paper/main-fr.pdf) (format conférence IEEE).
 📄 **Read the article (English):** [`paper/preprint.pdf`](paper/preprint.pdf) (modern layout) · [`paper/main.pdf`](paper/main.pdf) (IEEE conference layout). The two languages say the same thing: a test checks that every number, reference, figure and table is identical ([`paper/README.md`](paper/README.md)).
@@ -20,7 +20,7 @@ Measured with the CPU package energy counter (RAPL) on one laptop, four MPEG seq
 - **Patch generation depends on the content.** Normal estimation dominates on one sequence, segmentation refinement on the three others.
 - **A nearly free lever:** lowering the neighbour count `k` from 16 to 8 cuts the encoder energy by 3.7 % for +0.6–1.6 % bitrate, while over the whole tested range of `k` the geometry PSNR moves by at most 0.12 dB and the colour PSNR by at most 0.27 dB (whether it pays off at equal quality needs the BD-rate campaign, see *Status*).
 - **The measurement itself is cheap and one thread is a fair choice.** The native probes add 3.4 % to the time and 3.9 % to the energy of an encoding; going from one to six threads shortens the encoding by 7–16 % but lowers its energy by only 2–6 %.
-- **A cost model needs one calibration encoding.** Models built from point count and parameters fail on a new sequence; one reference encoding of the new sequence plus relative effects learned elsewhere predicts the other configurations within 1.6–2.9 % (declared *post hoc*, not yet confirmed on an unseen sequence).
+- **Cost prediction with reference measurements.** The pre-specified models miss several evaluation criteria. In the four held-out folds, M4 uses the mean of four encodings at the reference configuration of each test sequence and obtains a mean absolute percentage error of 1.6–2.9 % for encoder energy. M4 was designed after inspecting the data. Its accuracy remains to be confirmed on an independent sequence.
 
 ---
 
@@ -105,11 +105,11 @@ The 8i point clouds are **not** in this repository (see *Licences*); the runners
 
 ## Status
 
-The article is a preprint. Done since the first release: the cost of the instrumentation itself (lot E) and the thread count (lot D) are measured and in the article. What is still open, in the same words as the red `[PENDING]` markers of the PDF:
+The article is a preprint and includes the thread-count experiment (lot D) and the instrumentation overhead experiment (lot E).
 
-- **BD-rate of `k` = 8 vs 16** at equal quality over five rate points: package delivered to the measuring machine, not yet run.
+- **BD-rate of `k` = 8 vs 16** at equal quality over five rate points is outside the scope of this study. The reported comparison uses fixed QPs.
 - **Rebuilding the encoder from a clean clone:** the instrumentation is complete in the repository. Our change to TMC2 is a 5-file patch plus 2 new files; our change to HM is 21 added lines in six files, and the 16 HM files of the lot C build are included. Replayed on fresh upstream trees, every file matches the lot C manifest. The compilation itself has not been replayed.
-- **Machine details:** RAM, kernel and power source or profile are still to be recorded. The CPU governor (`powersave`) and the idle package power (3.3–3.5 W) come from three pilot encodings only and are marked indicative.
+- **Measurement machine.** About 15 GiB of usable RAM. The Linux kernel was `7.2.15-300.fc45` for lots A–C and `7.3.6-300.fc45` for lots D–E. The TuneD logs show AC power and the `balanced` profile for all five lots. The CPU governor (`powersave`) and idle package power (3.3–3.5 W) were recorded in three pilots.
 - **Limits of the study:** one laptop, four sequences, one frame each, all-intra, one thread. On AMD processors the RAPL counter is modelled rather than measured, so absolute joules are less reliable than relative effects, and we never compare joules across lots.
 
 ## Licences and third-party material

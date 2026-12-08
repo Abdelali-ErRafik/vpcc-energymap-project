@@ -18,7 +18,7 @@ Point clouds are the native representation of volumetric video, immersive telepr
 \item A measured energy and time map of the TMC2 encoder at the level of ten stages and ten sub-stages, on four sequences, with randomized repeated measurements and 95\,\% confidence intervals (Sec.~\ref{sec:map}).
 \item A measurement-validation protocol: coverage, bitstream determinism, sub-stage consistency, drift diagnostics, the cost of the instrumentation itself and replication of relative effects across independent lots (Sec.~\ref{sec:validation}).
 \item A sensitivity analysis of four encoder parameters over their full valid domain, with the energy--quality trade-off, and of the number of encoding threads (Secs.~\ref{sec:sens} and~\ref{sec:threads}).
-\item A cost model evaluated on held-out sequences against success criteria fixed in advance: the a priori model fails, and one calibration encoding fixes it (Sec.~\ref{sec:model}).
+\item A cost model evaluated on held-out sequences against success criteria fixed in advance: the a priori model fails, and calibration at the reference configuration reduces the error (Sec.~\ref{sec:model}).
 \end{enumerate}
 
 The paper is organized as follows. Section~\ref{sec:related} reviews related work, Section~\ref{sec:method} describes the encoder, the sensor and the models, and Section~\ref{sec:protocol} the experimental protocol. Section~\ref{sec:results} presents the results, Section~\ref{sec:discussion} discusses their implications and the threats to validity, and Section~\ref{sec:concl} concludes. The code and data behind every figure and table are public at \url{https://github.com/Abdelali-ErRafik/vpcc-energymap-project} (Section~\ref{sec:repro}).
@@ -30,7 +30,7 @@ We classify prior work by problem and by what it measures (Table~\ref{tab:relate
 
 \textbf{V-PCC and its evaluation.} The standard and its reference model are described in~\cite{schwarz2019,graziosi2020}. Alexiou et al.~\cite{alexiou2019} benchmark the rate-distortion performance of the MPEG test models with subjective and objective quality; they define the content and test conditions we reuse. Neither~\cite{alexiou2019} nor~\cite{graziosi2020} reports an encoding time or a hardware description, which we checked on their full text: they validate our protocol, not our numbers.
 
-\textbf{Whole-run and tool-level cost of V-PCC.} Liu et al.~\cite{liu2019} measure whole-run encoding times (7443\,s per frame on average for lossless TMC2 on an i7-8700K). Rhyu et al.~\cite{rhyu2024} report 101.36\,s per frame for TMC2, of which 25.75\,s is patch segmentation, and replace segmentation by a direct projection that makes encoding 8.76 times faster at a bitrate cost. Jia et al.~\cite{jia2024} state that patch image generation accounts for about 70\,\% of the encoder's self-running time in TMC2 v13.0 and reduce the refinement-segmentation time to about 79\,\% of the anchor. Luo et al.~\cite{luo2024} accelerate refining segmentation and adapt patch packing, reducing encoding time by 31.86\,\% (average over their six sequences) for a $-1.58\,\%$ BD-rate. Tohidi et al.~\cite{tohidi2022} attribute the high computational time of V-PCC to normal calculation and segmentation. Fr\'eneau et al. explore the patch-generation tool space~\cite{freneau2024pcs}, build a practical open-source encoder~\cite{freneau2025mmsys} and show that low-complexity attribute map generation accelerates the overall encoding by up to 1.50$\times$~\cite{freneau2026tomm}. All of these works measure \emph{time}, most of them for the tool they optimize. None measures \emph{energy}, and none reports repetitions or confidence intervals. Concurrently, Fr\'eneau et al.~\cite{freneau2026icip} analyse the energy of FPGA-accelerated HEVC encoding inside a practical V-PCC encoder rather than the reference model; we know only the title of that paper \toverify{abstract and text not read}. We do not propose an optimization: we measure where energy and time go, which is the baseline these works optimize against.
+\textbf{Whole-run and tool-level cost of V-PCC.} Liu et al.~\cite{liu2019} measure whole-run encoding times (7443\,s per frame on average for lossless TMC2 on an i7-8700K). Rhyu et al.~\cite{rhyu2024} report 101.36\,s per frame for TMC2, of which 25.75\,s is patch segmentation, and replace segmentation by a direct projection that makes encoding 8.76 times faster at a bitrate cost. Jia et al.~\cite{jia2024} state that patch image generation accounts for about 70\,\% of the encoder's self-running time in TMC2 v13.0 and reduce the refinement-segmentation time to about 79\,\% of the anchor. Luo et al.~\cite{luo2024} accelerate refining segmentation and adapt patch packing, reducing encoding time by 31.86\,\% (average over their six sequences) for a $-1.58\,\%$ BD-rate. Tohidi et al.~\cite{tohidi2022} attribute the high computational time of V-PCC to normal calculation and segmentation. Fr\'eneau et al. explore the patch-generation tool space~\cite{freneau2024pcs}, build a practical open-source encoder~\cite{freneau2025mmsys} and show that low-complexity attribute map generation accelerates the overall encoding by up to 1.50$\times$~\cite{freneau2026tomm}. All of these works measure \emph{time}, most of them for the tool they optimize. None measures \emph{energy}, and none reports repetitions or confidence intervals. Concurrently, Fr\'eneau et al.~\cite{freneau2026icip} analyse the energy of FPGA-accelerated HEVC encoding inside a practical V-PCC encoder rather than the reference model; we know only the title of that paper. We do not propose an optimization: we measure where energy and time go, which is the baseline these works optimize against.
 
 \textbf{Energy of video codecs.} For HEVC, Bossen et al.~\cite{bossen2012} analyse the complexity of the HM implementation. Herglotz et al.~\cite{herglotz2015} estimate the decoding energy of HEVC software decoders from their processing time, and Ramasubbu et al.~\cite{ramasubbu2024} model the energy of HEVC software encoding from processor events with a mean absolute percentage error of 5.36\,\% across presets. These works motivate two of our analyses: the relation between stage energy and stage time (Sec.~\ref{sec:map}) and a cost model with a relative-error target (Sec.~\ref{sec:model}).
 
@@ -61,7 +61,7 @@ Work & Time & Energy & Granularity & Repeated, CI & Optimizes \\
 \section{Method}
 \label{sec:method}
 \subsection{The V-PCC encoder}
-Fig.~\ref{fig:pipeline} shows the encoder pipeline of TMC2~\cite{graziosi2020,liu2019} with the share of energy of each stage measured in this work.
+Fig.~\ref{fig:pipeline} shows the encoder pipeline of TMC2~\cite{graziosi2020,liu2019} with the share of energy of each stage measured in this work. The \texttt{vox10} point clouds are already voxelized at the input to TMC2. Upstream voxelization is outside the measurement scope.
 
 \textbf{Patch generation.} A normal is estimated for every point by principal component analysis of its $k$ nearest neighbours (\texttt{nnNormalEstimation}, default 16). Each point is then assigned to one of six projection planes ($\pm X,\pm Y,\pm Z$), the one whose direction has the largest dot product with the normal. This initial segmentation is refined iteratively on a voxel grid so that neighbouring points tend to share a plane (\texttt{iterationCountRefineSegmentation}, default 10). Connected components of points sharing a plane become patches.
 
@@ -92,7 +92,7 @@ Let $N$ be the point count and $\theta=(k,n_{\text{it}},QP_g,QP_a)$ the paramete
 \begin{equation}
 \hat E_{c}=E^{\text{new}}_{c_0}\cdot\frac{1}{|\mathcal{T}|}\sum_{j\in\mathcal{T}}\frac{\bar E_{j,c}}{\bar E_{j,c_0}},
 \end{equation}
-that is, one measured encoding of the new sequence at the reference configuration, multiplied by the relative effect of $c$ averaged over the training sequences $\mathcal{T}$. Fitting any model takes milliseconds.
+The term $E^{\text{new}}_{c_0}$ is the mean of the four encodings at the reference configuration in the first block of the test sequence. M4 multiplies this mean by the relative effect of $c$ averaged over the training sequences $\mathcal{T}$. The four calibration encodings are excluded from the error calculation for all models. Fitting any model takes milliseconds.
 
 % ================================================================ 4. Protocol
 \section{Experimental Protocol}
@@ -109,9 +109,10 @@ Table~\ref{tab:setup} describes the reference machine. Our main experiments use 
 \toprule
 CPU & AMD Ryzen 5 5600H (Zen 3), 6 cores / 12 threads, 45\,W TDP \\
 OS & Fedora 44 \\
-RAM, kernel & \pending{to be recorded} \\
+Usable RAM & About 15\,GiB \\
+Linux kernel & \texttt{7.2.15-300.fc45} (lots A--C) and \texttt{7.3.6-300.fc45} (lots D--E) \\
 CPU governor & \texttt{powersave} (read before three pilot encodings) \\
-Power source, profile & \pending{to be recorded} \\
+Power source, profile & AC power, TuneD \texttt{balanced} profile (lots A--E) \\
 Idle package power & 3.3--3.5\,W (three pilot windows, indicative) \\
 Energy sensor & RAPL package, \texttt{/sys/class/powercap}, direct read \\
 Encoder & TMC2 v25.0 (commit \texttt{d47e6ce}) with HM \\
@@ -241,7 +242,7 @@ Fig.~\ref{fig:curves} shows the complete response of the encoder energy to each 
 
 \singlefig{fig4_factor_importance}{Range of the change in encoder energy produced by each parameter over its tested domain (lot C). Bar: mean over the four sequences of the minimum and maximum effect; whisker: extremes over sequences; label: mean range. Hollow bar: iterations.}{fig:imp}
 
-The QPs trade quality for energy: from geometry QP 10 to 38 the whole-process energy drops by 15.7--20.4\,\% and geometry PSNR by 9.3--10.0\,dB (lot C). The neighbour count does not: over a 12.8$\times$ range of $k$, the geometry PSNR moves by at most 0.12\,dB and the colour PSNR by at most 0.27\,dB, while the encoder energy changes by up to 41\,\% (Fig.~\ref{fig:tradeoff}). The reason is that a change of the normal only moves points close to the 45$^\circ$ boundary between two of the six planes. Reducing $k$ from 16 (the TMC2 and test-condition default) to 8 lowers the encoder energy by 2.4--4.4\,\% depending on the sequence in lot C (mean over four sequences: $-3.74\,\%$ in lot C, $-3.76\,\%$ in lot A) and raises the bitrate by 0.6--1.6\,\% at equal QP. Whether this is a net gain at equal quality requires a BD-rate over several rate points \pending{Lot 3: BD-rate, $k\in\{8,16\}\times$ r1--r5}.
+The QPs trade quality for energy: from geometry QP 10 to 38 the whole-process energy drops by 15.7--20.4\,\% and geometry PSNR by 9.3--10.0\,dB (lot C). The neighbour count does not: over a 12.8$\times$ range of $k$, the geometry PSNR moves by at most 0.12\,dB and the colour PSNR by at most 0.27\,dB, while the encoder energy changes by up to 41\,\% (Fig.~\ref{fig:tradeoff}). The reason is that a change of the normal only moves points close to the 45$^\circ$ boundary between two of the six planes. Reducing $k$ from 16 (the TMC2 and test-condition default) to 8 lowers the encoder energy by 2.4--4.4\,\% depending on the sequence in lot C (mean over four sequences: $-3.74\,\%$ in lot C, $-3.76\,\%$ in lot A) and raises the bitrate by 0.6--1.6\,\% at equal QP. The bitrate cost at equal quality remains to be quantified by a BD-rate comparison of $k=8$ and $k=16$ over r1 to r5.
 
 \begin{figure*}[t]
 \centering
@@ -268,7 +269,7 @@ All the results above use one encoding thread. To see what this choice hides, lo
 Table~\ref{tab:model} and Fig.~\ref{fig:err} give the held-out errors. The a priori models fail C1, C2 and C3. On the encoder energy, the best (M3) reaches 2.3--7.2\,\% on three folds but 21.2\,\% on soldier, worse than M0 (17.3\,\%); the linear models reach 36--41\,\% on soldier, whose point count lies outside the training range. Patch generation is never predicted below 29\,\%, and the stage ranking is right on one fold of four. HM encodings are predicted within 4.3--8.3\,\%. C4 holds. \emph{H2 is rejected} in its a priori form: the point count does not capture what drives patch generation, and four sequences are too few to learn it (the effective sample size for content effects is 4, not 480). Permutation importance of M3 on the held-out sequences agrees with Fig.~\ref{fig:imp}: attribute QP first, then geometry QP, then $k$, with near-zero importance for the point count.
 
 \label{sec:m4}
-Because relative effects are similar across sequences (Figs.~\ref{fig:repl} and~\ref{fig:curves}), we added M4 after seeing these results and declared it as such. With one encoding of the new sequence, M4 predicts the encoder energy of all its other configurations within 1.6--2.9\,\% (RMSE 11--16\,J) and their time within 1.2--3.1\,\%, and it beats M0 on every fold. A model trained on lot C reproduces the relative effects of lot A with a mean absolute error of 1.1--2.6 points and the same sign in 30--31 of 32 cells. Since M4 was designed after looking at the data, these errors are optimistic until confirmed on an untouched sequence.
+Because relative effects are similar across sequences (Figs.~\ref{fig:repl} and~\ref{fig:curves}), we added M4 after seeing these results and declared it as such. With this calibration, on the four sequences held out in turn, M4 achieves mean absolute percentage errors of 1.6--2.9\,\% for encoder energy (RMSE 11--16\,J) and 1.2--3.1\,\% for time. It beats M0 on every fold. A model trained on lot C reproduces the relative effects of lot A with a mean absolute error of 1.1--2.6 points and the same sign in 30--31 of 32 cells. Since M4 was designed after looking at the data, these errors are optimistic until confirmed on an untouched sequence.
 
 \input{tables/tab_model.tex}
 
@@ -300,9 +301,9 @@ Rhyu et al.~\cite{rhyu2024} report 25.75\,s of patch segmentation out of 101.36\
 \subsection{Implications}
 \textbf{Where an optimization pays.} The single most expensive sub-stage is HM's mode decision: summed over the geometry and attribute encodings it takes 37.6--47.2\,\% of the energy of the ten stages (lot C, reference configuration), more than patch generation as a whole on every sequence (21.9--36.7\,\%; the closest case is soldier, 37.6 against 36.7\,\%). Segmentation refinement takes 15.7--18.5\,\% on those three sequences but only 2.7\,\% on longdress, and normal estimation 9.4--11.5\,\% on all four. Work that accelerates patch generation~\cite{rhyu2024,jia2024,luo2024} therefore targets a stage whose weight depends on the content, whereas HM's mode decision is a stable target.
 
-\textbf{A lever at no quality cost.} The neighbour count changes the energy by up to 41\,\% and the quality by at most 0.27\,dB, at a cost of 0.6--1.6\,\% in bitrate when it is lowered to 8. Together with the absence of any documented reason for the default value of 16 in the code or in the documents we read, this makes $k$ a candidate for an energy-aware default, pending the BD-rate.
+\textbf{An energy lever at fixed QP.} The neighbour count changes the energy by up to 41\,\% and the quality by at most 0.27\,dB, at a cost of 0.6--1.6\,\% in bitrate when it is lowered to 8. Together with the absence of any documented reason for the default value of 16 in the code or in the documents we read, this makes $k$ a parameter to consider for reducing energy at fixed QP.
 
-\textbf{Budgeting from one encoding.} A single encoding of a new sequence at the reference configuration, plus the relative effects measured once, predicts the energy of the other configurations within about 3\,\%, once the model is confirmed on an untouched sequence. An encoder operator could thus estimate the energy of a parameter change without profiling it.
+\textbf{Estimating cost after calibration.} The four reference encodings adapt M4 to the sequence content. An encoder operator could then estimate the cost of other settings. An independent sequence is needed to confirm this accuracy.
 
 \subsection{Threats to validity}
 \label{sec:threats}
@@ -317,7 +318,7 @@ Rhyu et al.~\cite{rhyu2024} report 25.75\,s of patch segmentation out of 101.36\
 % ================================================================ 7. Conclusion
 \section{Conclusion}
 \label{sec:concl}
-\textbf{Answer to the research question.} Three stages carry 94--96\,\% of the measured energy of the V-PCC reference encoder: patch generation and the two HM video encodings (H1 supported). Their cost cannot be predicted for a new sequence from its point count and the parameters (H2 rejected in its a priori form), because the fixed cost of segmentation refinement depends on the content. One calibration encoding is enough to predict all other configurations within about 3\,\%.
+\textbf{Answer to the research question.} Three stages carry 94--96\,\% of the measured energy of the V-PCC reference encoder: patch generation and the two HM video encodings (H1 supported). Their cost cannot be predicted for a new sequence from its point count and the parameters (H2 rejected in its a priori form), because the fixed cost of segmentation refinement depends on the content. On the four sequences studied, M4 achieves a mean energy prediction error of 1.6--2.9\,\% after calibration on four encodings at the reference configuration per sequence.
 
 \textbf{Scope.} One laptop processor, four sequences, one frame, all-intra, one thread (six threads lower the whole-process energy by only 2--6\,\%), RAPL package energy.
 
