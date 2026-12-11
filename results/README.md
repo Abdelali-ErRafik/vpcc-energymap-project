@@ -14,11 +14,20 @@ Tableaux calculés à partir de [`../data/`](../data/README.md). Tout ce qui est
 | `modele_relatif_15_11.csv` | effets relatifs du lot A reproduits à partir des autres lots |
 | `ablation_m4.csv`, `ablation_appariement.csv`, `erreurs_m4.csv` | ablations du modèle calibré, intervalles appariés contre non appariés, cellules où M4 se trompe de plus de 5 % |
 | `threads_effets.csv` | lot D : variation du temps, de l'énergie et de la puissance par rapport à un thread, par séquence et par nombre de threads, avec intervalles à 95 % sur les blocs |
-| `surcout_paires.csv`, `surcout_resume.csv` | lot E : les 12 encodages appariés (sondes inactives et actives) et le coût des sondes par séquence |
+| `surcout_paires.csv`, `surcout_resume.csv` | lot E, 12 paires de deux encodages avec sondes inactives et actives, puis coût des sondes par séquence |
 | `valeurs_brutes_reference.csv` | valeurs brutes de la configuration de référence derrière le tableau des étapes dominantes |
 
 Pour régénérer : `python analysis/article_donnees.py`, puis les autres scripts `article_*.py`, dans l'ordre donné dans le [README de l'analyse](../analysis/README.md).
 
-## Autres fichiers
+## Entrée de la figure 2
 
-Les `summary_*.csv` viennent du premier pipeline d'analyse et les `suivi_complet_*.csv` du suivi du 16 novembre (lot A) ; ils alimentaient les documents de suivi, qui ne sont pas publiés.
+[`suivi_23_11_prediction.csv`](suivi_23_11_prediction.csv) contient les effets prédits à partir des sous-étapes et les effets mesurés sur l'exécution entière (64 cellules du lot B). [`fig_suivi_23_11.py`](../analysis/fig_suivi_23_11.py) l'a produit. Le générateur de la figure 2 lit directement la copie publiée ici.
+
+## Résultats historiques
+
+| Fichiers | Origine |
+|---|---|
+| `summary_*.csv`, `run_report.md` | Premier pipeline d'analyse. |
+| `comparaison_liu_*.csv` | Comparaison de plausibilité avec Liu et al. |
+| `suivi_complet_*.csv`, `suivi_16_11_*.csv` | Suivi du 16 novembre. |
+| `suivi_23_11_*.csv`, `native_substage_two_sequences_v1_*.csv` | Suivi du 23 novembre et analyse du lot B. |

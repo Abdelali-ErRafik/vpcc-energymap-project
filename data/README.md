@@ -9,14 +9,28 @@ Sortie brute de chaque campagne de mesure, telle qu'écrite par les programmes d
 | **A** | [`repeated_energy_ci_v1/`](repeated_energy_ci_v1) | 15 nov. | `run_tmc2_repeated_energy_ci.py` | 240 | carte absolue de l'énergie et du temps, réplication |
 | **B** | [`native_substage_two_sequences_v1/`](native_substage_two_sequences_v1) | 21 nov. | `run_tmc2_native_substages.py` | 216 | validation des sous-étapes, dérive |
 | **C** | [`native_substage_four_sequences_v1/`](native_substage_four_sequences_v1) | 4 déc. | `run_tmc2_native_four_sequences.py` | 480 | sous-étapes, modèle de puissance, sensibilité, modèle de coût |
-| **D** | `tmc2_threads_v1/` | 7 déc. | `run_tmc2_threads.py` | 48 | 1, 2, 4 et 6 threads, temps, énergie et puissance du processus entier (sondes natives inactives) |
-| **E** | `native_instrumentation_overhead_v1/` | 7 déc. | `run_tmc2_instrumentation_overhead.py` | 24 | coût des sondes natives (inactives contre actives, appariées par bloc) |
+| **D** | [`tmc2_threads_v1/`](tmc2_threads_v1) | 7 déc. | `run_tmc2_threads.py` | 48 | 1, 2, 4 et 6 threads, temps, énergie et puissance du processus entier (sondes natives inactives) |
+| **E** | [`native_instrumentation_overhead_v1/`](native_instrumentation_overhead_v1) | 7 déc. | `run_tmc2_instrumentation_overhead.py` | 24 | coût des sondes natives (inactives contre actives, appariées par bloc) |
 
 Les lots D et E ont été mesurés par Mohamed le 7 décembre avec le même binaire d'encodeur que le lot C. Ils sont analysés par `analysis/article_surcout_threads.py`, qui s'arrête si un encodage a échoué, si la grille est incomplète, si un flux binaire diffère entre conditions ou de celui de référence du lot C, ou si le binaire n'est pas celui du lot C.
 
 Les joules absolus **diffèrent d'un lot à l'autre** (même binaire, flux binaires identiques, jours différents) : l'article ne compare donc les joules qu'à l'intérieur d'un lot, et compare les effets relatifs entre lots.
 
-Fichiers d'un lot natif (B, C) : `results.csv` (une ligne par encodage : énergie du processus entier, temps, débit, PSNR, SHA-256 du flux binaire), `stage_energy.csv` (une ligne par encodage et par étape ou sous-étape), `paired_savings.csv` et `confidence_intervals.csv` (effets à l'intérieur des blocs avec intervalles à 95 %), `manifest.json` (paramètres, empreintes des sources et du binaire, méthodes de mesure), `plan.csv` (ordre randomisé), `config_snapshot/` (configuration exacte de l'encodeur pour chaque exécution), `logs/`.
+## Structure des lots
+
+| Fichier ou dossier | Contenu commun |
+|---|---|
+| `plan.csv` | Ordre des encodages et réglages prévus. |
+| `results.csv` | Une ligne par encodage avec son statut, le temps et l'énergie du processus. Les autres colonnes dépendent de la campagne. |
+| `manifest.json` | Paramètres de la campagne, méthodes de mesure et empreintes enregistrées. |
+| `commands.jsonl`, `config_snapshot/`, `logs/` | Commandes d'encodage, copie des configurations et journaux TMC2. |
+
+| Lot | Autres fichiers | Ce qu'ils décrivent |
+|---|---|---|
+| A | `stage_energy.csv`, `stage_totals.csv`, `mean_energy_ci.csv`, `paired_savings.csv`, `confidence_intervals.csv` | Mesures et totaux par étape, moyennes et effets appariés avec intervalles à 95 %. |
+| B et C | `stage_energy.csv`, `parent_child_checks.csv`, `substage_summary.csv`, `run_summary.csv`, `sequence_means.csv`, `paired_savings.csv`, `confidence_intervals.csv` | Mesures et estimations par étape et sous-étape, contrôle des totaux, moyennes et effets appariés. Le débit, le PSNR et le SHA-256 du flux figurent dans `results.csv`. |
+| D | `thread_summary.csv` | Comparaisons appariées de temps, d'énergie et de puissance par rapport à un thread. |
+| E | `stage_energy.csv`, `paired_overhead.csv`, `overhead_summary.csv` | Détail des étapes, 12 paires de mesures avec sondes inactives et actives, puis résumé de leur coût. |
 
 ## Ce qui n'est pas publié
 

@@ -1,6 +1,6 @@
 # Instrumentation de TMC2 et de HM
 
-Nos modifications de l'encodeur MPEG TMC2 et de la bibliothèque vidéo HM à laquelle il est lié, qui font que l'encodeur indique **l'énergie du package de chaque étape et sous-étape** pendant son exécution. Les mesures de l'article ont été faites avec l'encodeur compilé à partir de ces sources.
+Nos modifications de l'encodeur MPEG TMC2 et de la bibliothèque vidéo HM permettent de profiler l'énergie du package par étape et par sous-étape. Les empreintes des sources concernent la compilation du lot C, dont le binaire sert aussi aux lots D et E.
 
 ## Contenu
 
@@ -22,6 +22,8 @@ Nos modifications de l'encodeur MPEG TMC2 et de la bibliothèque vidéo HM à la
 - **Non rejoué :** la compilation elle-même. Cette machine n'a pas de compilateur C++, et l'encodeur n'a été compilé qu'une fois, sur la machine de mesure.
 
 ## Compiler l'encodeur instrumenté
+
+Les commandes se lancent depuis le dossier qui contient `vpcc-energymap-project/`. Elles préparent l'arbre `build-native/` attendu par les lots B à E. Le lot A attend un arbre `build/` et `bin/PccAppEncoder` avec les marqueurs `ENERGYMAP_STAGE`. Son binaire historique a sa propre empreinte dans le [manifeste du lot A](../data/repeated_energy_ci_v1/manifest.json).
 
 ```sh
 # 1. TMC2 amont, au commit utilisé pour toutes les mesures (cloner en entier : un clone partiel casse CMake)
@@ -57,7 +59,7 @@ Elle contrôle chacun des 16 fichiers HM contre `MANIFEST.json`, les copie dans 
 - Les **étapes parentes** (les dix étapes de premier niveau) sont encadrées par des lectures directes du compteur.
 - La **génération des patches** a cinq enfants (préparation spatiale, estimation des normales, segmentation et raffinement, composantes connexes, construction des patches), eux aussi lus directement.
 - Les **encodages HM** (géométrie et attributs) ont chacun cinq catégories : préparation et finalisation, prédiction et décision de mode, transformée et quantification avec reconstruction locale, codage entropique final, filtrage de reconstruction. HM exécute des millions d'intervalles de catégorie très courts : lire un compteur à chacun perturberait l'encodeur. Un thread d'arrière-plan échantillonne donc l'énergie du package et le temps CPU du processus environ toutes les 5 ms et répartit chaque échantillon entre les catégories au prorata de leur temps d'horloge exclusif. **Les énergies des enfants HM sont donc des estimations** (`sampled_time_attribution`), non des mesures directes ; les enfants s'additionnent au parent par construction, ce qui ne valide pas la répartition.
-- RAPL rapporte le package entier, y compris le travail des autres processus du CPU et le coût propre du profileur. Garder la charge annexe faible et utiliser un seul thread d'encodeur (le programme de mesure l'impose et contrôle les paramètres enregistrés).
+- RAPL rapporte le package entier, y compris le travail des autres processus du CPU et le coût propre du profileur. Gardez la charge annexe faible. Les mesures natives par étape des lots B et C utilisent un seul thread d'encodeur. Le lot D fait varier le nombre de threads avec les sondes natives inactives.
 
 ## Accès au matériel
 
@@ -67,8 +69,8 @@ Le compteur du package doit être lisible par l'utilisateur qui lance l'encodeur
 sudo chmod a+r /sys/class/powercap/intel-rapl:0/energy_uj
 ```
 
-Sur les processeurs AMD, le compteur est un modèle et non une mesure (voir la section sur la validité de l'article).
+Voir la section sur la validité de l'[article](../paper/README.md) pour les limites des lectures RAPL et des comparaisons entre lots.
 
 ## Lancer des campagnes
 
-Voir [`harness/README.md`](../harness/README.md). Les programmes natifs écrivent `results.csv`, `stage_energy.csv`, `manifest.json` (avec les empreintes des sources et du binaire) et les autres fichiers décrits là-bas.
+Le [README des programmes de mesure](../harness/README.md) donne les commandes et le [README des données](../data/README.md#structure-des-lots) décrit les fichiers produits par chaque lot.

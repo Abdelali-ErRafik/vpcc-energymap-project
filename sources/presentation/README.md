@@ -6,7 +6,7 @@ Exposé de 10 à 15 minutes en français, suivi d’une discussion : **« Où va
 |---|---|
 | [`soutenance.pptx`](soutenance.pptx) | **la présentation PowerPoint** : 22 diapositives, mode clair, apparition au clic, texte et formes modifiables, notes de l’orateur dans chaque diapositive (avec l’ordre des clics) |
 | [`soutenance-interactive.html`](soutenance-interactive.html) | **la présentation conçue pour le navigateur** (318 Ko, un seul fichier, hors ligne) : graphiques vivants tracés depuis les données de l’article, curseurs et explorateurs, animations, transitions de point, vue présentateur avec aperçu en direct ; voir « La version HTML interactive » plus bas |
-| [`interactive-src/`](interactive-src) | les **sources** de la version interactive (diapositives dans `src/slides.js`, graphiques dans `src/charts.js`, style dans `src/style.css`, notes dans `make_notes.py`) et le script qui assemble le fichier unique |
+| [`interactive-src/`](interactive-src) | sources HTML interactives, avec `src/slides.js` pour les diapositives, `src/charts.js` pour les graphiques, `src/style.css` pour le style, `make_data.py` et `make_notes.py` pour les données et notes, et `build_deck.js` pour l'assemblage |
 | [`soutenance.html`](soutenance.html) | **copie du PowerPoint en un seul fichier HTML** (2 Mo) : mêmes 22 diapositives, mêmes 56 clics, mêmes notes ; moins riche que la version interactive, gardée comme solution de repli |
 | [`../guide/`](../guide) | **le guide de présentation** (PDF de 30 pages) : ce que chacun dit, diapositive par diapositive, en mots simples, avec le clic qui déclenche chaque phrase, les questions probables et les chiffres à connaître ; voir le [README du guide](../guide/README.md) |
 | [`soutenance.pdf`](soutenance.pdf) | les mêmes 22 diapositives en PDF, exportées par PowerPoint depuis le fichier ci-dessus, tout affiché : à projeter si PowerPoint manque, ou à imprimer (le PDF n’a pas d’animation) |
@@ -106,7 +106,7 @@ Toutes les comparaisons sont des **effets relatifs à la baseline** (TMC2 v25.0 
 - **Images :** les six graphiques (barres d’erreur, hachures et repères par séquence, que les graphiques PowerPoint ne savent pas reproduire) et les cinq pictogrammes. Pour les modifier, régénérer les images (voir plus bas) et les remplacer.
 - **Polices :** Segoe UI et Consolas, livrées avec Office sous Windows. Sur Mac, PowerPoint les remplace par une police voisine : vérifier avant le jour J.
 - **Texte :** tout le texte du contenu fait 14 points ou plus (aucun texte de diapositive sous 14 pt, vérifié par script sur le fichier final) ; seuls les numéros de page et les libellés de la frise, dans les mises en page, font 13 points.
-- **Modifier à deux :** le script qui a produit ce fichier (pptxgenjs, puis PowerPoint pour les animations) est dans la session de travail, pas dans ce dépôt ; modifiez le PowerPoint directement, et reportez les changements de texte dans `interactive-src/make_notes.py` si vous voulez que la version HTML et le guide suivent.
+- **Modifier le PowerPoint.** Éditez le fichier dans PowerPoint. Pour les notes parlées, mettez aussi à jour [`guide_content.py`](../guide/guide_content.py), puis relancez `make_notes.py` pour le guide et la version HTML interactive. Les notes embarquées dans le fichier `.pptx` se mettent à jour dans PowerPoint.
 
 ## Direction visuelle
 
@@ -125,7 +125,7 @@ Le premier script écrit les six PNG (fond blanc) ; il demande la police Arial (
 
 ## À savoir
 
-- Les réponses aux questions probables sont dans la fiche des notes de la diapositive 19 (**16 questions**, dont « Quelle est votre baseline ? », « Sur quel matériel avez-vous mesuré ? » et « Qu’est-ce qui est mesuré, estimé ou calculé ? »), avec une répartition proposée de **huit questions chacun** : Abdelaali les questions 1, 2, 6, 7, 8, 12, 14, 15 (RAPL, séquences, coût de la mesure, HM estimé, généralisation, k et QP, baseline, matériel) ; Mohamed les questions 3, 4, 5, 9, 10, 11, 13, 16 (M4, threads, gain de k, protocole, cahier des charges, reproductibilité, MAPE et BD-rate, mesuré ou estimé). Elle indique que 415 tests réussissent sur la machine de travail et que 7 se sautent (TMC2 amont ou compilateur C++ absents).
+- La fiche des notes de la diapositive 19 regroupe **16 questions**. La répartition proposée donne à Abdelaali les questions 1, 2, 6, 7, 8, 12, 14 et 15, et à Mohamed les questions 3, 4, 5, 9, 10, 11, 13 et 16. La procédure pour vérifier les tests du dépôt se trouve dans le [README des tests](../../tests/README.md).
 - **RAPL et AMD :** l’étude de référence [10] établit que sur AMD **Zen 2** le compteur est un modèle, non une mesure. Notre portable est un **Zen 3** : il peut partager cette propriété, ce qui n’est pas établi. C’est la formulation retenue dans les diapositives, les notes et le guide.
 - `deck/` contient les sources de **l’ancienne version en ligne** du diaporama (outil de présentation de Claude, type « Slides », non public) : fond sombre, six parties alternant les deux personnes. Elle n’a **pas** été mise à jour : la présentation de référence est `soutenance.pptx`. Dans ces sources, les images sont référencées par l’identifiant reçu à leur téléversement en ligne. Correspondance (les fichiers de `images/` ont depuis été redessinés sur fond blanc) :
 

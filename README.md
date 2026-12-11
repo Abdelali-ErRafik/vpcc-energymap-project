@@ -29,9 +29,10 @@ Mesures faites avec le compteur d'énergie du package du processeur (RAPL) sur u
 | lire le résultat | [`paper/`](paper/README.md) |
 | voir les mesures brutes | [`data/`](data/README.md) : les lots A à E sont les cinq utilisés dans l'article |
 | régénérer les figures et les tableaux | [`analysis/`](analysis/README.md), commandes plus bas |
+| retrouver une figure ou un résultat intermédiaire | [`figures/article/`](figures/article/README.md) et [`results/`](results/README.md) |
 | voir comment les mesures ont été faites | [`instrumentation/`](instrumentation/README.md) (patch pour TMC2 et HM) et [`harness/`](harness/README.md) (programmes de mesure) |
-| vérifier que le code est testé | [`tests/`](tests/README.md) : `pytest tests -q` |
-| voir la présentation de soutenance | [`sources/presentation/`](sources/presentation/README.md) : PowerPoint, PDF, notes de l'orateur |
+| lancer les tests | [`tests/`](tests/README.md) |
+| préparer la soutenance | [Présentation](sources/presentation/README.md) et [guide de l'orateur](sources/guide/README.md) |
 | vérifier ce qui avait été fixé avant de lancer les modèles | [`paper/PROTOCOLE_MODELE_COUT.md`](paper/PROTOCOLE_MODELE_COUT.md) : hypothèses, modèles, critères de succès C1–C4 |
 
 ## Plan du dépôt
@@ -41,18 +42,16 @@ vpcc-energymap-project/
 ├── paper/              l'article : sources LaTeX, quatre PDF, bibliographie, tableaux générés
 ├── analysis/           Python : données → modèles → figures → tableaux de l'article (+ anciens scripts de suivi)
 ├── instrumentation/    nos modifications de TMC2 et de HM (patch + sondes) et l'outil qui les applique et les vérifie
-├── harness/            programmes qui pilotent TMC2 et lisent RAPL (un par campagne de mesure)
+├── harness/            programmes des cinq lots de l'article et scripts des premières mesures
 ├── data/               mesures brutes des cinq lots utilisés dans l'article (CSV, manifestes, copies de configuration, journaux)
 ├── results/            tableaux calculés depuis data/ (results/article/ alimente l'article)
-├── figures/article/    les figures de l'article, dessinées à leur taille finale
+├── figures/            figures de l'article dans article/ et trois figures historiques à la racine
 ├── tests/              suite pytest (nombres de l'article, figures, code d'analyse, programmes de mesure, instrumentation)
-├── sources/            la présentation de soutenance (PowerPoint, PDF, notes de l'orateur, graphiques)
+├── sources/            diaporamas et leurs sources dans presentation/, guide et miniatures dans guide/
 ├── requirements.txt    dépendances Python
 ├── CITATION.cff        comment citer
 └── LICENSE             MIT (code et nos mesures ; notices des tiers plus bas)
 ```
-
-Chaque dossier publié a son propre `README.md` qui dit ce qu'il contient et quel fichier ouvrir en premier.
 
 ---
 
@@ -70,29 +69,38 @@ python analysis/article_donnees.py          # lots A/B/C  ->  results/article/ru
 python analysis/article_surcout_threads.py  # lots D/E (threads, coût des sondes)  ->  results/article/threads_effets.csv, surcout_*.csv
 python analysis/article_modele_cout.py      # modèles de coût, une séquence laissée de côté à tour de rôle
 python analysis/article_ablations.py        # ablations du modèle calibré
-python analysis/article_figures.py          # figures/article/pdf/*.pdf          (ajouter --lang fr pour pdf_fr/)
-python analysis/article_tables.py           # paper/tables/*.tex                 (ajouter --lang fr pour tables_fr/)
+python analysis/article_figures.py          # figures/article/pdf/*.pdf
+python analysis/article_figures.py --lang fr
+python analysis/article_tables.py           # paper/tables/*.tex
+python analysis/article_tables.py --lang fr
 
-cd paper                                    # anglais : preprint, main    français : preprint-fr, main-fr
-pdflatex preprint && bibtex preprint && pdflatex preprint && pdflatex preprint
-pdflatex main     && bibtex main     && pdflatex main     && pdflatex main
+cd paper
+pdflatex preprint-fr && bibtex preprint-fr && pdflatex preprint-fr && pdflatex preprint-fr
+pdflatex main-fr     && bibtex main-fr     && pdflatex main-fr     && pdflatex main-fr
 ```
 
-Pour la version française, lancer une seconde fois les deux générateurs avec `--lang fr`, puis compiler `preprint-fr` et `main-fr` de la même façon.
+Les commandes de compilation anglaises sont dans le [README de l'article](paper/README.md#compiler). La figure 2 utilise aussi le fichier versionné [`results/suivi_23_11_prediction.csv`](results/suivi_23_11_prediction.csv), issu du lot B.
 
-Aucun nombre des figures et des tableaux n'est tapé à la main : ils sont générés à partir de `results/article/*.csv`, eux-mêmes calculés depuis `data/`. Les nombres cités dans le texte courant ont été recopiés à la main depuis ces fichiers ; deux tests les protègent : `tests/test_article_chiffres.py` les recalcule depuis les CSV et les mesures brutes et exige leur présence mot pour mot dans le texte anglais, et `tests/test_article_langues.py` garde le texte français identique à l'anglais sur chaque nombre.
+Les figures et tableaux reprennent les valeurs des CSV calculés à partir des mesures. Les nombres cités dans le texte courant sont recopiés depuis ces fichiers. `tests/test_article_chiffres.py` les recalcule depuis les CSV et les mesures brutes. `tests/test_article_langues.py` vérifie leur concordance entre le français et l'anglais.
 
-```bash
-pytest tests -q          # 415 tests avec un arbre TMC2 présent ; sur un clone propre, 329 réussissent et 93 se sautent d'eux-mêmes (ni TMC2, ni g++)
-```
+De retour à la racine du dépôt, lancez `python -m pytest tests -q -rs`. Le [README des tests](tests/README.md) décrit les dépendances facultatives et les cas ignorés.
 
 ## Refaire les mesures sur sa propre machine
 
 Les mesures demandent Linux, un compteur d'énergie RAPL lisible et un TMC2 compilé : elles se font donc sur la machine de mesure, pas dans l'environnement d'analyse.
 
-1. Compiler l'encodeur instrumenté : [`instrumentation/README.md`](instrumentation/README.md) (TMC2 amont au commit `d47e6ce`, notre patch, puis HM).
-2. Lancer une campagne depuis [`harness/`](harness/README.md), par exemple `harness/run_tmc2_native_four_sequences.py` (lot C, 480 encodages, environ 23 h).
-3. Ajouter le nouveau dossier de sortie à `LOTS` en haut de `analysis/article_donnees.py`, puis relancer la chaîne ci-dessus.
+La [procédure de compilation](instrumentation/README.md#compiler-lencodeur-instrumenté) prépare `build-native/` pour les lots B à E. Le lot A utilise `build/` et les marqueurs d'étape de TMC2. Les [programmes de mesure](harness/README.md#programmes-des-lots-de-larticle) détaillent chaque lot.
+
+Par exemple, depuis la racine du dépôt, voici la commande du lot C (480 encodages, environ 23 h sur la machine de mesure). Adaptez les chemins à votre installation.
+
+```sh
+python3 harness/run_tmc2_native_four_sequences.py \
+  --tmc2-root ../mpeg-pcc-tmc2 \
+  --dataset-root ../datasets \
+  --output-dir ../vpcc-mesures/lot-c
+```
+
+Ajoutez `--dry-run` avec un dossier de sortie distinct pour vérifier le plan avant la mesure. La chaîne de l'article utilise les lots publiés. Pour analyser de nouvelles mesures, consultez les [entrées de chaque script](analysis/README.md) et conservez les mesures publiées pour reproduire les valeurs de l'article.
 
 Les nuages de points 8i ne sont **pas** dans ce dépôt (voir *Licences*) ; les programmes de mesure les attendent à un chemin donné en ligne de commande.
 
@@ -105,7 +113,7 @@ L'article est une prépublication ; il inclut l'expérience sur le nombre de thr
 - **Le BD-rate de `k` = 8 contre 16** à qualité égale sur cinq points de débit est hors du périmètre de cette étude. La comparaison présentée utilise des QP fixés.
 - **Reconstruire l'encodeur depuis un clone propre :** l'instrumentation est complète dans le dépôt. Notre modification de TMC2 est un patch de 5 fichiers plus 2 nouveaux fichiers ; notre modification de HM est de 21 lignes ajoutées dans six fichiers, et les 16 fichiers HM de la compilation du lot C sont inclus. Rejouée sur des arbres amont neufs, chaque fichier correspond au manifeste du lot C. La compilation elle-même n'a pas été rejouée.
 - **Machine de mesure.** Environ 15 GiB de RAM utilisable. Le noyau Linux était `7.2.15-300.fc45` pour les lots A–C et `7.3.6-300.fc45` pour les lots D–E. Les journaux TuneD montrent l'alimentation secteur et le profil `balanced` pour les cinq lots. Le gouverneur CPU (`powersave`) et la puissance du package au repos (3,3–3,5 W) ont été relevés lors de trois pilotes. Ces valeurs de plateforme ont été rapportées par l'auteur qui a fait les mesures ; les sorties brutes des commandes et les journaux des pilotes ne sont pas dans ce dépôt.
-- **Limites de l'étude :** un seul ordinateur portable, quatre séquences, une image chacune, all-intra, un thread. Sur les processeurs AMD, le compteur RAPL est modélisé et non mesuré : les joules absolus sont donc moins fiables que les effets relatifs, et nous ne comparons jamais les joules d'un lot à l'autre.
+- **Limites de l'étude.** Un seul ordinateur portable, quatre séquences, une image chacune, encodage all-intra. Les mesures principales utilisent un thread, et le lot D fait varier ce nombre. L'article utilise les joules RAPL pour des comparaisons à l'intérieur d'un lot.
 
 ## Licences et éléments tiers
 

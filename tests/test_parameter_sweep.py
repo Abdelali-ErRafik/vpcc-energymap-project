@@ -25,7 +25,7 @@ import pytest
 RACINE = Path(__file__).resolve().parent.parent
 SCRIPT = RACINE / "harness" / "run_parameter_sweep.py"
 
-pytestmark = pytest.mark.skipif(not SCRIPT.exists(), reason="script absent")
+pytestmark = pytest.mark.skipif(not SCRIPT.is_file(), reason=f"{SCRIPT.name} archivé")
 
 
 def charger():

@@ -28,8 +28,11 @@ Abdelaali présente les diapositives 1 à 9 (introduction, points 1 à 3, donné
 
 ## Refaire le PDF
 
+Lancez ces commandes depuis la racine du dépôt. Après un changement du texte parlé dans `guide_content.py`, exécutez le [générateur de notes](../presentation/interactive-src/make_notes.py) pour mettre à jour `notes.json`, utilisé par le guide et le diaporama interactif. Si le contenu affiché change, [reconstruisez le diaporama HTML](../presentation/README.md#la-version-html-interactive--conçue-pour-le-navigateur) avant de refaire les miniatures.
+
 ```bash
 pip install pillow pypdf fonttools brotli          # une fois
+python sources/presentation/interactive-src/make_notes.py  # si le texte parlé a changé
 python sources/guide/miniatures.py                  # seulement si le diaporama a changé
 python sources/guide/build_guide.py
 ```

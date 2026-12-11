@@ -2,10 +2,10 @@
 
 ```bash
 pip install -r requirements.txt
-pytest tests -q          # 415 tests avec un arbre TMC2 présent, moins d'une minute
+python -m pytest tests -q -rs
 ```
 
-La suite vérifie le code d'analyse, les nombres et les figures de l'article et la logique des programmes de mesure, pas TMC2 lui-même. Sur un clone propre (ni arbre TMC2, ni compilateur), 329 tests réussissent, 93 se sautent d'eux-mêmes et aucun n'échoue.
+Depuis la racine du dépôt, cette commande vérifie le code d'analyse, les nombres et les figures de l'article et la logique des programmes de mesure. `-rs` affiche les raisons des tests ignorés. Le total dépend des outils, des arbres TMC2 et HM et des scripts historiques présents.
 
 | Groupe | Fichiers |
 |---|---|
@@ -14,20 +14,20 @@ La suite vérifie le code d'analyse, les nombres et les figures de l'article et 
 | figures de l'article | `test_article_figures.py` : aucune barre d'erreur coupée par le cadre, sous-étapes aux intervalles courts peu fiables hachurées, M4 déclaré *a posteriori* et calibré sur quatre encodages. Il construit les figures sans les dessiner. |
 | statistiques et incertitude | `test_stats.py`, `test_incertitude.py`, `test_mesure_fine.py`, `test_courbes_parametres.py` |
 | contrat des données | `test_validate.py`, `test_pipeline.py`, `test_stage_energy_filter.py` |
-| programmes de mesure et campagnes | `test_native_substages.py`, `test_parameter_sweep.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_chemins_ply.py` |
+| programmes de mesure et campagnes | `test_native_substages.py`, `test_bdrate_k.py`, `test_campagne_bdrate_reprise.py`, `test_robustesse_runners.py`, `test_chemins_ply.py` |
+| balayage historique des paramètres | `test_parameter_sweep.py`, exécuté quand le script archivé est présent |
 | instrumentation | `test_instrumentation_files.py` (application du patch et contrôle des empreintes) |
 
 Les tests des rapports de suivi hebdomadaires et des anciens convertisseurs de format ne sont pas publiés : ils demandent des dossiers de données et des documents qui ne sont pas dans ce dépôt.
 
-## Tests qui se sautent d'eux-mêmes
+## Dépendances facultatives
 
-Un test qui a besoin de quelque chose que cette machine n'a pas est sauté, pas échoué :
+Les cas suivants sont ignorés si leur dépendance manque.
 
-- `test_native_substages.py` compile la sonde C++ du compteur et a besoin de `g++`.
+- Le test de compilation de la sonde C++ dans `test_native_substages.py` demande `g++`.
 - `test_campagne_bdrate_reprise.py` (86 tests) lit les fichiers de configuration propres à TMC2 : il lui faut donc un arbre TMC2 à la racine du dépôt.
 - Cinq tests de `test_instrumentation_files.py` utilisent de vrais arbres amont : trois rejouent l'instrumentation, un vérifie que TMC2 écrit le flux d'atlas après l'encodeur proprement dit, un que les sources de l'encodeur ne contiennent aucun code GPU. `TMC2_UPSTREAM` est un clone de `MPEGGroup/mpeg-pcc-tmc2` au commit `d47e6ce`. `HM_PRISTINE_RDO` est un clone de HM au tag `HM-16.20+SCM-8.8` avec le patch `dependencies` de TMC2 pour `with_RDO` appliqué.
-
-Lancer `pytest tests -q -rs` pour voir lesquels ont été sautés et pourquoi.
+- Les cas historiques de `test_mesure_fine.py`, `test_robustesse_runners.py`, `test_chemins_ply.py` et `test_parameter_sweep.py` qui ciblent un programme archivé sont ignorés quand ce programme est absent de `harness/`. Les vérifications des programmes conservés s'exécutent séparément.
 
 ## Effets de bord
 

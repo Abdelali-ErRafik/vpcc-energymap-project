@@ -26,7 +26,7 @@ Les quatre PDF sont paginés.
 | [`tables/`](tables), [`tables_fr/`](tables_fr) | `tab_*.tex`, **générés** par `analysis/article_tables.py` (`--lang fr` pour le français) ; ne pas modifier |
 | [`PROTOCOLE_MODELE_COUT.md`](PROTOCOLE_MODELE_COUT.md) | protocole du modèle de coût (hypothèses, modèles, critères de succès C1–C4), daté du 6 décembre 2026 |
 
-Les figures ne sont pas dans ce dossier : elles sont lues dans [`../figures/article/pdf/`](../figures/article/README.md) (anglais) et `pdf_fr/` (français), et sont elles aussi générées.
+Les sources LaTeX utilisent les [figures anglaises](../figures/article/pdf) et les [figures françaises](../figures/article/pdf_fr). Le [README des figures](../figures/article/README.md) indique le fichier correspondant à chaque numéro de figure.
 
 ## Compiler
 
@@ -42,7 +42,7 @@ Si un nombre change, régénérer d'abord les figures et les tableaux dans les d
 
 ## Conventions dans le texte
 
-- `\pending{…}` (rouge ; *EN ATTENTE* en français) marque un résultat qui attend une campagne de mesure pas encore lancée ou un détail que seule la machine de mesure peut donner ; `\toverify{…}` (orange) marque une référence pas encore vérifiée sur son texte intégral. Les deux doivent avoir disparu avant soumission.
+- Les quatre PDF publiés ont été vérifiés pour les anciens marqueurs éditoriaux `EN ATTENTE` et `À VÉRIFIER`. Les commandes LaTeX `\pending` et `\toverify` restent définies dans les styles et enveloppes pour les brouillons.
 - Les affirmations sont étiquetées *Observation*, *Inférence* ou *Spéculation* quand la différence compte.
 - Les effets sont toujours calculés à l'intérieur des blocs (appariés) ; les intervalles sont des intervalles de Student à 95 % ; les comparaisons multiples utilisent la correction de Holm.
 - Les critères de succès du modèle de coût ont été écrits avant de lancer les modèles ([`PROTOCOLE_MODELE_COUT.md`](PROTOCOLE_MODELE_COUT.md), daté du 6 décembre 2026). Le fichier a été versionné avec le code et les premiers résultats : le dépôt ne peut donc pas prouver l'ordre, qui repose sur la déclaration des auteurs. Le modèle calibré M4 a été ajouté ensuite et est étiqueté *a posteriori* (*post hoc*) partout.

@@ -14,6 +14,7 @@ scikit-learn>=1.3
 
 # Figures
 matplotlib>=3.7
+PyMuPDF>=1.25  # aperçus PNG et dimensions des figures PDF
 
 # Lecture des en-têtes PLY (nombre de points par séquence)
 plyfile>=1.0

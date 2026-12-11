@@ -105,9 +105,9 @@ def test_le_motif_d_entree_est_choisi_par_sequence(nom):
         f'(attendu `if seq == "soldier"` ou une table CFG_SEQUENCE)')
 
 
-def test_les_quatre_sequences_sont_couvertes():
+@pytest.mark.parametrize("nom", SCRIPTS)
+def test_les_quatre_sequences_sont_couvertes(nom):
     """Garde-fou : aucun script ne doit oublier une sequence."""
-    for nom in SCRIPTS:
-        src = source(nom)
-        for seq in ("longdress", "loot", "redandblack", "soldier"):
-            assert seq in src, f"{nom} : sequence {seq} absente"
+    src = source(nom)
+    for seq in ("longdress", "loot", "redandblack", "soldier"):
+        assert seq in src, f"{nom} : sequence {seq} absente"

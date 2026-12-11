@@ -24,6 +24,7 @@ import pytest
 RACINE = Path(__file__).resolve().parent.parent
 V2 = RACINE / "harness" / "run_tmc2_energy_modules_v2.py"
 COURT = RACINE / "harness" / "run_short_stages.py"
+BALAYAGE = RACINE / "harness" / "run_parameter_sweep.py"
 
 
 def charger(script):
@@ -163,6 +164,7 @@ def test_la_surcharge_framecount_gagne(tmp_path):
     assert i32 > i1, "la surcharge serait ecrasee par le defaut"
 
 
+@pytest.mark.skipif(not COURT.is_file(), reason=f"{COURT.name} archivé")
 def test_plan_court_complet():
     m = charger(COURT)
     jobs = m.construire_jobs(m.SEQ_TOUTES, 3, 20261116)
@@ -173,16 +175,19 @@ def test_plan_court_complet():
         assert j["frame_count"] == 32
 
 
+@pytest.mark.skipif(not COURT.is_file(), reason=f"{COURT.name} archivé")
 def test_plan_court_sauve_apres_chaque_job():
     src = COURT.read_text(encoding="utf-8", errors="replace")
     boucle = src[src.index("for i, job in enumerate(jobs"):]
     assert "ecrire_plan(" in boucle, "une coupure perdrait tout le lot"
 
 
-def test_calibration_appelee_par_les_deux_lots():
+@pytest.mark.parametrize("script", [COURT, BALAYAGE], ids=lambda script: script.stem)
+def test_calibration_appelee_par_le_lot(script):
     """Sans calibration, le seuil resterait a 250 ms et l'accumulation
     x32 ne suffirait pas pour occupancy_map_gen (105 ms) ni
     occupancy_video_gen (35 ms)."""
-    for script in (COURT, RACINE / "harness" / "run_parameter_sweep.py"):
-        src = script.read_text(encoding="utf-8", errors="replace")
-        assert "calibrer_mesure(" in src, f"{script.name} ne calibre pas"
+    if not script.is_file():
+        pytest.skip(f"{script.name} archivé")
+    src = script.read_text(encoding="utf-8", errors="replace")
+    assert "calibrer_mesure(" in src, f"{script.name} ne calibre pas"

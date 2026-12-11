@@ -1,9 +1,9 @@
 # Figures de l'article
 
-Générées par [`analysis/article_figures.py`](../../analysis/article_figures.py) à partir de `results/article/*.csv`. Chaque figure est dessinée à sa largeur d'impression finale (3,4 in pour une colonne, 6,4 in pour la pleine largeur) afin que le texte à l'intérieur ait la même taille que dans toutes les autres figures.
+Le script [`analysis/article_figures.py`](../../analysis/article_figures.py) lit `results/article/*.csv`. Il lit aussi le [CSV de validation des sous-étapes](../../results/suivi_23_11_prediction.csv) pour la figure 2 et les `results.csv` des lots A et C pour la dérive (figure 3). Chaque figure est dessinée à sa largeur d'impression finale (3,4 in pour une colonne, 6,4 in pour la pleine largeur).
 
-- `pdf/` : figures vectorielles incluses par les sources LaTeX
-- `apercu/` : aperçus PNG des mêmes figures
+- [`pdf/`](pdf) et [`pdf_fr/`](pdf_fr) contiennent les figures vectorielles utilisées par LaTeX, en anglais et en français.
+- [`apercu/`](apercu) et [`apercu_fr/`](apercu_fr) contiennent leurs aperçus PNG.
 
 | Figure dans l'article | Fichier | Montre |
 |---|---|---|
@@ -28,4 +28,4 @@ Conventions de lecture, protégées par [`tests/test_article_figures.py`](../../
 - Figure 6, panneau (a) : les trois barres hachurées sont les sous-étapes que le protocole marque `short_intervals_unreliable` (17–35 % de la somme brute, selon la séquence) ; à lire comme indicatives.
 - Figure 12 : M0 à M3 ne voient jamais la séquence tenue à l'écart ; M4 (hachuré, *a posteriori*) est calibré sur quatre encodages de référence de cette séquence, qui sont exclus du panneau (b). La ligne tiretée à 25 % est le seuil fixé à l'avance pour H2 (énergie de l'encodeur) ; C2 l'applique à chaque étape principale.
 
-Pour redessiner une figure : `python analysis/article_figures.py fig5` ; le style (tailles, polices, palettes) est dans [`analysis/article_style.py`](../../analysis/article_style.py).
+Depuis la racine, `python analysis/article_figures.py --lang fr fig10` redessine la figure 2 en français. Le script utilise le numéro du fichier (`fig10` dans ce cas). Les tailles, polices et palettes sont dans [`analysis/article_style.py`](../../analysis/article_style.py).
