@@ -1,0 +1,29 @@
+<section id="protocole" class="p2" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 2 · INSTRUMENTATION ET MESURE</p></div><div class="who"><div class="av"><p class="ini">M</p></div><p class="name">Mohamed</p></div></div>
+<h2>Un protocole répété, randomisé et apparié</h2>
+<div class="row mt">
+<div class="col" style="width:720px;flex:none">
+<div class="row">
+<div class="glass f1 rise" style="--i:1"><p class="num">4</p><p class="lab">séquences MPEG 8i, une trame chacune, all-intra [11]</p></div>
+<div class="glass f1 rise" style="--i:2"><p class="num">1008</p><p class="lab">encodages randomisés dans chaque bloc</p></div>
+</div>
+<div class="row">
+<div class="glass f1 rise" style="--i:3"><p class="num">120&#160;s</p><p class="lab">de pause entre deux encodages</p></div>
+<div class="glass f1 rise" style="--i:4"><p class="num">95&#160;%</p><p class="lab">IC de Student, effets appariés par bloc, Holm</p></div>
+</div>
+</div>
+<div class="glass acc f1 rise" style="--i:5">
+<p class="kick">CINQ LOTS INDÉPENDANTS</p>
+<div class="col" style="gap:12px">
+<div class="lot"><p class="lotl">A</p><p class="lotm">15/11 · 240</p><p class="lott">carte absolue, réplication</p></div>
+<div class="lot"><p class="lotl">B</p><p class="lotm">21/11 · 216</p><p class="lott">sous-étapes (2 séquences)</p></div>
+<div class="lot"><p class="lotl">C</p><p class="lotm">04/12 · 480</p><p class="lott">sous-étapes, paramètres, modèle</p></div>
+<div class="lot"><p class="lotl">D</p><p class="lotm">07/12 · 48</p><p class="lott">threads (1, 2, 4 et 6)</p></div>
+<div class="lot"><p class="lotl">E</p><p class="lotm">07/12 · 24</p><p class="lott">coût des sondes</p></div>
+</div>
+</div>
+</div>
+<p class="small" style="margin-top:16px">Un paramètre à la fois : k, itérations, QP géométrie, QP attribut · TMC2 v25.0 et HM-16.20 [12]</p>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 on"></div><div class="s s3"></div><div class="s s4"></div><div class="s s5"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[0:45] (Mohamed) Le protocole. Quatre séquences MPEG 8i, une trame chacune, en all-intra : longdress, loot, redandblack et soldier. 1008 encodages en cinq lots indépendants, mesurés entre le 15 novembre et le 7 décembre. Dans chaque lot, chaque configuration apparaît une fois par bloc, l’ordre est randomisé avec une graine enregistrée, et 120 secondes de pause séparent deux encodages. Les moyennes ont des intervalles de confiance de Student à 95 %, les effets sont calculés par paires à l’intérieur de chaque bloc, et la correction de Holm gère les comparaisons multiples. Les lots D et E, ajoutés à la fin, mesurent les threads et le coût des sondes. Un seul paramètre varie à la fois : le nombre de voisins k, les itérations de raffinement, le QP de géométrie et le QP d’attribut.</aside>
+</section>

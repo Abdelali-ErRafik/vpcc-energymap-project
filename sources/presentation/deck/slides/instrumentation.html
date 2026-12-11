@@ -1,0 +1,34 @@
+<section id="instrumentation" class="p2" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 2 · INSTRUMENTATION ET MESURE</p></div><div class="who"><div class="av"><p class="ini">M</p></div><p class="name">Mohamed</p></div></div>
+<h2>Dix étapes mesurées par un compteur d’énergie</h2>
+<div class="row mt">
+<div class="glass rise" style="--i:1;width:1000px;flex:none;display:flex;flex-direction:column;justify-content:space-between">
+<div>
+<p class="kick">LES 10 ÉTAPES DE TMC2</p>
+<div class="row" style="gap:24px">
+<div class="col f1" style="gap:12px">
+<div class="item"><p class="idx">01</p><p class="itxt">Génération des patches</p></div>
+<div class="item"><p class="idx">02</p><p class="itxt">Empaquetage</p></div>
+<div class="item"><p class="idx">03</p><p class="itxt">Carte d’occupation</p></div>
+<div class="item"><p class="idx">04</p><p class="itxt">Vidéo d’occupation</p></div>
+<div class="item"><p class="idx">05</p><p class="itxt">Images de géométrie</p></div>
+</div>
+<div class="col f1" style="gap:12px">
+<div class="item"><p class="idx">06</p><p class="itxt">Images d’attributs</p></div>
+<div class="item"><p class="idx">07</p><p class="itxt">HM · occupation</p></div>
+<div class="item"><p class="idx">08</p><p class="itxt">HM · géométrie</p></div>
+<div class="item"><p class="idx">09</p><p class="itxt">HM · attributs</p></div>
+<div class="item"><p class="idx">10</p><p class="itxt">Reconstruction</p></div>
+</div>
+</div>
+</div>
+<p class="small" style="margin-top:24px">Énergie d’une étape = compteur à la fin moins compteur au début, corrigé des dépassements du compteur.</p>
+</div>
+<div class="col f1">
+<div class="glass rise" style="--i:2"><p class="kick">ÉNERGIE</p><p class="lab" style="margin-top:0">Compteur RAPL du package du processeur, lu avant et après chaque étape par des sondes ajoutées à TMC2 [8][9].</p></div>
+<div class="glass acc f1 rise" style="--i:3"><p class="kick">SOUS-ÉTAPES</p><p class="lab" style="margin-top:0">Patches : 5 sous-étapes mesurées. HM : 5 catégories par encodage, énergie estimée à partir du temps (échantillonnage toutes les 5&#160;ms).</p><p class="chip ok" style="margin-top:20px;display:inline-block">Sondes : +3,9&#160;% d’énergie</p></div>
+</div>
+</div>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 on"></div><div class="s s3"></div><div class="s s4"></div><div class="s s5"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[1:00] (Mohamed) Nous avons instrumenté TMC2 : chacune de ses dix étapes est encadrée par deux lectures du compteur RAPL, le compteur d’énergie du package du processeur. L’énergie d’une étape est la différence entre les deux lectures, corrigée des dépassements du compteur. Dans la génération des patches, cinq sous-étapes sont aussi encadrées et mesurées directement. Dans HM, les cinq catégories, comme la décision de mode ou la transformée avec quantification, sont trop imbriquées pour être encadrées : un thread échantillonne l’énergie toutes les 5 millisecondes et la répartit au prorata du temps de chaque catégorie. Leur énergie est donc estimée, pas mesurée. Notre modification de HM est de 21 lignes ajoutées dans six fichiers. Et les sondes elles-mêmes coûtent 3,9 % d’énergie et 3,4 % de temps, mesurés dans un lot dédié.</aside>
+</section>

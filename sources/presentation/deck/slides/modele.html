@@ -1,0 +1,20 @@
+<section id="modele" class="p5" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 5 · LE MODÈLE DE COÛT</p></div><div class="who"><div class="av"><p class="ini">A</p></div><p class="name">Abdelaali</p></div></div>
+<h2>Le modèle a priori échoue à 3 critères sur 4</h2>
+<div class="row mt">
+<div class="paper rise" style="--i:1;flex:none"><img src="/_blob/b2a8de6fcede19b7192c325f6092034d" alt="Erreur MAPE de l’énergie de l’encodeur sur la séquence tenue à l’écart, pour cinq modèles et quatre séquences, avec la ligne de seuil à 25 %. Soldier dépasse le seuil pour M1 et M2. M4, hachuré, reste entre 1,6 et 2,9 %." style="width:1000px;height:580px;object-fit:contain"></div>
+<div class="col f1">
+<div class="glass rise" style="--i:2">
+<p class="kick">CRITÈRES FIXÉS À L’AVANCE</p>
+<div class="chips"><p class="chip bad">C1 · échec</p><p class="chip bad">C2 · échec</p><p class="chip bad">C3 · échec</p><p class="chip ok">C4 · tenu</p></div>
+<p class="small" style="margin-top:14px">C1 battre M0 · C2 MAPE &lt; 25&#160;% par étape · C3 classement juste · C4 signes attendus</p>
+</div>
+<div class="glass acc f1 rise" style="--i:3">
+<p class="kick">POURQUOI</p>
+<p class="lab" style="margin-top:0">Le coût fixe du raffinement de la segmentation varie d’un facteur 8,5 entre séquences de taille voisine : le nombre de points ne suffit pas. H2 est rejetée.</p>
+</div>
+</div>
+</div>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 done"></div><div class="s s3 done"></div><div class="s s4 done"></div><div class="s s5 on"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[1:00] (Abdelaali) Le modèle de coût. Nous avions fixé à l’avance quatre critères. C1 : le meilleur modèle bat le modèle naïf sur chaque séquence. C2 : erreur MAPE sous 25 % pour chaque étape au-dessus de 10 % de l’énergie. C3 : le classement des étapes est juste sur chaque séquence. C4 : les effets des paramètres ont le signe attendu. Résultat : les modèles prévus à l’avance échouent à C1, C2 et C3. Sur soldier, la séquence la plus grande, les modèles linéaires se trompent de 36 à 41 % et le meilleur modèle atteint 21 %, pire que le modèle naïf à 17 %. La génération des patches n’est jamais prédite sous 29 %. La cause : le coût fixe du raffinement de la segmentation varie d’un facteur 8,5 entre séquences de taille voisine, donc le nombre de points ne suffit pas à prédire l’énergie. H2 est rejetée dans sa forme initiale.</aside>
+</section>

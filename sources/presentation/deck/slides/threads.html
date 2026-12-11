@@ -1,0 +1,12 @@
+<section id="threads" class="p4" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 4 · PARAMÈTRES ET THREADS</p></div><div class="who"><div class="av"><p class="ini">M</p></div><p class="name">Mohamed</p></div></div>
+<h2>Les threads réduisent le temps, pas l’énergie</h2>
+<div class="paper mt rise" style="--i:1;display:flex;justify-content:center"><img src="/_blob/27e888fa492f63e5fe29ad07ab8254a8" alt="Variation du temps (a), de l’énergie (b) et de la puissance moyenne (c) par rapport à un thread, pour 1, 2, 4 et 6 threads et quatre séquences : le temps baisse nettement, l’énergie peu, la puissance monte." style="width:1560px;height:450px;object-fit:contain"></div>
+<div class="row" style="margin-top:20px">
+<div class="glass f1 rise" style="--i:2;padding:14px 28px"><p class="small">Temps, de 1 à 6 threads</p><p class="num" style="font-size:60px">−7 à −16&#160;%</p></div>
+<div class="glass f1 rise" style="--i:3;padding:14px 28px"><p class="small">Énergie, de 1 à 6 threads</p><p class="num" style="font-size:60px">−2 à −6&#160;%</p></div>
+<div class="glass f1 rise" style="--i:4;padding:14px 28px"><p class="small">Puissance moyenne</p><p class="num warn" style="font-size:60px">+5 à +12&#160;%</p></div>
+</div>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 done"></div><div class="s s3 done"></div><div class="s s4 on"></div><div class="s s5"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[0:30] (Mohamed) Toutes les mesures précédentes sont à un thread. Pour voir ce que ce choix cache, le lot D encode chaque séquence avec 1, 2, 4 et 6 threads : 48 encodages, flux binaires identiques. Passer de 1 à 6 threads raccourcit l’encodage de 7 % sur longdress et de 14 à 16 % sur les trois autres séquences, mais l’énergie ne baisse que de 2 à 6 %, parce que la puissance moyenne monte de 5 à 12 %. Les barres d’erreur sont larges avec trois blocs : l’énergie de soldier reste compatible avec zéro. D’après la loi d’Amdahl, la fraction parallélisée n’est que d’environ 8 % sur longdress et 20 % sur soldier. Les threads sont un levier de temps bien plus que d’énergie, et la décomposition par étape reste un résultat à un thread.</aside>
+</section>

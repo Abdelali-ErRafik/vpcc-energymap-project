@@ -1,0 +1,41 @@
+{
+  "v": 5,
+  "createdOnFiles": { "v": 1, "at": "2026-12-10T12:00:00Z" },
+  "lists": "css",
+  "format": { "v": 1, "shared": ["project/deck.css"] },
+  "title": "Où va l’énergie dans V-PCC ? Soutenance",
+  "cover": "cover",
+  "order": [
+    "cover", "plan", "contexte",
+    "instrumentation", "protocole", "validation",
+    "carte", "interieur",
+    "sensibilite", "threads",
+    "modele", "ablation",
+    "limites", "conclusion", "questions",
+    "references"
+  ],
+  "sections": {
+    "p1": { "description": "Partie 1 : contexte et question de recherche (Abdelaali).", "start": "cover" },
+    "p2": { "description": "Partie 2 : instrumentation, protocole et validation de la mesure (Mohamed).", "start": "instrumentation" },
+    "p3": { "description": "Partie 3 : la carte de l’énergie et du temps (Abdelaali).", "start": "carte" },
+    "p4": { "description": "Partie 4 : paramètres et threads (Mohamed).", "start": "sensibilite" },
+    "p5": { "description": "Partie 5 : le modèle de coût (Abdelaali).", "start": "modele" },
+    "p6": { "description": "Partie 6 : limites, conclusion et questions (Mohamed, puis ensemble).", "start": "limites" },
+    "p7": { "description": "Références citées dans l’exposé.", "start": "references" }
+  },
+  "faces": {
+    "bricolage-grotesque": {
+      "family": "Bricolage Grotesque",
+      "href": "https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@500..800&display=swap"
+    },
+    "geist": {
+      "family": "Geist",
+      "href": "https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600&display=swap"
+    },
+    "geist-mono": {
+      "family": "Geist Mono",
+      "href": "https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&display=swap"
+    }
+  },
+  "designSystems": []
+}

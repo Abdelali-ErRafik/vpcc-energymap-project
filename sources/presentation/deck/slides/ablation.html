@@ -1,0 +1,17 @@
+<section id="ablation" class="p5" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 5 · LE MODÈLE DE COÛT</p></div><div class="who"><div class="av"><p class="ini">A</p></div><p class="name">Abdelaali</p></div></div>
+<h2>M4 calibré : 1,6–2,9&#160;%, mais a posteriori</h2>
+<div class="row mt">
+<div class="paper rise" style="--i:1;flex:none"><img src="/_blob/890fa25e19e2cf8d875fb999454e7f23" alt="Erreur MAPE de M4 complet, sans effets relatifs et sans calibration pour les quatre séquences tenues à l’écart : M4 complet reste entre 1,6 et 2,9 %, les deux variantes sont nettement moins bonnes." style="width:1000px;height:580px;object-fit:contain"></div>
+<div class="col f1">
+<div class="glass rise" style="--i:2">
+<p class="kick">DÉFINITION DE M4</p>
+<p class="lab" style="margin-top:0">Énergie prédite = moyenne de 4 encodages de référence de la séquence testée × effet relatif moyen appris sur les autres séquences.</p>
+</div>
+<p class="warnbox rise" style="--i:3">A posteriori : conçu après avoir vu les données. Erreurs optimistes tant qu’une séquence indépendante ne les confirme pas.</p>
+<p class="small rise" style="--i:4">Robuste : effets appris sur une seule séquence, 2,3–3,2&#160;% ; calibration sur une autre configuration, 2,6–3,5&#160;%.</p>
+</div>
+</div>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 done"></div><div class="s s3 done"></div><div class="s s4 done"></div><div class="s s5 on"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[1:00] (Abdelaali) Nous avons alors ajouté M4, et nous le déclarons : il a été conçu après avoir vu les données. Il prend la moyenne de quatre encodages de référence de la séquence testée, et la multiplie par l’effet relatif moyen de chaque configuration, appris sur les autres séquences. Erreur de 1,6 à 2,9 % sur l’énergie de l’encodeur. L’ablation montre que les deux ingrédients sont nécessaires : sans les effets relatifs, c’est-à-dire en prédisant la valeur de calibration pour toute configuration, l’erreur monte à 8,6 à 9,9 % ; sans la calibration, elle va de 2,8 à 17,3 %. M4 est robuste à la façon dont on l’alimente : des effets appris sur une seule séquence donnent 2,3 à 3,2 %, et une calibration sur une configuration quelconque 2,6 à 3,5 %. Mais ces erreurs sont optimistes tant qu’elles ne sont pas confirmées sur une séquence indépendante, que nous n’avons pas.</aside>
+</section>

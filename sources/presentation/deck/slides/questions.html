@@ -1,0 +1,30 @@
+<section id="questions" class="hero p6" lang="fr">
+<div class="orb b" style="left:1020px;top:0px;width:900px;height:900px"></div>
+<div class="orb v" style="left:0px;top:500px;width:640px;height:580px"></div>
+<p class="kick">DISCUSSION</p>
+<h1>Merci.<br>Questions&#160;?</h1>
+<p class="body" style="margin-top:36px">Code, données et article : github.com/Abdelali-ErRafik/vpcc-energymap-project</p>
+<div class="row" style="margin-top:56px">
+<div class="glass f1 rise" style="--i:1;padding:20px 28px"><p class="num white" style="font-size:60px">1008</p><p class="small">encodages bruts publiés</p></div>
+<div class="glass f1 rise" style="--i:2;padding:20px 28px"><p class="num white" style="font-size:60px">415</p><p class="small">tests automatisés</p></div>
+<div class="glass f1 rise" style="--i:3;padding:20px 28px"><p class="num white" style="font-size:60px">21</p><p class="small">lignes ajoutées dans HM</p></div>
+<div class="glass f1 rise" style="--i:4;padding:20px 28px"><p class="num white" style="font-size:60px">4</p><p class="small">nuages identifiés par SHA-256</p></div>
+</div>
+<div class="row" style="margin-top:40px;gap:40px">
+<div class="who"><div class="av n"><p class="ini">A</p></div><p class="name">Abdelaali ER-RAFIK</p></div>
+<div class="who"><div class="av n"><p class="ini">M</p></div><p class="name">Mohamed MOUSSAAIF</p></div>
+</div>
+<aside>[0:10] (Ensemble) Merci de votre attention. Nous sommes prêts pour vos questions. Le code, les données et l’article sont publics, et chaque nombre du texte est recalculé depuis les données par des tests.
+FICHE QUESTIONS-RÉPONSES (ne pas lire à voix haute).
+1. Pourquoi RAPL alors qu’il est modélisé sur AMD ? C’est la seule source disponible sans matériel externe. Sur AMD Zen 2 le package est modélisé et lit moins qu’un wattmètre : c’est pourquoi nous comparons des effets relatifs et jamais des joules entre lots. Une seconde machine avec wattmètre externe est la suite.
+2. Pourquoi seulement quatre séquences ? Ce sont des séquences standard MPEG 8i de même résolution. Les effets de contenu reposent sur n = 4 : M4 doit être confirmé sur une cinquième séquence.
+3. M4 est-il valide ? Pas confirmé : il a été conçu après avoir vu les données, ses erreurs sont optimistes.
+4. Pourquoi un seul thread ? Pour attribuer l’énergie aux étapes sans recouvrement. Le lot D montre que de 1 à 6 threads l’énergie ne baisse que de 2 à 6 %, mais la décomposition par étape n’est pas établie à plusieurs threads.
+5. Le gain de k égal 8 est-il réel ? Environ 3,7 % de l’énergie de l’encodeur, reproduit entre deux lots (moins 3,76 % puis moins 3,74 %). Mais avec trois blocs l’intervalle par séquence est large, et le coût en débit à qualité égale demande un BD-rate non réalisé.
+6. Que coûte l’instrumentation ? Plus 3,4 % de temps et plus 3,9 % d’énergie, flux identiques. On ne sait pas si ce surcoût est réparti uniformément entre les étapes.
+7. Pourquoi l’énergie des sous-étapes HM est-elle estimée ? HM exécute des millions d’intervalles très courts : lire un compteur à chacun perturberait l’encodeur. Un thread échantillonne toutes les 5 ms et répartit au prorata du temps exclusif. Les enfants somment au parent par construction, ce qui ne valide pas la répartition.
+8. Cela se généralise-t-il à d’autres processeurs ? Non établi : la structure de la carte devrait se transférer, pas les nombres.
+9. Le protocole était-il vraiment écrit avant ? Daté du 6 décembre, mais versionné avec le code et les premiers résultats : cela repose sur notre déclaration.
+10. Et le modèle prédictif de votre cahier des charges ? Le modèle prévu à l’avance échoue ; M4 est le modèle utile, avec calibration.
+11. Peut-on refaire les mesures ? Le dépôt contient les 1008 encodages bruts, l’instrumentation (patch TMC2 de 5 fichiers, 21 lignes dans HM) et les scripts ; 329 tests réussissent sur un clone propre, 93 se sautent faute de TMC2 ou de compilateur. La compilation de l’encodeur depuis un clone propre n’a pas été rejouée.</aside>
+</section>

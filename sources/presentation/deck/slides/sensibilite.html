@@ -1,0 +1,16 @@
+<section id="sensibilite" class="p4" lang="fr">
+<div class="top"><div class="partchip"><div class="dot"></div><p class="pc">PARTIE 4 · PARAMÈTRES ET THREADS</p></div><div class="who"><div class="av"><p class="ini">M</p></div><p class="name">Mohamed</p></div></div>
+<h2>Les QP dominent ; réduire k économise 3,7&#160;%</h2>
+<div class="row mt">
+<div class="paper rise" style="--i:1;flex:none"><img src="/_blob/e40a29243b5c7cbbc95acca843e2e15c" alt="Étendue de la variation d’énergie de l’encodeur sur le domaine testé de chaque paramètre : QP attribut 63 %, QP géométrie 47 %, voisins k 36 %, itérations de raffinement 7 %." style="width:960px;height:580px;object-fit:contain"></div>
+<div class="glass acc f1 rise" style="--i:2">
+<p class="kick">RÉDUIRE k DE 16 À 8</p>
+<p class="num">−3,7&#160;%</p>
+<p class="lab">d’énergie de l’encodeur</p>
+<p class="small" style="margin-top:14px">9,7–18,6 J sur 383–485 J · +0,6–1,6&#160;% de débit · sur toute la plage de k, PSNR géométrie ≤&#160;0,12&#160;dB et couleur ≤&#160;0,27&#160;dB</p>
+<p class="warnbox" style="margin-top:22px">À confirmer : l’IC à 95&#160;% exclut zéro sur 2 séquences sur 4 ; BD-rate non réalisé</p>
+</div>
+</div>
+<div class="foot"><p class="pg"></p><div class="seg"><div class="s s1 done"></div><div class="s s2 done"></div><div class="s s3 done"></div><div class="s s4 on"></div><div class="s s5"></div><div class="s s6"></div></div><p class="tot">16</p></div>
+<aside>[1:15] (Mohamed) Sensibilité aux quatre paramètres, balayés un à la fois. Chaque barre montre l’étendue du changement d’énergie de l’encodeur sur le domaine testé du paramètre, en pourcentage de la référence, moyenne sur les quatre séquences ; la moustache donne les extrêmes. Le QP d’attribut change l’énergie de 60 à 67 %, le QP de géométrie de 43 à 51 %, le nombre de voisins k de 30 à 41 %, les itérations de raffinement de 4 à 10 %, avec le même classement sur toutes les séquences. Les QP échangent la qualité contre de l’énergie. Le nombre de voisins non : sur toute sa plage, le PSNR de géométrie bouge d’au plus 0,12 décibel et celui de couleur d’au plus 0,27. Passer k de 16 à 8 économise 3,7 % de l’énergie de l’encodeur, soit 10 à 19 joules sur 383 à 485, pour 0,6 à 1,6 % de débit en plus à QP égal. Prudence : avec trois blocs, l’intervalle de confiance exclut zéro sur seulement deux séquences sur quatre, et le coût à qualité égale demande un BD-rate que nous n’avons pas réalisé. La valeur 16 est le défaut de TMC2 et nous n’avons trouvé aucune justification documentée.</aside>
+</section>
