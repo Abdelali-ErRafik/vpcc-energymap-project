@@ -20,7 +20,7 @@ ICI = Path(__file__).resolve().parent
 DECK = ICI.parent / "presentation" / "soutenance-interactive.html"
 SORTIE = ICI / "miniatures"
 # (numéro de diapositive, nombre de clics) : l'état final est « diapositive.clics »
-CLICS = [1, 2, 4, 3, 2, 4, 2, 3, 3, 2, 3, 3, 2, 3, 0, 0]
+CLICS = [1, 2, 4, 3, 3, 4, 3, 4, 3, 3, 2, 2, 3, 3, 3, 3, 2, 3, 0, 0, 2, 3]
 LARGEUR = 1200  # pixels de la miniature enregistrée (la diapositive fait 1920 x 1080)
 
 

@@ -1,19 +1,21 @@
 # Guide de présentation
 
-[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) : **« Ce que je dis, diapositive par diapositive, en mots simples »**, 23 pages A4, pour préparer la soutenance (10 à 15 minutes, en français, puis questions). **Le texte est écrit en français facile**, pour le comprendre vite et s’en souvenir : phrases courtes (moins de 9 mots en moyenne), mots de tous les jours, une image simple pour retenir chaque diapositive, et les mots difficiles expliqués dans le mini-dictionnaire. Il suit le diaporama interactif [`../presentation/soutenance-interactive.html`](../presentation/soutenance-interactive.html) : mêmes 16 diapositives, mêmes 37 clics, mêmes durées visées (12 min 25 s au total, estimation à 150 mots par minute).
+[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) : **« Ce que je dis, diapositive par diapositive, en mots simples »**, 30 pages A4, pour préparer la soutenance (10 à 15 minutes, en français, puis questions). **Le texte est écrit en français facile**, pour le comprendre vite et s’en souvenir : phrases courtes, mots de tous les jours, une image simple pour retenir chaque diapositive, et les mots difficiles expliqués dans le mini-dictionnaire. Il suit le diaporama interactif [`../presentation/soutenance-interactive.html`](../presentation/soutenance-interactive.html) : mêmes 22 diapositives (20 pour l’exposé et 2 de secours), mêmes 56 clics, mêmes durées visées (11 min 05 s de parole au total, estimation à 150 mots par minute ; environ 12 min avec les clics).
+
+Depuis le 11 décembre, l’exposé suit **les six points demandés par l’enseignant** (problématique et hypothèse, état de l’art et baseline, contribution et justification, protocole et reproductibilité, résultats et interprétation, conclusion et limites), et le guide aussi : chaque page donne le numéro du point, et le tableau de la page 2 compare la durée visée à la durée demandée pour chaque point.
 
 | Pages | Contenu |
 |---|---|
 | 1 | couverture |
-| 2 | comment utiliser le guide ; qui parle et quand (durée et horloge de chaque chapitre) ; sept règles simples |
-| 3 | les commandes du diaporama (touches, vue présentateur) ; les dix minutes avant ; ce qu’on fait vivre à l’écran |
+| 2 | comment utiliser le guide ; qui parle et quand (durée demandée, durée visée et horloge de chaque point ; le point 4 est partagé) ; sept règles simples |
+| 3 | les commandes du diaporama (touches, vue présentateur, touche A pour les diapos de secours) ; les dix minutes avant ; ce qu’on fait vivre à l’écran |
 | 4 | la partie de chacun en 3 phrases ; le message de l’exposé ; ce que nous n’affirmons pas ; si tu perds le fil |
 | 5 | mini-dictionnaire : le mot simple, le mot de l’article, ce que c’est en facile |
-| 6 à 21 | **une page par diapositive** (page = diapositive + 5) : miniature avec tous les éléments, à retenir, une image pour s’en souvenir, ce que je dis avec le clic qui déclenche chaque phrase, ce qui apparaît à chaque clic, ce qu’on fait à l’écran, la phrase de passage, trois questions probables |
-| 22 | annexe : les 13 questions probables, avec une réponse facile à dire et qui répond en premier |
-| 23 | aide-mémoire : les six chiffres à retenir, puis tous les chiffres, avec le numéro de la diapositive |
+| 6 à 27 | **une page par diapositive** (page = diapositive + 5) : miniature avec tous les éléments, à retenir, une image pour s’en souvenir, ce que je dis avec le clic qui déclenche chaque phrase, ce qui apparaît à chaque clic, ce qu’on fait à l’écran, la phrase de passage, trois questions probables ; les pages 26 et 27 sont les deux diapositives de secours (threads, M4) |
+| 28 et 29 | annexe : les 16 questions probables, avec une réponse facile à dire et qui répond en premier |
+| 30 | aide-mémoire : les six chiffres à retenir, puis tous les chiffres, avec le numéro de la diapositive |
 
-Abdelaali présente les diapositives 1 à 8 (chapitres 1 à 3), Mohamed les diapositives 9 à 15 (chapitres 4 à 6) : violet et turquoise, comme dans le diaporama. La répartition des questions est celle proposée dans la fiche de réponses du diaporama (touche Q), à confirmer entre vous.
+Abdelaali présente les diapositives 1 à 9 (introduction, points 1 à 3, données et matériel du point 4 : 779 mots, environ 5 min 20 s), Mohamed les diapositives 10 à 19 (suite du point 4, points 5 et 6 : 860 mots, environ 5 min 45 s) : violet et turquoise, comme dans le diaporama. La première répartition (points 1 à 4 contre 5 et 6) donnait 59 % du texte à Abdelaali : elle a été corrigée. **Le texte de « Ce que je dis » est exactement celui des notes du PowerPoint et de la vue présentateur** (une seule version à apprendre, 1 639 mots pour les diapositives 1 à 19) : les durées affichées sur chaque page sont donc justes. Les notes techniques d’avant (vocabulaire de l’article) ne sont plus utilisées. **La répartition des orateurs et des questions (huit chacun) est une proposition à confirmer entre vous** ; elle est celle de la fiche de réponses du diaporama (touche Q).
 
 ## Fichiers
 
@@ -22,7 +24,7 @@ Abdelaali présente les diapositives 1 à 8 (chapitres 1 à 3), Mohamed les diap
 | `guide_content.py` | **tout le texte du guide** : à modifier pour changer une phrase, une réponse ou un chiffre |
 | `build_guide.py` | assemble les pages et imprime le PDF avec Chrome ou Edge |
 | `miniatures.py` | recapture les miniatures depuis le diaporama (à relancer si une diapositive change) |
-| `miniatures/` | les 16 images des diapositives, avec tous leurs éléments affichés |
+| `miniatures/` | les 22 images des diapositives, avec tous leurs éléments affichés |
 
 ## Refaire le PDF
 
@@ -36,9 +38,10 @@ Il faut Chrome ou Edge installé (variable d’environnement `NAVIGATEUR` pour i
 
 ## Ce qui a été vérifié, et ce qui ne l’a pas été
 
-- La marge libre au-dessus du pied de page est **mesurée par le script pour chaque page** : il refuse de produire le PDF si une page a moins de 3 mm (dernier résultat : au moins 10 mm). Les pages les plus chargées (2, 5, 8, 9, 13, 16, 23) ont été relues à l’écran après la dernière modification.
+- La marge libre au-dessus du pied de page est **mesurée par le script pour chaque page** : il refuse de produire le PDF si une page a moins de 3 mm (dernier résultat : au moins 8 mm). Une douzaine de pages ont été relues à l’écran après la mise à jour (1 à 5, 8, 12, 20, 21, 26, 28, 30 et d’autres) ; les autres ont seulement passé les contrôles automatiques.
 - Le nombre de clics de chaque page est comparé automatiquement à celui du diaporama ; les durées et les orateurs viennent de `notes.json`.
-- Contrôle automatique : aucun nombre du guide n’est absent à la fois du diaporama, des notes et de l’article ; les chiffres clés ont en plus été relus contre `paper/sections/body.fr.tex`. Ce contrôle ne détecte pas un nombre attribué à la mauvaise phrase : relis les réponses chiffrées.
+- **Le PDF fini a été relu par un script, sur le texte extrait du PDF lui-même** (11 décembre, 251 contrôles réussis) : 30 pages, aucune police Type 3, pied de page présent partout ; pour chacune des 22 pages de diapositives : bon bandeau (« diapositive n sur 20 » ou « annexe »), bon orateur, bonne durée, bon nombre de clics (comparé à `slides.js`), une miniature, liste des clics complète, texte « Ce que je dis » **identique** à `notes.json`, deux ou trois questions probables ; fiche de 16 questions répartie 8 et 8 ; chiffres de la page 30 ; aucun terme périmé (ancienne répartition, anciens totaux). Un seul contrôle automatique a échoué, la page 24 (le texte « Ce que je dis » y suit un encadré « Sur l’écran » : relue à la main, identique). Le script n’est pas dans le dépôt.
+- **Contrôle automatique des nombres :** chaque nombre du texte dit, des réponses et des chiffres à connaître a été cherché dans l’article (`paper/sections/body.fr.tex`), `data/ENTREES_PLY.md`, les données et le texte du diaporama : tous retrouvés, sauf « 9,8 W » qui est l’arrondi de 9,78 W de l’article. Ce contrôle ne détecte pas un nombre attribué à la mauvaise phrase : relis les réponses chiffrées, surtout celles de la page 20 (compromis), qui viennent d’un calcul fait pour la présentation et non d’un tableau de l’article.
 - Les polices (Geist et Bricolage Grotesque, licence SIL OFL, celles du diaporama) sont embarquées comme vraies polices : le texte est net et sélectionnable.
-- **Les phrases dites** ont une moyenne de 8,6 mots (la plus longue : 20 mots). Les mots du diaporama (patch, thread, RAPL, BD-rate, séquence…) restent, mais chacun est expliqué à voix haute ou dans le dictionnaire. Le fichier `guide_content.py` suit la règle : un mot simple d’abord, le mot de l’article ensuite.
+- Les phrases sont courtes et en mots de tous les jours : 6,3 mots par phrase en moyenne, aucune phrase de plus de 20 mots (les 14 phrases trop longues de la première version ont été coupées le 11 décembre), 0,3 terme technique pour 100 mots. Les mots du diaporama (patch, thread, RAPL, BD-rate, séquence…) restent, mais chacun est expliqué à voix haute ou dans le dictionnaire.
 - **Non vérifié :** une lecture à voix haute avec chronomètre. Les durées sont des estimations tirées du nombre de mots ; les phrases du guide sont plus courtes que les notes du diaporama et se disent avec tes mots, pas par cœur. Les réponses aux questions probables sont courtes : relis-les avec l’article (`paper/`) si une question vise un détail.

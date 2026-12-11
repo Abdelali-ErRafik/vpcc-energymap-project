@@ -223,18 +223,16 @@ def p_couverture(num):
       <h1>Guide de présentation</h1><div class="sub">Ce que je dis, diapositive par diapositive, en mots simples</div>
       <div class="titre">{T(C.TITRE)}<br><span style="font-weight:400;color:var(--soft)">{T(C.SOUS_TITRE)}</span></div>
       {pil}
-      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide fait pour le diaporama interactif de 16 diapositives (15 pour l’exposé, 1 de références, 37 clics). Version du {T(C.DATE)}.</div></div>"""
+      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide fait pour le diaporama interactif de 22 diapositives (19 pour l’exposé, 1 de références, 2 de secours ; 56 clics), qui suit les six points demandés par l’enseignant. Version du {T(C.DATE)}.</div></div>"""
     return f'<section class="page e">{corps}</section>'
 
 
 def parties_horaires(notes):
     """Lignes du tableau « qui parle et quand » : (nom, qui, diapos, durée, horloge)."""
-    groupes = [("Introduction", "A", [1, 2]), ("1 · La question", "A", [3]), ("2 · La mesure", "A", [4, 5, 6]), ("3 · Les résultats", "A", [7, 8]),
-               ("4 · Les leviers", "M", [9, 10]), ("5 · Le modèle", "M", [11, 12]), ("6 · La conclusion", "M", [13, 14, 15])]
     t, rows = 0, []
-    for nom, qui, ds in groupes:
+    for nom, qui, ds, dem in C.GROUPES:
         sec = sum(notes["slides"][C.IDS[d - 1]]["sec"] for d in ds)
-        rows.append((nom, C.PERSONNES[qui]["court"], f"{ds[0]}" if len(ds) == 1 else f"{ds[0]} à {ds[-1]}", minsec(sec), f"{horloge(t)} à {horloge(t + sec)}"))
+        rows.append((nom, C.PERSONNES[qui]["court"], f"{ds[0]}" if len(ds) == 1 else f"{ds[0]} à {ds[-1]}", dem, minsec(sec), f"{horloge(t)} à {horloge(t + sec)}"))
         t += sec
     return rows, t
 
@@ -242,20 +240,20 @@ def parties_horaires(notes):
 def p_utiliser(notes, num):
     lire = [("À retenir", "Une seule phrase. Si tu oublies tout le reste, dis celle-là."),
             ("En image", "Une image simple pour t’en souvenir. Si tu te perds, pense à cette image."),
-            ("Ce que je dis", "Des phrases courtes. Dis-les avec tes mots, ne les récite pas. Les mots difficiles sont dans le mini-dictionnaire."),
-            ("Clic 1, clic 2…", "Clique ici. Chaque diapo arrive avec son titre seul. Le cadre « ce qui apparaît à chaque clic » dit ce qui arrive. « Sur l’écran » dit ce qu’on peut faire bouger."),
-            ("Entre deux diapos", "Un fondu relie les diapos. À chaque nouveau chapitre (diapos 3, 4, 7, 9, 11, 13), un grand écran de couleur affiche la question : attends une seconde, puis parle."),
+            ("Ce que je dis", "Des phrases courtes, à dire avec tes mots. Les mots difficiles sont dans le mini-dictionnaire."),
+            ("Clic 1, clic 2…", "Clique ici. Chaque diapo arrive avec son titre seul ; « ce qui apparaît à chaque clic » dit ce qui arrive."),
+            ("Entre deux diapos", "Un fondu relie les diapos. À chaque nouveau point (diapos 3, 4, 6, 9, 12, 17), un grand écran de couleur affiche le numéro et la question : attends une seconde, puis parle."),
             ("Pour passer à la suite", "La phrase qui lance la diapo suivante."),
             ("Si on me demande", "Les questions probables, avec une réponse courte (vingt à trente secondes).")]
     rows, total = parties_horaires(notes)
-    th = "<tr><th>Partie</th><th>Qui</th><th>Diapos</th><th>Durée</th><th>Horloge</th></tr>"
-    tr = "".join(f'<tr><td class="b">{T(n)}</td><td>{T(q)}</td><td class="mute">{T(d)}</td><td>{T(du)}</td><td class="mute">{T(h)}</td></tr>' for n, q, d, du, h in rows)
-    tr += f'<tr class="tot"><td>Questions</td><td>Toute l’équipe</td><td>15</td><td>selon le jury</td><td>à partir de {horloge(total)}</td></tr>'
+    th = "<tr><th>Point demandé</th><th>Qui</th><th>Diapos</th><th>Demandé</th><th>Visé</th><th>Horloge</th></tr>"
+    tr = "".join(f'<tr><td class="b">{T(n)}</td><td>{T(q)}</td><td class="mute">{T(d)}</td><td class="mute">{T(dem)}</td><td>{T(du)}</td><td class="mute">{T(h)}</td></tr>' for n, q, d, dem, du, h in rows)
+    tr += f'<tr class="tot"><td>Questions</td><td>Toute l’équipe</td><td>19</td><td>—</td><td>selon le jury</td><td>à partir de {horloge(total)}</td></tr>'
     corps = f"""<div class="kick" style="color:var(--blue)">COMMENT UTILISER CE GUIDE</div><h1>Une page par diapositive</h1>
-      <div class="lead">Le numéro de la page = le numéro de la diapo + 5. Les miniatures montrent la diapo complète, avec tous les éléments affichés.</div>
+      <div class="lead">Numéro de page = numéro de diapo + 5. Les miniatures montrent la diapo complète, avec tous ses éléments.</div>
       <h2 style="color:var(--blue)">Comment lire une page</h2><table class="lire">{''.join(f'<tr><td>{T(a)}</td><td class="mute">{T(b)}</td></tr>' for a, b in lire)}</table>
       <h2 style="color:var(--blue)">Qui parle, et quand</h2><table>{th}{tr}</table>
-      <div class="note-s">Total : environ {minsec(total)} (estimation à remplacer par ton chronométrage), plus une seconde par clic (37 clics). En parlant plus lentement : environ 13 min 50 s ; plus vite : environ 11 min 15 s. Tout tient dans les 10 à 15 minutes.</div>
+      <div class="note-s">Total : environ {minsec(total)} de parole (150 mots par minute, estimation à remplacer par ton chronométrage), plus environ une seconde par clic et par changement de diapo : environ {minsec(total + 70)}. À 135 mots par minute : environ {minsec(round(total * 150 / 135) + 70)}. Demandé : 10 à 15 minutes. {T(C.GAGNER_TEMPS)}</div>
       <h2 style="color:var(--blue)">Sept règles simples</h2><ol class="regles">{''.join(f'<li><b>{i}</b><span>{T(r)}</span></li>' for i, r in enumerate(C.REGLES, 1))}</ol>"""
     return page("e", corps, num)
 
@@ -307,7 +305,8 @@ def p_diapo(sl, notes, num):
     qa = "".join(f'<div class="it"><span class="n">Q{i}</span><div><div class="q">{T(q)}</div><div class="a">{T(a)}</div></div></div>' for i, (q, a) in enumerate(sl["qa"], 1))
     pill_who = f'<span class="pill who">{T(p["court"])}</span>'
     image = f'<div class="carte i"><div class="l">En image</div><div class="t">{T(sl["image"])}</div></div>' if sl.get("image") else ""
-    corps = f"""<div class="kick">DIAPOSITIVE {n} SUR 16 · {T(C.PARTIES[n])}</div><h1>{T(sl["titre"])}</h1>
+    kick = f"DIAPOSITIVE {n} SUR {C.NB_PRINCIPALES} · {C.PARTIES[n]}" if n <= C.NB_PRINCIPALES else f"ANNEXE {n - C.NB_PRINCIPALES} SUR 2 · {C.PARTIES[n]} (TOUCHE A)"
+    corps = f"""<div class="kick">{T(kick)}</div><h1>{T(sl["titre"])}</h1>
       <div class="pills">{pill_who}<span class="pill t">{T(duree(sec))}</span><span class="pill">{"aucun clic" if nb == 0 else f"{nb} clic" + ("s" if nb > 1 else "")}</span></div>
       <div class="rangee"><div class="thumb"><img src="{img64(n)}"></div><div class="cote">
         <div class="carte"><div class="l">À retenir</div><div class="t">{T(sl["retenir"])}</div></div>
@@ -321,7 +320,7 @@ def p_questions(notes, num0):
     """Annexe : la fiche de questions-réponses, sur une page."""
     items = [dict(n=it["n"], q=C.QR_FACILE[it["n"]][0], a=C.QR_FACILE[it["n"]][1]) for it in notes["qrItems"]]
     pages = []
-    for j, lot in enumerate((items,)):
+    for j, lot in enumerate((items[:8], items[8:])):
         lignes = ""
         for it in lot:
             q = it["n"]
@@ -329,7 +328,7 @@ def p_questions(notes, num0):
             tag = f'<span class="tag t-{C.PERSONNES[qui]["classe"]}">{C.PERSONNES[qui]["court"]}</span>'
             lignes += f'<div class="it"><span class="n">Q{q}</span><div><div class="q">{T(it["q"])}{tag}</div><div class="a">{T(it["a"])}</div></div></div>'
         tete = ('<div class="kick" style="color:var(--blue)">ANNEXE</div><h1>Questions probables</h1>'
-                '<div class="lead">À lire seulement si la question est posée. Réponses courtes, à dire en vingt à trente secondes. L’étiquette dit qui répond en premier (à confirmer entre vous). La touche Q ouvre la fiche du diaporama, avec les mêmes questions.</div>') if j == 0 else \
+                '<div class="lead">À lire seulement si la question est posée. Réponses courtes, à dire en vingt à trente secondes. L’étiquette dit qui répond en premier (à confirmer entre vous). La touche Q ouvre la fiche du diaporama, avec les mêmes seize questions.</div>') if j == 0 else \
                '<div class="kick" style="color:var(--blue)">ANNEXE</div><h1>Questions probables (suite)</h1>'
         pages.append(page("e annexe", f'{tete}<div class="qa" style="--c:var(--blue)">{lignes}</div>', num0 + j))
     return pages
@@ -394,7 +393,7 @@ def main() -> None:
     subprocess.run([navigateur(), "--headless=new", "--disable-gpu", "--no-pdf-header-footer", f"--user-data-dir={f.parent / 'profil'}", f"--print-to-pdf={brut}", f.as_uri()],
                    check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
     lecteur = PdfReader(str(brut))
-    attendu = 5 + 16 + 1 + 1
+    attendu = 5 + 22 + 2 + 1
     if len(lecteur.pages) != attendu:
         shutil.copy(brut, ICI / "_brut_erreur.pdf")
         sys.exit(f"{len(lecteur.pages)} pages au lieu de {attendu} : une page déborde (voir _brut_erreur.pdf)")

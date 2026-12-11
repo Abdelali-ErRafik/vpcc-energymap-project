@@ -8,15 +8,19 @@ const $ = (id) => document.getElementById(id);
 const stage = $("stage");
 if (PV) document.body.classList.add("pv");
 
+// les six points demandés par l'enseignant, dans l'ordre
 const CHAPS = [
-  { n: 1, icon: "help", court: "1 QUESTION", nom: "La question", q: "Pourquoi mesurer l’énergie de V-PCC ?", chip: "1 · La question : pourquoi mesurer l’énergie de V-PCC ?" },
-  { n: 2, icon: "gauge", court: "2 MESURE", nom: "La mesure", q: "Comment mesurer, et avec quelle confiance ?", chip: "2 · La mesure : comment, et avec quelle confiance ?" },
-  { n: 3, icon: "chart", court: "3 RÉSULTATS", nom: "Les résultats", q: "Où va l’énergie ?", chip: "3 · Les résultats : où va l’énergie ?" },
-  { n: 4, icon: "sliders", court: "4 LEVIERS", nom: "Les leviers", q: "Que peut-on changer ?", chip: "4 · Les leviers : que peut-on changer ?" },
-  { n: 5, icon: "trend", court: "5 MODÈLE", nom: "Le modèle", q: "Peut-on prédire le coût ?", chip: "5 · Le modèle : peut-on prédire le coût ?" },
-  { n: 6, icon: "flag", court: "6 CONCLUSION", nom: "La conclusion", q: "Que retenir, et que reste-t-il à faire ?", chip: "6 · La conclusion : que retenir ?" },
+  { n: 1, icon: "help", court: "1 PROBLÈME", nom: "Problématique et hypothèse", q: "Où va l’énergie de V-PCC, et peut-on la réduire ?", chip: "1 · Problématique et hypothèse" },
+  { n: 2, icon: "book", court: "2 ÉTAT & BASE", nom: "État de l’art et baseline", q: "Que sait-on, et par rapport à quoi compare-t-on ?", chip: "2 · État de l’art et baseline" },
+  { n: 3, icon: "bolt", court: "3 CONTRIBUTION", nom: "Contribution et justification", q: "Qu’apportons-nous, et pourquoi ?", chip: "3 · Contribution et justification" },
+  { n: 4, icon: "repeat", court: "4 PROTOCOLE", nom: "Protocole et reproductibilité", q: "Comment avons-nous mesuré, et peut-on le refaire ?", chip: "4 · Protocole et reproductibilité" },
+  { n: 5, icon: "chart", court: "5 RÉSULTATS", nom: "Résultats et interprétation", q: "Que trouve-t-on, avec quels compromis ?", chip: "5 · Résultats et interprétation" },
+  { n: 6, icon: "flag", court: "6 CONCLUSION", nom: "Conclusion et limites", q: "Que retenir, et où s’arrêtent nos résultats ?", chip: "6 · Conclusion et limites" },
 ];
-const LAST_A = 3;                                      // chapitres 1 à 3 : Abdelaali ; 4 à 6 : Mohamed
+const LAST_A = 4;                                      // couleur des cartons de point : points 1 à 4 violet, 5 et 6 turquoise
+const FIRST_M = SPECS.findIndex((s) => s.id === "protocole");   // première diapositive de Mohamed (diapo 10) : le point 4 est partagé
+const NMAIN = SPECS.filter((s) => !s.annex).length;    // les diapositives de secours (annexes) viennent après les références
+const posTxt = (i) => (i < NMAIN ? `${i + 1}/${NMAIN}` : `A${i - NMAIN + 1}/${SPECS.length - NMAIN}`);
 
 // ---------- compteurs ----------
 function runCount(el, instant) {
@@ -79,7 +83,7 @@ function meshPos(i) {
 }
 function chrome(i, st, first) {
   const s = SPECS[i], c = s.chapter;
-  document.body.classList.toggle("t2", !!(c && c.n > LAST_A) || (s.id === "references"));
+  document.body.classList.toggle("t2", i >= FIRST_M);
   document.body.classList.toggle("cov", s.id === "cover");
   const p = meshPos(i); [...mesh].forEach((m, k) => { m.style.setProperty("--x", p[k][0] + "px"); m.style.setProperty("--y", p[k][1] + "px"); m.style.setProperty("--k", k === 1 ? 1.1 : 1); });
   // pastille du chapitre
@@ -95,7 +99,7 @@ function chrome(i, st, first) {
   }
   $("chip").style.opacity = txt ? 1 : 0;
   // orateur
-  const who = i < SPECS.findIndex((x) => x.ch > LAST_A) ? "A" : (s.id === "references" ? "" : "M");
+  const who = i < FIRST_M ? "A" : (s.id === "references" || s.annex ? "" : "M");
   const wn = $("who"), nm = who === "A" ? "Abdelaali" : who === "M" ? "Mohamed" : "";
   const old = wn.dataset.v;
   if (old !== who) { wn.dataset.v = who; $("whoName").textContent = nm; $("whoAv").textContent = who; wn.style.opacity = who ? 1 : 0; if (!first && who) { wn.classList.add("sw"); setTimeout(() => wn.classList.remove("sw"), 700); } }
@@ -104,12 +108,12 @@ function chrome(i, st, first) {
   CHAPS.forEach((ch, k) => {
     const seg = segs[k]; let f = 0;
     if (c) { if (ch.n < c.n) f = 1; else if (ch.n === c.n) { const idx = ch.slides.indexOf(i); f = (idx + (s.nsteps ? st / s.nsteps : 1)) / ch.slides.length; } }
-    else if (s.id === "references") f = 1;
+    else if (s.id === "references" || s.annex) f = 1;
     seg.querySelector("i").style.width = (f * 100).toFixed(1) + "%";
     seg.classList.toggle("on", !!c && ch.n === c.n);
   });
-  $("num").innerHTML = `<b>${String(i + 1).padStart(2, "0")}</b>`;
-  $("tot").textContent = "/ " + SPECS.length;
+  $("num").innerHTML = i < NMAIN ? `<b>${String(i + 1).padStart(2, "0")}</b>` : `<b>A${i - NMAIN + 1}</b>`;
+  $("tot").textContent = "/ " + (i < NMAIN ? NMAIN : SPECS.length - NMAIN);
 }
 
 // ---------- états ----------
@@ -151,7 +155,7 @@ function showSlide(i, st, dir, direct) {
   if (dir > 0 && chNew && splashOn && !instant) {
     const sp = $("splash"), c = s.chapter;
     sp.style.setProperty("--sc", c.n > LAST_A ? "#0F766E" : "#4F46E5"); sp.style.setProperty("--sy", "96%"); sp.style.setProperty("--sx", "50%");
-    sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Chapitre " + c.n + " sur 6"; sp.querySelector(".q").textContent = c.q;
+    sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Point " + c.n + " sur 6 · " + c.nom; sp.querySelector(".q").textContent = c.q;
     lock = performance.now() + 700; sp.classList.add("on");
     clearTimeout(splashTimer);
     setTimeout(doSwitch, 620);
@@ -175,8 +179,8 @@ function gotoSlide(n, st = 0) { showSlide(clamp(n - 1, 0, SPECS.length - 1), st,
 let pres = null;
 function ui() {
   const s = SPECS[cur];
-  document.title = `${cur + 1}/${SPECS.length} · Où va l’énergie dans V-PCC ?`;
-  $("bPos").textContent = `${cur + 1}/${SPECS.length}` + (s.nsteps ? ` · ${step}/${s.nsteps}` : "");
+  document.title = `${posTxt(cur)} · Où va l’énergie dans V-PCC ?`;
+  $("bPos").textContent = posTxt(cur) + (s.nsteps ? ` · ${step}/${s.nsteps}` : "");
   $("notes").textContent = s.notes;
   if (!PV) { try { history.replaceState(null, "", "#" + (cur + 1) + (step ? "." + step : "")); } catch (e) { location.hash = (cur + 1) + (step ? "." + step : ""); } }
   if (pres && !pres.closed) presUpd();
@@ -217,7 +221,7 @@ function openPresenter() {
 function presUpd() {
   const d = pres.document, s = SPECS[cur]; if (!d.getElementById("ti")) return;
   let cum = 0; for (let k = 0; k <= cur; k++) cum += SPECS[k].sec; pres._tg = cum;
-  d.getElementById("n").textContent = `${cur + 1}/${SPECS.length}`; d.getElementById("who").textContent = s.speaker;
+  d.getElementById("n").textContent = posTxt(cur); d.getElementById("who").textContent = s.speaker;
   d.getElementById("st").textContent = s.nsteps ? `${step}/${s.nsteps}` : "—"; d.getElementById("tg").textContent = mmss(cum);
   d.getElementById("ti").textContent = (s.title || s.id).replace(/\n/g, " ");
   d.getElementById("sec").textContent = (s.chapter ? s.chapter.chip + " · " : "") + "durée visée : " + mmss(s.sec);
@@ -254,7 +258,8 @@ function keyHandler(e) {
   if (B.contains("help") && k !== "h" && k !== "H" && k !== "?") { B.remove("help"); return; }
   if (["ArrowRight", "ArrowDown", "PageDown", " ", "Enter"].includes(k)) next();
   else if (["ArrowLeft", "ArrowUp", "PageUp", "Backspace"].includes(k)) prev();
-  else if (k === "Home") gotoSlide(1); else if (k === "End") gotoSlide(SPECS.length);
+  else if (k === "Home") gotoSlide(1); else if (k === "End") gotoSlide(NMAIN);
+  else if (k === "a" || k === "A") gotoSlide(cur < NMAIN ? NMAIN + 1 : NMAIN - 1);              // A : diapositives de secours ; A depuis une annexe : retour à la diapositive des questions
   else if (k === "n" || k === "N") tog("notes"); else if (k === "p" || k === "P") openPresenter();
   else if (k === "f" || k === "F") fullscreen(); else if (k === "b" || k === "B" || k === ".") tog("blank");
   else if (k === "h" || k === "H" || k === "?") tog("help"); else if (k === "q" || k === "Q") tog("qr");

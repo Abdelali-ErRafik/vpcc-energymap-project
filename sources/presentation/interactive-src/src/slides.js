@@ -1,5 +1,5 @@
 "use strict";
-// ============================== les 16 diapositives (HTML natif) ==============================
+// ============================== les diapositives (HTML natif), structure demandée : six points ==============================
 const SPECS = [];
 const POS = (x, y, w, h) => `left:${x}px;top:${y}px;${w != null ? `width:${w}px;` : ""}${h != null ? `height:${h}px;` : ""}`;
 const card = (x, y, w, h, inner, o = {}) => `<div class="card fx${o.hl ? " hl" : ""}${o.warn ? " warn" : ""} ${o.cls || ""}" data-s="${o.s ?? 0}" data-fx="${o.fx || "rise"}" style="${POS(x, y, w, h)}--d:${o.d || 0}s;${o.style || ""}"${o.attrs ? " " + o.attrs : ""}>${inner}</div>`;
@@ -17,6 +17,7 @@ const N = () => window.NOTES;
 
 // ---------- pictogrammes : un seul style (trait de 2 px, grille de 24), dessinés ici, sans bibliothèque ----------
 const ICONS = {
+  cpu: '<rect x="6" y="6" width="12" height="12" rx="2"/><rect x="9.5" y="9.5" width="5" height="5" rx=".6"/><path d="M9 3v3M15 3v3M9 18v3M15 18v3M3 9h3M3 15h3M18 9h3M18 15h3"/>',
   help: '<circle cx="12" cy="12" r="9"/><path d="M9.4 9.3a2.7 2.7 0 1 1 3.7 2.5c-.8.4-1.1.9-1.1 1.7"/><path d="M12 17.2v.1"/>',
   gauge: '<path d="M4 17a8.5 8.5 0 1 1 16 0"/><path d="M12 16.5l4-5.5"/><circle cx="12" cy="16.5" r="1.3"/>',
   chart: '<path d="M4 20h16"/><rect x="5" y="11" width="3.5" height="9" rx="1"/><rect x="10.3" y="5" width="3.5" height="15" rx="1"/><rect x="15.6" y="13" width="3.5" height="7" rx="1"/>',
@@ -41,13 +42,19 @@ const ICONS = {
 };
 const ico = (n, size = 40, color = "currentColor", sw = 1.9) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
-// ================================================================ 1. couverture
+const stat = (k) => `<span class="stat ${k}">${{ m: "MESURÉ", e: "ESTIMÉ", c: "CALCULÉ", s: "SIMULÉ" }[k]}</span>`;
+// répartition équilibrée : Abdelaali jusqu’aux données et au matériel (diapo 9), Mohamed à partir des paramètres (diapo 10)
+const IDS_A = ["cover", "plan", "probleme", "etat", "baseline", "apports", "instrumentation", "validation", "materiel"];
+const IDS_M = ["protocole", "repro", "carte", "interieur", "sensibilite", "compromis", "modele", "limites", "conclusion", "questions"];
+
+// ================================================================ couverture
 SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
   html: (c) => {
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
-    const A = ["cover", "plan", "contexte", "instrumentation", "protocole", "validation", "carte", "interieur"], M = ["sensibilite", "threads", "modele", "ablation", "limites", "conclusion", "questions"];
+    const A = IDS_A, M = IDS_M;
+    const fmin = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
     const spk = (x, n, who, name, topic, col) => card(x, 752, 800, 212, `<div class="abs" style="left:36px;top:30px;width:64px;height:64px;border-radius:50%;background:${col};color:#fff;display:grid;place-items:center;font:700 30px var(--sans)">${who}</div>
-      <div class="kick abs" style="left:122px;top:50px;color:${col}">Chapitres ${n} · ≈ ${Math.round(sec(who === "A" ? A : M) / 60)}${NB}min</div>
+      <div class="kick abs" style="left:122px;top:50px;color:${col}">${n} · ≈ ${fmin(sec(who === "A" ? A : M))}</div>
       <div class="abs" style="left:36px;top:112px;font:700 42px/1 var(--display);color:var(--ink)">${name}</div><div class="abs sm" style="left:36px;top:160px;font-size:27px">${topic}</div>`, { s: 1, fx: "pop", d: who === "A" ? 0 : .18, hl: false, style: `border-color:${col}` });
     return `
  <div class="abs fx" data-s="0" data-fx="fade" style="left:128px;top:184px;--d:.2s"><span class="kick">Soutenance · Master S3 · Traitement de données multimédia avancé</span></div>
@@ -55,40 +62,59 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
  ${box(128, 604, 1000, 120, `<span class="txt" style="font-size:36px">Une carte de l’énergie et du temps de l’encodeur MPEG TMC2, par étape et par sous-étape.</span>`, { d: .75 })}
  <div class="abs fx" data-s="0" data-fx="fade" style="left:1090px;top:64px;--d:.35s"><div class="glow"></div><canvas id="cvCover" class="abs" style="left:0;top:0"></canvas></div>
  ${box(1050, 84, 330, 64, `<span class="sm" style="font-size:24px;line-height:1.3">illustration schématique,<br>pas une séquence mesurée</span>`, { s: 0, fx: "fade", d: 1.1 })}
- ${spk(128, "1 à 3", "A", "Abdelaali ER-RAFIK", "La question, la mesure et les résultats", "var(--violet)")}
- ${spk(952, "4 à 6", "M", "Mohamed MOUSSAAIF", "Les leviers, le modèle de coût et la conclusion", "var(--teal)")}
- ${box(128, 1000, 1200, 40, `<span class="sm">Encadrant : Dr Othmane Alaoui-Fdili · Décembre 2026</span>`, { s: 1, fx: "fade", d: .3 })}`;
+ ${spk(128, "Diapos 1 à 9", "A", "Abdelaali ER-RAFIK", "Problème, état de l’art, contribution, données", "var(--violet)")}
+ ${spk(952, "Diapos 10 à 19", "M", "Mohamed MOUSSAAIF", "Paramètres, résultats, conclusion et limites", "var(--teal)")}
+ ${box(128, 1000, 1200, 40, `<span class="sm">Encadrant : Dr Othmane Alaoui-Fdili · 14 décembre 2026</span>`, { s: 1, fx: "fade", d: .3 })}`;
   },
   init(el) { const cv = el.querySelector("#cvCover"); el._cloud = Scenes.cloud(cv, { w: 720, h: 680, n: 2600, scale: 400, seed: 5, still: PV }); },
   onEnter(el) { el._cloud.start(); }, onLeave(el) { el._cloud.stop(); },
 });
 
-// ================================================================ 2. fil de l'exposé
-SPECS.push({ id: "plan", ch: 0, chip: "Le fil de l’exposé", title: "Le fil de l’exposé : six chapitres, six questions", steps: ["chapitres 1 à 3 (Abdelaali)", "chapitres 4 à 6 (Mohamed)"],
+// ================================================================ le plan : les six points demandés
+SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six points demandés", steps: ["points 1 à 3 et données (Abdelaali)", "paramètres, résultats, conclusion (Mohamed)"],
   html: (c) => {
-    const rg = ["diapo 3", "diapos 4–6", "diapos 7–8", "diapos 9–10", "diapos 11–12", "diapos 13–15"], cw = (1664 - 5 * 24) / 6;
-    const mins = (ids) => Math.round(ids.reduce((a, id) => a + c.N.slides[id].sec, 0) / 60);
-    const A = ["cover", "plan", "contexte", "instrumentation", "protocole", "validation", "carte", "interieur"], M = ["sensibilite", "threads", "modele", "ablation", "limites", "conclusion", "questions"];
+    const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
+                  ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel (A) puis paramètres, conditions (M)", "diapos 9–11", ["materiel", "protocole", "repro"]],
+                  ["Résultats et interprétation", "carte, leviers, compromis, modèle", "diapos 12–16", ["carte", "interieur", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 17–19", ["limites", "conclusion", "questions"]]];
+    const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
+    const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
+    const tA = sec(IDS_A), tM = sec(IDS_M);
+    const cw = (1664 - 5 * 24) / 6;
     let s = `<svg class="abs fx" data-s="1" data-fx="wipe" style="left:128px;top:402px;overflow:visible" width="1664" height="10"><line x1="0" y1="5" x2="1664" y2="5" stroke="rgba(27,37,89,.18)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/></svg>`;
-    [[0, "A", "Abdelaali", "var(--violet)", mins(A), 1], [3, "M", "Mohamed", "var(--teal)", mins(M), 2]].forEach(([i0, ini, nom, col, mn, st]) => {
-      const bx = 128 + i0 * (cw + 24), bw = 3 * cw + 48;
+    [[0, 3, "A", "Abdelaali", "var(--violet)", tA, 1, "points 1 à 3 + données"], [3, 3, "M", "Mohamed", "var(--teal)", tM, 2, "fin du point 4, 5 et 6"]].forEach(([i0, n, ini, nom, col, mn, st, lab]) => {
+      const bx = 128 + i0 * (cw + 24), bw = n * cw + (n - 1) * 24;
       s += card(bx, 252, bw, 84, `<div class="abs" style="left:18px;top:14px;width:56px;height:56px;border-radius:50%;background:${col};color:#fff;display:grid;place-items:center;font:700 28px var(--sans)">${ini}</div>
-        <div class="abs" style="left:92px;top:0;height:84px;display:flex;align-items:center;font:650 30px var(--sans);color:var(--ink)">${nom} · chapitres ${i0 + 1} à ${i0 + 3} · ≈ ${mn}${NB}min</div>`, { s: st, fx: "pop", style: `border-color:${col}` });
-      for (let i = i0; i < i0 + 3; i++) {
-        const ch = CHAPS[i], x = 128 + i * (cw + 24);
-        s += card(x, 366, cw, 520, `<div class="abs" style="left:26px;top:20px;font:800 150px/1 var(--display);color:${col};letter-spacing:-.05em">${i + 1}</div>
-          <div class="abs" style="right:22px;top:34px">${ico(ch.icon, 54, col)}</div>
-          <div class="abs" style="left:26px;top:196px;width:${cw - 52}px;font:700 36px/1.1 var(--display);color:var(--ink)">${(x => x[0].toUpperCase() + x.slice(1))(ch.nom.replace(/^L[ae]s? /, ""))}</div>
-          <div class="abs txt" style="left:26px;top:252px;width:${cw - 52}px;font-size:29px">${ch.q.replace(/ [?]/g, NB + "?").replace(/V-PCC/g, '<span class="nw">V-PCC</span>')}</div>
-          <div class="abs kick" style="left:26px;top:462px;font-size:24px;color:${col}">${rg[i]}</div>`, { s: st, fx: "rise", d: (i - i0) * .14 + .15 });
+        <div class="abs" style="left:92px;top:0;height:84px;display:flex;align-items:center;font:650 27px var(--sans);color:var(--ink);white-space:nowrap">${nom} · ${lab} · ≈ ${fm(mn)}</div>`, { s: st, fx: "pop", style: `border-color:${col}` });
+      for (let i = i0; i < i0 + n; i++) {
+        const x = 128 + i * (cw + 24), t = secs[i];
+        s += card(x, 366, cw, 520, `<div class="abs" style="left:24px;top:14px;font:800 118px/1 var(--display);color:${col};letter-spacing:-.05em">${i + 1}</div>
+          <div class="abs" style="right:22px;top:30px">${ico(CHAPS[i].icon, 50, col)}</div>
+          <div class="abs" style="left:24px;top:150px;width:${cw - 40}px;font:700 28px/1.12 var(--display);color:var(--ink)">${t[0]}</div>
+          <div class="abs txt" style="left:24px;top:262px;width:${cw - 40}px;font-size:23px;line-height:1.28">${t[1]}</div>
+          <div class="abs kick" style="left:24px;top:420px;font-size:22px;color:${col}">${t[2]}</div>
+          <div class="abs kick" style="left:24px;top:458px;font-size:22px;color:var(--mute)">≈ ${fm(sec(t[3]))}</div>`, { s: st, fx: "rise", d: (i - i0) * .14 + .15 });
       }
     });
     return s;
   },
 });
 
-// ================================================================ 3. chapitre 1 : la question + pipeline V-PCC animé
-SPECS.push({ id: "contexte", ch: 1, title: "Quelles étapes dominent l’énergie" + NB + "?", steps: ["pipeline V-PCC", "ce que l’on sait, ce qui manque", "hypothèse H1", "hypothèse H2"],
+// ================================================================ point 1 : problématique et hypothèse
+SPECS.push({ id: "probleme", ch: 1, title: "Problématique : où va l’énergie de V-PCC" + NB + "?", steps: ["la question", "hypothèses H1 et H2", "trois objectifs", "métriques principales"],
+  html: () => `
+ ${card(128, 252, 1010, 330, `<div class="kick" style="margin:28px 40px 0;display:flex;align-items:center;gap:14px">${ico("help", 34, "var(--violet)")}La question</div>
+   <div class="abs" style="left:40px;top:84px;width:930px;font:700 45px/1.12 var(--display);color:var(--ink)">Où va l’énergie de l’encodeur de référence de V-PCC, <span style="color:var(--violet)">étape par étape</span>${NB}?</div>
+   <div class="abs txt" style="left:40px;top:250px;width:930px;font-size:31px">Peut-on la <b>réduire</b>, et peut-on la <b>prédire</b>${NB}?</div>`, { s: 1, hl: true })}
+ ${card(1162, 252, 630, 158, `<div class="abs big" style="left:30px;top:22px;font-size:84px">H1</div><div class="abs txt" style="left:170px;top:20px;width:430px;font-size:28px;line-height:1.25">Quelques étapes dominent, <b>les mêmes pour tout contenu</b>.</div>`, { s: 2, fx: "pop" })}
+ ${card(1162, 424, 630, 158, `<div class="abs big" style="left:30px;top:22px;font-size:84px">H2</div><div class="abs txt" style="left:170px;top:20px;width:430px;font-size:28px;line-height:1.25">L’énergie d’une séquence jamais vue se prédit <b>à 25${NB}% près</b>.</div>`, { s: 2, fx: "pop", d: .15 })}
+ ${card(128, 606, 820, 334, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("target", 34, "var(--violet)")}Trois objectifs</div>
+   ${[["1", "Une carte de l’énergie par étape et sous-étape"], ["2", "Les effets de quatre paramètres, et des threads"], ["3", "Un modèle de coût, testé honnêtement"]].map(([n, t], i) => `<div class="obj" style="top:${86 + i * 78}px"><b>${n}</b><span>${t}</span></div>`).join("")}`, { s: 3 })}
+ ${card(972, 606, 820, 334, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("gauge", 34, "var(--violet)")}Métriques principales</div>
+   ${[["Énergie", "joules (J)"], ["Temps", "secondes (s)"], ["Puissance", "watts (W)"], ["Débit", "bits par point"], ["Qualité de la forme", "PSNR géométrie (dB)"], ["Qualité de la couleur", "PSNR couleur (dB)"]].map(([a, b], i) => `<div class="met" style="left:${36 + (i % 2) * 376}px;top:${86 + Math.floor(i / 2) * 82}px"><b>${a}</b><span>${b}</span></div>`).join("")}`, { s: 4 })}`,
+});
+
+// ================================================================ point 2 : état de l'art
+SPECS.push({ id: "etat", ch: 2, title: "État de l’art : ce que l’on sait, ce qui manque", steps: ["pipeline V-PCC", "ce que l’on sait", "ce qui manque"],
   html: () => {
     const T = [[0, 0, 92, 66, "#2A78D6"], [100, 0, 72, 44, "#EB6834"], [100, 52, 72, 70, "#1BAF7A"], [0, 74, 46, 62, "#E87BA4"], [54, 74, 38, 62, "#4F46E5"], [0, 0, 0, 0, ""]].slice(0, 5)
       .map((t, i) => `<i style="left:${t[0] + 4}px;top:${t[1] + 6}px;width:${t[2]}px;height:${t[3]}px;background:${t[4]};transition-delay:${i * .12 + .2}s"></i>`).join("");
@@ -110,19 +136,43 @@ SPECS.push({ id: "contexte", ch: 1, title: "Quelles étapes dominent l’énergi
      ${node(2.5, bits, "Flux compressé", "ce qui est transmis")}
    </div>
  </div>
- ${card(128, 656, 460, 284, `<div class="kick" style="margin:28px 30px 0;display:flex;align-items:center;gap:14px">${ico("book", 34, "var(--violet)")}Ce que l’on sait</div><div class="txt" style="margin:16px 30px 0;font-size:28px">Le coût de V-PCC est connu en temps, pour une exécution complète ou par outil [2]–[5].</div>`, { s: 2 })}
- ${card(612, 656, 500, 284, `<div class="kick" style="margin:28px 30px 0;display:flex;align-items:center;gap:14px">${ico("searchminus", 34, "var(--violet)")}Ce qui manque</div><div class="txt" style="margin:16px 30px 0;font-size:28px">À notre connaissance, l’énergie de TMC2 n’avait pas été mesurée étape par étape. Voisins : G-PCC [6] ; HEVC sur FPGA [7].</div>`, { s: 2, d: .15, hl: true })}
- ${card(1136, 656, 320, 284, `<div class="abs" style="right:26px;top:30px">${ico("target", 48, "var(--violet)")}</div><div class="big" style="margin:20px 28px 0;font-size:96px">H1</div><div class="txt" style="margin:10px 28px 0;font-size:27px">Quelques étapes dominent, <b>les mêmes pour tout contenu</b>.</div>`, { s: 3, fx: "pop", hl: true })}
- ${card(1480, 656, 312, 284, `<div class="abs" style="right:26px;top:30px">${ico("trend", 48, "var(--violet)")}</div><div class="big" style="margin:20px 28px 0;font-size:96px">H2</div><div class="txt" style="margin:10px 28px 0;font-size:27px">L’énergie d’une séquence jamais vue se prédit <b>à 25${NB}% près</b>.</div>`, { s: 4, fx: "pop", hl: true })}`;
+ ${card(128, 656, 820, 284, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("book", 34, "var(--violet)")}Ce que l’on sait</div><div class="txt" style="margin:16px 36px 0;font-size:28px;line-height:1.32">• Temps d’une exécution ou d’un outil [2]–[5]<br>• RAPL sur de courts segments de code [8], [9]<br>• G-PCC, autre codec MPEG [6] ; HEVC sur FPGA [7]</div>`, { s: 2 })}
+ ${card(972, 656, 820, 284, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("searchminus", 34, "var(--violet)")}Ce qui manque</div><div class="txt" style="margin:16px 36px 0;font-size:30px;line-height:1.3"><b>L’énergie de TMC2 étape par étape</b> : à notre connaissance, personne ne l’avait mesurée.<br><br>Sans cette carte, on optimise à l’aveugle.</div>`, { s: 3, hl: true })}`;
   },
   init(el) { el._cloud = Scenes.cloud(el.querySelector("#cvPipe"), { w: 210, h: 160, n: 700, scale: 82, seed: 9, still: PV }); },
   onEnter(el) { el._cloud.start(); }, onLeave(el) { el._cloud.stop(); },
   onStep(el, st) { el.querySelector("#pipe").classList.toggle("live", st >= 1); },
 });
 
-// ================================================================ 4. chapitre 2 : les dix étapes + sondes RAPL
+// ================================================================ point 2 : baseline
+SPECS.push({ id: "baseline", ch: 2, title: "Baseline : TMC2 et HM, réglages par défaut", steps: ["le codec de référence", "la configuration de référence", "la règle de comparaison"],
+  html: () => `
+ ${card(128, 252, 800, 410, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("cube", 34, "var(--violet)")}Codec de référence</div>
+   ${[["Encodeur", "TMC2 v25.0 (commit d47e6ce)"], ["Vidéo", "HM-16.20 + SCM-8.8"], ["Mode", "all-intra, avec perte"], ["Débit", "point de débit r3"], ["Exécution", "un seul thread"]].map(([a, b], i) => `<div class="kv" style="top:${88 + i * 62}px"><span>${a}</span><b>${b}</b></div>`).join("")}`, { s: 1 })}
+ ${card(952, 252, 840, 410, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("sliders", 34, "var(--violet)")}Configuration de référence</div>
+   ${[["k", "voisins", 16], ["it.", "itérations de raffinement", 10], ["QP", "géométrie", 24], ["QP", "attribut", 32]].map(([a, b, v], i) => `<div class="tile4" style="left:${36 + (i % 2) * 388}px;top:${92 + Math.floor(i / 2) * 150}px"><em>${a}</em><span>${b}</span><b>${v}</b></div>`).join("")}`, { s: 2, hl: true })}
+ ${card(128, 686, 1664, 254, `<div class="kick" style="margin:28px 40px 0;display:flex;align-items:center;gap:14px">${ico("checkc", 34, "var(--violet)")}Règle de comparaison</div>
+   ${["même machine, même binaire", "même lot, ordre mélangé", "effets relatifs, par paires"].map((t, i) => `<span class="chipx amb fx" data-s="3" data-fx="pop" style="position:absolute;left:${40 + i * 532}px;top:92px;--d:${i * .12}s;background:#EEF0FF;border-color:#C7C9FF;color:#3730A3;height:60px;width:510px">${t}</span>`).join("")}
+   <div class="abs txt" style="left:40px;top:176px;width:1580px;font-size:30px">Chaque effet est une variation <b>par rapport à cette baseline</b>. Jamais de joules comparés d’un lot à l’autre.</div>`, { s: 3, hl: true })}`,
+});
+
+// ================================================================ point 3 : contribution et justification
+SPECS.push({ id: "apports", ch: 3, title: "Contribution : ce que nous apportons, et pourquoi", steps: ["la carte de l’énergie", "les effets des leviers", "des effets relatifs, par paires", "un modèle de coût honnête"],
+  html: () => {
+    const T = [["Carte de l’énergie par étape", "Sondes RAPL dans TMC2 (5 fichiers) et HM (21 lignes) : l’énergie de dix étapes et de leurs sous-étapes.", "On ne peut pas optimiser sans savoir où va l’énergie."],
+               ["Effets des leviers", "Quatre paramètres, un à la fois, plus les threads : énergie, temps, débit et qualité.", "Isoler l’effet de chaque levier, par rapport à la baseline."],
+               ["Un protocole d’effets relatifs", "Cinq lots, ordre mélangé, comparaisons par paires, intervalles de confiance à 95 %.", "Les joules absolus dérivent d’un lot à l’autre, jusqu’à 23 %."],
+               ["Un modèle de coût honnête", "Quatre critères fixés à l’avance. M4 est ajouté après coup, et déclaré.", "Tester si le nombre de points suffit à prédire l’énergie (H2)."]];
+    return T.map((t, i) => card(128 + (i % 2) * 844, i < 2 ? 252 : 606, 820, 340, `<div class="abs big" style="left:34px;top:14px;font-size:64px">${i + 1}</div>
+      <div class="abs" style="left:112px;top:28px;width:680px;font:700 36px/1.1 var(--display);color:var(--ink)">${t[0]}</div>
+      <div class="abs kick" style="left:34px;top:104px;font-size:22px">Apport</div><div class="abs txt" style="left:34px;top:138px;width:752px;font-size:27px;line-height:1.28">${t[1]}</div>
+      <div class="abs kick" style="left:34px;top:228px;font-size:22px;color:var(--teal)">Pourquoi</div><div class="abs txt" style="left:34px;top:262px;width:752px;font-size:27px;line-height:1.28">${t[2]}</div>`, { s: i + 1, fx: "pop", hl: i === 0 })).join("");
+  },
+});
+
+// ================================================================ point 3 : la modification (sondes RAPL)
 const STG = [["Génération des patches", "patch"], ["Empaquetage"], ["Carte d’occupation"], ["Vidéo d’occupation"], ["Images de géométrie"], ["Images d’attributs"], ["HM occupation"], ["HM géométrie", "geo"], ["HM attributs", "att"], ["Reconstruction"]];
-SPECS.push({ id: "instrumentation", ch: 2, title: "Dix étapes mesurées par un compteur d’énergie", steps: ["les dix étapes de TMC2", "mesure : deux lectures RAPL par étape", "sous-étapes et coût des sondes"],
+SPECS.push({ id: "instrumentation", ch: 3, title: "Dix étapes mesurées par un compteur d’énergie", steps: ["les dix étapes de TMC2", "mesure : deux lectures RAPL par étape", "sous-étapes et coût des sondes"],
   html: () => {
     const tw = 272, th = 132, gx = 56, X = (i) => 40 + (i % 5) * (tw + gx), Y = (i) => (i < 5 ? 84 : 84 + th + 52);
     const tiles = STG.map((t, i) => `<div class="tile fx ${t[1] ? "t-" + t[1] : ""}" data-s="1" data-fx="pop" style="${POS(X(i), Y(i), tw, th)}--d:${(i % 5) * .09 + (i > 4 ? .5 : 0)}s"><i class="pd a"></i><i class="pd b"></i><span class="no">${String(i + 1).padStart(2, "0")}</span><b class="nm">${t[0]}</b></div>`).join("");
@@ -137,7 +187,7 @@ SPECS.push({ id: "instrumentation", ch: 2, title: "Dix étapes mesurées par un 
    <svg class="abs fx" data-s="1" data-fx="wipe" style="left:0;top:0;--d:.3s" width="1664" height="436">${ar}</svg>
    ${tiles}
  </div>
- ${card(128, 710, 820, 230, `<div class="kick" style="margin:26px 36px 0;display:flex;align-items:center;gap:14px">${ico("bolt", 34, "var(--violet)")}Énergie</div><div class="txt" style="margin:12px 36px 0;font-size:29px">Compteur RAPL du package du processeur, lu avant et après chaque étape par des sondes ajoutées à TMC2 [8][9]. Énergie d’une étape = compteur à la fin moins compteur au début.</div>`, { s: 2 })}
+ ${card(128, 710, 820, 230, `<div class="kick" style="margin:26px 36px 0;display:flex;align-items:center;gap:14px">${ico("bolt", 34, "var(--violet)")}Énergie</div><div class="txt" style="margin:10px 36px 0;font-size:27px;line-height:1.3">Compteur RAPL du package, lu avant et après chaque étape par des sondes ajoutées à TMC2 [8], [9]. Énergie d’une étape = compteur à la fin moins compteur au début.</div>`, { s: 2 })}
  ${card(972, 710, 820, 230, `<div class="kick" style="margin:26px 36px 0;display:flex;align-items:center;gap:14px">${ico("layers", 34, "var(--violet)")}Sous-étapes</div><div class="abs fx" data-s="3" data-fx="pop" style="right:34px;top:14px;--d:.3s"><span class="chipx ok">Sondes : +<span class="cnt num" data-to="3.9" data-dec="1" data-suf="${NB}%" data-s="3" data-delay="300">0,0${NB}%</span> d’énergie</span></div><div class="txt" style="margin:36px 36px 0;font-size:29px">Patches : 5 sous-étapes mesurées. HM : 5 catégories par encodage, énergie estimée à partir du temps (échantillonnage toutes les 5${NB}ms).</div>`, { s: 3, hl: true })}`;
   },
   onStep(el, st, o) {
@@ -148,22 +198,8 @@ SPECS.push({ id: "instrumentation", ch: 2, title: "Dix étapes mesurées par un 
   },
 });
 
-// ================================================================ 5. protocole
-SPECS.push({ id: "protocole", ch: 2, title: "Un protocole répété, randomisé et apparié", steps: ["quatre chiffres", "cinq lots indépendants"],
-  html: () => {
-    const st = [["4", "séquences MPEG 8i, une trame chacune, all-intra (image codée seule) [11]", 4, 0, ""], ["1008", "encodages randomisés dans chaque bloc", 1008, 0, ""], ["120", "de pause entre deux encodages", 120, 0, NB + "s"], ["95", "niveau des IC (Student) · effets appariés par bloc · correction de Holm", 95, 0, NB + "%"]];
-    let s = "";
-    st.forEach((t, i) => { s += card(128 + (i % 2) * 404, 252 + Math.floor(i / 2) * 300, 380, 276, `<div class="abs" style="right:22px;top:26px">${ico(["cube", "repeat", "clock", "shield"][i], 40, "var(--violet)")}</div><div class="big" style="margin:22px 30px 0;font-size:100px">${cnt(t[2], { suf: t[4], s: 1, delay: i * 150 })}</div><div class="sm" style="margin:12px 30px 0;font-size:26px">${t[1]}</div>`, { s: 1, d: i * .12, fx: "pop" }); });
-    s += card(936, 252, 856, 576, `<div class="kick" style="margin:28px 36px 0">Cinq lots indépendants</div>${host("hLots", 36, 84, 780, 480)}`, { s: 2, hl: true });
-    s += box(128, 856, 1664, 90, `<span class="sm">Un paramètre à la fois : k (voisins pour estimer la normale), itérations, QP géométrie, QP attribut (paramètres de quantification de HM) · TMC2 v25.0 et HM-16.20 [12]</span>`, { s: 2, fx: "fade", d: .4 });
-    return s;
-  },
-  init(el, c) { el._lots = Charts.lots(el.querySelector("#hLots"), c.D); },
-  onStep(el, st) { el._lots.go(st >= 2); },
-});
-
-// ================================================================ 6. validation de la mesure
-SPECS.push({ id: "validation", ch: 2, title: "Peut-on se fier à la mesure" + NB + "?", steps: ["les sondes ajoutent peu", "la réplication entre lots", "la validation interne", "la limite : jamais de joules entre lots"],
+// ================================================================ point 3 : justification de la mesure
+SPECS.push({ id: "validation", ch: 3, title: "Justification : peut-on se fier à la mesure" + NB + "?", steps: ["les sondes ajoutent peu", "la réplication entre lots", "la validation interne", "la limite : jamais de joules entre lots"],
   html: () => {
     const q = (x, y, s, inner, o = {}) => card(x, y, 820, 316, inner, Object.assign({ s, fx: "pop" }, o));
     return q(128, 252, 1, `<div class="big" style="margin:22px 34px 0;font-size:104px">${cnt(3.9, { dec: 1, pre: "+", suf: NB + "%", s: 1 })}</div><div class="sm" style="margin:10px 34px 0;width:330px;font-size:26px">d’énergie ajoutée par les sondes (+3,4${NB}% de temps), flux binaires identiques</div>${host("hOver", 372, 30, 440, 250)}`)
@@ -181,13 +217,50 @@ SPECS.push({ id: "validation", ch: 2, title: "Peut-on se fier à la mesure" + NB
   onStep(el, st) { el._ov.go(st >= 1); el._d1.go(st >= 2); el._d2.go(st >= 3); },
 });
 
-// ================================================================ 7. chapitre 3 : la carte de l'énergie
-SPECS.push({ id: "carte", ch: 3, title: "Trois étapes portent 94–96" + NB + "% de l’énergie", steps: ["la carte : énergie", "le même trio pour le temps"],
+// ================================================================ point 4 : données et matériel
+SPECS.push({ id: "materiel", ch: 4, title: "Données et matériel", steps: ["les quatre séquences", "le matériel", "capteur et logiciel"],
+  html: () => {
+    const S = [["longdress", 857966], ["loot", 805285], ["redandblack", 757691], ["soldier", 1089091]], gp = (n) => n.toLocaleString("fr-FR").replace(/\s/g, " ");
+    return card(128, 252, 800, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("cube", 34, "var(--violet)")}Quatre séquences MPEG 8i</div>
+      ${S.map(([n, v], i) => `<div class="abs mono" style="left:36px;top:${96 + i * 100}px;font:600 26px var(--mono);color:var(--ink)">${n}</div><div class="bar2" style="left:36px;top:${136 + i * 100}px;--w:${(v / 1089091 * 550).toFixed(0)}px;background:${SC[n]}"></div><div class="abs num" style="left:${36 + 592}px;top:${126 + i * 100}px;font:600 26px var(--sans);color:var(--soft);white-space:nowrap">${gp(v)}</div>`).join("")}
+      <div class="abs txt" style="left:36px;top:520px;width:728px;font-size:28px;line-height:1.36">Une trame chacune, résolution 1024³.<br><b>all-intra, avec perte</b> : chaque image codée seule.<br>Nombre de points : de 757 000 à 1,09 million.</div>`, { s: 1 })
+      + card(952, 252, 840, 440, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("cpu", 34, "var(--violet)")}Matériel</div>
+      ${[["Processeur", "AMD Ryzen 5 5600H (Zen 3)"], ["Cœurs", "6 cœurs, 12 threads, 45 W de TDP"], ["Mémoire", "environ 15 Gio"], ["Système", "Fedora 44, noyau Linux"], ["Alimentation", "secteur, profil balanced"], ["Repos", "package à 3,3–3,5 W"]].map(([a, b], i) => `<div class="kv" style="top:${82 + i * 56}px"><span>${a}</span><b style="font-size:26px">${b}</b></div>`).join("")}`, { s: 2, hl: true })
+      + card(952, 716, 840, 224, `<div class="kick" style="margin:26px 36px 0;display:flex;align-items:center;gap:14px">${ico("bolt", 34, "var(--violet)")}Capteur et logiciel</div>
+      <div class="txt" style="margin:14px 36px 0;font-size:27px;line-height:1.34">RAPL (package), lu directement, sans sudo<br>TMC2 v25.0 + HM-16.20, un seul thread<br>Empreinte SHA-256 du binaire, par lot</div>`, { s: 3 });
+  },
+});
+
+// ================================================================ point 4 : paramètres, conditions et lots
+SPECS.push({ id: "protocole", ch: 4, title: "Paramètres, conditions et lots d’essais", steps: ["quatre paramètres, un à la fois", "les conditions d’essai", "cinq lots indépendants"],
+  html: () => `
+ ${card(128, 252, 840, 400, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("sliders", 34, "var(--violet)")}Paramètres balayés, un à la fois</div>
+   <div class="prow head" style="top:84px"><span>paramètre</span><span>domaine</span><span>valeurs</span><span>réf.</span></div>
+   ${[["k (voisins)", "5 → 64", "9", "16"], ["itérations", "1 → 50", "9", "10"], ["QP géométrie", "−12 → 38", "11", "24"], ["QP attribut", "−12 → 48", "11", "32"]].map((r, i) => `<div class="prow" style="top:${142 + i * 62}px">${r.map((x, j) => j === 3 ? `<span><i>${x}</i></span>` : `<span>${x}</span>`).join("")}</div>`).join("")}`, { s: 1 })}
+ ${card(128, 676, 840, 264, `<div class="kick" style="margin:24px 36px 0;display:flex;align-items:center;gap:14px">${ico("shield", 34, "var(--violet)")}Conditions</div>
+   ${["ordre mélangé", "pause de 120 s", "effets par paires", "IC 95 % et Holm", "même binaire par lot (SHA-256)"].map((t, i) => `<span class="chipx fx" data-s="2" data-fx="pop" style="position:absolute;left:${36 + (i % 2) * 388}px;top:${84 + Math.floor(i / 2) * 58}px;--d:${i * .1}s;width:${i === 4 ? 764 : 376}px;height:50px;font-size:24px;background:#EEF0FF;border-color:#C7C9FF;color:#3730A3">${t}</span>`).join("")}`, { s: 2 })}
+ ${card(992, 252, 800, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("repeat", 34, "var(--violet)")}Cinq lots · 1008 encodages</div>${host("hLots", 20, 100, 760, 500)}`, { s: 3, hl: true })}`,
+  init(el, c) { el._lots = Charts.lots(el.querySelector("#hLots"), c.D); },
+  onStep(el, st) { el._lots.go(st >= 3); },
+});
+
+// ================================================================ point 4 : reproductibilité et statut des résultats
+SPECS.push({ id: "repro", ch: 4, title: "Reproductibilité et statut de chaque résultat", steps: ["ce qui est public", "mesuré, estimé, calculé"],
+  html: () => `
+ ${card(128, 252, 760, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("db", 34, "var(--violet)")}Ce qui est public</div>
+   ${[["db", "1008 encodages bruts"], ["code", "patch : 5 fichiers TMC2, 21 lignes dans HM"], ["checkc", "415 tests (7 sautés)"], ["hash", "empreinte SHA-256 des 4 nuages et du binaire, par lot"]].map(([ic, t], i) => `<div class="rp" style="top:${92 + i * 108}px">${ico(ic, 44, "var(--violet)")}<span>${t}</span></div>`).join("")}
+   <div class="abs" style="left:36px;right:36px;top:540px;background:#FEF3C7;border:2px solid #F59E0B;border-radius:20px;padding:16px 22px;font:650 26px/1.3 var(--sans);color:#92400E">Non rejoué : la compilation de l’encodeur depuis un clone propre.</div>`, { s: 1 })}
+ ${card(912, 252, 880, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("shield", 34, "var(--violet)")}Mesuré · estimé · calculé</div>
+   ${[["m", "énergie et temps par étape (RAPL), sous-étapes des patches, effets des paramètres, threads, coût des sondes"], ["e", "énergie des sous-étapes de HM : partage selon le temps (échantillon de 5 ms)"], ["c", "effets relatifs, intervalles de confiance, erreurs des modèles (validation croisée)"], ["s", "rien n’est simulé"]].map(([k, t], i) => `<div class="stt fx" data-s="2" data-fx="left" style="top:${92 + i * 144}px;--d:${i * .15}s">${stat(k)}<span>${t}</span></div>`).join("")}`, { s: 2, hl: true })}`,
+});
+
+// ================================================================ point 5 : la carte de l'énergie
+SPECS.push({ id: "carte", ch: 5, title: "Trois étapes portent 94–96" + NB + "% de l’énergie", steps: ["la carte : énergie", "le même trio pour le temps"],
   html: () => `
  ${card(128, 252, 1664, 632, `<div id="lgCarte" class="leg abs" data-int style="left:34px;top:20px;font-size:24px;gap:22px"></div>
    <div class="abs fx" data-s="1" data-fx="pop" style="right:40px;top:14px;--d:.9s"><span class="chipx" style="background:#E7EEFB;border-color:#B8D0F4;color:#1F5FB0">3 premières : <b>94–96${NB}%</b> de l’énergie</span></div>
    ${host("hCarte", 14, 80, 1640, 560)}`, { s: 0 })}
- ${box(128, 898, 1664, 70, `<span class="sm" style="font-size:25px">Lot A, configuration de référence, 20 encodages par séquence · part de chaque étape dans l’énergie des dix étapes · énergie mesurée par RAPL, le compteur d’énergie du processeur</span>`, { s: 1, fx: "fade", d: .5 })}`,
+ ${box(128, 898, 1664, 70, `${stat("m")} <span class="sm" style="font-size:25px;margin-left:10px">Baseline, lot A, 20 encodages par séquence · part de chaque étape dans l’énergie des dix étapes · RAPL</span>`, { s: 1, fx: "fade", d: .5 })}`,
   init(el, c) {
     const ch = Charts.carte(el.querySelector("#hCarte"), c.D); el._c = ch;
     const lg = el.querySelector("#lgCarte"); lg.innerHTML = ch.G.map((g) => `<button data-k="${g.k}" style="--c:${COL[g.k]}"><i></i>${g.n}</button>`).join("");
@@ -196,12 +269,13 @@ SPECS.push({ id: "carte", ch: 3, title: "Trois étapes portent 94–96" + NB + "
   onStep(el, st) { el._c.go(1, st >= 1); el._c.go(2, st >= 2); if (st < 1) el._lg(); },
 });
 
-// ================================================================ 8. à l'intérieur des étapes
-SPECS.push({ id: "interieur", ch: 3, title: "À l’intérieur : la décision de mode domine HM", steps: ["génération des patches (mesurée)", "encodage HM (estimé)", "décision de mode, patches"],
+// ================================================================ point 5 : à l'intérieur des étapes
+SPECS.push({ id: "interieur", ch: 5, title: "À l’intérieur : la décision de mode domine HM", steps: ["génération des patches (mesurée)", "encodage HM (estimé)", "décision de mode, patches"],
   html: () => `
  ${seqLegend("lgSeq", `left:128px;top:236px;z-index:5`)}
- ${card(128, 296, 800, 440, `<div class="kick" style="margin:22px 28px 0;font-size:24px">(a) Patches · mesurée (RAPL)</div>${host("hSP", 0, 62, 800, 380)}`, { s: 1 })}
- ${card(952, 296, 840, 440, `<div class="kick" style="margin:22px 28px 0;font-size:24px;color:#C2410C">(b) Encodage HM · estimée (temps)</div>${host("hSH", 20, 62, 800, 380)}`, { s: 2 })}
+ ${box(1010, 238, 782, 40, `<span class="sm" style="font-size:22px;line-height:1.2">barre = moyenne · point = séquence · hachuré = &lt; 10 ms</span>`, { s: 0, fx: "fade", d: .5 })}
+ ${card(128, 296, 800, 440, `<div class="kick" style="margin:22px 28px 0;font-size:24px">(a) Patches</div><span class="abs" style="right:24px;top:14px">${stat("m")}</span>${host("hSP", 0, 62, 800, 380)}`, { s: 1 })}
+ ${card(952, 296, 840, 440, `<div class="kick" style="margin:22px 28px 0;font-size:24px;color:#C2410C">(b) Encodage HM</div><span class="abs" style="right:24px;top:14px">${stat("e")}</span>${host("hSH", 20, 62, 800, 380)}`, { s: 2 })}
  ${card(128, 756, 1664, 190, `<div class="abs" style="left:36px;top:26px;width:760px"><div class="txt" style="font-size:33px;line-height:1.25"><b>Décision de mode de HM : ${cnt(64, { s: 3 })}–${cnt(67, { s: 3, delay: 150 })}${NB}% de l’énergie de HM</b>, soit <b style="color:var(--teal)">${cnt(38, { s: 3, delay: 300 })}–${cnt(47, { s: 3, delay: 450 })}${NB}% des dix étapes</b></div><div class="leg" style="margin-top:12px;font-size:24px;gap:26px;flex-wrap:nowrap"><span style="display:inline-flex;align-items:center;gap:10px"><i style="width:22px;height:22px;border-radius:6px;background:#0F766E;display:block"></i>décision de mode</span><span style="display:inline-flex;align-items:center;gap:10px"><i style="width:22px;height:22px;border-radius:6px;background:#2A78D6;display:block"></i>génération des patches</span></div><div class="sm" style="font-size:24px;margin-top:4px">colonnes : part des dix étapes (%), lot C</div></div>
    ${host("hDuel", 790, 8, 860, 170)}
    <div class="abs sm" style="left:790px;top:2px;font-size:24px;display:none"></div>`, { s: 3, hl: true })}
@@ -213,11 +287,11 @@ SPECS.push({ id: "interieur", ch: 3, title: "À l’intérieur : la décision de
   onStep(el, st) { el._p.go(st >= 1); el._h.go(st >= 2); el._d.go(st >= 3); if (st < 1) el._lg(); },
 });
 
-// ================================================================ 9. chapitre 4 : les leviers, k
-SPECS.push({ id: "sensibilite", ch: 4, title: "Réduire k de 16 à 8 : −3,7" + NB + "% d’énergie, à confirmer", steps: ["sensibilité aux quatre paramètres", "le levier k : explorateur", "la réserve : à confirmer"],
+// ================================================================ point 5 : le levier k, par rapport à la baseline
+SPECS.push({ id: "sensibilite", ch: 5, title: "Réduire k de 16 à 8 : −3,7" + NB + "% d’énergie, à confirmer", steps: ["sensibilité aux quatre paramètres", "le levier k : explorateur", "la réserve : à confirmer"],
   html: () => `
- ${card(128, 252, 880, 688, `<div class="kick" style="margin:26px 36px 0;font-size:24px">Sensibilité aux quatre paramètres</div>${host("hSens", 40, 84, 800, 590)}`, { s: 1 })}
- ${card(1032, 252, 760, 688, `<div class="kick" style="margin:26px 34px 0;font-size:24px">Explorateur : énergie selon k</div>
+ ${card(128, 252, 880, 688, `<div class="kick" style="margin:26px 36px 0;font-size:24px">Sensibilité aux quatre paramètres</div><span class="abs" style="right:28px;top:20px">${stat("m")}</span>${host("hSens", 40, 84, 800, 590)}`, { s: 1 })}
+ ${card(1032, 252, 760, 688, `<div class="kick" style="margin:26px 34px 0;font-size:24px">Explorateur : énergie selon k</div><span class="abs" style="right:26px;top:20px">${stat("m")}</span>
    <div class="abs" style="left:34px;top:62px"><div class="big" id="kdE" style="font-size:92px;white-space:nowrap">−3,7${NB}%</div><div class="sm" style="font-size:25px;margin-top:2px;max-width:340px">d’énergie de l’encodeur, k = <b id="kk">8</b> au lieu de 16</div></div>
    <div class="abs" style="right:30px;top:80px;text-align:right;font:500 27px/1.5 var(--sans);color:var(--soft)">débit <b id="kdB" style="color:var(--ink)">+0,7${NB}%</b><br>PSNR géométrie <b id="kdP" style="color:var(--ink)">0,00${NB}dB</b><br><span style="font-size:24px">couleur : ≤ 0,27${NB}dB (article)</span></div>
    ${host("hK", 28, 240, 700, 290)}
@@ -239,8 +313,91 @@ SPECS.push({ id: "sensibilite", ch: 4, title: "Réduire k de 16 à 8 : −3,7" +
   },
 });
 
-// ================================================================ 10. threads
-SPECS.push({ id: "threads", ch: 4, title: "Les threads réduisent le temps, pas l’énergie", steps: ["le graphique : temps, énergie, puissance", "les trois chiffres"],
+// ================================================================ point 5 : compromis énergie, temps, débit, qualité
+SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit, qualité", steps: ["k et les itérations", "les deux QP", "les threads, et le message"],
+  html: (c) => {
+    const R = c.D.compromis, cols = [["Énergie", 490], ["Temps", 720], ["Débit", 950], ["Forme (dB)", 1180], ["Couleur (dB)", 1410]];
+    const pc = (v) => (Math.abs(v) < .05 ? "0,0" : frs(v, 1)) + NB + "%", db = (v) => (Math.abs(v) < .05 ? "0,0" : frs(v, 1)) + NB + "dB";
+    const cls = (v, th) => (v <= -th ? "g" : v >= th ? "r" : "n"), clsq = (v) => (v <= -.1 ? "r" : v >= .1 ? "g" : "n");
+    let s = card(128, 252, 1664, 574, `<span class="abs" style="right:28px;top:22px">${stat("m")}</span>
+      <div class="kick abs" style="left:36px;top:30px;font-size:21px">Moyenne des 4 séquences · par paires · baseline : k 16, 10 itérations, QP 24 / 32, 1 thread</div>
+      ${cols.map(([t, x]) => `<div class="abs kick" style="left:${x}px;top:84px;width:210px;text-align:center;font-size:21px;color:var(--mute)">${t}</div>`).join("")}
+      <div class="abs" style="left:36px;right:36px;top:122px;height:2px;background:rgba(27,37,89,.14)"></div>`, { s: 0 });
+    R.forEach((r, i) => {
+      const st = i < 2 ? 1 : i < 4 ? 2 : 3, y = 136 + i * 72;
+      const cells = [[pc(r.E), cls(r.E, 1)], [pc(r.T), cls(r.T, 1)], [pc(r.B), cls(r.B, 1.5)], [db(r.Pg), clsq(r.Pg)], [db(r.Py), clsq(r.Py)]];
+      s += `<div class="abs fx" data-s="${st}" data-fx="rise" style="left:164px;top:${252 + y}px;width:1592px;height:64px;--d:${(i % 2) * .12}s"><div class="abs" style="left:0;top:0;height:64px;display:flex;align-items:center;font:650 29px var(--sans);color:var(--ink)">${r.label}</div>
+        ${cells.map(([t, k], j) => `<div class="cell ${k}" style="left:${cols[j][1] - 36}px">${t}</div>`).join("")}</div>`;
+    });
+    s += box(164, 252 + 136 + 5 * 72 + 6, 1592, 40, `<span class="sm" style="font-size:24px">6 threads : la puissance moyenne monte de 5 à 12 % ; flux binaires identiques, donc débit et qualité inchangés.</span>`, { s: 3, fx: "fade", d: .4 });
+    s += card(128, 842, 1664, 98, `<div class="abs txt" style="left:40px;top:0;width:1584px;height:98px;display:flex;align-items:center;font-size:29px;line-height:1.24"><span><b style="color:var(--teal)">k est le seul levier presque gratuit</b> : moins d’énergie, aucune perte de qualité. Les <b>QP</b> échangent qualité, débit et énergie. Les <b>threads</b> gagnent du temps, peu d’énergie.</span></div>`, { s: 3, hl: true });
+    return s;
+  },
+});
+
+// ================================================================ point 5 : le modèle de coût
+const MODELS = [["M0", "M0 naïf", "#B9B8B0"], ["M1", "M1 linéaire", "#E0A000"], ["M2", "M2 par étape", "#4A3AA7"], ["M3", "M3 boosting", "#E87BA4"], ["M4", "M4 (a posteriori)", "#2A78D6"]];
+SPECS.push({ id: "modele", ch: 5, title: "Le modèle prévu échoue ; M4 est conçu après coup", steps: ["les erreurs des cinq modèles", "les quatre critères", "pourquoi, et ce qu’est M4"],
+  html: () => `
+ ${card(128, 252, 1060, 688, `${legend(MODELS.map(([k, l, c]) => [k, l, c]), "lgMod", "left:30px;top:18px;gap:14px;font-size:24px")}${host("hMod", 18, 78, 1030, 520)}
+   <div class="abs" style="left:30px;right:30px;top:620px;display:flex;align-items:center;gap:16px">${stat("c")}<span class="sm" style="font-size:25px;line-height:1.25;white-space:nowrap">validation croisée : séquence tenue à part</span></div>`, { s: 1 })}
+ ${card(1212, 252, 580, 300, `<div class="kick" style="margin:26px 32px 0;font-size:24px">Critères fixés à l’avance</div>
+   <div class="abs" style="left:32px;top:76px;display:grid;grid-template-columns:1fr 1fr;gap:14px;width:516px">${[["C1", 0], ["C2", 0], ["C3", 0], ["C4", 1]].map(([c, ok], i) => `<span class="chipx ${ok ? "ok" : "bad"} fx" data-s="2" data-fx="pop" style="--d:${i * .12}s;height:62px">${ico(ok ? "check" : "cross", 30, "currentColor", 2.6)}${c} · ${ok ? "tenu" : "échec"}</span>`).join("")}</div>
+   <div class="abs sm" style="left:32px;top:226px;width:516px;font-size:24px;line-height:1.3">C1 battre M0 · C2 MAPE < 25${NB}% par étape · C3 classement juste · C4 signes attendus</div>`, { s: 2 })}
+ ${card(1212, 576, 580, 364, `<div class="kick" style="margin:24px 32px 0;font-size:24px">Pourquoi</div><div class="txt" style="margin:10px 32px 0;font-size:26px;line-height:1.3">Le raffinement varie d’un facteur <b>8,5</b> entre séquences de taille voisine : le nombre de points ne suffit pas. <b>H2 est rejetée.</b></div>
+   <div class="abs" style="left:32px;right:32px;bottom:26px;background:#FEF3C7;border:2px solid #F59E0B;border-radius:20px;padding:12px 18px;font:650 24px/1.28 var(--sans);color:#92400E">M4 (hachuré) : 1,6–2,9${NB}%, mais conçu après avoir vu les données</div>`, { s: 3, hl: true })}`,
+  init(el, c) {
+    const ch = el._g = Charts.groups(el.querySelector("#hMod"), { id: "mod", w: 1030, h: 520, ymax: 52, ytick: 10, threshold: 25, thrLabel: "seuil de 25 % fixé à l’avance (H2)",
+      series: MODELS.map(([k, l, col]) => ({ key: k, label: l, color: col, hatch: k === "M4", label_on: k === "M4", vals: c.D.modeles[k] })) });
+    el._lg = wireLegend(el.querySelector("#lgMod"), (k) => MODELS.forEach(([m]) => ch.toggle(m, !!k && m !== k)));
+  },
+  onStep(el, st) { el._g.go(st >= 1); if (st < 1) el._lg(); },
+});
+
+// ================================================================ point 6 : limites
+SPECS.push({ id: "limites", ch: 6, title: "Limites : ce que l’étude permet, et ne permet pas", steps: ["nous affirmons", "nous n’affirmons pas"],
+  html: () => {
+    const L = [["Nous affirmons", "var(--teal)", 1, "ok", ["Trois étapes dominent l’énergie, les mêmes sur 4 séquences (H1).", "La mesure est reproductible : effets répliqués, flux identiques.", `Les sondes coûtent peu : +3,9${NB}% d’énergie.`, "Le nombre de points ne suffit pas à prédire le coût (H2 rejetée a priori)."]],
+      ["Nous n’affirmons pas", "var(--amber)", 2, "wa", ["Des joules absolus fiables : RAPL est modélisé sur AMD (Zen 2 [10] ; notre Zen 3 peut l’être).", "Une généralisation : 1 portable, 4 séquences, 1 trame, all-intra, 1 thread.", "Que M4 soit validé : conçu a posteriori, à confirmer sur une séquence indépendante.", `Le gain de k${NB}=${NB}8 à qualité égale : BD-rate non réalisé.`]]];
+    return L.map(([t, col, s, ic, items], i) => card(128 + i * 844, 252, 820, 688, `<div class="abs" style="left:38px;top:30px;font:700 44px var(--display);color:${col}">${t}</div>` + items.map((x, j) => `<div class="li fx" data-s="${s}" data-fx="left" style="top:${120 + j * 138}px;--d:${.25 + j * .22}s"><i class="ic ${ic}"></i><span>${x}</span></div>`).join(""), { s, hl: false, style: `border-color:${col}` })).join("");
+  },
+});
+
+// ================================================================ point 6 : conclusion
+SPECS.push({ id: "conclusion", ch: 6, title: "Trois étapes portent l’énergie ;\nla décision de mode de HM est une cible stable", steps: ["les trois résultats", "à retenir : la décision de mode de HM", "la suite"],
+  html: () => `
+ ${[["94–96", "de l’énergie dans trois étapes : patches, HM géométrie, HM attributs", [94, 96], 0], ["−3,7", "d’énergie en passant k de 16 à 8, à confirmer par un BD-rate", [-3.7], 1], ["1,6–2,9", "d’erreur de M4 sur l’énergie, après calibration (a posteriori)", [1.6, 2.9], 2]].map(([big, txt, vals, i]) =>
+   card(912, 336 + i * 164, 880, 144, `<div class="abs big" style="left:34px;top:0;height:144px;display:flex;align-items:center;font-size:62px;color:var(--teal)">${vals.length === 2 ? cnt(vals[0], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 }) + "–" + cnt(vals[1], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 + 100 }) : cnt(vals[0], { s: 1, dec: 1, delay: i * 150 })}<span style="font-size:48px">${NB}%</span></div><div class="abs txt" style="left:350px;top:0;width:500px;height:144px;display:flex;align-items:center;font-size:29px">${txt}</div>`, { s: 1, d: i * .15, fx: "pop" })).join("")}
+ ${card(128, 336, 760, 474, `<div class="kick" style="margin:30px 44px 0">À retenir</div><div class="abs big" style="left:40px;top:70px;font-size:150px;white-space:nowrap">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}<span style="font-size:96px">${NB}%</span></div>
+   <div class="abs txt" style="left:44px;top:250px;width:680px;font-size:33px;line-height:1.3">de l’énergie des dix étapes : <b>la décision de mode de HM</b>.</div>
+   <div class="abs sm" style="left:44px;top:352px;width:680px;font-size:27px">Plus que toute la génération des patches, sur chacune des quatre séquences. Sa part dans HM est la même partout (64–67${NB}%).</div>`, { s: 2, hl: true, fx: "pop", style: "border-width:3px" })}
+ ${card(128, 834, 1664, 110, `<div class="abs txt" style="left:44px;top:0;height:110px;width:1580px;display:flex;align-items:center;font-size:29px;line-height:1.25"><span><b style="color:var(--teal);font-family:var(--mono);letter-spacing:.1em">SUITE</b>  Confirmer M4 sur une séquence indépendante et sur une seconde machine avec wattmètre externe ; réaliser le BD-rate de k ; identifier la propriété du contenu qui pilote le coût du raffinement.</span></div>`, { s: 3, hl: true })}`,
+});
+
+// ================================================================ questions
+SPECS.push({ id: "questions", ch: 6, chip: "Discussion", steps: [],
+  html: () => `
+ ${box(128, 150, 700, 40, `<span class="kick">Discussion</span>`, { fx: "fade", d: .2 })}
+ <div class="abs" style="left:128px;top:204px;width:1500px;font:800 176px/.98 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Merci.</span></span><span class="ln"><span>Questions${NB}?</span></span></div>
+ ${box(128, 566, 1600, 50, `<span class="txt" style="font-size:33px">Code, données et article : github.com/Abdelali-ErRafik/vpcc-energymap-project</span>`, { d: .8 })}
+ ${[["1008", 1008, "encodages bruts publiés"], ["415", 415, "tests automatisés"], ["21", 21, "lignes ajoutées dans HM"], ["4", 4, "nuages identifiés par <span class=\"nw\">SHA-256</span>"]].map(([t, v, l], i) => card(128 + i * 422, 650, 398, 196, `<div class="abs" style="right:26px;top:26px">${ico(["db", "checkc", "code", "hash"][i], 46, "var(--teal)")}</div><div class="abs big" style="left:30px;top:16px;font-size:78px;color:var(--ink)">${cnt(v, { delay: 400 + i * 120 })}</div><div class="abs sm" style="left:30px;top:116px;width:340px;font-size:26px">${l}</div>`, { fx: "pop", d: .9 + i * .1 })).join("")}
+ ${box(128, 884, 1664, 70, `<span class="sm" style="font-size:28px"><b style="font-family:var(--mono);color:var(--violet)">Q</b> : fiche questions-réponses · <b style="font-family:var(--mono);color:var(--violet)">A</b> : diapositives de secours (threads, M4)</span>`, { fx: "fade", d: 1.6 })}`,
+});
+
+// ================================================================ références
+SPECS.push({ id: "references", ch: 0, chip: "Références", title: "Références citées dans l’exposé", steps: [],
+  html: () => {
+    const R = [["[1]", "S. Schwarz et al., « Emerging MPEG standards for point cloud compression », IEEE JETCAS, 2019."], ["[2]", "H. Liu et al., « A comprehensive study and comparison of core technologies for MPEG 3D point cloud compression », IEEE Trans. Broadcasting, 2019."],
+      ["[3]", "S. Rhyu et al., « Low-complexity patch projection method for efficient and lightweight point-cloud compression », ETRI Journal, 2024."], ["[4]", "Q. Jia et al., « Simple grid-based refinement segmentation algorithm for MPEG V-PCC », IEEE Access, 2024."],
+      ["[5]", "H. Luo et al., « Improved patch packing and refining segmentation for the V-PCC standard », Applied Sciences, 2024."], ["[6]", "Z. Ying et al., « Pushing point cloud compression to the edge », IEEE/ACM MICRO, 2022."],
+      ["[7]", "L. Fréneau et al., « Energy consumption analysis of FPGA-accelerated 2D HEVC encoding in a practical V-PCC encoder », IEEE ICIP, 2026 (titre seul)."], ["[8]", "M. Hähnel et al., « Measuring energy consumption for short code paths using RAPL », ACM SIGMETRICS PER, 2012."],
+      ["[9]", "K. N. Khan et al., « RAPL in action: experiences in using RAPL for power measurements », ACM TOMPECS, 2018 (résumé seul)."], ["[10]", "R. Schöne et al., « Energy efficiency aspects of the AMD Zen 2 architecture », IEEE CLUSTER, 2021."],
+      ["[11]", "E. d’Eon, B. Harrison, T. Myers, P. A. Chou, « 8i Voxelized Full Bodies (8iVFB v2) », ISO/IEC JTC1/SC29 WG11 M40059 / WG1 M74006, 2017."], ["[12]", "MPEG, mpeg-pcc-tmc2 v25.0 (commit d47e6ce) ; HM-16.20+SCM-8.8 (logiciels)."]];
+    return [R.slice(0, 6), R.slice(6)].map((col, ci) => `<div class="abs" style="left:${128 + ci * 856}px;top:240px;width:808px">${col.map((r, j) => `<p class="ref fx" data-s="0" style="--d:${.15 + (ci * 6 + j) * .07}s"><b>${r[0]}</b> ${r[1]}</p>`).join("")}</div>`).join("");
+  },
+});
+// ================================================================ annexe : threads
+SPECS.push({ id: "annexe_threads", ch: 0, annex: true, chip: "Annexe · diapositive de secours", title: "Les threads réduisent le temps, pas l’énergie", steps: ["le graphique : temps, énergie, puissance", "les trois chiffres"],
   html: () => `
  ${card(128, 252, 1664, 560, `${seqLegend("lgTh", "left:34px;top:14px")}${host("hTh", 12, 62, 1640, 470)}`, { s: 1 })}
  ${card(128, 836, 470, 104, `<div class="abs" style="left:30px;top:10px;font:600 23px var(--mono);color:var(--mute);letter-spacing:.06em">THREADS</div><div class="abs cores" id="cores" style="left:176px;top:11px">${"<i></i>".repeat(6)}</div><div class="abs seg2" id="thSel" data-int style="left:20px;top:42px;padding:4px">${[1, 2, 4, 6].map((n) => `<button data-n="${n}" class="${n === 6 ? "on" : ""}" style="height:44px;padding:0 22px">${n}</button>`).join("")}</div>`, { s: 2 })}
@@ -255,25 +412,8 @@ SPECS.push({ id: "threads", ch: 4, title: "Les threads réduisent le temps, pas 
   onStep(el, st) { el._t.go(st >= 1); },
 });
 
-// ================================================================ 11. chapitre 5 : le modèle
-const MODELS = [["M0", "M0 naïf", "#B9B8B0"], ["M1", "M1 linéaire", "#E0A000"], ["M2", "M2 par étape", "#4A3AA7"], ["M3", "M3 boosting", "#E87BA4"], ["M4", "M4 (a posteriori)", "#2A78D6"]];
-SPECS.push({ id: "modele", ch: 5, title: "Le modèle fixé à l’avance échoue à 3 critères sur 4", steps: ["les erreurs des cinq modèles", "les quatre critères", "pourquoi : le raffinement dépend du contenu"],
-  html: () => `
- ${card(128, 252, 1060, 688, `${legend(MODELS.map(([k, l, c]) => [k, l, c]), "lgMod", "left:30px;top:18px;gap:14px;font-size:24px")}${host("hMod", 18, 78, 1030, 590)}`, { s: 1 })}
- ${card(1212, 252, 580, 332, `<div class="kick" style="margin:26px 32px 0;font-size:24px">Critères fixés à l’avance</div>
-   <div class="abs" style="left:32px;top:76px;display:grid;grid-template-columns:1fr 1fr;gap:14px;width:516px">${[["C1", 0], ["C2", 0], ["C3", 0], ["C4", 1]].map(([c, ok], i) => `<span class="chipx ${ok ? "ok" : "bad"} fx" data-s="2" data-fx="pop" style="--d:${i * .12}s;height:62px">${ico(ok ? "check" : "cross", 30, "currentColor", 2.6)}${c} · ${ok ? "tenu" : "échec"}</span>`).join("")}</div>
-   <div class="abs sm" style="left:32px;top:228px;width:516px;font-size:25px">C1 battre M0 · C2 MAPE < 25${NB}% par étape · C3 classement juste · C4 signes attendus</div>`, { s: 2 })}
- ${card(1212, 608, 580, 332, `<div class="kick" style="margin:26px 32px 0;font-size:24px">Pourquoi</div><div class="txt" style="margin:14px 32px 0;font-size:29px">Le coût fixe du raffinement de la segmentation varie d’un facteur <b>8,5</b> entre séquences de taille voisine : le nombre de points ne suffit pas. <b>H2 est rejetée.</b></div>`, { s: 3, hl: true })}`,
-  init(el, c) {
-    const ch = el._g = Charts.groups(el.querySelector("#hMod"), { id: "mod", w: 1030, h: 590, ymax: 52, ytick: 10, threshold: 25, thrLabel: "seuil de 25 % fixé à l’avance (H2)",
-      series: MODELS.map(([k, l, col]) => ({ key: k, label: l, color: col, hatch: k === "M4", label_on: k === "M4", vals: c.D.modeles[k] })) });
-    el._lg = wireLegend(el.querySelector("#lgMod"), (k) => MODELS.forEach(([m]) => ch.toggle(m, !!k && m !== k)));
-  },
-  onStep(el, st) { el._g.go(st >= 1); if (st < 1) el._lg(); },
-});
-
-// ================================================================ 12. M4 : ablation et explorateur de prédiction
-SPECS.push({ id: "ablation", ch: 5, title: "M4 calibré : 1,6–2,9" + NB + "%, mais a posteriori", steps: ["M4 et ses variantes", "explorateur : mesuré contre prédit", "a posteriori, et la robustesse"],
+// ================================================================ annexe : M4, ablation et explorateur
+SPECS.push({ id: "annexe_m4", ch: 0, annex: true, chip: "Annexe · diapositive de secours", title: "M4 calibré : 1,6–2,9" + NB + "%, mais a posteriori", steps: ["M4 et ses variantes", "explorateur : mesuré contre prédit", "a posteriori, et la robustesse"],
   html: () => `
  ${box(128, 214, 1664, 46, `<span class="sm" style="font-size:27px">M4 : énergie prédite = moyenne de 4 encodages de référence × effet relatif appris sur les autres séquences.</span>`, { s: 0, fx: "fade", d: .5 })}
  ${card(128, 276, 760, 664, `${legend([["M4 complet", "M4 complet", "#2A78D6"], ["sans effets relatifs", "sans effets relatifs", "#8A93A8"], ["sans calibration", "sans calibration", "#EB6834"]], "lgAbl", "left:24px;top:16px;gap:14px;font-size:24px")}${host("hAbl", 14, 70, 730, 360)}
@@ -308,45 +448,3 @@ SPECS.push({ id: "ablation", ch: 5, title: "M4 calibré : 1,6–2,9" + NB + "%, 
   },
 });
 
-// ================================================================ 13. chapitre 6 : limites
-SPECS.push({ id: "limites", ch: 6, title: "Ce que l’étude permet, et ne permet pas", steps: ["nous affirmons", "nous n’affirmons pas"],
-  html: () => {
-    const L = [["Nous affirmons", "var(--teal)", 1, "ok", ["Trois étapes dominent l’énergie, les mêmes sur 4 séquences (H1).", "La mesure est reproductible : effets répliqués, flux identiques.", `Les sondes coûtent peu : +3,9${NB}% d’énergie.`, "Le nombre de points ne suffit pas à prédire le coût (H2 rejetée a priori)."]],
-      ["Nous n’affirmons pas", "var(--amber)", 2, "wa", ["Des joules absolus fiables : RAPL est modélisé sur AMD [10], avec dérive entre lots.", "Une généralisation : 1 portable, 4 séquences, 1 trame, all-intra, 1 thread.", "Que M4 soit validé : conçu a posteriori, à confirmer sur une séquence indépendante.", `Le gain de k${NB}=${NB}8 à qualité égale : BD-rate non réalisé.`]]];
-    return L.map(([t, col, s, ic, items], i) => card(128 + i * 844, 252, 820, 688, `<div class="abs" style="left:38px;top:30px;font:700 44px var(--display);color:${col}">${t}</div>` + items.map((x, j) => `<div class="li fx" data-s="${s}" data-fx="left" style="top:${120 + j * 138}px;--d:${.25 + j * .22}s"><i class="ic ${ic}"></i><span>${x}</span></div>`).join(""), { s, hl: false, style: `border-color:${col}` })).join("");
-  },
-});
-
-// ================================================================ 14. conclusion : la décision de mode en dernier message
-SPECS.push({ id: "conclusion", ch: 6, title: "Trois étapes portent l’énergie ;\nla décision de mode de HM est une cible stable", steps: ["les trois résultats", "à retenir : la décision de mode de HM", "la suite"],
-  html: () => `
- ${[["94–96", "de l’énergie dans trois étapes : patches, HM géométrie, HM attributs", [94, 96], 0], ["−3,7", "d’énergie en passant k de 16 à 8, à confirmer par un BD-rate", [-3.7], 1], ["1,6–2,9", "d’erreur de M4 sur l’énergie, après calibration (a posteriori)", [1.6, 2.9], 2]].map(([big, txt, vals, i]) =>
-   card(912, 336 + i * 164, 880, 144, `<div class="abs big" style="left:34px;top:0;height:144px;display:flex;align-items:center;font-size:62px;color:var(--teal)">${vals.length === 2 ? cnt(vals[0], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 }) + "–" + cnt(vals[1], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 + 100 }) : cnt(vals[0], { s: 1, dec: 1, delay: i * 150 })}<span style="font-size:48px">${NB}%</span></div><div class="abs txt" style="left:350px;top:0;width:500px;height:144px;display:flex;align-items:center;font-size:29px">${txt}</div>`, { s: 1, d: i * .15, fx: "pop" })).join("")}
- ${card(128, 336, 760, 474, `<div class="kick" style="margin:30px 44px 0">À retenir</div><div class="abs big" style="left:40px;top:70px;font-size:150px;white-space:nowrap">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}<span style="font-size:96px">${NB}%</span></div>
-   <div class="abs txt" style="left:44px;top:250px;width:680px;font-size:33px;line-height:1.3">de l’énergie des dix étapes : <b>la décision de mode de HM</b>.</div>
-   <div class="abs sm" style="left:44px;top:352px;width:680px;font-size:27px">Plus que toute la génération des patches, sur chacune des quatre séquences. Sa part dans HM est la même partout (64–67${NB}%).</div>`, { s: 2, hl: true, fx: "pop", style: "border-width:3px" })}
- ${card(128, 834, 1664, 110, `<div class="abs txt" style="left:44px;top:0;height:110px;width:1580px;display:flex;align-items:center;font-size:29px;line-height:1.25"><span><b style="color:var(--teal);font-family:var(--mono);letter-spacing:.1em">SUITE</b>  Confirmer M4 sur une séquence indépendante et sur une seconde machine avec wattmètre externe ; réaliser le BD-rate de k ; identifier la propriété du contenu qui pilote le coût du raffinement.</span></div>`, { s: 3, hl: true })}`,
-});
-
-// ================================================================ 15. questions
-SPECS.push({ id: "questions", ch: 6, chip: "Discussion", steps: [],
-  html: () => `
- ${box(128, 150, 700, 40, `<span class="kick">Discussion</span>`, { fx: "fade", d: .2 })}
- <div class="abs" style="left:128px;top:204px;width:1500px;font:800 176px/.98 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Merci.</span></span><span class="ln"><span>Questions${NB}?</span></span></div>
- ${box(128, 566, 1600, 50, `<span class="txt" style="font-size:33px">Code, données et article : github.com/Abdelali-ErRafik/vpcc-energymap-project</span>`, { d: .8 })}
- ${[["1008", 1008, "encodages bruts publiés"], ["415", 415, "tests automatisés"], ["21", 21, "lignes ajoutées dans HM"], ["4", 4, "nuages identifiés par <span class=\"nw\">SHA-256</span>"]].map(([t, v, l], i) => card(128 + i * 422, 650, 398, 196, `<div class="abs" style="right:26px;top:26px">${ico(["db", "checkc", "code", "hash"][i], 46, "var(--teal)")}</div><div class="abs big" style="left:30px;top:16px;font-size:78px;color:var(--ink)">${cnt(v, { delay: 400 + i * 120 })}</div><div class="abs sm" style="left:30px;top:116px;width:340px;font-size:26px">${l}</div>`, { fx: "pop", d: .9 + i * .1 })).join("")}
- ${box(128, 884, 1664, 70, `<span class="sm" style="font-size:28px">Appuyez sur <b style="font-family:var(--mono);color:var(--violet)">Q</b> pour ouvrir la fiche questions-réponses</span>`, { fx: "fade", d: 1.6 })}`,
-});
-
-// ================================================================ 16. références
-SPECS.push({ id: "references", ch: 0, chip: "Références", title: "Références citées dans l’exposé", steps: [],
-  html: () => {
-    const R = [["[1]", "S. Schwarz et al., « Emerging MPEG standards for point cloud compression », IEEE JETCAS, 2019."], ["[2]", "H. Liu et al., « A comprehensive study and comparison of core technologies for MPEG 3D point cloud compression », IEEE Trans. Broadcasting, 2019."],
-      ["[3]", "S. Rhyu et al., « Low-complexity patch projection method for efficient and lightweight point-cloud compression », ETRI Journal, 2024."], ["[4]", "Q. Jia et al., « Simple grid-based refinement segmentation algorithm for MPEG V-PCC », IEEE Access, 2024."],
-      ["[5]", "H. Luo et al., « Improved patch packing and refining segmentation for the V-PCC standard », Applied Sciences, 2024."], ["[6]", "Z. Ying et al., « Pushing point cloud compression to the edge », IEEE/ACM MICRO, 2022."],
-      ["[7]", "L. Fréneau et al., « Energy consumption analysis of FPGA-accelerated 2D HEVC encoding in a practical V-PCC encoder », IEEE ICIP, 2026 (titre seul)."], ["[8]", "M. Hähnel et al., « Measuring energy consumption for short code paths using RAPL », ACM SIGMETRICS PER, 2012."],
-      ["[9]", "K. N. Khan et al., « RAPL in action: experiences in using RAPL for power measurements », ACM TOMPECS, 2018 (résumé seul)."], ["[10]", "R. Schöne et al., « Energy efficiency aspects of the AMD Zen 2 architecture », IEEE CLUSTER, 2021."],
-      ["[11]", "E. d’Eon, B. Harrison, T. Myers, P. A. Chou, « 8i Voxelized Full Bodies (8iVFB v2) », ISO/IEC JTC1/SC29 WG11 M40059 / WG1 M74006, 2017."], ["[12]", "MPEG, mpeg-pcc-tmc2 v25.0 (commit d47e6ce) ; HM-16.20+SCM-8.8 (logiciels)."]];
-    return [R.slice(0, 6), R.slice(6)].map((col, ci) => `<div class="abs" style="left:${128 + ci * 856}px;top:240px;width:808px">${col.map((r, j) => `<p class="ref fx" data-s="0" style="--d:${.15 + (ci * 6 + j) * .07}s"><b>${r[0]}</b> ${r[1]}</p>`).join("")}</div>`).join("");
-  },
-});

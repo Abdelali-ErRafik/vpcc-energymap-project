@@ -127,6 +127,28 @@ D["ablation"] = {v: {q: r(ab[(ab.variante == v) & (ab.sequence_test == q)].mape.
 sc = pd.read_csv(ART / "surcout_resume.csv")
 D["surcout"] = [{k: (r(v, 2) if isinstance(v, (float, np.floating)) else v) for k, v in row._asdict().items() if k != "Index"} for row in sc.itertuples()]
 
+# ---------------------------------------------------------------- 7 bis. compromis énergie / temps / débit / qualité (lot C, effets appariés par bloc, moyenne des 4 séquences)
+def eff_move(par, val, col, diff=False):
+    out = []
+    for q in SEQS:
+        g = c[(c.sequence == q) & (c.parameter == par)]
+        refb = g[g.is_reference == 1].groupby("block_id")[col].mean()
+        gv = g[(g.is_reference == 0) & (g.parameter_value == val)].groupby("block_id")[col].mean()
+        out.append(float(((gv - refb.loc[gv.index]) if diff else 100 * (gv / refb.loc[gv.index] - 1)).mean()))
+    return out
+
+
+comp = []
+for par, val, label, de, a_ in (("nnNormalEstimation", 8, "k : 16 → 8", 16, 8), ("iterationCountRefineSegmentation", 5, "itérations : 10 → 5", 10, 5),
+                                ("geometryQP", 32, "QP géométrie : 24 → 32", 24, 32), ("attributeQP", 42, "QP attribut : 32 → 42", 32, 42)):
+    E, Tm, B = eff_move(par, val, "E_enc_j"), eff_move(par, val, "T_enc_s"), eff_move(par, val, "total_bpp")
+    Pg, Py = eff_move(par, val, "psnr_p2point", True), eff_move(par, val, "psnr_y", True)
+    comp.append({"label": label, "E": r(np.mean(E), 2), "Emin": r(min(E), 1), "Emax": r(max(E), 1), "T": r(np.mean(Tm), 2), "B": r(np.mean(B), 2), "Pg": r(np.mean(Pg), 3), "Py": r(np.mean(Py), 3)})
+th6 = [row for q in SEQS for row in D["threads"][q] if row["nbThread"] == 6]
+comp.append({"label": "6 threads (au lieu de 1)", "E": r(np.mean([x["d_energie_pct"] for x in th6]), 2), "Emin": r(min(x["d_energie_pct"] for x in th6), 1), "Emax": r(max(x["d_energie_pct"] for x in th6), 1),
+             "T": r(np.mean([x["d_temps_pct"] for x in th6]), 2), "B": 0.0, "Pg": 0.0, "Py": 0.0, "P": r(np.mean([x["d_puissance_pct"] for x in th6]), 2)})
+D["compromis"] = comp
+
 # ---------------------------------------------------------------- 8. lots
 D["lots"] = {k: int(v) for k, v in runs.lot.value_counts().items()}
 OUT.write_text(json.dumps(D, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
@@ -149,3 +171,4 @@ print("MAPE M4 :", D["modeles"]["M4"], " | M0 :", D["modeles"]["M0"])
 print("threads 1->6 (temps, énergie, puissance %) :", {q: [D["threads"][q][-1][x] for x in ("d_temps_pct", "d_energie_pct", "d_puissance_pct")] for q in SEQS})
 print("surcoût :", [(x["sequence"], x["d_temps_pct"], x["d_energie_pct"]) for x in D["surcout"]])
 print("valeurs de référence :", ref_vals)
+print("compromis :", [(x["label"], x["E"], x["T"], x["B"], x["Pg"], x["Py"]) for x in D["compromis"]])
