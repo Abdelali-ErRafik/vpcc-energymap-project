@@ -6,7 +6,7 @@
 
 POURQUOI CE LOT EXISTE
 ----------------------
-Le lot de validation de Mohamed (commit 3afe14e) n'appelle qu'UN binaire :
+Le lot de validation de Mohamed (commit f59d6ca) n'appelle qu'UN binaire :
 PccAppEncoder. Verifie sur ses 40 logs — aucune trace de PccAppDecoder ni
 de PccAppMetrics.
 

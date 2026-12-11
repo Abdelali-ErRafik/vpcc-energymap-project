@@ -31,6 +31,7 @@ Mesures faites avec le compteur d'énergie du package du processeur (RAPL) sur u
 | régénérer les figures et les tableaux | [`analysis/`](analysis/README.md), commandes plus bas |
 | voir comment les mesures ont été faites | [`instrumentation/`](instrumentation/README.md) (patch pour TMC2 et HM) et [`harness/`](harness/README.md) (programmes de mesure) |
 | vérifier que le code est testé | [`tests/`](tests/README.md) : `pytest tests -q` |
+| voir la présentation de soutenance | [`sources/presentation/`](sources/presentation/README.md) : PowerPoint, PDF, notes de l'orateur |
 | vérifier ce qui avait été fixé avant de lancer les modèles | [`paper/PROTOCOLE_MODELE_COUT.md`](paper/PROTOCOLE_MODELE_COUT.md) : hypothèses, modèles, critères de succès C1–C4 |
 
 ## Plan du dépôt
@@ -45,6 +46,7 @@ vpcc-energymap-project/
 ├── results/            tableaux calculés depuis data/ (results/article/ alimente l'article)
 ├── figures/article/    les figures de l'article, dessinées à leur taille finale
 ├── tests/              suite pytest (nombres de l'article, figures, code d'analyse, programmes de mesure, instrumentation)
+├── sources/            la présentation de soutenance (PowerPoint, PDF, notes de l'orateur, graphiques)
 ├── requirements.txt    dépendances Python
 ├── CITATION.cff        comment citer
 └── LICENSE             MIT (code et nos mesures ; notices des tiers plus bas)

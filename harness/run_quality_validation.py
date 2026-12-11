@@ -29,7 +29,7 @@ passe par une projection 3D -> 2D puis une reconstruction du nuage.
 Cette etape introduit une erreur geometrique residuelle, meme avec un
 codec parfait.
 
-Mesure sur les 40 executions de Mohamed (commit 3afe14e) :
+Mesure sur les 40 executions de Mohamed (commit f59d6ca) :
 
     case1_lossless : p2point 76,0 - 78,0 dB
     case3_lossy    : p2point 65,8 - 71,7 dB
@@ -123,7 +123,7 @@ MOTIFS = {
 
 # ---------------------------------------------------------------------
 # Seuils calibres sur les 40 executions reelles de Mohamed
-# (data/paper_experiments/tmc2_paper_results.csv, commit 3afe14e).
+# (data/paper_experiments/tmc2_paper_results.csv, commit f59d6ca).
 #
 # ATTENTION — le piege que ces valeurs corrigent :
 # en V-PCC, « lossless » ne veut PAS dire PSNR infini. Le codec video
