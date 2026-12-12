@@ -91,10 +91,12 @@ function chrome(i, st, first) {
   const tx = $("chipTx");
   if (tx.dataset.v !== txt) {
     tx.dataset.v = txt;
-    const old = tx.firstElementChild, nw = document.createElement("span"); nw.textContent = txt;
+    const nw = document.createElement("span"); nw.textContent = txt;
     if (first || PV) { tx.replaceChildren(nw); } else {
+      const olds = [...tx.children];                       // tous les anciens textes (il peut y en avoir deux si les changements se suivent)
       nw.style.transform = "translateY(110%)"; tx.appendChild(nw); void nw.offsetWidth;
-      nw.style.transform = "none"; if (old) { old.style.transform = "translateY(-110%)"; old.style.opacity = 0; setTimeout(() => old.remove(), 600); }
+      nw.style.transform = "none"; olds.forEach((o) => { o.style.transform = "translateY(-110%)"; o.style.opacity = 0; });
+      setTimeout(() => { [...tx.children].forEach((x) => { if (x !== tx.lastElementChild) x.remove(); }); }, 600);   // seul le plus récent reste
     }
   }
   $("chip").style.opacity = txt ? 1 : 0;
@@ -131,10 +133,18 @@ function setStep(i, st, instant) {
   if (s.onStep) s.onStep(el, st, { instant, ctx, dir: 0 });
   if (instant) { void el.offsetWidth; requestAnimationFrame(() => requestAnimationFrame(() => el.classList.remove("nofx"))); }
 }
-let cur = -1, step = 0, lock = 0, splashOn = !NOFX && !RM, splashTimer = null;
+let cur = -1, step = 0, lock = 0, splashOn = !NOFX && !RM, splashTimer = null, splashVis = null, tok = 0;
+// Le grand écran de transition doit TOUJOURS disparaître : par un minuteur (même si le navigateur suspend les animations CSS,
+// par exemple quand l'autre fenêtre a le focus), et dès qu'on appuie sur une touche ou qu'on clique.
+function hideSplash(now) {
+  const sp = $("splash"); clearTimeout(splashTimer);
+  sp.style.setProperty("--sy", "0%"); sp.classList.remove("on");
+  clearTimeout(splashVis); splashVis = setTimeout(() => { sp.style.visibility = "hidden"; }, now ? 0 : 900);
+}
 
 function showSlide(i, st, dir, direct) {
   i = clamp(i, 0, SPECS.length - 1);
+  const my = ++tok;                                    // un changement de diapositive plus récent annule un changement différé
   const s = SPECS[i], el = s.el, prevI = cur, prev = cur >= 0 && cur !== i ? SPECS[cur] : null;
   const instant = direct || PV || dir <= 0 || !prev;
   const doSwitch = () => {
@@ -152,24 +162,34 @@ function showSlide(i, st, dir, direct) {
     ui();
   };
   const chNew = s.chapter && prev && (!prev.chapter || prev.chapter.n !== s.chapter.n);
-  if (dir > 0 && chNew && splashOn && !instant) {
+  const relay = s.id === "protocole" && prev && prev.id === "materiel";          // passage de parole : Abdelaali -> Mohamed (diapo 10)
+  if (dir > 0 && (chNew || relay) && splashOn && !instant) {
     const sp = $("splash"), c = s.chapter;
-    sp.style.setProperty("--sc", c.n > LAST_A ? "#0F766E" : "#4F46E5"); sp.style.setProperty("--sy", "96%"); sp.style.setProperty("--sx", "50%");
-    sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Point " + c.n + " sur 6 · " + c.nom; sp.querySelector(".q").textContent = c.q;
-    lock = performance.now() + 700; sp.classList.add("on");
+    sp.style.setProperty("--sy", "96%"); sp.style.setProperty("--sx", "50%");
+    if (relay) {
+      sp.style.setProperty("--sc", "#0F766E");
+      sp.querySelector(".n").textContent = "M"; sp.querySelector(".i").innerHTML = ico("repeat", 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Passage de parole"; sp.querySelector(".q").textContent = "Mohamed prend la parole";
+    } else {
+      sp.style.setProperty("--sc", c.n > LAST_A ? "#0F766E" : "#4F46E5");
+      sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Point " + c.n + " sur 6 · " + c.nom; sp.querySelector(".q").textContent = c.q;
+    }
+    lock = performance.now() + (relay ? 500 : 700);
+    clearTimeout(splashVis); sp.style.visibility = ""; sp.classList.add("on");
     clearTimeout(splashTimer);
-    setTimeout(doSwitch, 620);
-    splashTimer = setTimeout(() => { sp.style.setProperty("--sy", "0%"); sp.classList.remove("on"); }, 1250);
-  } else doSwitch();
+    setTimeout(() => { if (my === tok) doSwitch(); }, relay ? 450 : 620);
+    splashTimer = setTimeout(() => hideSplash(false), relay ? 900 : 1250);      // passage de parole : écran plus court
+  } else { if ($("splash").classList.contains("on")) hideSplash(true); doSwitch(); }
 }
 function next() {
   if (performance.now() < lock) return;
+  if ($("splash").classList.contains("on")) hideSplash(true);
   const s = SPECS[cur];
   if (step < s.nsteps) { step++; setStep(cur, step, false); chrome(cur, step, false); ui(); }
   else if (cur < SPECS.length - 1) showSlide(cur + 1, 0, 1);
 }
 function prev() {
   if (performance.now() < lock) return;
+  if ($("splash").classList.contains("on")) hideSplash(true);
   if (step > 0) { step--; setStep(cur, step, false); chrome(cur, step, false); ui(); }
   else if (cur > 0) showSlide(cur - 1, SPECS[cur - 1].nsteps, -1);
 }

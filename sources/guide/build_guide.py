@@ -242,7 +242,7 @@ def p_utiliser(notes, num):
             ("En image", "Une image simple pour t’en souvenir. Si tu te perds, pense à cette image."),
             ("Ce que je dis", "Des phrases courtes, à dire avec tes mots. Les mots difficiles sont dans le mini-dictionnaire."),
             ("Clic 1, clic 2…", "Clique ici. Chaque diapo arrive avec son titre seul ; « ce qui apparaît à chaque clic » dit ce qui arrive."),
-            ("Entre deux diapos", "Un fondu relie les diapos. À chaque nouveau point (diapos 3, 4, 6, 9, 12, 17), un grand écran de couleur affiche le numéro et la question : attends une seconde, puis parle."),
+            ("Entre deux diapos", "Un fondu relie les diapos. À chaque nouveau point (diapos 3, 4, 6, 9, 12, 17), un grand écran de couleur affiche le numéro et la question  (et la diapo 10 : « Mohamed prend la parole ») : attends une seconde, puis parle."),
             ("Pour passer à la suite", "La phrase qui lance la diapo suivante."),
             ("Si on me demande", "Les questions probables, avec une réponse courte (vingt à trente secondes).")]
     rows, total = parties_horaires(notes)
