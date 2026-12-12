@@ -3,7 +3,7 @@
 const NB = " ";
 const fr = (v, d = 1) => (v < 0 && Math.abs(v) >= Math.pow(10, -d) / 2 ? "−" : "") + Math.abs(v).toFixed(d).replace(".", ",");
 const frs = (v, d = 1) => (v > 0 ? "+" : "") + fr(v, d);
-const frEffet = (v) => frs(v, 6);
+const frEffet = (v) => frs(Math.abs(v) < .005 ? 0 : v, 2);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
 const ease = (t) => 1 - Math.pow(1 - t, 3);
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));

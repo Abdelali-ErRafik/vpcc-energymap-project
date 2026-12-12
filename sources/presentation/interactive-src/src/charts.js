@@ -92,7 +92,7 @@ Charts.sensibilite = function (host, D, W = 960) {
     const tipS = `<b>${nom}</b> <span class=m>${dom}</span><br>moyenne : de ${frEffet(d.lo)} % à ${frEffet(d.hi)} %<br>extrêmes : ${frEffet(d.lo_min)} % · ${frEffet(d.hi_max)} %<br>` + SEQS.map((q) => `<span class=m>${q} : ${frEffet(d.par_seq[q][0])} à ${frEffet(d.par_seq[q][1])} %</span>`).join("<br>");
     b += `<rect class="grow" x="${X(d.lo)}" y="${y}" width="${X(d.hi) - X(d.lo)}" height="${bh}" rx="10" fill="${plein ? c : "#fff"}" stroke="${c}" stroke-width="4" style="--i:${i}" ${tipA(tipS)}/>`;
     b += `<g class="fd" style="--i:${i};--b:700ms"><line x1="${X(d.lo_min)}" x2="${X(d.hi_max)}" y1="${y + bh / 2}" y2="${y + bh / 2}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.lo_min)}" x2="${X(d.lo_min)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.hi_max)}" x2="${X(d.hi_max)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/>`;
-    b += `<text x="${X(d.hi_max) + 12}" y="${y + bh / 2 + 8}" font-size="24" font-weight="750" fill="${INKC}">${fr(d.etendue, 6)} %</text></g>`;
+    b += `<text x="${X(d.hi_max) + 12}" y="${y + bh / 2 + 8}" font-size="24" font-weight="750" fill="${INKC}">${fr(d.etendue, 2)} %</text></g>`;
   });
   b += "</g>";
   const root = mount(host, W, HH, b);
