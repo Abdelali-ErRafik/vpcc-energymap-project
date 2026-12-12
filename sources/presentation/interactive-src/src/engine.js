@@ -100,11 +100,6 @@ function chrome(i, st, first) {
     }
   }
   $("chip").style.opacity = txt ? 1 : 0;
-  // orateur
-  const who = i < FIRST_M ? "A" : (s.id === "references" || s.annex ? "" : "M");
-  const wn = $("who"), nm = who === "A" ? "Abdelaali" : who === "M" ? "Mohamed" : "";
-  const old = wn.dataset.v;
-  if (old !== who) { wn.dataset.v = who; $("whoName").textContent = nm; $("whoAv").textContent = who; wn.style.opacity = who ? 1 : 0; if (!first && who) { wn.classList.add("sw"); setTimeout(() => wn.classList.remove("sw"), 700); } }
   // frise : un segment par chapitre, rempli selon la progression
   const segs = $("track").children;
   CHAPS.forEach((ch, k) => {
@@ -168,7 +163,7 @@ function showSlide(i, st, dir, direct) {
     sp.style.setProperty("--sy", "96%"); sp.style.setProperty("--sx", "50%");
     if (relay) {
       sp.style.setProperty("--sc", "#0F766E");
-      sp.querySelector(".n").textContent = "M"; sp.querySelector(".i").innerHTML = ico("repeat", 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Passage de parole"; sp.querySelector(".q").textContent = "Mohamed prend la parole";
+      sp.querySelector(".n").textContent = "2"; sp.querySelector(".i").innerHTML = ico("repeat", 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Passage de parole"; sp.querySelector(".q").textContent = "Paramètres et conditions d’essai";
     } else {
       sp.style.setProperty("--sc", c.n > LAST_A ? "#0F766E" : "#4F46E5");
       sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Point " + c.n + " sur 6 · " + c.nom; sp.querySelector(".q").textContent = c.q;

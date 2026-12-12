@@ -28,9 +28,6 @@ body.t2{--acc:var(--teal);--acc2:#2BA89B}
 #chip .dot{width:16px;height:16px;border-radius:50%;background:var(--acc);box-shadow:0 0 0 8px color-mix(in srgb,var(--acc) 18%,transparent);transition:background .6s}
 #chip .tx{display:block;overflow:hidden;height:34px;line-height:34px}
 #chip .tx span{display:block;transition:transform .55s var(--ease),opacity .4s}
-#who{position:absolute;right:128px;top:44px;height:56px;display:flex;align-items:center;gap:16px;font:600 28px/1 var(--sans);transition:opacity .4s}
-#who b{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;color:#fff;font:700 26px/1 var(--sans);background:var(--acc);transition:background .6s,transform .6s var(--spring)}
-#who.sw b{transform:scale(1.18)}
 #track{position:absolute;left:208px;right:208px;bottom:34px;height:72px;display:grid;grid-template-columns:repeat(6,1fr);gap:12px}
 #track .seg{position:relative;display:flex;flex-direction:column;justify-content:flex-end;gap:10px;opacity:.55;transition:opacity .5s}
 #track .seg.on{opacity:1}
@@ -163,7 +160,7 @@ body.pv #chrome #track,body.pv #bar{display:none}body.pv #stage{cursor:default}
 
 .chart .hid{opacity:0;pointer-events:none}
 .chart .pn .cur{transition:x .5s var(--ease),opacity .4s}
-body.cov #track,body.cov #num,body.cov #tot,body.cov #chip,body.cov #who{opacity:0!important}
+body.cov #track,body.cov #num,body.cov #tot,body.cov #chip{opacity:0!important}
 
 .nw{white-space:nowrap}
 .glow{position:absolute;left:30px;top:60px;width:640px;height:600px;border-radius:50%;background:radial-gradient(circle,rgba(79,70,229,.16),transparent 66%)}

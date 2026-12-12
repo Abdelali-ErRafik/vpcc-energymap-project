@@ -43,26 +43,19 @@ const ICONS = {
 const ico = (n, size = 40, color = "currentColor", sw = 1.9) => `<svg class="ico" viewBox="0 0 24 24" width="${size}" height="${size}" fill="none" stroke="${color}" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${ICONS[n]}</svg>`;
 
 const stat = (k) => `<span class="stat ${k}">${{ m: "MESURÉ", e: "ESTIMÉ", c: "CALCULÉ", s: "SIMULÉ" }[k]}</span>`;
-// répartition équilibrée : Abdelaali jusqu’aux données et au matériel (diapo 9), Mohamed à partir des paramètres (diapo 10)
-const IDS_A = ["cover", "plan", "probleme", "etat", "baseline", "apports", "instrumentation", "validation", "materiel"];
-const IDS_M = ["protocole", "repro", "carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele", "limites", "conclusion", "questions"];
-
 // ================================================================ couverture
 SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
-  html: (c) => {
-    const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
-    const A = IDS_A, M = IDS_M;
-    const fmin = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
-    const spk = (x, n, who, name, topic, col) => card(x, 752, 800, 212, `<div class="abs" style="left:36px;top:30px;width:64px;height:64px;border-radius:50%;background:${col};color:#fff;display:grid;place-items:center;font:700 30px var(--sans)">${who}</div>
-      <div class="kick abs" style="left:122px;top:50px;color:${col}">${n} · ≈ ${fmin(sec(who === "A" ? A : M))}</div>
-      <div class="abs" style="left:36px;top:112px;font:700 42px/1 var(--display);color:var(--ink)">${name}</div><div class="abs sm" style="left:36px;top:160px;font-size:27px">${topic}</div>`, { s: 1, fx: "pop", d: who === "A" ? 0 : .18, hl: false, style: `border-color:${col}` });
+  html: () => {
+    const author = (x, name, color, delay = 0) => card(x, 786, 800, 136,
+      `<div style="height:100%;display:grid;place-items:center;font:700 44px/1 var(--display);color:var(--ink)">${name}</div>`,
+      { s: 1, fx: "pop", d: delay, style: `border-color:${color}` });
     return `
- <div class="abs fx" data-s="0" data-fx="fade" style="left:128px;top:184px;--d:.2s"><span class="kick">Soutenance · Master S3 · Traitement de données multimédia avancé</span></div>
+ ${box(128, 150, 960, 84, `<div class="kick">Master SDA</div><div class="sm" style="font-size:27px;margin-top:10px">Faculté des sciences appliquées · Université Cadi Ayyad</div>`, { fx: "fade", d: .2 })}
  <div class="abs" style="left:128px;top:240px;width:1080px;font:800 156px/1.0 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Où va l’énergie</span></span><span class="ln"><span>dans <span style="color:var(--violet)">V-PCC</span>${NB}?</span></span></div>
  ${box(128, 604, 1000, 120, `<span class="txt" style="font-size:36px">Une carte de l’énergie et du temps de l’encodeur MPEG TMC2, par étape et par sous-étape.</span>`, { d: .75 })}
  <div class="abs fx" data-s="0" data-fx="fade" style="left:1090px;top:64px;--d:.35s"><div class="glow"></div><canvas id="cvCover" class="abs" style="left:0;top:0"></canvas></div>
- ${spk(128, "Diapos 1 à 9", "A", "Abdelaali ER-RAFIK", "Problème, état de l’art, contribution, données", "var(--violet)")}
- ${spk(952, "Diapos 10 à 20", "M", "Mohamed MOUSSAAIF", "Paramètres, résultats, conclusion et limites", "var(--teal)")}
+ ${author(128, "Abdelaali ER-RAFIK", "var(--violet)")}
+ ${author(952, "Mohamed MOUSSAAIF", "var(--teal)", .18)}
  ${box(128, 1000, 1200, 40, `<span class="sm">Encadrant : Dr Othmane Alaoui-Fdili · 14 décembre 2026</span>`, { s: 1, fx: "fade", d: .3 })}`;
   },
   init(el) { const cv = el.querySelector("#cvCover"); el._cloud = Scenes.cloud(cv, { w: 720, h: 680, n: 2600, scale: 400, seed: 5, still: PV }); },
@@ -70,20 +63,18 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
 });
 
 // ================================================================ le plan : les six points demandés
-SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six points demandés", steps: ["points 1 à 3 et données (Abdelaali)", "paramètres, résultats, conclusion (Mohamed)"],
+SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six points demandés", steps: ["points 1 à 3 et données", "paramètres, résultats, conclusion"],
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
-                  ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel (A) puis paramètres, conditions (M)", "diapos 9–11", ["materiel", "protocole", "repro"]],
+                  ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, paramètres et conditions", "diapos 9–11", ["materiel", "protocole", "repro"]],
                   ["Résultats et interprétation", "carte, leviers, compromis, modèle", "diapos 12–17", ["carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 18–20", ["limites", "conclusion", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
-    const tA = sec(IDS_A), tM = sec(IDS_M);
     const cw = (1664 - 5 * 24) / 6;
     let s = `<svg class="abs fx" data-s="1" data-fx="wipe" style="left:128px;top:402px;overflow:visible" width="1664" height="10"><line x1="0" y1="5" x2="1664" y2="5" stroke="rgba(27,37,89,.18)" stroke-width="4" stroke-dasharray="3 12" stroke-linecap="round"/></svg>`;
-    [[0, 3, "A", "Abdelaali", "var(--violet)", tA, 1, "points 1 à 3 + données"], [3, 3, "M", "Mohamed", "var(--teal)", tM, 2, "fin du point 4, 5 et 6"]].forEach(([i0, n, ini, nom, col, mn, st, lab]) => {
+    [[0, 3, "Partie 1", "var(--violet)", 1, "points 1 à 3 + données"], [3, 3, "Partie 2", "var(--teal)", 2, "fin du point 4, 5 et 6"]].forEach(([i0, n, partie, col, st, lab]) => {
       const bx = 128 + i0 * (cw + 24), bw = n * cw + (n - 1) * 24;
-      s += card(bx, 252, bw, 84, `<div class="abs" style="left:18px;top:14px;width:56px;height:56px;border-radius:50%;background:${col};color:#fff;display:grid;place-items:center;font:700 28px var(--sans)">${ini}</div>
-        <div class="abs" style="left:92px;top:0;height:84px;display:flex;align-items:center;font:650 27px var(--sans);color:var(--ink);white-space:nowrap">${nom} · ${lab} · ≈ ${fm(mn)}</div>`, { s: st, fx: "pop", style: `border-color:${col}` });
+      s += card(bx, 252, bw, 84, `<div class="abs" style="left:28px;top:0;height:84px;display:flex;align-items:center;font:650 27px var(--sans);color:var(--ink);white-space:nowrap">${partie} · ${lab}</div>`, { s: st, fx: "pop", style: `border-color:${col}` });
       for (let i = i0; i < i0 + n; i++) {
         const x = 128 + i * (cw + 24), t = secs[i];
         s += card(x, 366, cw, 520, `<div class="abs" style="left:24px;top:14px;font:800 118px/1 var(--display);color:${col};letter-spacing:-.05em">${i + 1}</div>
@@ -416,7 +407,7 @@ SPECS.push({ id: "questions", ch: 6, chip: "Discussion", steps: [],
   html: () => `
  ${box(128, 150, 700, 40, `<span class="kick">Discussion</span>`, { fx: "fade", d: .2 })}
  <div class="abs" style="left:128px;top:204px;width:1500px;font:800 176px/.98 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Merci.</span></span><span class="ln"><span>Questions${NB}?</span></span></div>
- ${box(128, 566, 1600, 50, `<span class="txt" style="font-size:33px">Code, données et article : github.com/Abdelali-ErRafik/vpcc-energymap-project</span>`, { d: .8 })}
+ ${box(128, 566, 1600, 50, `<span class="txt" style="font-size:33px">Code, données et article · Dépôt GitHub vpcc-energymap-project</span>`, { d: .8 })}
  ${[["1008", 1008, "encodages bruts publiés"], ["415", 415, "tests automatisés"], ["21", 21, "lignes ajoutées dans HM"], ["4", 4, "nuages identifiés par <span class=\"nw\">SHA-256</span>"]].map(([t, v, l], i) => card(128 + i * 422, 650, 398, 196, `<div class="abs" style="right:26px;top:26px">${ico(["db", "checkc", "code", "hash"][i], 46, "var(--teal)")}</div><div class="abs big" style="left:30px;top:16px;font-size:78px;color:var(--ink)">${cnt(v, { delay: 400 + i * 120 })}</div><div class="abs sm" style="left:30px;top:116px;width:340px;font-size:26px">${l}</div>`, { fx: "pop", d: .9 + i * .1 })).join("")}
  ${box(128, 884, 1664, 70, `<span class="sm" style="font-size:28px"><b style="font-family:var(--mono);color:var(--violet)">Q</b> : fiche questions-réponses · <b style="font-family:var(--mono);color:var(--violet)">A</b> : diapositives de secours (threads, M4)</span>`, { fx: "fade", d: 1.6 })}`,
 });
