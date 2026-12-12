@@ -1,6 +1,6 @@
 # Guide de présentation
 
-[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) donne le texte parlé et l’ordre des clics pour les 22 diapositives du PowerPoint. Le diaporama interactif ajoute les [courbes des paramètres en diapositive 14](../presentation/soutenance-interactive.html#14.4). Pour lire ses notes, appuyez sur **N** dans le navigateur. À partir de la diapositive 14 du guide, ajoutez 1 au numéro pour retrouver la même diapositive dans le HTML interactif.
+[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) donne le texte parlé et l’ordre des clics pour les 22 diapositives du PowerPoint. Dans le diaporama interactif, les diapos 10, 11, 12 et 13 du guide se retrouvent aux positions 13, 10, 11 et 12. Les [courbes des paramètres](../presentation/soutenance-interactive.html#14.4) occupent la diapositive 14. À partir de la diapositive 14 du guide, ajoutez 1 pour retrouver la même diapositive dans le HTML interactif. Pour lire les notes de la version interactive, appuyez sur **N**.
 
 Depuis le 11 décembre, l’exposé suit **les six points demandés par l’enseignant** (problématique et hypothèse, état de l’art et baseline, contribution et justification, protocole et reproductibilité, résultats et interprétation, conclusion et limites), et le guide aussi : chaque page donne le numéro du point, et le tableau de la page 2 compare la durée visée à la durée demandée pour chaque point.
 

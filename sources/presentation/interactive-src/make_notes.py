@@ -62,15 +62,27 @@ QR_TECHNIQUE = [
 ]
 
 QUI = {"A": "Abdelaali", "M": "Mohamed", "E": "Ensemble"}
+# Phrases propres à la version interactive, où les réglages suivent les cartes.
+PHRASES_INTERACTIVES = {
+    ("plan", 2): "La deuxième partie présente la reproductibilité, puis le profil énergétique, les effets des réglages et la conclusion.",
+    ("repro", None): "Merci. Avant de regarder la carte de l’énergie, voyons ce qu’on peut reproduire.",
+    ("interieur", 3): "Sur les dix étapes, c’est 38 à 47 %, plus que toute la génération des patches. Voyons maintenant quels réglages nous avons testés dans ces étapes.",
+    ("protocole", None): "Nous avons testé quatre réglages, un à la fois, en gardant les autres à leur valeur de référence.",
+    ("protocole", 1): "Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Le nombre d’itérations fixe combien de fois on raffine la segmentation. Dans HM, les deux QP règlent la quantification, l’un pour la géométrie et l’autre pour la couleur. Le tableau indique les plages testées et les valeurs de référence.",
+    ("protocole", 3): "Au total, 1008 compressions réparties en cinq lots indépendants. Les courbes suivantes viennent du lot C, qui compare les quatre réglages sur les quatre séquences.",
+    ("compromis", 3): "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR.",
+}
+
 # (identifiant, orateur, texte dit) : une phrase par ligne du guide, dans l'ordre des clics
 TEXTES = [
     (sid, "" if sid == "references" else QUI[sl["qui"]], " ".join(
-        "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR."
-        if sid == "compromis" and clic == 3 else texte
+        PHRASES_INTERACTIVES.get((sid, clic), texte)
         for texte, clic in sl["say"]
-    ))
+    ).replace("Mohamed continue avec les réglages et les conditions.", "Je passe la parole pour la reproductibilité des mesures."))
     for sid, sl in zip(G.IDS, G.SLIDES)
 ]
+parametres = TEXTES.pop(G.IDS.index("protocole"))
+TEXTES.insert(G.IDS.index("sensibilite") - 1, parametres)
 TEXTES.insert(G.IDS.index("sensibilite"), (
     "courbes_parametres", "Mohamed",
     "Chaque clic montre un paramètre. À gauche, l’énergie moyenne de l’encodeur en joules. À droite, le changement de PSNR par rapport au réglage de référence. Les échelles de qualité varient entre les cartes. Le PSNR bouge peu avec k et les itérations. Avec les QP, le compromis entre énergie et qualité devient plus visible.",
@@ -102,10 +114,10 @@ def main() -> None:
     ordre = [k for k, _, _ in TEXTES]
     mm = lambda s: f"{s // 60}:{s % 60:02d}"
     print("durées :", " · ".join(f"{k} {mm(slides[k]['sec'])}" for k in ordre if not k.startswith("annexe")))
-    a = sum(slides[k]["sec"] for k in ordre[: ordre.index("protocole")])
+    a = sum(slides[k]["sec"] for k in ordre[: ordre.index("repro")])
     print(f"Abdelaali {mm(a)} · Mohamed {mm(total - a)} · total {mm(total)}")
     sections = [("1 problématique", ["probleme"]), ("2 état de l'art + baseline", ["etat", "baseline"]), ("3 contribution", ["apports", "instrumentation", "validation"]),
-                ("4 protocole", ["materiel", "protocole", "repro"]), ("5 résultats", ["carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele"]), ("6 conclusion", ["limites", "conclusion", "questions"])]
+                ("4 protocole", ["materiel", "repro"]), ("5 résultats", ["carte", "interieur", "protocole", "courbes_parametres", "sensibilite", "compromis", "modele"]), ("6 conclusion", ["limites", "conclusion", "questions"])]
     print("par point :", " · ".join(f"{n} {mm(sum(slides[k]['sec'] for k in ks))}" for n, ks in sections), "(+ couverture et plan :", mm(slides["cover"]["sec"] + slides["plan"]["sec"]) + ")")
 
 

@@ -6,7 +6,7 @@
    "speaker": "Abdelaali"
   },
   "plan": {
-   "text": "Voici le plan : les six points demandés. Moi, je présente les trois premiers points, et les données du quatrième. Un : le problème. Deux : l’état de l’art et la référence. Trois : notre contribution. Mohamed continue avec les réglages, puis les résultats et la conclusion.",
+   "text": "Voici le plan : les six points demandés. Moi, je présente les trois premiers points, et les données du quatrième. Un : le problème. Deux : l’état de l’art et la référence. Trois : notre contribution. La deuxième partie présente la reproductibilité, puis le profil énergétique, les effets des réglages et la conclusion.",
    "sec": 20,
    "speaker": "Abdelaali"
   },
@@ -41,18 +41,13 @@
    "speaker": "Abdelaali"
   },
   "materiel": {
-   "text": "Quatrième point : le protocole et la reproductibilité. D’abord les données et le matériel. Les données : quatre séquences MPEG, quatre personnes scannées en 3D. Entre 757 000 et 1,09 million de points. Une image chacune, compressée seule. Le matériel : un portable AMD Ryzen 5 5600H. Six cœurs, douze threads. Fedora 44, 15 gigas de mémoire, sur secteur. Au repos, le processeur consomme environ 3,4 watts. Le capteur : RAPL, le compteur d’énergie du processeur, lu directement. Le logiciel : TMC2 et HM, un seul thread, identifiés par une empreinte. Un seul ordinateur : c’est une limite. On le dit. Mohamed continue avec les réglages et les conditions.",
+   "text": "Quatrième point : le protocole et la reproductibilité. D’abord les données et le matériel. Les données : quatre séquences MPEG, quatre personnes scannées en 3D. Entre 757 000 et 1,09 million de points. Une image chacune, compressée seule. Le matériel : un portable AMD Ryzen 5 5600H. Six cœurs, douze threads. Fedora 44, 15 gigas de mémoire, sur secteur. Au repos, le processeur consomme environ 3,4 watts. Le capteur : RAPL, le compteur d’énergie du processeur, lu directement. Le logiciel : TMC2 et HM, un seul thread, identifiés par une empreinte. Un seul ordinateur : c’est une limite. On le dit. Je passe la parole pour la reproductibilité des mesures.",
    "sec": 45,
    "speaker": "Abdelaali"
   },
-  "protocole": {
-   "text": "Merci Abdelaali. Voici les réglages et les conditions des essais. Quatre réglages, changés un à la fois autour de la référence. k de 5 à 64. Les itérations de 1 à 50. Le QP de la forme de moins 12 à 38. Le QP de la couleur de moins 12 à 48. Les mesures sont celles du premier point. Les conditions : l’ordre est mélangé au hasard. On attend 120 secondes entre deux compressions. On compare deux à deux. Chaque résultat a une marge d’erreur à 95 %. Au total, 1008 compressions, en cinq groupes indépendants, faits entre le 15 novembre et le 7 décembre. Tout est noté dans le dépôt.",
-   "sec": 45,
-   "speaker": "Mohamed"
-  },
   "repro": {
-   "text": "Peut-on refaire nos mesures ? Oui, presque tout. Le dépôt public contient les 1008 compressions, le patch de TMC2, les scripts et 415 tests. Les séquences et le code d’origine ne sont pas redistribués. Une chose n’a pas été refaite : compiler l’encodeur depuis un clone propre. Trois statuts. Mesuré : l’énergie par étape, les effets des réglages. Estimé : les sous-étapes de HM. Calculé : les marges d’erreur et les erreurs des modèles. Simulé : rien.",
-   "sec": 30,
+   "text": "Merci. Avant de regarder la carte de l’énergie, voyons ce qu’on peut reproduire. Le dépôt public contient les 1008 compressions, le patch de TMC2, les scripts et 415 tests. Les séquences et le code d’origine ne sont pas redistribués. Une chose n’a pas été refaite : compiler l’encodeur depuis un clone propre. Trois statuts. Mesuré : l’énergie par étape, les effets des réglages. Estimé : les sous-étapes de HM. Calculé : les marges d’erreur et les erreurs des modèles. Simulé : rien.",
+   "sec": 35,
    "speaker": "Mohamed"
   },
   "carte": {
@@ -61,8 +56,13 @@
    "speaker": "Mohamed"
   },
   "interieur": {
-   "text": "À l’intérieur des étapes. À gauche, les patches : mesurés. Pour longdress, le plus gros travail est de deviner la direction de chaque point : 53 %. Pour les trois autres, c’est raffiner le découpage : environ la moitié. Cela dépend de la séquence. À droite, HM : estimé avec le temps. La décision de mode prend 64 à 67 % de l’énergie de HM. Sur les dix étapes, c’est 38 à 47 %, plus que tous les patches : une cible stable.",
+   "text": "À l’intérieur des étapes. À gauche, les patches : mesurés. Pour longdress, le plus gros travail est de deviner la direction de chaque point : 53 %. Pour les trois autres, c’est raffiner le découpage : environ la moitié. Cela dépend de la séquence. À droite, HM : estimé avec le temps. La décision de mode prend 64 à 67 % de l’énergie de HM. Sur les dix étapes, c’est 38 à 47 %, plus que toute la génération des patches. Voyons maintenant quels réglages nous avons testés dans ces étapes.",
    "sec": 35,
+   "speaker": "Mohamed"
+  },
+  "protocole": {
+   "text": "Nous avons testé quatre réglages, un à la fois, en gardant les autres à leur valeur de référence. Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Le nombre d’itérations fixe combien de fois on raffine la segmentation. Dans HM, les deux QP règlent la quantification, l’un pour la géométrie et l’autre pour la couleur. Le tableau indique les plages testées et les valeurs de référence. Les conditions : l’ordre est mélangé au hasard. On attend 120 secondes entre deux compressions. On compare deux à deux. Chaque résultat a une marge d’erreur à 95 %. Au total, 1008 compressions réparties en cinq lots indépendants. Les courbes suivantes viennent du lot C, qui compare les quatre réglages sur les quatre séquences.",
+   "sec": 50,
    "speaker": "Mohamed"
   },
   "courbes_parametres": {

@@ -18,7 +18,7 @@ const CHAPS = [
   { n: 6, icon: "flag", court: "6 CONCLUSION", nom: "Conclusion et limites", q: "Que retenir, et où s’arrêtent nos résultats ?", chip: "6 · Conclusion et limites" },
 ];
 const LAST_A = 4;                                      // couleur des cartons de point : points 1 à 4 violet, 5 et 6 turquoise
-const FIRST_M = SPECS.findIndex((s) => s.id === "protocole");   // première diapositive de Mohamed (diapo 10) : le point 4 est partagé
+const FIRST_M = SPECS.findIndex((s) => s.id === "repro");       // première diapositive de Mohamed (diapo 10) : le point 4 est partagé
 const NMAIN = SPECS.filter((s) => !s.annex).length;    // les diapositives de secours (annexes) viennent après les références
 const posTxt = (i) => (i < NMAIN ? `${i + 1}/${NMAIN}` : `A${i - NMAIN + 1}/${SPECS.length - NMAIN}`);
 
@@ -157,13 +157,13 @@ function showSlide(i, st, dir, direct) {
     ui();
   };
   const chNew = s.chapter && prev && (!prev.chapter || prev.chapter.n !== s.chapter.n);
-  const relay = s.id === "protocole" && prev && prev.id === "materiel";          // passage de parole : Abdelaali -> Mohamed (diapo 10)
+  const relay = i === FIRST_M && prev && prev.id === "materiel";               // passage de parole après les données et le matériel
   if (dir > 0 && (chNew || relay) && splashOn && !instant) {
     const sp = $("splash"), c = s.chapter;
     sp.style.setProperty("--sy", "96%"); sp.style.setProperty("--sx", "50%");
     if (relay) {
       sp.style.setProperty("--sc", "#0F766E");
-      sp.querySelector(".n").textContent = "2"; sp.querySelector(".i").innerHTML = ico("repeat", 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Passage de parole"; sp.querySelector(".q").textContent = "Paramètres et conditions d’essai";
+      sp.querySelector(".n").textContent = "2"; sp.querySelector(".i").innerHTML = ico("repeat", 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Passage de parole"; sp.querySelector(".q").textContent = "Reproductibilité des mesures";
     } else {
       sp.style.setProperty("--sc", c.n > LAST_A ? "#0F766E" : "#4F46E5");
       sp.querySelector(".n").textContent = String(c.n); sp.querySelector(".i").innerHTML = ico(c.icon, 132, "#fff", 1.5); sp.querySelector(".k").textContent = "Point " + c.n + " sur 6 · " + c.nom; sp.querySelector(".q").textContent = c.q;
