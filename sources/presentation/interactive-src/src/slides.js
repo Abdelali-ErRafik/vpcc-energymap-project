@@ -61,7 +61,6 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
  <div class="abs" style="left:128px;top:240px;width:1080px;font:800 156px/1.0 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Où va l’énergie</span></span><span class="ln"><span>dans <span style="color:var(--violet)">V-PCC</span>${NB}?</span></span></div>
  ${box(128, 604, 1000, 120, `<span class="txt" style="font-size:36px">Une carte de l’énergie et du temps de l’encodeur MPEG TMC2, par étape et par sous-étape.</span>`, { d: .75 })}
  <div class="abs fx" data-s="0" data-fx="fade" style="left:1090px;top:64px;--d:.35s"><div class="glow"></div><canvas id="cvCover" class="abs" style="left:0;top:0"></canvas></div>
- ${box(1050, 84, 330, 64, `<span class="sm" style="font-size:24px;line-height:1.3">illustration schématique,<br>pas une séquence mesurée</span>`, { s: 0, fx: "fade", d: 1.1 })}
  ${spk(128, "Diapos 1 à 9", "A", "Abdelaali ER-RAFIK", "Problème, état de l’art, contribution, données", "var(--violet)")}
  ${spk(952, "Diapos 10 à 19", "M", "Mohamed MOUSSAAIF", "Paramètres, résultats, conclusion et limites", "var(--teal)")}
  ${box(128, 1000, 1200, 40, `<span class="sm">Encadrant : Dr Othmane Alaoui-Fdili · 14 décembre 2026</span>`, { s: 1, fx: "fade", d: .3 })}`;

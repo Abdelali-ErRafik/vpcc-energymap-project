@@ -67,7 +67,7 @@ COMMANDES = [
     ("A", "les deux diapos de secours (threads, M4) ; A de nouveau : retour à la diapo des questions"),
     ("N", "les notes sous la diapositive"),
     ("G", "aller à une diapositive (tape son numéro)"),
-    ("T", "couper ou remettre le grand écran de couleur qui annonce chaque point"),
+    ("T", "couper ou remettre les grands écrans de couleur"),
     ("Début  ·  Fin", "première diapositive · les références (diapo 20)"),
 ]
 
@@ -277,7 +277,7 @@ SLIDES = [
               ('Le capteur : RAPL, le compteur d’énergie du processeur, lu directement. Le logiciel : TMC2 et HM, un seul thread, identifiés par une empreinte.', 3),
               ('Un seul ordinateur : c’est une limite. On le dit. Mohamed continue avec les réglages et les conditions.', None)],
          clics=["Les quatre séquences, avec leur nombre de points (barres).", "La carte « Matériel » : processeur, cœurs, mémoire, système, alimentation, repos.", "La carte « Capteur et logiciel »."],
-         ecran=None,
+         ecran="Après le clic 3, clique une fois de plus : un écran turquoise « Mohamed prend la parole » passe une seconde. Puis Mohamed commence.",
          qa=[("Pourquoi un seul ordinateur ?", "C’est celui qu’on avait. La forme de la carte devrait se retrouver ailleurs, pas les chiffres. Ce n’est pas prouvé."),
              ("Pourquoi quatre séquences ?", "Ce sont les scans standard de MPEG, de même taille. Avec quatre, on ne peut pas être sûr de tout."),
              ("C’est quoi une empreinte SHA-256 ?", "Un code unique pour un fichier. Il prouve qu’on part des mêmes données et du même programme.")]),
