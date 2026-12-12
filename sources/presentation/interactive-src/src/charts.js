@@ -89,10 +89,10 @@ Charts.sensibilite = function (host, D, W = 960) {
   S.forEach(([p, nom, dom, c, plein], i) => {
     const d = D.sensibilite[p], y = top + i * pitch;
     b += `<text class="yl" x="-20" y="${y + bh / 2 - 4}" text-anchor="end">${nom}</text><text x="-20" y="${y + bh / 2 + 28}" text-anchor="end" style="font-size:24px">${dom}</text>`;
-    const tipS = `<b>${nom}</b> <span class=m>${dom}</span><br>moyenne : de ${frs(d.lo, 1)} % à ${frs(d.hi, 1)} %<br>extrêmes : ${frs(d.lo_min, 1)} % · ${frs(d.hi_max, 1)} %<br>` + SEQS.map((q) => `<span class=m>${q} : ${frs(d.par_seq[q][0], 0)} à ${frs(d.par_seq[q][1], 0)} %</span>`).join("<br>");
+    const tipS = `<b>${nom}</b> <span class=m>${dom}</span><br>moyenne : de ${frEffet(d.lo)} % à ${frEffet(d.hi)} %<br>extrêmes : ${frEffet(d.lo_min)} % · ${frEffet(d.hi_max)} %<br>` + SEQS.map((q) => `<span class=m>${q} : ${frEffet(d.par_seq[q][0])} à ${frEffet(d.par_seq[q][1])} %</span>`).join("<br>");
     b += `<rect class="grow" x="${X(d.lo)}" y="${y}" width="${X(d.hi) - X(d.lo)}" height="${bh}" rx="10" fill="${plein ? c : "#fff"}" stroke="${c}" stroke-width="4" style="--i:${i}" ${tipA(tipS)}/>`;
     b += `<g class="fd" style="--i:${i};--b:700ms"><line x1="${X(d.lo_min)}" x2="${X(d.hi_max)}" y1="${y + bh / 2}" y2="${y + bh / 2}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.lo_min)}" x2="${X(d.lo_min)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.hi_max)}" x2="${X(d.hi_max)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/>`;
-    b += `<text x="${X(d.hi_max) + 16}" y="${y + bh / 2 + 11}" font-size="32" font-weight="750" fill="${INKC}">${Math.round(d.etendue)} %</text></g>`;
+    b += `<text x="${X(d.hi_max) + 12}" y="${y + bh / 2 + 8}" font-size="24" font-weight="750" fill="${INKC}">${fr(d.etendue, 6)} %</text></g>`;
   });
   b += "</g>";
   const root = mount(host, W, HH, b);
@@ -119,7 +119,7 @@ Charts.kcurve = function (host, D, W = 780, HH = 520) {
     b += `<path class="draw" pathLength="1" d="${d}" fill="none" stroke="${SC[q]}" stroke-width="3" opacity=".55" style="--i:${j}"/>`;
   });
   b += `<path class="draw" pathLength="1" d="${Em.map((v, i) => `${i ? "L" : "M"}${xs(vs[i])},${Y(v)}`).join("")}" fill="none" stroke="${INKC}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="--i:5"/>`;
-  vs.forEach((v, i) => { b += `<g class="pop" style="--i:${i};--b:900ms" ${tipA(`<b>k = ${v}</b><br>énergie ${frs(Em[i], 1)} % · débit ${frs(Bm[i], 1)} %<br>PSNR géométrie ${frs(Pgm[i], 2)} dB · couleur ${frs(Pym[i], 2)} dB<br><span class=m>moyenne des 4 séquences</span>`)}><circle cx="${xs(v)}" cy="${Y(Em[i])}" r="11" fill="#fff" stroke="${INKC}" stroke-width="4"/></g>`; });
+  vs.forEach((v, i) => { b += `<g class="pop" style="--i:${i};--b:900ms" ${tipA(`<b>k = ${v}</b><br>énergie ${frEffet(Em[i])} % · débit ${frEffet(Bm[i])} %<br>ΔPSNR géométrie ${frEffet(Pgm[i])} dB · Y ${frEffet(Pym[i])} dB<br><span class=m>moyenne des 4 séquences</span>`)}><circle cx="${xs(v)}" cy="${Y(Em[i])}" r="11" fill="#fff" stroke="${INKC}" stroke-width="4"/></g>`; });
   b += `<g id="kc"><line x1="0" x2="0" y1="${T}" y2="${HH - B}" stroke="#4F46E5" stroke-width="3" stroke-dasharray="8 8"/><circle cx="0" cy="0" r="17" fill="#4F46E5" stroke="#fff" stroke-width="5"/></g></g>`;
   const root = mount(host, W, HH, b);
   const kc = root.querySelector("#kc");
@@ -128,6 +128,39 @@ Charts.kcurve = function (host, D, W = 780, HH = 520) {
     set(i) { kc.style.transition = "transform .6s cubic-bezier(.22,.7,.2,1)"; kc.setAttribute("transform", ""); kc.firstElementChild.setAttribute("x1", 0); kc.style.transform = `translateX(${xs(vs[i])}px)`; kc.lastElementChild.setAttribute("cy", Y(Em[i]));
       return { k: vs[i], dE: Em[i], dB: Bm[i], dPg: Pgm[i], dPy: Pym[i], perE: SEQS.map((q) => E[q][i]) }; } };
   return api;
+};
+
+// ---------------------------------------------------------------- courbes moyennes d’énergie et de PSNR pour un paramètre
+Charts.energieQualite = function (host, points, param, refValue, energyBounds) {
+  const panelW = 378, gap = 24, H = 244, L = 56, R = 22, top = 51, bottom = 207;
+  const xValue = param.log ? (v) => Math.log2(v) : (v) => v;
+  const xScale = scale(xValue(points[0].v), xValue(points.at(-1).v), L + 6, panelW - R - 6);
+  const X = (v) => xScale(xValue(v));
+  const amplitude = Math.max(.05, ...points.flatMap((p) => [Math.abs(p.dPg), Math.abs(p.dPy)]));
+  const unit = 10 ** Math.floor(Math.log10(1.1 * amplitude));
+  const limit = [1, 2.5, 5, 10].find((factor) => factor * unit > amplitude) * unit;
+  const panels = [
+    { label: "Énergie de l’encodeur (J)", bounds: energyBounds, ticks: niceTicks(...energyBounds, 100), decimals: 0,
+      curves: [["E", param.color, "c", param.open]] },
+    { label: "ΔPSNR (dB)", bounds: [-limit, limit], ticks: [-limit, -limit / 2, 0, limit / 2, limit],
+      decimals: limit < 1 ? 2 : 0, curves: [["dPg", COL.geo, "c", false], ["dPy", COL.att, "d", true]] },
+  ];
+  const tooltip = (p) => tipA(`<b>${param.label} · ${fr(p.v, 0)}</b>${p.v === refValue ? " · référence" : ""}<br>Énergie ${fr(p.E, 1)} J (${frs(p.dE, 1)} %)<br>ΔPSNR géométrie ${frs(p.dPg, 3)} dB<br>ΔPSNR couleur Y ${frs(p.dPy, 3)} dB`);
+  const body = panels.map((panel, j) => {
+    const Y = scale(...panel.bounds, bottom, top);
+    const grid = panel.ticks.map((v) => `<line class="${j === 1 && v === 0 ? "ab" : "gl"}" x1="${L}" x2="${panelW - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 10}" y="${Y(v) + 6}" text-anchor="end">${fr(v, panel.decimals)}</text>`).join("");
+    const ticks = param.ticks.map((v) => `<text x="${X(v)}" y="${bottom + 26}" text-anchor="middle"${v === refValue ? ' style="fill:var(--ink);font-weight:700"' : ""}>${fr(v, 0)}</text>`).join("");
+    const curves = panel.curves.map(([key, color, shape, open], i) => {
+      const line = points.map((p, k) => `${k ? "L" : "M"}${X(p.v)},${Y(p[key])}`).join("");
+      const marks = points.map((p, k) => `<g class="pop" style="--i:${k * .5};--b:550ms" ${tooltip(p)}>${mark(shape, X(p.v), Y(p[key]), 5.5, open ? "#fff" : color, `stroke="${open ? color : "#fff"}" stroke-width="2.5"`)}</g>`).join("");
+      return `<path class="draw" pathLength="1" d="${line}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="--i:${i}"/>${marks}`;
+    }).join("");
+    return `<g transform="translate(${j * (panelW + gap)},0)"><text x="${L}" y="25" class="lbl" font-size="23">${panel.label}</text><g class="ax" style="--tick-size:19px">${grid}${ticks}</g><line class="ab" x1="${X(refValue)}" x2="${X(refValue)}" y1="${top}" y2="${bottom}" stroke-dasharray="5 6"/>${curves}</g>`;
+  }).join("");
+  const root = mount(host, 2 * panelW + gap, H, body);
+  root.setAttribute("role", "img");
+  root.setAttribute("aria-label", `${param.label} · énergie moyenne en joules et variation du PSNR de géométrie et de couleur`);
+  return { go(on) { root.classList.toggle("go", on); } };
 };
 
 // ---------------------------------------------------------------- 5. threads : trois panneaux (temps, énergie, puissance) avec barres d'erreur

@@ -45,7 +45,7 @@ const ico = (n, size = 40, color = "currentColor", sw = 1.9) => `<svg class="ico
 const stat = (k) => `<span class="stat ${k}">${{ m: "MESURÉ", e: "ESTIMÉ", c: "CALCULÉ", s: "SIMULÉ" }[k]}</span>`;
 // répartition équilibrée : Abdelaali jusqu’aux données et au matériel (diapo 9), Mohamed à partir des paramètres (diapo 10)
 const IDS_A = ["cover", "plan", "probleme", "etat", "baseline", "apports", "instrumentation", "validation", "materiel"];
-const IDS_M = ["protocole", "repro", "carte", "interieur", "sensibilite", "compromis", "modele", "limites", "conclusion", "questions"];
+const IDS_M = ["protocole", "repro", "carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele", "limites", "conclusion", "questions"];
 
 // ================================================================ couverture
 SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
@@ -63,7 +63,7 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
  <div class="abs fx" data-s="0" data-fx="fade" style="left:1090px;top:64px;--d:.35s"><div class="glow"></div><canvas id="cvCover" class="abs" style="left:0;top:0"></canvas></div>
  ${box(1050, 84, 330, 64, `<span class="sm" style="font-size:24px;line-height:1.3">illustration schématique,<br>pas une séquence mesurée</span>`, { s: 0, fx: "fade", d: 1.1 })}
  ${spk(128, "Diapos 1 à 9", "A", "Abdelaali ER-RAFIK", "Problème, état de l’art, contribution, données", "var(--violet)")}
- ${spk(952, "Diapos 10 à 19", "M", "Mohamed MOUSSAAIF", "Paramètres, résultats, conclusion et limites", "var(--teal)")}
+ ${spk(952, "Diapos 10 à 20", "M", "Mohamed MOUSSAAIF", "Paramètres, résultats, conclusion et limites", "var(--teal)")}
  ${box(128, 1000, 1200, 40, `<span class="sm">Encadrant : Dr Othmane Alaoui-Fdili · 14 décembre 2026</span>`, { s: 1, fx: "fade", d: .3 })}`;
   },
   init(el) { const cv = el.querySelector("#cvCover"); el._cloud = Scenes.cloud(cv, { w: 720, h: 680, n: 2600, scale: 400, seed: 5, still: PV }); },
@@ -75,7 +75,7 @@ SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six point
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
                   ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel (A) puis paramètres, conditions (M)", "diapos 9–11", ["materiel", "protocole", "repro"]],
-                  ["Résultats et interprétation", "carte, leviers, compromis, modèle", "diapos 12–16", ["carte", "interieur", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 17–19", ["limites", "conclusion", "questions"]]];
+                  ["Résultats et interprétation", "carte, leviers, compromis, modèle", "diapos 12–17", ["carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 18–20", ["limites", "conclusion", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
     const tA = sec(IDS_A), tM = sec(IDS_M);
@@ -287,22 +287,61 @@ SPECS.push({ id: "interieur", ch: 5, title: "À l’intérieur : la décision de
   onStep(el, st) { el._p.go(st >= 1); el._h.go(st >= 2); el._d.go(st >= 3); if (st < 1) el._lg(); },
 });
 
+// ================================================================ point 5 : énergie et qualité sur toute la plage des paramètres
+const SWEEP_PANELS = [
+  { key: "nnNormalEstimation", label: "Nombre de voisins k", color: COL.patch, log: true, ticks: [5, 8, 16, 32, 64] },
+  { key: "iterationCountRefineSegmentation", label: "Itérations de raffinement", color: COL.patch, log: true, open: true, ticks: [1, 2, 5, 10, 20, 50] },
+  { key: "geometryQP", label: "QP de géométrie", color: COL.geo, ticks: [-12, 10, 24, 38] },
+  { key: "attributeQP", label: "QP d’attribut", color: COL.att, ticks: [-12, 16, 32, 48] },
+];
+SPECS.push({ id: "courbes_parametres", ch: 5, title: "Énergie et qualité selon les quatre paramètres",
+  steps: ["nombre de voisins k", "itérations de raffinement", "QP de géométrie", "QP d’attribut"],
+  html: () => `
+ ${box(128, 212, 1664, 40, `<span class="sm" style="font-size:25px">Lot C · moyenne des quatre séquences, trois blocs · un paramètre à la fois</span>`, { fx: "fade" })}
+ ${SWEEP_PANELS.map((p, i) => card(128 + i % 2 * 844, 266 + Math.floor(i / 2) * 332, 820, 312,
+   `<div class="abs" style="left:28px;top:15px;display:flex;align-items:center;gap:14px;font:700 30px var(--display);color:var(--ink)">
+      <span style="width:14px;height:14px;border-radius:50%;background:${p.open ? "#fff" : p.color};border:3px solid ${p.color}"></span>${p.label}
+    </div>${host("hSweep" + i, 20, 52, 780, 244)}`, { s: i + 1, cls: "sweep-card" })).join("")}
+ ${box(128, 928, 1664, 46, `<div class="sm" style="display:flex;align-items:center;gap:32px;font-size:24px">
+    <span><b style="color:${COL.geo}">●</b> PSNR géométrie</span><span><b style="color:${COL.att}">◇</b> PSNR couleur Y</span>
+    <span>Pointillés&nbsp;: réglage de référence</span><span>k et itérations en échelle log.</span><span>Échelles PSNR par paramètre</span></div>`, { s: 1, fx: "fade" })}`,
+  init(el, c) {
+    const metrics = ["E", "dE", "dPg", "dPy"];
+    const series = SWEEP_PANELS.map(({ key }) => {
+      const rows = SEQS.map((q) => new Map(c.D.courbes[q][key].map((p) => [p.v, p])));
+      return [...rows[0].keys()].sort((a, b) => a - b).map((v) => ({ v,
+        ...Object.fromEntries(metrics.map((metric) => [metric, mean(rows.map((r) => r.get(v)[metric]))])),
+      }));
+    });
+    const energies = series.flatMap((points) => points.map((p) => p.E));
+    const bounds = [Math.floor((Math.min(...energies) - 10) / 50) * 50, Math.ceil((Math.max(...energies) + 10) / 50) * 50];
+    el._sweeps = SWEEP_PANELS.map((p, i) => Charts.energieQualite(el.querySelector("#hSweep" + i), series[i], p, c.D.ref_vals[p.key], bounds));
+  },
+  onStep(el, st) { el._sweeps.forEach((chart, i) => chart.go(st > i)); },
+});
+
 // ================================================================ point 5 : le levier k, par rapport à la baseline
-SPECS.push({ id: "sensibilite", ch: 5, title: "Réduire k de 16 à 8 : −3,7" + NB + "% d’énergie, à confirmer", steps: ["sensibilité aux quatre paramètres", "le levier k : explorateur", "la réserve : à confirmer"],
+SPECS.push({ id: "sensibilite", ch: 5, title: "Réduire k de 16 à 8 économise de l’énergie", steps: ["sensibilité aux quatre paramètres", "le levier k : explorateur", "intervalle de confiance"],
   html: () => `
  ${card(128, 252, 880, 688, `<div class="kick" style="margin:26px 36px 0;font-size:24px">Sensibilité aux quatre paramètres</div><span class="abs" style="right:28px;top:20px">${stat("m")}</span>${host("hSens", 40, 84, 800, 590)}`, { s: 1 })}
  ${card(1032, 252, 760, 688, `<div class="kick" style="margin:26px 34px 0;font-size:24px">Explorateur : énergie selon k</div><span class="abs" style="right:26px;top:20px">${stat("m")}</span>
-   <div class="abs" style="left:34px;top:62px"><div class="big" id="kdE" style="font-size:92px;white-space:nowrap">−3,7${NB}%</div><div class="sm" style="font-size:25px;margin-top:2px;max-width:340px">d’énergie de l’encodeur, k = <b id="kk">8</b> au lieu de 16</div></div>
-   <div class="abs" style="right:30px;top:80px;text-align:right;font:500 27px/1.5 var(--sans);color:var(--soft)">débit <b id="kdB" style="color:var(--ink)">+0,7${NB}%</b><br>PSNR géométrie <b id="kdP" style="color:var(--ink)">0,00${NB}dB</b><br><span style="font-size:24px">couleur : ≤ 0,27${NB}dB (article)</span></div>
+   <div class="abs" style="left:34px;top:82px;width:344px"><div class="big num" id="kdE" style="font-size:52px;white-space:nowrap"></div><div class="sm" style="font-size:24px;margin-top:8px">Énergie de l’encodeur<br>k = <b id="kk"></b> comparé à 16</div></div>
+   <div class="abs num" style="right:30px;top:84px;width:330px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font:500 23px/1.2 var(--sans);color:var(--soft);white-space:nowrap">
+      <span>Débit</span><b id="kdB" style="color:var(--ink);text-align:right"></b>
+      <span>ΔPSNR géom.</span><b id="kdP" style="color:var(--ink);text-align:right"></b>
+      <span>ΔPSNR Y</span><b id="kdY" style="color:var(--ink);text-align:right"></b></div>
    ${host("hK", 28, 240, 700, 290)}
    <div class="abs" data-int style="left:34px;top:538px;width:692px"><input id="kRange" type="range" min="0" max="8" step="1" value="4"/><div id="kTicks" style="display:flex;justify-content:space-between;font:600 24px var(--mono);color:var(--mute);margin-top:12px"></div></div>
-   ${box(34, 600, 692, 52, `<span style="font:650 25px/1.25 var(--sans);color:#92400E">À confirmer : l’IC à 95${NB}% exclut zéro sur 2 séquences sur 4 ; BD-rate non réalisé</span>`, { s: 3, fx: "pop", style: "background:#FEF3C7;border:2px solid #F59E0B;border-radius:18px;padding:7px 16px;height:auto;width:692px" })}`, { s: 2, hl: true })}`,
+   ${box(34, 600, 692, 52, `<span style="font:650 25px/1.25 var(--sans);color:#92400E">L’IC à 95${NB}% exclut zéro sur 2 séquences sur 4. Comparaison à QP fixé.</span>`, { s: 3, fx: "pop", style: "background:#FEF3C7;border:2px solid #F59E0B;border-radius:18px;padding:7px 16px;height:auto;width:692px" })}`, { s: 2, hl: true })}`,
   init(el, c) {
     el._s = Charts.sensibilite(el.querySelector("#hSens"), c.D, 800);
     const kc = el._k = Charts.kcurve(el.querySelector("#hK"), c.D, 700, 290), rg = el.querySelector("#kRange");
     el.querySelector("#kTicks").innerHTML = kc.vs.map((v) => `<span style="${v === 16 ? "color:var(--ink);font-weight:700" : ""}">${v}</span>`).join("");
     const upd = (i) => { const r = kc.set(i); rg.value = i; rg.style.setProperty("--p", (i / (kc.vs.length - 1) * 100) + "%");
-      el.querySelector("#kdE").textContent = frs(r.dE, 1) + NB + "%"; el.querySelector("#kk").textContent = r.k; el.querySelector("#kdB").textContent = frs(r.dB, 1) + NB + "%"; el.querySelector("#kdP").textContent = frs(r.dPg, 2) + NB + "dB";
+      el.querySelector("#kdE").textContent = frEffet(r.dE) + NB + "%"; el.querySelector("#kk").textContent = r.k;
+      el.querySelector("#kdB").textContent = frEffet(r.dB) + NB + "%";
+      el.querySelector("#kdP").textContent = frEffet(r.dPg) + NB + "dB";
+      el.querySelector("#kdY").textContent = frEffet(r.dPy) + NB + "dB";
       el.querySelector("#kdE").style.color = r.dE < 0 ? "var(--teal)" : r.dE > 0 ? "var(--amber)" : "var(--ink)"; };
     el._upd = upd; rg.addEventListener("input", () => upd(+rg.value)); upd(kc.i16);
   },
@@ -314,23 +353,22 @@ SPECS.push({ id: "sensibilite", ch: 5, title: "Réduire k de 16 à 8 : −3,7" +
 });
 
 // ================================================================ point 5 : compromis énergie, temps, débit, qualité
-SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit, qualité", steps: ["k et les itérations", "les deux QP", "les threads, et le message"],
+SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit, qualité", steps: ["k et les itérations", "les deux QP", "bilan des compromis"],
   html: (c) => {
-    const R = c.D.compromis, cols = [["Énergie", 490], ["Temps", 720], ["Débit", 950], ["Forme (dB)", 1180], ["Couleur (dB)", 1410]];
-    const pc = (v) => (Math.abs(v) < .05 ? "0,0" : frs(v, 1)) + NB + "%", db = (v) => (Math.abs(v) < .05 ? "0,0" : frs(v, 1)) + NB + "dB";
+    const R = c.D.compromis, cols = [["Énergie (%)", 490], ["Temps (%)", 720], ["Débit (%)", 950], ["ΔPSNR géom. (dB)", 1180], ["ΔPSNR Y (dB)", 1410]];
     const cls = (v, th) => (v <= -th ? "g" : v >= th ? "r" : "n"), clsq = (v) => (v <= -.1 ? "r" : v >= .1 ? "g" : "n");
-    let s = card(128, 252, 1664, 574, `<span class="abs" style="right:28px;top:22px">${stat("m")}</span>
-      <div class="kick abs" style="left:36px;top:30px;font-size:21px">Moyenne des 4 séquences · par paires · baseline : k 16, 10 itérations, QP 24 / 32, 1 thread</div>
-      ${cols.map(([t, x]) => `<div class="abs kick" style="left:${x}px;top:84px;width:210px;text-align:center;font-size:21px;color:var(--mute)">${t}</div>`).join("")}
+    let s = card(128, 252, 1664, 484, `<span class="abs" style="right:28px;top:22px">${stat("m")}</span>
+      <div class="kick abs" style="left:36px;top:30px;font-size:21px">Moyenne appariée des 4 séquences · réf. : k 16, 10 itérations, QP 24 / 32, 1 thread</div>
+      ${cols.map(([t, x]) => `<div class="abs kick" style="left:${x}px;top:84px;width:210px;text-align:center;font-size:19px;letter-spacing:.05em;color:var(--mute)">${t}</div>`).join("")}
       <div class="abs" style="left:36px;right:36px;top:122px;height:2px;background:rgba(27,37,89,.14)"></div>`, { s: 0 });
     R.forEach((r, i) => {
-      const st = i < 2 ? 1 : i < 4 ? 2 : 3, y = 136 + i * 72;
-      const cells = [[pc(r.E), cls(r.E, 1)], [pc(r.T), cls(r.T, 1)], [pc(r.B), cls(r.B, 1.5)], [db(r.Pg), clsq(r.Pg)], [db(r.Py), clsq(r.Py)]];
+      const st = i < 2 ? 1 : 2, y = 136 + i * 80;
+      const cells = [[r.E, cls(r.E, 1)], [r.T, cls(r.T, 1)], [r.B, cls(r.B, 1.5)], [r.Pg, clsq(r.Pg)], [r.Py, clsq(r.Py)]];
       s += `<div class="abs fx" data-s="${st}" data-fx="rise" style="left:164px;top:${252 + y}px;width:1592px;height:64px;--d:${(i % 2) * .12}s"><div class="abs" style="left:0;top:0;height:64px;display:flex;align-items:center;font:650 29px var(--sans);color:var(--ink)">${r.label}</div>
-        ${cells.map(([t, k], j) => `<div class="cell ${k}" style="left:${cols[j][1] - 36}px">${t}</div>`).join("")}</div>`;
+        ${cells.map(([v, k], j) => `<div class="cell ${k}" style="left:${cols[j][1] - 36}px">${frEffet(v)}</div>`).join("")}</div>`;
     });
-    s += box(164, 252 + 136 + 5 * 72 + 6, 1592, 40, `<span class="sm" style="font-size:24px">6 threads : la puissance moyenne monte de 5 à 12 % ; flux binaires identiques, donc débit et qualité inchangés.</span>`, { s: 3, fx: "fade", d: .4 });
-    s += card(128, 842, 1664, 98, `<div class="abs txt" style="left:40px;top:0;width:1584px;height:98px;display:flex;align-items:center;font-size:29px;line-height:1.24"><span><b style="color:var(--teal)">k est le seul levier presque gratuit</b> : moins d’énergie, aucune perte de qualité. Les <b>QP</b> échangent qualité, débit et énergie. Les <b>threads</b> gagnent du temps, peu d’énergie.</span></div>`, { s: 3, hl: true });
+    s += box(164, 700, 1592, 32, `<span class="sm" style="font-size:23px">Lot C · énergie et temps de l’encodeur</span>`, { s: 1, fx: "fade" });
+    s += card(128, 758, 1664, 98, `<div class="abs txt" style="left:40px;top:0;width:1584px;height:98px;display:flex;align-items:center;font-size:29px;line-height:1.24"><span><b style="color:var(--teal)">k = 8</b> économise de l’énergie avec un PSNR quasi stable. Les <b>QP</b> échangent qualité, débit et énergie.</span></div>`, { s: 3, hl: true });
     return s;
   },
 });
@@ -358,7 +396,7 @@ SPECS.push({ id: "modele", ch: 5, title: "Le modèle prévu échoue ; M4 est con
 SPECS.push({ id: "limites", ch: 6, title: "Limites : ce que l’étude permet, et ne permet pas", steps: ["nous affirmons", "nous n’affirmons pas"],
   html: () => {
     const L = [["Nous affirmons", "var(--teal)", 1, "ok", ["Trois étapes dominent l’énergie, les mêmes sur 4 séquences (H1).", "La mesure est reproductible : effets répliqués, flux identiques.", `Les sondes coûtent peu : +3,9${NB}% d’énergie.`, "Le nombre de points ne suffit pas à prédire le coût (H2 rejetée a priori)."]],
-      ["Nous n’affirmons pas", "var(--amber)", 2, "wa", ["Des joules absolus fiables : RAPL est modélisé sur AMD (Zen 2 [10] ; notre Zen 3 peut l’être).", "Une généralisation : 1 portable, 4 séquences, 1 trame, all-intra, 1 thread.", "Que M4 soit validé : conçu a posteriori, à confirmer sur une séquence indépendante.", `Le gain de k${NB}=${NB}8 à qualité égale : BD-rate non réalisé.`]]];
+      ["Nous n’affirmons pas", "var(--amber)", 2, "wa", ["Des joules absolus fiables : RAPL est modélisé sur AMD (Zen 2 [10] ; notre Zen 3 peut l’être).", "Une généralisation : 1 portable, 4 séquences, 1 trame, all-intra, 1 thread.", "La précision de M4 sur une nouvelle séquence. Le modèle a été conçu a posteriori.", `Le gain de k${NB}=${NB}8 à qualité égale : BD-rate non réalisé.`]]];
     return L.map(([t, col, s, ic, items], i) => card(128 + i * 844, 252, 820, 688, `<div class="abs" style="left:38px;top:30px;font:700 44px var(--display);color:${col}">${t}</div>` + items.map((x, j) => `<div class="li fx" data-s="${s}" data-fx="left" style="top:${120 + j * 138}px;--d:${.25 + j * .22}s"><i class="ic ${ic}"></i><span>${x}</span></div>`).join(""), { s, hl: false, style: `border-color:${col}` })).join("");
   },
 });
@@ -366,12 +404,12 @@ SPECS.push({ id: "limites", ch: 6, title: "Limites : ce que l’étude permet, e
 // ================================================================ point 6 : conclusion
 SPECS.push({ id: "conclusion", ch: 6, title: "Trois étapes portent l’énergie ;\nla décision de mode de HM est une cible stable", steps: ["les trois résultats", "à retenir : la décision de mode de HM", "la suite"],
   html: () => `
- ${[["94–96", "de l’énergie dans trois étapes : patches, HM géométrie, HM attributs", [94, 96], 0], ["−3,7", "d’énergie en passant k de 16 à 8, à confirmer par un BD-rate", [-3.7], 1], ["1,6–2,9", "d’erreur de M4 sur l’énergie, après calibration (a posteriori)", [1.6, 2.9], 2]].map(([big, txt, vals, i]) =>
+ ${[["94–96", "de l’énergie dans trois étapes : patches, HM géométrie, HM attributs", [94, 96], 0], ["−3,7", "d’énergie en passant k de 16 à 8, à QP fixé", [-3.7], 1], ["1,6–2,9", "d’erreur de M4 sur l’énergie, après calibration (a posteriori)", [1.6, 2.9], 2]].map(([big, txt, vals, i]) =>
    card(912, 336 + i * 164, 880, 144, `<div class="abs big" style="left:34px;top:0;height:144px;display:flex;align-items:center;font-size:62px;color:var(--teal)">${vals.length === 2 ? cnt(vals[0], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 }) + "–" + cnt(vals[1], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 + 100 }) : cnt(vals[0], { s: 1, dec: 1, delay: i * 150 })}<span style="font-size:48px">${NB}%</span></div><div class="abs txt" style="left:350px;top:0;width:500px;height:144px;display:flex;align-items:center;font-size:29px">${txt}</div>`, { s: 1, d: i * .15, fx: "pop" })).join("")}
  ${card(128, 336, 760, 474, `<div class="kick" style="margin:30px 44px 0">À retenir</div><div class="abs big" style="left:40px;top:70px;font-size:150px;white-space:nowrap">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}<span style="font-size:96px">${NB}%</span></div>
    <div class="abs txt" style="left:44px;top:250px;width:680px;font-size:33px;line-height:1.3">de l’énergie des dix étapes : <b>la décision de mode de HM</b>.</div>
    <div class="abs sm" style="left:44px;top:352px;width:680px;font-size:27px">Plus que toute la génération des patches, sur chacune des quatre séquences. Sa part dans HM est la même partout (64–67${NB}%).</div>`, { s: 2, hl: true, fx: "pop", style: "border-width:3px" })}
- ${card(128, 834, 1664, 110, `<div class="abs txt" style="left:44px;top:0;height:110px;width:1580px;display:flex;align-items:center;font-size:29px;line-height:1.25"><span><b style="color:var(--teal);font-family:var(--mono);letter-spacing:.1em">SUITE</b>  Confirmer M4 sur une séquence indépendante et sur une seconde machine avec wattmètre externe ; réaliser le BD-rate de k ; identifier la propriété du contenu qui pilote le coût du raffinement.</span></div>`, { s: 3, hl: true })}`,
+ ${card(128, 834, 1664, 110, `<div class="abs txt" style="left:44px;top:0;height:110px;width:1580px;display:flex;align-items:center;font-size:29px;line-height:1.25"><span><b style="color:var(--teal);font-family:var(--mono);letter-spacing:.1em">SUITE</b>  Évaluer M4 sur une séquence indépendante et mesurer sur une seconde machine avec un wattmètre. Comparer k à qualité égale et expliquer le coût du raffinement.</span></div>`, { s: 3, hl: true })}`,
 });
 
 // ================================================================ questions
@@ -417,7 +455,7 @@ SPECS.push({ id: "annexe_m4", ch: 0, annex: true, chip: "Annexe · diapositive d
   html: () => `
  ${box(128, 214, 1664, 46, `<span class="sm" style="font-size:27px">M4 : énergie prédite = moyenne de 4 encodages de référence × effet relatif appris sur les autres séquences.</span>`, { s: 0, fx: "fade", d: .5 })}
  ${card(128, 276, 760, 664, `${legend([["M4 complet", "M4 complet", "#2A78D6"], ["sans effets relatifs", "sans effets relatifs", "#8A93A8"], ["sans calibration", "sans calibration", "#EB6834"]], "lgAbl", "left:24px;top:16px;gap:14px;font-size:24px")}${host("hAbl", 14, 70, 730, 360)}
-   <div class="abs fx" data-s="3" data-fx="pop" style="left:26px;top:440px;width:708px;padding:12px 20px;border-radius:20px;background:#FEF3C7;border:2px solid #F59E0B;font:650 25px/1.3 var(--sans);color:#92400E">A posteriori : conçu après avoir vu les données. Erreurs optimistes tant qu’une séquence indépendante ne les confirme pas.</div>
+   <div class="abs fx" data-s="3" data-fx="pop" style="left:26px;top:440px;width:708px;padding:12px 20px;border-radius:20px;background:#FEF3C7;border:2px solid #F59E0B;font:650 25px/1.3 var(--sans);color:#92400E">M4 a été conçu après analyse des résultats. Les erreurs présentées concernent les quatre séquences de l’étude.</div>
    <div class="abs sm fx" data-s="3" style="left:26px;top:584px;width:708px;font-size:24px;--d:.25s">Robuste : effets appris sur une seule séquence, <b>${cnt(2.3, { dec: 1, s: 3 })}–${cnt(3.2, { dec: 1, s: 3 })}${NB}%</b> ; calibration sur une autre configuration, <b>${cnt(2.6, { dec: 1, s: 3 })}–${cnt(3.5, { dec: 1, s: 3 })}${NB}%</b>.</div>`, { s: 1 })}
  ${card(912, 276, 880, 664, `<div class="kick" style="margin:22px 30px 0;font-size:24px">Explorateur de prédiction (M4)</div>
    <div class="abs" data-int style="left:26px;top:60px"><div class="seg2" id="exSeq">${SEQS.map((q) => `<button data-k="${q}" class="${q === "soldier" ? "on" : ""}" style="height:44px;padding:0 16px;font-size:24px">${q}</button>`).join("")}</div></div>
@@ -447,4 +485,3 @@ SPECS.push({ id: "annexe_m4", ch: 0, annex: true, chip: "Annexe · diapositive d
     else if (st >= 2) { rg.value = 0; el._show(el._m.set(0)); }
   },
 });
-

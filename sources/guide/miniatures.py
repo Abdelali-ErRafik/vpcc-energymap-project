@@ -8,6 +8,7 @@ La capture se fait avec « réduire les animations » forcé : le diaporama affi
 diapositive (compteurs à leur valeur, graphiques dessinés, bloc de HM découpé), sans attendre une animation.
 """
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -16,11 +17,11 @@ from pathlib import Path
 
 from PIL import Image
 
+import guide_content as C
+
 ICI = Path(__file__).resolve().parent
 DECK = ICI.parent / "presentation" / "soutenance-interactive.html"
 SORTIE = ICI / "miniatures"
-# (numéro de diapositive, nombre de clics) : l'état final est « diapositive.clics »
-CLICS = [1, 2, 4, 3, 3, 4, 3, 4, 3, 3, 2, 2, 3, 3, 3, 3, 2, 3, 0, 0, 2, 3]
 LARGEUR = 1200  # pixels de la miniature enregistrée (la diapositive fait 1920 x 1080)
 
 
@@ -38,13 +39,16 @@ def navigateur() -> str:
 def main() -> None:
     if not DECK.exists():
         sys.exit(f"Diaporama introuvable : {DECK}")
+    ids = re.findall(r'SPECS\.push\(\{\s*id:\s*"([^"]+)"', DECK.read_text(encoding="utf-8"))
+    positions = {sid: n for n, sid in enumerate(ids, start=1)}
     SORTIE.mkdir(exist_ok=True)
     nav = navigateur()
     profil = tempfile.mkdtemp(prefix="guide_miniatures_")
     try:
-        for i, k in enumerate(CLICS, start=1):
+        for sid, slide in zip(C.IDS, C.SLIDES, strict=True):
+            i, k = slide["n"], len(slide["clics"])
             png = Path(profil) / f"s{i:02d}.png"
-            url = DECK.resolve().as_uri() + f"#{i}.{k}"
+            url = DECK.resolve().as_uri() + f"#{positions[sid]}.{k}"
             subprocess.run([nav, "--headless=new", "--disable-gpu", "--hide-scrollbars", "--force-prefers-reduced-motion", "--window-size=1920,1080",
                             "--virtual-time-budget=5000", f"--user-data-dir={profil}", f"--screenshot={png}", url],
                            check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)

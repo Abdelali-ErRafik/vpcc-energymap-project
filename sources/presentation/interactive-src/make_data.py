@@ -73,8 +73,8 @@ sens = pd.read_csv(ART / "modele_sensibilite.csv")
 D["sensibilite"] = {}
 for p in PARAMS:
     g = sens[sens.parametre == p]
-    D["sensibilite"][p] = {"lo": r(g.min_pct.mean(), 2), "hi": r(g.max_pct.mean(), 2), "lo_min": r(g.min_pct.min(), 2), "hi_max": r(g.max_pct.max(), 2),
-                           "etendue": r(g.etendue_pct.mean(), 1), "par_seq": {row.sequence: [r(row.min_pct, 2), r(row.max_pct, 2)] for row in g.itertuples()}}
+    D["sensibilite"][p] = {"lo": float(g.min_pct.mean()), "hi": float(g.max_pct.mean()), "lo_min": float(g.min_pct.min()), "hi_max": float(g.max_pct.max()),
+                           "etendue": float(g.etendue_pct.mean()), "par_seq": {row.sequence: [row.min_pct, row.max_pct] for row in g.itertuples()}}
 
 # ---------------------------------------------------------------- 4. courbes énergie / qualité / débit selon chaque paramètre (lot C), avec prédiction M4
 c = runs[runs.lot == "04/12"]
@@ -106,7 +106,7 @@ for q in SEQS:
                 dE, dB, dPg, dPy = eff("E_enc_j"), eff("total_bpp"), eff("psnr_p2point", True), eff("psnr_y", True)
             gv = g_all[(g_all.parameter_value == v)]
             pts.append({"v": float(v), "E": r(e.E_enc_j, 2), "pred": r(e.pred, 2), "err": r(e.erreur_pct, 2),
-                        "dE": r(dE, 3), "dB": r(dB, 3), "dPg": r(dPg, 4), "dPy": r(dPy, 4), "n": int(len(gv))})
+                        "dE": dE, "dB": dB, "dPg": dPg, "dPy": dPy, "n": int(len(gv))})
         curves[q][p] = pts
 D["courbes"] = curves
 D["ref_vals"] = ref_vals
@@ -143,10 +143,8 @@ for par, val, label, de, a_ in (("nnNormalEstimation", 8, "k : 16 → 8", 16, 8)
                                 ("geometryQP", 32, "QP géométrie : 24 → 32", 24, 32), ("attributeQP", 42, "QP attribut : 32 → 42", 32, 42)):
     E, Tm, B = eff_move(par, val, "E_enc_j"), eff_move(par, val, "T_enc_s"), eff_move(par, val, "total_bpp")
     Pg, Py = eff_move(par, val, "psnr_p2point", True), eff_move(par, val, "psnr_y", True)
-    comp.append({"label": label, "E": r(np.mean(E), 2), "Emin": r(min(E), 1), "Emax": r(max(E), 1), "T": r(np.mean(Tm), 2), "B": r(np.mean(B), 2), "Pg": r(np.mean(Pg), 3), "Py": r(np.mean(Py), 3)})
-th6 = [row for q in SEQS for row in D["threads"][q] if row["nbThread"] == 6]
-comp.append({"label": "6 threads (au lieu de 1)", "E": r(np.mean([x["d_energie_pct"] for x in th6]), 2), "Emin": r(min(x["d_energie_pct"] for x in th6), 1), "Emax": r(max(x["d_energie_pct"] for x in th6), 1),
-             "T": r(np.mean([x["d_temps_pct"] for x in th6]), 2), "B": 0.0, "Pg": 0.0, "Py": 0.0, "P": r(np.mean([x["d_puissance_pct"] for x in th6]), 2)})
+    comp.append({"label": label, "E": float(np.mean(E)), "Emin": min(E), "Emax": max(E),
+                 "T": float(np.mean(Tm)), "B": float(np.mean(B)), "Pg": float(np.mean(Pg)), "Py": float(np.mean(Py))})
 D["compromis"] = comp
 
 # ---------------------------------------------------------------- 8. lots

@@ -223,7 +223,7 @@ def p_couverture(num):
       <h1>Guide de présentation</h1><div class="sub">Ce que je dis, diapositive par diapositive, en mots simples</div>
       <div class="titre">{T(C.TITRE)}<br><span style="font-weight:400;color:var(--soft)">{T(C.SOUS_TITRE)}</span></div>
       {pil}
-      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide fait pour le diaporama interactif de 22 diapositives (19 pour l’exposé, 1 de références, 2 de secours ; 56 clics), qui suit les six points demandés par l’enseignant. Version du {T(C.DATE)}.</div></div>"""
+      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide des 22 diapositives du PowerPoint (56 clics). Dans le HTML interactif, les courbes des paramètres occupent la diapositive 14. Les diapositives suivantes sont décalées d’une place. Version du {T(C.DATE)}.</div></div>"""
     return f'<section class="page e">{corps}</section>'
 
 

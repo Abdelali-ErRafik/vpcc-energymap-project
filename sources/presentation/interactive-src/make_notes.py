@@ -35,7 +35,7 @@ TEXTES_TECHNIQUES = [
     ("compromis", "Mohamed", "Les compromis, par rapport à la baseline, moyenne des quatre séquences. k de 16 à 8 : moins 3,7 % d’énergie, moins 5,9 % de temps, plus 1 % de débit, qualité inchangée : le seul levier presque gratuit. Les itérations n’apportent rien. Les QP échangent : le QP de géométrie à 32 économise 5 % d’énergie et 13 % de débit, mais perd 3,2 décibels ; celui d’attribut à 42 réduit le débit de moitié, mais perd 4,6 décibels. Six threads : moins 13 % de temps, moins 4 % d’énergie."),
     ("modele", "Mohamed", "Le modèle de coût, calculé par validation croisée entre séquences. Quatre critères fixés à l’avance, seuil de 25 % : les modèles prévus échouent à C1, C2 et C3. Sur soldier, les modèles linéaires se trompent de 36 à 41 %, le meilleur de 21 %, pire que le modèle naïf à 17 %. Cause : le coût du raffinement varie d’un facteur 8,5 entre séquences de taille voisine, donc le nombre de points ne suffit pas ; H2 est rejetée. M4, ajouté après avoir vu les données et déclaré comme tel, atteint 1,6 à 2,9 % d’erreur : optimiste tant qu’une séquence indépendante ne le confirme pas."),
     ("limites", "Mohamed", "Sixième point : conclusion et limites. Nous affirmons : trois étapes dominent l’énergie, les mêmes sur quatre séquences ; la mesure est reproductible ; les sondes coûtent peu. Nous n’affirmons pas : des joules absolus fiables, car RAPL est modélisé sur AMD Zen 2 et notre Zen 3 peut l’être ; une généralisation, avec un portable, quatre séquences, un thread ; que M4 soit validé ; ni le gain de k égal 8 à qualité égale, faute de BD-rate."),
-    ("conclusion", "Mohamed", "En réponse à notre question : trois étapes portent 94 à 96 % de l’énergie. Réduire k de 16 à 8 économise 3,7 % d’énergie, à confirmer par un BD-rate. M4 prédit à 1,6 à 2,9 %, mais a posteriori. Si l’on ne retient qu’une chose : la décision de mode de HM, 38 à 47 % de l’énergie des dix étapes, une cible stable. La suite : confirmer M4 sur une séquence indépendante, et sur une seconde machine avec wattmètre."),
+    ("conclusion", "Mohamed", "En réponse à notre question : trois étapes portent 94 à 96 % de l’énergie. Réduire k de 16 à 8 économise 3,7 % d’énergie à QP fixé. M4 prédit à 1,6 à 2,9 %, mais a posteriori. Si l’on ne retient qu’une chose : la décision de mode de HM, 38 à 47 % de l’énergie des dix étapes, une cible stable. La suite consiste à évaluer M4 sur une nouvelle séquence et à mesurer sur une seconde machine avec un wattmètre."),
     ("questions", "Ensemble", "Merci de votre attention. Nous sommes prêts pour vos questions. Code, données et article sont publics."),
     ("references", "", "Références citées dans l’exposé, avec leur niveau de lecture quand il est limité : la référence 7 n’est connue que par son titre, la référence 9 que par son résumé. Les références 3 à 5 sont les travaux qui accélèrent la génération des patches ; 2 donne les temps d’exécution complets ; 6 et 7 sont les travaux voisins sur l’énergie ; 8 à 10 concernent le compteur RAPL ; 11 et 12 décrivent les données et les logiciels. La liste complète, avec 20 références, est dans l’article."),
     ("annexe_threads", "Ensemble", "Diapositive de secours : les threads. Le lot D encode chaque séquence avec 1, 2, 4 et 6 threads, flux identiques. De 1 à 6 threads, le temps baisse de 7 à 16 %, l’énergie de 2 à 6 % seulement, car la puissance monte de 5 à 12 %. L’énergie de soldier reste compatible avec zéro. Selon la loi d’Amdahl, la fraction parallélisée n’est que d’environ 8 % sur longdress et 20 % sur soldier."),
@@ -63,7 +63,18 @@ QR_TECHNIQUE = [
 
 QUI = {"A": "Abdelaali", "M": "Mohamed", "E": "Ensemble"}
 # (identifiant, orateur, texte dit) : une phrase par ligne du guide, dans l'ordre des clics
-TEXTES = [(sid, "" if sid == "references" else QUI[sl["qui"]], " ".join(t for t, _ in sl["say"])) for sid, sl in zip(G.IDS, G.SLIDES)]
+TEXTES = [
+    (sid, "" if sid == "references" else QUI[sl["qui"]], " ".join(
+        "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR."
+        if sid == "compromis" and clic == 3 else texte
+        for texte, clic in sl["say"]
+    ))
+    for sid, sl in zip(G.IDS, G.SLIDES)
+]
+TEXTES.insert(G.IDS.index("sensibilite"), (
+    "courbes_parametres", "Mohamed",
+    "Chaque clic montre un paramètre. À gauche, l’énergie moyenne de l’encodeur en joules. À droite, le changement de PSNR par rapport au réglage de référence. Les échelles de qualité varient entre les cartes. Le PSNR bouge peu avec k et les itérations. Avec les QP, le compromis entre énergie et qualité devient plus visible.",
+))
 # fiche questions-réponses : les réponses « à dire », en français facile
 QR = [G.QR_FACILE[k] for k in sorted(G.QR_FACILE)]
 
@@ -80,7 +91,7 @@ def main() -> None:
     for sid, orateur, texte in TEXTES:
         slides[sid] = {"text": texte, "sec": 0 if sid == "references" else sec_of(texte), "speaker": orateur}
     qr_items = [{"n": i, "q": q, "a": a} for i, (q, a) in enumerate(QR, start=1)]
-    repartition = ("RÉPARTITION PROPOSÉE DES RÉPONSES, à confirmer, huit chacun : Abdelaali, qui présente jusqu’aux données du protocole, pour les questions "
+    repartition = ("RÉPARTITION PROPOSÉE DES RÉPONSES, huit chacun : Abdelaali, qui présente jusqu’aux données du protocole, pour les questions "
                    + ", ".join(str(n) for n, w in REPARTITION.items() if w == "A")
                    + " (RAPL, séquences, coût de la mesure, HM estimé, généralisation, k et QP, baseline, matériel) ; Mohamed, qui présente la suite du protocole, les résultats et la conclusion, pour les questions "
                    + ", ".join(str(n) for n, w in REPARTITION.items() if w == "M") + " (M4, threads, gain de k, protocole, cahier des charges, reproductibilité, MAPE et BD-rate, mesuré ou estimé).")
@@ -94,7 +105,7 @@ def main() -> None:
     a = sum(slides[k]["sec"] for k in ordre[: ordre.index("protocole")])
     print(f"Abdelaali {mm(a)} · Mohamed {mm(total - a)} · total {mm(total)}")
     sections = [("1 problématique", ["probleme"]), ("2 état de l'art + baseline", ["etat", "baseline"]), ("3 contribution", ["apports", "instrumentation", "validation"]),
-                ("4 protocole", ["materiel", "protocole", "repro"]), ("5 résultats", ["carte", "interieur", "sensibilite", "compromis", "modele"]), ("6 conclusion", ["limites", "conclusion", "questions"])]
+                ("4 protocole", ["materiel", "protocole", "repro"]), ("5 résultats", ["carte", "interieur", "courbes_parametres", "sensibilite", "compromis", "modele"]), ("6 conclusion", ["limites", "conclusion", "questions"])]
     print("par point :", " · ".join(f"{n} {mm(sum(slides[k]['sec'] for k in ks))}" for n, ks in sections), "(+ couverture et plan :", mm(slides["cover"]["sec"] + slides["plan"]["sec"]) + ")")
 
 

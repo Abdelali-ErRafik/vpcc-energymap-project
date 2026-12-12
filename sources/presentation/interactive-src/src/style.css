@@ -97,7 +97,7 @@ input[type=range]::-moz-range-thumb{width:34px;height:34px;border-radius:50%;bac
 
 /* ---------- graphiques ---------- */
 svg.chart{display:block;overflow:visible;font:400 26px var(--sans);fill:var(--soft)}
-.chart .ax text{font-size:24px;fill:var(--mute)}
+.chart .ax text{font-size:var(--tick-size,24px);fill:var(--mute)}
 .chart .gl{stroke:rgba(27,37,89,.10);stroke-width:2}
 .chart .ab{stroke:rgba(27,37,89,.35);stroke-width:2.5}
 .chart .lbl{fill:var(--ink);font-weight:650}
