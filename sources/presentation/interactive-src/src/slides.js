@@ -76,7 +76,7 @@ SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six point
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
                   ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, conditions, lots", "diapos 9–10", ["materiel", "repro"]],
-                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–17", ["carte", "interieur", "protocole", "courbes_parametres", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 18–20", ["limites", "conclusion", "questions"]]];
+                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–16", ["carte", "interieur", "protocole", "courbes_parametres", "compromis", "modele"]], ["Conclusion et limites", "résultats clés, limites et questions", "diapos 17–18", ["conclusion_limites", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
     const cw = (1664 - 5 * 24) / 6;
@@ -334,38 +334,6 @@ SPECS.push({ id: "courbes_parametres", ch: 5, title: "Énergie et qualité selon
   onStep(el, st) { el._sweeps.forEach((chart, i) => chart.go(st > i)); },
 });
 
-// ================================================================ point 5 : le levier k, par rapport à la baseline
-SPECS.push({ id: "sensibilite", ch: 5, title: "Réduire k de 16 à 8 économise de l’énergie", steps: ["sensibilité aux quatre paramètres", "le levier k : explorateur", "intervalle de confiance"],
-  html: () => `
- ${card(128, 252, 880, 688, `<div class="kick" style="margin:26px 36px 0;font-size:24px">Sensibilité aux quatre paramètres</div><span class="abs" style="right:28px;top:20px">${stat("m")}</span>${host("hSens", 40, 84, 800, 590)}`, { s: 1 })}
- ${card(1032, 252, 760, 688, `<div class="kick" style="margin:26px 34px 0;font-size:24px">Explorateur : énergie selon k</div><span class="abs" style="right:26px;top:20px">${stat("m")}</span>
-   <div class="abs" style="left:34px;top:82px;width:344px"><div class="big num" id="kdE" style="font-size:52px;white-space:nowrap"></div><div class="sm" style="font-size:24px;margin-top:8px">Énergie de l’encodeur<br>k = <b id="kk"></b> comparé à 16</div></div>
-   <div class="abs num" style="right:30px;top:84px;width:330px;display:grid;grid-template-columns:auto 1fr;gap:10px 16px;font:500 23px/1.2 var(--sans);color:var(--soft);white-space:nowrap">
-      <span>Débit</span><b id="kdB" style="color:var(--ink);text-align:right"></b>
-      <span>ΔPSNR géom.</span><b id="kdP" style="color:var(--ink);text-align:right"></b>
-      <span>ΔPSNR Y</span><b id="kdY" style="color:var(--ink);text-align:right"></b></div>
-   ${host("hK", 28, 240, 700, 290)}
-   <div class="abs" data-int style="left:34px;top:538px;width:692px"><input id="kRange" type="range" min="0" max="8" step="1" value="4"/><div id="kTicks" style="display:flex;justify-content:space-between;font:600 24px var(--mono);color:var(--mute);margin-top:12px"></div></div>
-   ${box(34, 600, 692, 52, `<span style="font:650 25px/1.25 var(--sans);color:#92400E">L’IC à 95${NB}% exclut zéro sur 2 séquences sur 4. Comparaison à QP fixé.</span>`, { s: 3, fx: "pop", style: "background:#FEF3C7;border:2px solid #F59E0B;border-radius:18px;padding:7px 16px;height:auto;width:692px" })}`, { s: 2, hl: true })}`,
-  init(el, c) {
-    el._s = Charts.sensibilite(el.querySelector("#hSens"), c.D, 800);
-    const kc = el._k = Charts.kcurve(el.querySelector("#hK"), c.D, 700, 290), rg = el.querySelector("#kRange");
-    el.querySelector("#kTicks").innerHTML = kc.vs.map((v) => `<span style="${v === 16 ? "color:var(--ink);font-weight:700" : ""}">${v}</span>`).join("");
-    const upd = (i) => { const r = kc.set(i); rg.value = i; rg.style.setProperty("--p", (i / (kc.vs.length - 1) * 100) + "%");
-      el.querySelector("#kdE").textContent = frEffet(r.dE) + NB + "%"; el.querySelector("#kk").textContent = r.k;
-      el.querySelector("#kdB").textContent = frEffet(r.dB) + NB + "%";
-      el.querySelector("#kdP").textContent = frEffet(r.dPg) + NB + "dB";
-      el.querySelector("#kdY").textContent = frEffet(r.dPy) + NB + "dB";
-      el.querySelector("#kdE").style.color = r.dE < 0 ? "var(--teal)" : r.dE > 0 ? "var(--amber)" : "var(--ink)"; };
-    el._upd = upd; rg.addEventListener("input", () => upd(+rg.value)); upd(kc.i16);
-  },
-  onStep(el, st, o) {
-    el._s.go(st >= 1); el._k.go(st >= 2); clearTimeout(el._t);
-    const i8 = el._k.vs.indexOf(8), i16 = el._k.i16;
-    if (st >= 2) { if (o.instant) el._upd(i8); else { el._upd(i16); el._t = setTimeout(() => el._upd(i8), 1500); } } else el._upd(i16);
-  },
-});
-
 // ================================================================ point 5 : compromis énergie, temps, débit, qualité
 SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit, qualité", steps: ["k et les itérations", "les deux QP", "bilan des compromis"],
   html: (c) => {
@@ -382,7 +350,8 @@ SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit
         ${cells.map(([v, k], j) => `<div class="cell ${k}" style="left:${cols[j][1] - 36}px">${frEffet(v)}</div>`).join("")}</div>`;
     });
     s += box(164, 700, 1592, 32, `<span class="sm" style="font-size:23px">Lot C · énergie et temps de l’encodeur</span>`, { s: 1, fx: "fade" });
-    s += card(128, 758, 1664, 98, `<div class="abs txt" style="left:40px;top:0;width:1584px;height:98px;display:flex;align-items:center;font-size:29px;line-height:1.24"><span><b style="color:var(--teal)">k = 8</b> économise de l’énergie avec un PSNR quasi stable. Les <b>QP</b> échangent qualité, débit et énergie.</span></div>`, { s: 3, hl: true });
+    s += card(128, 758, 1664, 90, `<div class="abs txt" style="left:40px;top:0;width:1584px;height:98px;display:flex;align-items:center;font-size:29px;line-height:1.24"><span><b style="color:var(--teal)">k = 8</b> économise de l’énergie avec un PSNR quasi stable. Les <b>QP</b> échangent qualité, débit et énergie.</span></div>`, { s: 3, hl: true });
+    s += box(128, 866, 1664, 56, `<span class="chipx amb" style="font-size:24px">k = 8 · À QP fixé, l’IC à 95 % exclut zéro sur 2 séquences sur 4.</span>`, { s: 3, fx: "fade", d: .15 });
     return s;
   },
 });
@@ -406,24 +375,30 @@ SPECS.push({ id: "modele", ch: 5, title: "Le modèle prévu échoue ; M4 est con
   onStep(el, st) { el._g.go(st >= 1); if (st < 1) el._lg(); },
 });
 
-// ================================================================ point 6 : limites
-SPECS.push({ id: "limites", ch: 6, title: "Limites : ce que l’étude permet, et ne permet pas", steps: ["nous affirmons", "nous n’affirmons pas"],
+// ================================================================ point 6 : conclusion et limites
+SPECS.push({ id: "conclusion_limites", ch: 6, title: "Conclusion et limites", steps: ["les trois résultats", "la décision de mode de HM", "limites et suite"],
   html: () => {
-    const L = [["Nous affirmons", "var(--teal)", 1, "ok", ["Trois étapes dominent l’énergie, les mêmes sur 4 séquences (H1).", "La mesure est reproductible : effets répliqués, flux identiques.", `Les sondes coûtent peu : +3,9${NB}% d’énergie.`, "Le nombre de points ne suffit pas à prédire le coût (H2 rejetée a priori)."]],
-      ["Nous n’affirmons pas", "var(--amber)", 2, "wa", ["Des joules absolus fiables : RAPL est modélisé sur AMD (Zen 2 [10] ; notre Zen 3 peut l’être).", "Une généralisation : 1 portable, 4 séquences, 1 trame, all-intra, 1 thread.", "La précision de M4 sur une nouvelle séquence. Le modèle a été conçu a posteriori.", `Le gain de k${NB}=${NB}8 à qualité égale : BD-rate non réalisé.`]]];
-    return L.map(([t, col, s, ic, items], i) => card(128 + i * 844, 252, 820, 688, `<div class="abs" style="left:38px;top:30px;font:700 44px var(--display);color:${col}">${t}</div>` + items.map((x, j) => `<div class="li fx" data-s="${s}" data-fx="left" style="top:${120 + j * 138}px;--d:${.25 + j * .22}s"><i class="ic ${ic}"></i><span>${x}</span></div>`).join(""), { s, hl: false, style: `border-color:${col}` })).join("");
+    const results = [
+      [`${cnt(94, { s: 1 })}–${cnt(96, { s: 1, delay: 100 })}`, "de l’énergie des dix étapes dans les patches et les deux encodages HM"],
+      [cnt(-3.74, { s: 1, dec: 2, delay: 150 }), "d’énergie avec 8 voisins, à QP fixé"],
+      [`${cnt(1.6, { s: 1, dec: 1, delay: 300 })}–${cnt(2.9, { s: 1, dec: 1, delay: 400 })}`, "d’erreur de M4 après calibration, modèle conçu a posteriori"],
+    ];
+    const limits = [
+      "Un portable, quatre séquences, une trame chacune et un thread.",
+      "RAPL mesure le package du processeur. Précision absolue à vérifier.",
+      "M4 à tester sur une séquence indépendante.",
+      "Gain de k = 8 à qualité égale à évaluer par BD-rate.",
+    ];
+    return `
+ ${card(128, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0">Résultats clés</div>
+   ${results.map(([number, text], i) => `<div class="abs" style="left:36px;right:36px;top:${80 + 90 * i}px;height:82px;display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center;border-bottom:1.5px solid var(--edge)">
+     <div class="big" style="font-size:47px;white-space:nowrap">${number}<span style="font-size:34px">${NB}%</span></div><div class="txt" style="font-size:26px;line-height:1.2">${text}</div>
+   </div>`).join("")}
+   ${box(36, 374, 748, 146, `<div class="big" style="font-size:56px">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}${NB}%</div><div class="txt" style="font-size:25px;line-height:1.24"><b>Décision de mode de HM</b> · part de l’énergie des dix étapes</div>`, { s: 2, fx: "pop", style: "padding:12px 24px;border:2px solid #9DEBDD;border-radius:22px;background:#E8FAF6" })}`, { s: 1, hl: true })}
+ ${card(972, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0;color:#92400E">Limites de l’étude</div>
+   ${limits.map((text, i) => `<div class="li fx" data-s="3" data-fx="left" style="height:90px;top:${86 + 108 * i}px;--d:${i * .12}s"><i class="ic wa"></i><span style="font-size:29px">${text}</span></div>`).join("")}`, { s: 3, style: "border-color:#F59E0B" })}
+ ${card(128, 832, 1664, 106, `<div class="abs txt" style="left:36px;right:36px;top:0;height:106px;display:flex;align-items:center;font-size:28px"><span><b style="color:var(--teal);font-family:var(--mono)">SUITE</b>&nbsp; · Tester M4 sur une nouvelle séquence et refaire les mesures sur une autre machine avec un wattmètre.</span></div>`, { s: 3, hl: true, d: .25 })}`;
   },
-});
-
-// ================================================================ point 6 : conclusion
-SPECS.push({ id: "conclusion", ch: 6, title: "Trois étapes portent l’énergie ;\nla décision de mode de HM est une cible stable", steps: ["les trois résultats", "à retenir : la décision de mode de HM", "la suite"],
-  html: () => `
- ${[["94–96", "de l’énergie dans trois étapes : patches, HM géométrie, HM attributs", [94, 96], 0], ["−3,7", "d’énergie en passant k de 16 à 8, à QP fixé", [-3.7], 1], ["1,6–2,9", "d’erreur de M4 sur l’énergie, après calibration (a posteriori)", [1.6, 2.9], 2]].map(([big, txt, vals, i]) =>
-   card(912, 336 + i * 164, 880, 144, `<div class="abs big" style="left:34px;top:0;height:144px;display:flex;align-items:center;font-size:62px;color:var(--teal)">${vals.length === 2 ? cnt(vals[0], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 }) + "–" + cnt(vals[1], { s: 1, dec: big.includes(",") ? 1 : 0, delay: i * 150 + 100 }) : cnt(vals[0], { s: 1, dec: 1, delay: i * 150 })}<span style="font-size:48px">${NB}%</span></div><div class="abs txt" style="left:350px;top:0;width:500px;height:144px;display:flex;align-items:center;font-size:29px">${txt}</div>`, { s: 1, d: i * .15, fx: "pop" })).join("")}
- ${card(128, 336, 760, 474, `<div class="kick" style="margin:30px 44px 0">À retenir</div><div class="abs big" style="left:40px;top:70px;font-size:150px;white-space:nowrap">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}<span style="font-size:96px">${NB}%</span></div>
-   <div class="abs txt" style="left:44px;top:250px;width:680px;font-size:33px;line-height:1.3">de l’énergie des dix étapes : <b>la décision de mode de HM</b>.</div>
-   <div class="abs sm" style="left:44px;top:352px;width:680px;font-size:27px">Plus que toute la génération des patches, sur chacune des quatre séquences. Sa part dans HM est la même partout (64–67${NB}%).</div>`, { s: 2, hl: true, fx: "pop", style: "border-width:3px" })}
- ${card(128, 834, 1664, 110, `<div class="abs txt" style="left:44px;top:0;height:110px;width:1580px;display:flex;align-items:center;font-size:29px;line-height:1.25"><span><b style="color:var(--teal);font-family:var(--mono);letter-spacing:.1em">SUITE</b>  Évaluer M4 sur une séquence indépendante et mesurer sur une seconde machine avec un wattmètre. Comparer k à qualité égale et expliquer le coût du raffinement.</span></div>`, { s: 3, hl: true })}`,
 });
 
 // ================================================================ questions

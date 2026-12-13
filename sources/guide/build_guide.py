@@ -92,17 +92,18 @@ def navigateur() -> str:
 
 # ---------------------------------------------------------------------------------------------- vérifications croisées
 def verifier(notes: dict) -> None:
-    """Le guide ne doit pas diverger du diaporama : mêmes clics, mêmes durées, mêmes orateurs."""
+    """Vérifie les notes du guide et les clics des diapositives communes."""
     src = (DECK / "src" / "slides.js").read_text(encoding="utf-8")
     erreurs = []
     for n, (sid, sl) in enumerate(zip(C.IDS, C.SLIDES), start=1):
         m = re.search(r'id: "%s".*?steps: \[(.*?)\]' % sid, src, re.S)
-        if not m:
+        if not m and sid not in notes.get("guideOnly", ()):
             erreurs.append(f"diapo {n} ({sid}) : introuvable dans slides.js")
             continue
-        k = len(re.findall(r'"[^"]*"', m.group(1)))
-        if k != len(sl["clics"]):
-            erreurs.append(f"diapo {n} ({sid}) : {len(sl['clics'])} clics décrits dans le guide, {k} dans le diaporama")
+        if m:
+            k = len(re.findall(r'"[^"]*"', m.group(1)))
+            if k != len(sl["clics"]):
+                erreurs.append(f"diapo {n} ({sid}) : {len(sl['clics'])} clics décrits dans le guide, {k} dans le diaporama")
         if sl["n"] != n:
             erreurs.append(f"diapo {n} : numéro {sl['n']} dans le contenu")
         nt = notes["slides"][sid]

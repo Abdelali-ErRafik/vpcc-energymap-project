@@ -73,23 +73,32 @@ PHRASES_INTERACTIVES = {
     ("protocole", 1): "Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Les itérations disent combien de fois on revoit la segmentation.",
     ("protocole", 2): "Dans HM, le QP de géométrie règle la quantification de la profondeur. Le QP d’attribut règle celle de la couleur.",
     ("protocole", 3): "Pour chaque essai, on modifie un seul paramètre. Les trois autres gardent leur valeur de référence. Passons maintenant aux courbes d’énergie et de qualité.",
-    ("compromis", 3): "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR.",
+    ("compromis", 3): "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR. À QP fixé, le gain est statistiquement clair sur deux séquences sur quatre.",
 }
 
 # (identifiant, orateur, texte dit) : une phrase par ligne du guide, dans l'ordre des clics
-TEXTES = [
+TEXTES_GUIDE = [
     (sid, "" if sid == "references" else QUI[sl["qui"]], " ".join(
         PHRASES_INTERACTIVES.get((sid, clic), texte)
         for texte, clic in sl["say"]
     ).replace("Mohamed continue avec les réglages et les conditions.", "Je passe la parole pour la reproductibilité des mesures."))
     for sid, sl in zip(G.IDS, G.SLIDES)
 ]
-parametres = TEXTES.pop(G.IDS.index("protocole"))
-TEXTES.insert(G.IDS.index("sensibilite") - 1, parametres)
-TEXTES.insert(G.IDS.index("sensibilite"), (
+COURBES = (
     "courbes_parametres", "Mohamed",
     "Chaque clic montre un paramètre. À gauche, l’énergie moyenne de l’encodeur en joules. À droite, le changement de PSNR par rapport au réglage de référence. Les échelles de qualité varient entre les cartes. Le PSNR bouge peu avec k et les itérations. Avec les QP, le compromis entre énergie et qualité devient plus visible.",
-))
+)
+CONCLUSION = (
+    "conclusion_limites", "Mohamed",
+    "Trois étapes concentrent 94 à 96 % de l’énergie. Passer de 16 à 8 voisins économise 3,74 % à QP fixé. "
+    "M4 donne une erreur de 1,6 à 2,9 % après calibration. "
+    "La décision de mode de HM est la première cible d’optimisation, avec 38 à 47 % de l’énergie des dix étapes. "
+    "Ces mesures viennent d’un ordinateur et de quatre séquences. Il reste à vérifier le gain de k à qualité égale, "
+    "à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine.",
+)
+GUIDE_ONLY = ("sensibilite", "limites", "conclusion")
+REMPLACEMENTS = {"sensibilite": COURBES, "conclusion": CONCLUSION}
+TEXTES = [REMPLACEMENTS.get(sid, note) for note in TEXTES_GUIDE if (sid := note[0]) != "limites"]
 # fiche questions-réponses : les réponses « à dire », en français facile
 QR = [G.QR_FACILE[k] for k in sorted(G.QR_FACILE)]
 
@@ -103,7 +112,8 @@ def sec_of(texte: str) -> int:
 
 def main() -> None:
     slides = {}
-    for sid, orateur, texte in TEXTES:
+    guide_only = [note for note in TEXTES_GUIDE if note[0] in GUIDE_ONLY]
+    for sid, orateur, texte in TEXTES + guide_only:
         slides[sid] = {"text": texte, "sec": 0 if sid == "references" else sec_of(texte), "speaker": orateur}
     qr_items = [{"n": i, "q": q, "a": a} for i, (q, a) in enumerate(QR, start=1)]
     repartition = ("RÉPARTITION PROPOSÉE DES RÉPONSES, huit chacun : Abdelaali, qui présente jusqu’aux données du protocole, pour les questions "
@@ -111,16 +121,16 @@ def main() -> None:
                    + " (RAPL, séquences, coût de la mesure, HM estimé, généralisation, k et QP, baseline, matériel) ; Mohamed, qui présente la suite du protocole, les résultats et la conclusion, pour les questions "
                    + ", ".join(str(n) for n, w in REPARTITION.items() if w == "M") + " (M4, threads, gain de k, protocole, cahier des charges, reproductibilité, MAPE et BD-rate, mesuré ou estimé).")
     qr = "FICHE QUESTIONS-RÉPONSES (ne pas lire à voix haute).\n" + repartition + "\n" + "\n".join(f"{it['n']}. {it['q']} {it['a']}" for it in qr_items)
-    out = {"slides": slides, "qr": qr, "qrItems": qr_items}
+    out = {"slides": slides, "qr": qr, "qrItems": qr_items, "guideOnly": GUIDE_ONLY}
     (ICI / "notes.json").write_text(json.dumps(out, ensure_ascii=False, indent=1), encoding="utf-8")
-    total = sum(v["sec"] for k, v in slides.items() if not k.startswith("annexe"))
     ordre = [k for k, _, _ in TEXTES]
+    total = sum(slides[k]["sec"] for k in ordre if not k.startswith("annexe"))
     mm = lambda s: f"{s // 60}:{s % 60:02d}"
     print("durées :", " · ".join(f"{k} {mm(slides[k]['sec'])}" for k in ordre if not k.startswith("annexe")))
     a = sum(slides[k]["sec"] for k in ordre[: ordre.index("repro")])
     print(f"Abdelaali {mm(a)} · Mohamed {mm(total - a)} · total {mm(total)}")
     sections = [("1 problématique", ["probleme"]), ("2 état de l'art + baseline", ["etat", "baseline"]), ("3 contribution", ["apports", "instrumentation", "validation"]),
-                ("4 protocole", ["materiel", "repro"]), ("5 résultats", ["carte", "interieur", "protocole", "courbes_parametres", "sensibilite", "compromis", "modele"]), ("6 conclusion", ["limites", "conclusion", "questions"])]
+                ("4 protocole", ["materiel", "repro"]), ("5 résultats", ["carte", "interieur", "protocole", "courbes_parametres", "compromis", "modele"]), ("6 conclusion", ["conclusion_limites", "questions"])]
     print("par point :", " · ".join(f"{n} {mm(sum(slides[k]['sec'] for k in ks))}" for n, ks in sections), "(+ couverture et plan :", mm(slides["cover"]["sec"] + slides["plan"]["sec"]) + ")")
 
 

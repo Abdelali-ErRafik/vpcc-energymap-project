@@ -79,57 +79,6 @@ Charts.sous = function (host, D, which) {
   return { root, rows, go(on) { root.classList.toggle("go", on); }, focus(q) { root.querySelectorAll(".sq").forEach((g) => g.classList.toggle("dim", !!q && g.dataset.q !== q)); } };
 };
 
-// ---------------------------------------------------------------- 3. sensibilité aux quatre paramètres : plages + extrêmes
-Charts.sensibilite = function (host, D, W = 960) {
-  const S = [["attributeQP", "QP attribut", "de −12 à 48", COL.att, true], ["geometryQP", "QP géométrie", "de −12 à 38", COL.geo, true], ["nnNormalEstimation", "voisins k", "de 5 à 64", COL.patch, true], ["iterationCountRefineSegmentation", "itérations de raffinement", "de 1 à 50", COL.patch, false]];
-  const lw = 290, pw = W - lw - 70, top = 30, pitch = 126, bh = 62, X = scale(-14, 82, 0, pw), HH = top + 4 * pitch + 50;
-  let b = `<g transform="translate(${lw},0)">`;
-  niceTicks(-10, 80, 20).forEach((v) => { b += `<line class="gl" x1="${X(v)}" x2="${X(v)}" y1="0" y2="${top + 4 * pitch - 30}"/><g class="ax"><text x="${X(v)}" y="${top + 4 * pitch}" text-anchor="middle">${v}</text></g>`; });
-  b += `<line class="ab" x1="${X(0)}" x2="${X(0)}" y1="0" y2="${top + 4 * pitch - 30}"/><g class="ax"><text x="${pw / 2}" y="${top + 4 * pitch + 42}" text-anchor="middle" style="font-size:25px">variation de l’énergie (%)</text></g>`;
-  S.forEach(([p, nom, dom, c, plein], i) => {
-    const d = D.sensibilite[p], y = top + i * pitch;
-    b += `<text class="yl" x="-20" y="${y + bh / 2 - 4}" text-anchor="end">${nom}</text><text x="-20" y="${y + bh / 2 + 28}" text-anchor="end" style="font-size:24px">${dom}</text>`;
-    const tipS = `<b>${nom}</b> <span class=m>${dom}</span><br>moyenne : de ${frEffet(d.lo)} % à ${frEffet(d.hi)} %<br>extrêmes : ${frEffet(d.lo_min)} % · ${frEffet(d.hi_max)} %<br>` + SEQS.map((q) => `<span class=m>${q} : ${frEffet(d.par_seq[q][0])} à ${frEffet(d.par_seq[q][1])} %</span>`).join("<br>");
-    b += `<rect class="grow" x="${X(d.lo)}" y="${y}" width="${X(d.hi) - X(d.lo)}" height="${bh}" rx="10" fill="${plein ? c : "#fff"}" stroke="${c}" stroke-width="4" style="--i:${i}" ${tipA(tipS)}/>`;
-    b += `<g class="fd" style="--i:${i};--b:700ms"><line x1="${X(d.lo_min)}" x2="${X(d.hi_max)}" y1="${y + bh / 2}" y2="${y + bh / 2}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.lo_min)}" x2="${X(d.lo_min)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/><line x1="${X(d.hi_max)}" x2="${X(d.hi_max)}" y1="${y + 14}" y2="${y + bh - 14}" stroke="${INKC}" stroke-width="2.5"/>`;
-    b += `<text x="${X(d.hi_max) + 12}" y="${y + bh / 2 + 8}" font-size="24" font-weight="750" fill="${INKC}">${fr(d.etendue, 2)} %</text></g>`;
-  });
-  b += "</g>";
-  const root = mount(host, W, HH, b);
-  return { root, go(on) { root.classList.toggle("go", on); } };
-};
-
-// ---------------------------------------------------------------- 4. énergie selon k : courbes par séquence + moyenne, curseur et lecture
-Charts.kcurve = function (host, D, W = 780, HH = 520) {
-  const L = 108, R = 30, T = 24, B = 70;
-  const pts = {}; SEQS.forEach((q) => { pts[q] = D.courbes[q].nnNormalEstimation.slice().sort((a, b) => a.v - b.v); });
-  const vs = pts.longdress.map((p) => p.v), i16 = vs.indexOf(16);
-  const E = {}, Bp = {}, Pg = {}, Py = {};
-  SEQS.forEach((q) => { E[q] = pts[q].map((p) => p.dE); Bp[q] = pts[q].map((p) => p.dB); Pg[q] = pts[q].map((p) => p.dPg); Py[q] = pts[q].map((p) => p.dPy); });
-  const avg = (o) => vs.map((_, i) => mean(SEQS.map((q) => o[q][i])));
-  const Em = avg(E), Bm = avg(Bp), Pgm = avg(Pg), Pym = avg(Py);
-  const X = scale(Math.log2(4.4), Math.log2(70), L, W - R), Y = scale(-10, 40, HH - B, T), xs = (v) => X(Math.log2(v));
-  let b = `<g>`;
-  niceTicks(-10, 40, 10).forEach((v) => { b += `<line class="gl" x1="${L}" x2="${W - R}" y1="${Y(v)}" y2="${Y(v)}"/><g class="ax"><text x="${L - 14}" y="${Y(v) + 8}" text-anchor="end">${v > 0 ? "+" : v < 0 ? "−" : ""}${Math.abs(v)}</text></g>`; });
-  b += `<line class="ab" x1="${L}" x2="${W - R}" y1="${Y(0)}" y2="${Y(0)}"/>`;
-  [5, 8, 16, 32, 64].forEach((v) => { b += `<g class="ax"><text x="${xs(v)}" y="${HH - B + 36}" text-anchor="middle" style="${v === 16 ? "fill:#0B1020;font-weight:700" : ""}">${v}</text></g>`; });
-  b += `<g class="ax"><text x="${(L + W - R) / 2}" y="${HH - 8}" text-anchor="middle" style="font-size:25px">k (nombre de voisins, échelle logarithmique)</text><text transform="translate(20,${(T + HH - B) / 2}) rotate(-90)" text-anchor="middle" style="font-size:24px">énergie vs k = 16 (%)</text></g>`;
-  SEQS.forEach((q, j) => {
-    const d = E[q].map((v, i) => `${i ? "L" : "M"}${xs(vs[i])},${Y(v)}`).join("");
-    b += `<path class="draw" pathLength="1" d="${d}" fill="none" stroke="${SC[q]}" stroke-width="3" opacity=".55" style="--i:${j}"/>`;
-  });
-  b += `<path class="draw" pathLength="1" d="${Em.map((v, i) => `${i ? "L" : "M"}${xs(vs[i])},${Y(v)}`).join("")}" fill="none" stroke="${INKC}" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" style="--i:5"/>`;
-  vs.forEach((v, i) => { b += `<g class="pop" style="--i:${i};--b:900ms" ${tipA(`<b>k = ${v}</b><br>énergie ${frEffet(Em[i])} % · débit ${frEffet(Bm[i])} %<br>ΔPSNR géométrie ${frEffet(Pgm[i])} dB · Y ${frEffet(Pym[i])} dB<br><span class=m>moyenne des 4 séquences</span>`)}><circle cx="${xs(v)}" cy="${Y(Em[i])}" r="11" fill="#fff" stroke="${INKC}" stroke-width="4"/></g>`; });
-  b += `<g id="kc"><line x1="0" x2="0" y1="${T}" y2="${HH - B}" stroke="#4F46E5" stroke-width="3" stroke-dasharray="8 8"/><circle cx="0" cy="0" r="17" fill="#4F46E5" stroke="#fff" stroke-width="5"/></g></g>`;
-  const root = mount(host, W, HH, b);
-  const kc = root.querySelector("#kc");
-  const api = { root, vs, i16, Em, Bm, Pgm, Pym, E, Bp, Pg,
-    go(on) { root.classList.toggle("go", on); },
-    set(i) { kc.style.transition = "transform .6s cubic-bezier(.22,.7,.2,1)"; kc.setAttribute("transform", ""); kc.firstElementChild.setAttribute("x1", 0); kc.style.transform = `translateX(${xs(vs[i])}px)`; kc.lastElementChild.setAttribute("cy", Y(Em[i]));
-      return { k: vs[i], dE: Em[i], dB: Bm[i], dPg: Pgm[i], dPy: Pym[i], perE: SEQS.map((q) => E[q][i]) }; } };
-  return api;
-};
-
 // ---------------------------------------------------------------- courbes moyennes d’énergie et de PSNR pour un paramètre
 Charts.energieQualite = function (host, points, param, refValue, energyBounds) {
   const panelW = 378, gap = 24, H = 244, L = 56, R = 22, top = 51, bottom = 207;

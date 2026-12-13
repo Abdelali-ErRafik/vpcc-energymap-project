@@ -70,14 +70,9 @@
    "sec": 20,
    "speaker": "Mohamed"
   },
-  "sensibilite": {
-   "text": "Les leviers, comparés à la référence. Les deux boutons de qualité, les QP, changent l’énergie de 43 à 67 %, mais aussi la qualité. Pour k, l’énergie change de 30 à 41 %. Pour les itérations, seulement 4 à 10 %. Mais avec k, la qualité ne bouge presque pas. Je passe k de 16 à 8. Résultat : 3,7 % d’énergie en moins, pour 1 % de fichier en plus. Attention : c’est clair pour deux séquences sur quatre, et il manque le test BD-rate.",
-   "sec": 35,
-   "speaker": "Mohamed"
-  },
   "compromis": {
-   "text": "Voici les compromis, par rapport à la référence. Vert : on gagne. Rouge : on perd. k de 16 à 8 : 3,7 % d’énergie en moins, 5,9 % de temps en moins. Le fichier grossit de 1 %. La qualité bouge très peu. Les itérations : rien à gagner. Les QP échangent. Le QP de la forme à 32 : 5 % d’énergie et 13 % de fichier en moins, mais 3,2 décibels perdus. Celui de la couleur à 42 : fichier divisé par deux, mais 4,6 décibels perdus. On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR.",
-   "sec": 40,
+   "text": "Voici les compromis, par rapport à la référence. Vert : on gagne. Rouge : on perd. k de 16 à 8 : 3,7 % d’énergie en moins, 5,9 % de temps en moins. Le fichier grossit de 1 %. La qualité bouge très peu. Les itérations : rien à gagner. Les QP échangent. Le QP de la forme à 32 : 5 % d’énergie et 13 % de fichier en moins, mais 3,2 décibels perdus. Celui de la couleur à 42 : fichier divisé par deux, mais 4,6 décibels perdus. On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR. À QP fixé, le gain est statistiquement clair sur deux séquences sur quatre.",
+   "sec": 45,
    "speaker": "Mohamed"
   },
   "modele": {
@@ -85,13 +80,8 @@
    "sec": 45,
    "speaker": "Mohamed"
   },
-  "limites": {
-   "text": "Sixième point : conclusion et limites. D’abord les limites. Nous affirmons trois choses. Trois étapes consomment presque tout, sur les quatre séquences. La mesure se répète. Les sondes coûtent peu. Nous n’affirmons pas quatre choses. Un : les joules exacts. Sur AMD, le compteur est un calcul : étudié sur Zen 2, et notre portable est un Zen 3. Deux : que ça marche partout. Trois : que M4 est validé. Quatre : que k = 8 reste vrai à qualité égale.",
-   "sec": 35,
-   "speaker": "Mohamed"
-  },
-  "conclusion": {
-   "text": "Voici notre réponse. Trois étapes prennent 94 à 96 % de l’énergie. Passer k de 16 à 8 économise 3,7 % d’énergie à QP fixé. M4 se trompe de 1,6 à 2,9 %, mais il est fait après coup. Si vous ne retenez qu’une chose, c’est ceci : la décision de mode de HM. Elle prend entre un tiers et la moitié de l’énergie, 38 à 47 %. C’est une cible stable. La suite : tester M4 sur une nouvelle séquence, et mesurer sur un deuxième ordinateur avec un wattmètre.",
+  "conclusion_limites": {
+   "text": "Trois étapes concentrent 94 à 96 % de l’énergie. Passer de 16 à 8 voisins économise 3,74 % à QP fixé. M4 donne une erreur de 1,6 à 2,9 % après calibration. La décision de mode de HM est la première cible d’optimisation, avec 38 à 47 % de l’énergie des dix étapes. Ces mesures viennent d’un ordinateur et de quatre séquences. Il reste à vérifier le gain de k à qualité égale, à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine.",
    "sec": 35,
    "speaker": "Mohamed"
   },
@@ -114,6 +104,21 @@
    "text": "À montrer si on parle de M4. Nous l’avons créé après avoir vu les données, et nous le disons clairement. Comment marche M4 ? On mesure quatre fois la nouvelle séquence, et on prend la moyenne. Puis on corrige avec l’effet moyen de chaque réglage, appris sur les autres séquences. L’erreur : 1,6 à 2,9 %. Sans l’effet des réglages, 8,6 à 9,9 %. Sans partir des mesures de la séquence, 2,8 à 17,3 %. Les deux ingrédients servent. À droite, l’explorateur. La ligne noire, c’est la mesure. La ligne violette en pointillés, c’est la prédiction. Elles sont presque collées. Mais attention : ces erreurs sont trop belles tant qu’on n’a pas testé M4 sur une nouvelle séquence. Nous n’en avons pas. Bonne nouvelle : M4 reste bon avec peu de données, 2,3 à 3,5 %.",
    "sec": 55,
    "speaker": "Ensemble"
+  },
+  "sensibilite": {
+   "text": "Les leviers, comparés à la référence. Les deux boutons de qualité, les QP, changent l’énergie de 43 à 67 %, mais aussi la qualité. Pour k, l’énergie change de 30 à 41 %. Pour les itérations, seulement 4 à 10 %. Mais avec k, la qualité ne bouge presque pas. Je passe k de 16 à 8. Résultat : 3,7 % d’énergie en moins, pour 1 % de fichier en plus. Attention : c’est clair pour deux séquences sur quatre, et il manque le test BD-rate.",
+   "sec": 35,
+   "speaker": "Mohamed"
+  },
+  "limites": {
+   "text": "Sixième point : conclusion et limites. D’abord les limites. Nous affirmons trois choses. Trois étapes consomment presque tout, sur les quatre séquences. La mesure se répète. Les sondes coûtent peu. Nous n’affirmons pas quatre choses. Un : les joules exacts. Sur AMD, le compteur est un calcul : étudié sur Zen 2, et notre portable est un Zen 3. Deux : que ça marche partout. Trois : que M4 est validé. Quatre : que k = 8 reste vrai à qualité égale.",
+   "sec": 35,
+   "speaker": "Mohamed"
+  },
+  "conclusion": {
+   "text": "Voici notre réponse. Trois étapes prennent 94 à 96 % de l’énergie. Passer k de 16 à 8 économise 3,7 % d’énergie à QP fixé. M4 se trompe de 1,6 à 2,9 %, mais il est fait après coup. Si vous ne retenez qu’une chose, c’est ceci : la décision de mode de HM. Elle prend entre un tiers et la moitié de l’énergie, 38 à 47 %. C’est une cible stable. La suite : tester M4 sur une nouvelle séquence, et mesurer sur un deuxième ordinateur avec un wattmètre.",
+   "sec": 35,
+   "speaker": "Mohamed"
   }
  },
  "qr": "FICHE QUESTIONS-RÉPONSES (ne pas lire à voix haute).\nRÉPARTITION PROPOSÉE DES RÉPONSES, huit chacun : Abdelaali, qui présente jusqu’aux données du protocole, pour les questions 1, 2, 6, 7, 8, 12, 14, 15 (RAPL, séquences, coût de la mesure, HM estimé, généralisation, k et QP, baseline, matériel) ; Mohamed, qui présente la suite du protocole, les résultats et la conclusion, pour les questions 3, 4, 5, 9, 10, 11, 13, 16 (M4, threads, gain de k, protocole, cahier des charges, reproductibilité, MAPE et BD-rate, mesuré ou estimé).\n1. Pourquoi RAPL, s’il n’est pas parfait sur AMD ? C’est le seul compteur sans matériel en plus. Sur AMD, c’est un calcul du processeur, pas une vraie mesure (étudié sur Zen 2 ; notre portable est un Zen 3, peut-être pareil). Donc on compare des pourcentages, jamais des joules d’un groupe à l’autre.\n2. Pourquoi seulement quatre séquences ? Ce sont les scans standard de MPEG, de même taille. Avec quatre, on ne peut pas être sûr de tout : M4 doit être testé sur une cinquième.\n3. M4 est-il valide ? Pas encore. Nous l’avons fait après avoir vu les résultats, donc ses erreurs sont trop belles. Il faut le tester sur une nouvelle séquence.\n4. Pourquoi un seul thread ? Pour savoir quelle étape consomme quoi, sans mélange. De 1 à 6 threads, l’énergie baisse seulement de 2 à 6 %. Mais nous n’avons pas prouvé la répartition par étape avec plusieurs threads.\n5. Le gain de k = 8 est-il réel ? Environ 3,7 % d’énergie, retrouvé dans deux groupes de mesures (3,76 % puis 3,74 %). Mais la marge d’erreur est large pour chaque séquence, et il manque le test BD-rate.\n6. Que coûte la mesure ? 3,4 % de temps et 3,9 % d’énergie en plus. Les fichiers compressés sont identiques. On ne sait pas si ce coût est partagé de façon égale entre les étapes.\n7. Pourquoi l’énergie de HM est-elle estimée ? HM fait des millions de toutes petites actions. Lire le compteur à chaque fois le perturberait. On regarde toutes les 5 ms et on partage selon le temps.\n8. Est-ce que ça marche sur d’autres processeurs ? Pas prouvé. La forme de la carte devrait se retrouver, pas les chiffres.\n9. Le protocole était-il vraiment écrit avant ? Il est daté du 6 décembre, mais enregistré avec le code et les premiers résultats. Il n’y a pas de date officielle : c’est notre parole.\n10. Et le modèle de votre cahier des charges ? Celui prévu à l’avance échoue. M4 est le modèle utile, réglé avec des mesures de la nouvelle séquence.\n11. Peut-on refaire les mesures ? Oui. Le dépôt contient les 1008 compressions, l’outil de mesure (21 lignes dans HM) et les scripts. 415 tests réussissent, 7 sont sautés. Nous n’avons pas refait la compilation de l’encodeur sur un ordinateur neuf.\n12. C’est quoi k et les QP ? k : le nombre de voisins regardés autour de chaque point (16 normalement). QP : le bouton de compression de HM. Plus il monte, plus le fichier est petit et moins l’image est belle.\n13. C’est quoi la MAPE et le BD-rate ? MAPE : l’erreur moyenne d’une prédiction, en pourcentage. BD-rate : le fichier grossit-il quand on garde la même qualité ? Nous ne l’avons pas calculé pour k.\n14. Quelle est votre baseline ? TMC2 version 25.0 avec HM 16.20, une image seule, avec perte, réglée par défaut : k 16, 10 itérations, QP 24 pour la forme, 32 pour la couleur, un seul thread. Chaque effet est une variation par rapport à elle.\n15. Sur quel matériel avez-vous mesuré ? Un portable AMD Ryzen 5 5600H (Zen 3, 6 cœurs, 12 threads), sous Fedora 44, 15 gigas de mémoire, sur secteur. Capteur : RAPL, lu directement. Un seul ordinateur : c’est une limite.\n16. Qu’est-ce qui est mesuré, estimé ou calculé ? Mesuré : l’énergie et le temps par étape, les sous-étapes des patches, les effets des réglages, les threads, le coût des sondes. Estimé : l’énergie des sous-étapes de HM. Calculé : les effets relatifs, les marges d’erreur, les erreurs des modèles. Rien n’est simulé.",
@@ -198,5 +203,10 @@
    "q": "Qu’est-ce qui est mesuré, estimé ou calculé ?",
    "a": "Mesuré : l’énergie et le temps par étape, les sous-étapes des patches, les effets des réglages, les threads, le coût des sondes. Estimé : l’énergie des sous-étapes de HM. Calculé : les effets relatifs, les marges d’erreur, les erreurs des modèles. Rien n’est simulé."
   }
+ ],
+ "guideOnly": [
+  "sensibilite",
+  "limites",
+  "conclusion"
  ]
 }
