@@ -76,7 +76,7 @@ SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six point
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
                   ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, conditions, lots", "diapos 9–10", ["materiel", "repro"]],
-                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–16", ["carte", "interieur", "protocole", "courbes_parametres", "compromis", "modele"]], ["Conclusion et limites", "résultats clés, limites et questions", "diapos 17–18", ["conclusion_limites", "questions"]]];
+                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–15", ["carte", "interieur", "protocole", "compromis", "modele"]], ["Conclusion et limites", "résultats clés, limites et questions", "diapos 16–17", ["conclusion_limites", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
     const cw = (1664 - 5 * 24) / 6;
@@ -299,39 +299,6 @@ SPECS.push({ id: "protocole", ch: 5, title: "Les quatre paramètres testés", st
       </table>`, { s: 1 })
       + box(128, 884, 1664, 56, `<span class="sm">Un paramètre varie à la fois. Les trois autres gardent leur valeur de référence.</span>`, { s: 3, fx: "fade" });
   },
-});
-
-// ================================================================ point 5 : énergie et qualité sur toute la plage des paramètres
-const SWEEP_PANELS = [
-  { key: "nnNormalEstimation", label: "Nombre de voisins k", color: COL.patch, log: true, ticks: [5, 8, 16, 32, 64] },
-  { key: "iterationCountRefineSegmentation", label: "Itérations de raffinement", color: COL.patch, log: true, open: true, ticks: [1, 2, 5, 10, 20, 50] },
-  { key: "geometryQP", label: "QP de géométrie", color: COL.geo, ticks: [-12, 10, 24, 38] },
-  { key: "attributeQP", label: "QP d’attribut", color: COL.att, ticks: [-12, 16, 32, 48] },
-];
-SPECS.push({ id: "courbes_parametres", ch: 5, title: "Énergie et qualité selon les quatre paramètres",
-  steps: ["nombre de voisins k", "itérations de raffinement", "QP de géométrie", "QP d’attribut"],
-  html: () => `
- ${box(128, 212, 1664, 40, `${stat("m")} <span class="sm" style="font-size:25px;margin-left:10px">Lot C · moyenne des quatre séquences, trois blocs · un paramètre à la fois</span>`, { fx: "fade" })}
- ${SWEEP_PANELS.map((p, i) => card(128 + i % 2 * 844, 266 + Math.floor(i / 2) * 332, 820, 312,
-   `<div class="abs" style="left:28px;top:15px;display:flex;align-items:center;gap:14px;font:700 30px var(--display);color:var(--ink)">
-      <span style="width:14px;height:14px;border-radius:50%;background:${p.open ? "#fff" : p.color};border:3px solid ${p.color}"></span>${p.label}
-    </div>${host("hSweep" + i, 20, 52, 780, 244)}`, { s: i + 1, cls: "sweep-card" })).join("")}
- ${box(128, 928, 1664, 46, `<div class="sm" style="display:flex;align-items:center;gap:32px;font-size:24px">
-    <span><b style="color:${COL.geo}">●</b> PSNR géométrie</span><span><b style="color:${COL.att}">◇</b> PSNR couleur Y</span>
-    <span>Pointillés&nbsp;: réglage de référence</span><span>k et itérations en échelle log.</span><span>Échelles PSNR par paramètre</span></div>`, { s: 1, fx: "fade" })}`,
-  init(el, c) {
-    const metrics = ["E", "dE", "dPg", "dPy"];
-    const series = SWEEP_PANELS.map(({ key }) => {
-      const rows = SEQS.map((q) => new Map(c.D.courbes[q][key].map((p) => [p.v, p])));
-      return [...rows[0].keys()].sort((a, b) => a - b).map((v) => ({ v,
-        ...Object.fromEntries(metrics.map((metric) => [metric, mean(rows.map((r) => r.get(v)[metric]))])),
-      }));
-    });
-    const energies = series.flatMap((points) => points.map((p) => p.E));
-    const bounds = [Math.floor((Math.min(...energies) - 10) / 50) * 50, Math.ceil((Math.max(...energies) + 10) / 50) * 50];
-    el._sweeps = SWEEP_PANELS.map((p, i) => Charts.energieQualite(el.querySelector("#hSweep" + i), series[i], p, c.D.ref_vals[p.key], bounds));
-  },
-  onStep(el, st) { el._sweeps.forEach((chart, i) => chart.go(st > i)); },
 });
 
 // ================================================================ point 5 : compromis énergie, temps, débit, qualité

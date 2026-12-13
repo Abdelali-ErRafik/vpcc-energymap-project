@@ -79,39 +79,6 @@ Charts.sous = function (host, D, which) {
   return { root, rows, go(on) { root.classList.toggle("go", on); }, focus(q) { root.querySelectorAll(".sq").forEach((g) => g.classList.toggle("dim", !!q && g.dataset.q !== q)); } };
 };
 
-// ---------------------------------------------------------------- courbes moyennes d’énergie et de PSNR pour un paramètre
-Charts.energieQualite = function (host, points, param, refValue, energyBounds) {
-  const panelW = 378, gap = 24, H = 244, L = 56, R = 22, top = 51, bottom = 207;
-  const xValue = param.log ? (v) => Math.log2(v) : (v) => v;
-  const xScale = scale(xValue(points[0].v), xValue(points.at(-1).v), L + 6, panelW - R - 6);
-  const X = (v) => xScale(xValue(v));
-  const amplitude = Math.max(.05, ...points.flatMap((p) => [Math.abs(p.dPg), Math.abs(p.dPy)]));
-  const unit = 10 ** Math.floor(Math.log10(1.1 * amplitude));
-  const limit = [1, 2.5, 5, 10].find((factor) => factor * unit > amplitude) * unit;
-  const panels = [
-    { label: "Énergie de l’encodeur (J)", bounds: energyBounds, ticks: niceTicks(...energyBounds, 100), decimals: 0,
-      curves: [["E", param.color, "c", param.open]] },
-    { label: "ΔPSNR (dB)", bounds: [-limit, limit], ticks: [-limit, -limit / 2, 0, limit / 2, limit],
-      decimals: limit < 1 ? 2 : 0, curves: [["dPg", COL.geo, "c", false], ["dPy", COL.att, "d", true]] },
-  ];
-  const tooltip = (p) => tipA(`<b>${param.label} · ${fr(p.v, 0)}</b>${p.v === refValue ? " · référence" : ""}<br>Énergie ${fr(p.E, 1)} J (${frs(p.dE, 1)} %)<br>ΔPSNR géométrie ${frs(p.dPg, 3)} dB<br>ΔPSNR couleur Y ${frs(p.dPy, 3)} dB`);
-  const body = panels.map((panel, j) => {
-    const Y = scale(...panel.bounds, bottom, top);
-    const grid = panel.ticks.map((v) => `<line class="${j === 1 && v === 0 ? "ab" : "gl"}" x1="${L}" x2="${panelW - R}" y1="${Y(v)}" y2="${Y(v)}"/><text x="${L - 10}" y="${Y(v) + 6}" text-anchor="end">${fr(v, panel.decimals)}</text>`).join("");
-    const ticks = param.ticks.map((v) => `<text x="${X(v)}" y="${bottom + 26}" text-anchor="middle"${v === refValue ? ' style="fill:var(--ink);font-weight:700"' : ""}>${fr(v, 0)}</text>`).join("");
-    const curves = panel.curves.map(([key, color, shape, open], i) => {
-      const line = points.map((p, k) => `${k ? "L" : "M"}${X(p.v)},${Y(p[key])}`).join("");
-      const marks = points.map((p, k) => `<g class="pop" style="--i:${k * .5};--b:550ms" ${tooltip(p)}>${mark(shape, X(p.v), Y(p[key]), 5.5, open ? "#fff" : color, `stroke="${open ? color : "#fff"}" stroke-width="2.5"`)}</g>`).join("");
-      return `<path class="draw" pathLength="1" d="${line}" fill="none" stroke="${color}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round" style="--i:${i}"/>${marks}`;
-    }).join("");
-    return `<g transform="translate(${j * (panelW + gap)},0)"><text x="${L}" y="25" class="lbl" font-size="23">${panel.label}</text><g class="ax" style="--tick-size:19px">${grid}${ticks}</g><line class="ab" x1="${X(refValue)}" x2="${X(refValue)}" y1="${top}" y2="${bottom}" stroke-dasharray="5 6"/>${curves}</g>`;
-  }).join("");
-  const root = mount(host, 2 * panelW + gap, H, body);
-  root.setAttribute("role", "img");
-  root.setAttribute("aria-label", `${param.label} · énergie moyenne en joules et variation du PSNR de géométrie et de couleur`);
-  return { go(on) { root.classList.toggle("go", on); } };
-};
-
 // ---------------------------------------------------------------- 5. threads : trois panneaux (temps, énergie, puissance) avec barres d'erreur
 Charts.threads = function (host, D) {
   const W = 1640, HH = 468, pw = 440, gap = 110, L = 100, top = 56, ph = 322;

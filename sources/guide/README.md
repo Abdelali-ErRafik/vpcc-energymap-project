@@ -1,6 +1,6 @@
 # Guide de présentation
 
-[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) suit la version longue. Dans le diaporama interactif, les diapos 1 à 13 ont les mêmes numéros que le guide. La diapo 14 affiche les [courbes des paramètres](../presentation/soutenance-interactive.html#14.4), la 15 les compromis et la 16 les modèles. La diapo 17 réunit les deux pages de conclusion et de limites du guide. Les questions et les références passent aux diapos 18 et 19. Pour lire les notes du diaporama interactif, appuyez sur **N**.
+[`Guide_Presentation_Soutenance.pdf`](Guide_Presentation_Soutenance.pdf) suit la version longue. Dans le diaporama interactif, les diapos 1 à 13 ont les mêmes numéros que le guide. La diapo 14 présente les [compromis](../presentation/soutenance-interactive.html#14.3), la 15 les modèles et la 16 réunit les deux pages de conclusion et de limites du guide. Les questions et les références figurent aux diapos 17 et 18. Pour lire les notes du diaporama interactif, appuyez sur **N**.
 
 Depuis le 11 décembre, l’exposé suit **les six points demandés par l’enseignant** (problématique et hypothèse, état de l’art et baseline, contribution et justification, protocole et reproductibilité, résultats et interprétation, conclusion et limites), et le guide aussi : chaque page donne le numéro du point, et le tableau de la page 2 compare la durée visée à la durée demandée pour chaque point.
 
