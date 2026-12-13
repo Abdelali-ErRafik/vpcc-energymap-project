@@ -1,12 +1,12 @@
 {
  "slides": {
   "cover": {
-   "text": "Bonjour à tous, et merci d’être là. Notre question : quand un ordinateur compresse une scène 3D, où va l’énergie ? L’exposé suit six points. Je présente le début, jusqu’aux données. Mohamed présente la suite.",
-   "sec": 15,
+   "text": "Bonjour à tous, et merci d’être là. Notre question : quand un ordinateur compresse une scène 3D, où va l’énergie ?",
+   "sec": 10,
    "speaker": "Abdelaali"
   },
   "plan": {
-   "text": "Voici le plan : les six points demandés. Moi, je présente les trois premiers points, et les données du quatrième. Un : le problème. Deux : l’état de l’art et la référence. Trois : notre contribution. La deuxième partie présente la reproductibilité, puis le profil énergétique, les effets des réglages et la conclusion.",
+   "text": "Voici le plan : les six points demandés. Un : le problème. Deux : l’état de l’art et la référence. Trois : notre contribution. Quatre : le protocole, d’abord les données et le matériel. La deuxième partie présente la reproductibilité, puis le profil énergétique, les effets des réglages et la conclusion.",
    "sec": 20,
    "speaker": "Abdelaali"
   },
@@ -16,13 +16,13 @@
    "speaker": "Abdelaali"
   },
   "etat": {
-   "text": "Deuxième point : ce qu’on sait déjà. V-PCC compresse une scène 3D en trois temps. D’abord, des morceaux plats : les patches. Ensuite, trois images. Enfin, un logiciel vidéo, HM, les compresse. On sait mesurer le temps, et lire le compteur d’énergie sur de courts bouts de code. Les travaux proches étudient un autre codec, ou du matériel dédié. Ce qui manque : à notre connaissance, personne n’avait mesuré l’énergie de cet outil, étape par étape. Sans cette carte, on économise à l’aveugle.",
-   "sec": 35,
+   "text": "Deuxième point : ce qu’on sait déjà. V-PCC compresse une scène 3D en trois étapes. Un : on la découpe en morceaux plats, les patches. Deux : on en fait trois images. Trois : le logiciel HM compresse ces images. On sait déjà mesurer le temps. On sait aussi lire le compteur d’énergie, mais sur de petits bouts de code. Les autres travaux étudient un autre codec, ou du matériel spécial. Ce qui manque : l’énergie de cet outil, étape par étape. À notre connaissance, personne ne l’avait mesurée. Sans cette carte, on économise sans savoir où.",
+   "sec": 40,
    "speaker": "Abdelaali"
   },
   "baseline": {
-   "text": "Notre référence, c’est l’outil lui-même : TMC2, version 25.0, avec le logiciel vidéo HM. Chaque image est compressée seule, avec perte, avec un seul thread. Voici ses réglages par défaut. k égale 16. Dix itérations. Le bouton de qualité de la forme à 24, celui de la couleur à 32. La règle : on compare toujours à cette référence. Même ordinateur, même programme, même groupe de mesures, ordre mélangé, deux à deux. Et jamais de joules comparés d’un groupe à l’autre.",
-   "sec": 30,
+   "text": "Notre référence, c’est l’outil lui-même : TMC2, avec le logiciel vidéo HM. Chaque image est compressée seule, avec une petite perte de qualité. Et un seul thread. Voici ses réglages par défaut. k vaut 16 : le nombre de voisins. Dix itérations. Deux boutons de qualité : 24 pour la forme, 32 pour la couleur. La règle : on compare toujours à cette référence. Même ordinateur, même programme, même groupe de mesures. Les essais sont dans un ordre mélangé, et on compare par paires. Jamais de joules comparés entre deux groupes.",
+   "sec": 35,
    "speaker": "Abdelaali"
   },
   "apports": {
@@ -31,18 +31,18 @@
    "speaker": "Abdelaali"
   },
   "instrumentation": {
-   "text": "Voici la modification : des sondes d’énergie dans l’outil. L’outil fait dix étapes. Les trois en couleur sont les plus importantes. Avant et après chaque étape, on lit RAPL, le compteur d’énergie du processeur. La différence, c’est l’énergie de l’étape. Pour les patches, on mesure cinq parties directement. Pour HM, tout est mélangé. Alors on regarde toutes les 5 millisecondes ce qui travaille. Et on partage l’énergie selon le temps. Ce chiffre est estimé, pas mesuré. Les sondes coûtent peu : 3,9 % d’énergie en plus.",
-   "sec": 35,
+   "text": "Notre modification : on ajoute des sondes d’énergie dans TMC2. Une sonde, c’est une lecture du compteur. TMC2 fait dix étapes. Les trois en couleur sont les plus importantes. Avant et après chaque étape, on lit RAPL, le compteur d’énergie du processeur. La différence, c’est l’énergie de l’étape. Pour les patches, on mesure cinq parties directement. Pour HM, tout est mélangé. Alors on regarde toutes les 5 millisecondes ce qui travaille. Et on partage l’énergie selon le temps. Ce chiffre est estimé, pas mesuré. Les sondes coûtent peu : 3,9 % d’énergie en plus.",
+   "sec": 40,
    "speaker": "Abdelaali"
   },
   "validation": {
-   "text": "Peut-on faire confiance à la mesure ? Trois preuves, et une limite. Preuve 1 : nos sondes changent peu le résultat. 3,9 % d’énergie en plus, 3,4 % de temps en plus. Et les fichiers compressés sont identiques. Preuve 2 : on retrouve la même chose dans deux groupes différents. 31 effets sur 32 vont dans le même sens. Preuve 3 : on vérifie avec nos propres données. Le calcul par sous-étape tombe juste 61 fois sur 64. La limite : les joules changent d’un groupe à l’autre, jusqu’à 23 %, avec le même programme. Alors on ne compare jamais des joules entre groupes. On compare des pourcentages.",
-   "sec": 45,
+   "text": "Peut-on faire confiance à la mesure ? Trois preuves, et une limite. Preuve 1 : nos sondes changent très peu. Elles ajoutent 3,9 % d’énergie et 3,4 % de temps. Les fichiers compressés restent identiques. Preuve 2 : on refait les essais dans un autre groupe. Dans 31 cas sur 32, le résultat va dans le même sens. Preuve 3 : on vérifie avec nos propres chiffres. Le calcul par sous-étape est juste 61 fois sur 64. La limite : avec le même programme, les joules changent d’un groupe à l’autre, jusqu’à 23 %. Donc jamais de joules comparés entre groupes. On compare des pourcentages.",
+   "sec": 40,
    "speaker": "Abdelaali"
   },
   "materiel": {
-   "text": "Quatrième point : le protocole et la reproductibilité. D’abord les données et le matériel. Les données : quatre séquences MPEG, quatre personnes scannées en 3D. Entre 757 000 et 1,09 million de points. Une image chacune, compressée seule. Le matériel : un portable AMD Ryzen 5 5600H. Six cœurs, douze threads. Fedora 44, 15 gigas de mémoire, sur secteur. Au repos, le processeur consomme environ 3,4 watts. Le capteur : RAPL, le compteur d’énergie du processeur, lu directement. Le logiciel : TMC2 et HM, un seul thread, identifiés par une empreinte. Un seul ordinateur : c’est une limite. On le dit. Je passe la parole pour la reproductibilité des mesures.",
-   "sec": 45,
+   "text": "Quatrième point : le protocole et la reproductibilité. D’abord les données et le matériel. Les données : quatre séquences MPEG, quatre personnes scannées en 3D. Chacune a entre 757 000 et 1,09 million de points. On prend une image de chaque personne, et on la compresse seule. Le matériel : un portable AMD Ryzen 5 5600H. Six cœurs, douze threads. Il tourne sous Fedora 44, avec 15 gigas de mémoire, sur secteur. Au repos, le processeur consomme environ 3,4 watts. Le capteur : RAPL, le compteur d’énergie du processeur, lu directement. Le logiciel : TMC2 et HM, avec un seul thread. Une empreinte, un code unique, prouve que le programme n’a pas changé. Un seul ordinateur : c’est une limite. On le dit. Je passe la parole pour la reproductibilité des mesures.",
+   "sec": 55,
    "speaker": "Abdelaali"
   },
   "repro": {
