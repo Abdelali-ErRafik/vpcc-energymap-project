@@ -65,11 +65,14 @@ QUI = {"A": "Abdelaali", "M": "Mohamed", "E": "Ensemble"}
 # Phrases propres à la version interactive, où les réglages suivent les cartes.
 PHRASES_INTERACTIVES = {
     ("plan", 2): "La deuxième partie présente la reproductibilité, puis le profil énergétique, les effets des réglages et la conclusion.",
-    ("repro", None): "Merci. Avant de regarder la carte de l’énergie, voyons ce qu’on peut reproduire.",
+    ("repro", None): "Merci. Avant de voir les résultats, voici comment nous avons organisé et documenté les essais.",
+    ("repro", 1): "Nous avons mélangé l’ordre des encodages et attendu 120 secondes entre deux essais. Les effets sont comparés par paires, avec des intervalles de confiance à 95 %. La correction de Holm s’applique aux comparaisons multiples. Chaque lot utilise le même binaire, identifié par son empreinte. Au total, 1008 encodages répartis en cinq lots indépendants.",
+    ("repro", 2): "Le dépôt donne les mesures brutes, les scripts, les sondes de TMC2 et de HM et les empreintes. Nous n’avons pas rejoué la compilation depuis un clone propre. Sur les graphiques, l’énergie des étapes et des sous-étapes des patches est mesurée. Celle des sous-étapes de HM est estimée à partir du temps. Les effets relatifs et les erreurs de prédiction sont calculés.",
     ("interieur", 3): "Sur les dix étapes, c’est 38 à 47 %, plus que toute la génération des patches. Voyons maintenant quels réglages nous avons testés dans ces étapes.",
-    ("protocole", None): "Nous avons testé quatre réglages, un à la fois, en gardant les autres à leur valeur de référence.",
-    ("protocole", 1): "Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Le nombre d’itérations fixe combien de fois on raffine la segmentation. Dans HM, les deux QP règlent la quantification, l’un pour la géométrie et l’autre pour la couleur. Le tableau indique les plages testées et les valeurs de référence.",
-    ("protocole", 3): "Au total, 1008 compressions réparties en cinq lots indépendants. Les courbes suivantes viennent du lot C, qui compare les quatre réglages sur les quatre séquences.",
+    ("protocole", None): "Voici les quatre réglages étudiés dans les étapes que nous venons de voir.",
+    ("protocole", 1): "Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Les itérations disent combien de fois on revoit la segmentation.",
+    ("protocole", 2): "Dans HM, le QP de géométrie règle la quantification de la profondeur. Le QP d’attribut règle celle de la couleur.",
+    ("protocole", 3): "Pour chaque essai, on modifie un seul paramètre. Les trois autres gardent leur valeur de référence. Passons maintenant aux courbes d’énergie et de qualité.",
     ("compromis", 3): "On retient le gain d’énergie avec k, pour de très faibles écarts de PSNR.",
 }
 

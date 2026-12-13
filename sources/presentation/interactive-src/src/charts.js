@@ -311,7 +311,7 @@ Charts.duelCols = function (host, D, W = 860, HH = 170) {
 // ---------------------------------------------------------------- 11. les cinq lots (nombre d'encodages)
 Charts.lots = function (host, D) {
   const L = [["A", "15/11", D.lots["15/11"], "carte absolue, réplication"], ["B", "21/11", D.lots["21/11"], "sous-étapes (2 séquences)"], ["C", "04/12", D.lots["04/12"], "sous-étapes, paramètres, modèle"], ["D", "07/12", 48, "threads (1, 2, 4 et 6)"], ["E", "07/12", 24, "coût des sondes"]];
-  const W = 760, pw = 560, X = scale(0, 480, 0, pw), top = 4, pitch = 96, HH = top + 5 * pitch;
+  const W = 760, pw = 560, X = scale(0, 480, 0, pw), top = 4, pitch = 76, HH = top + 5 * pitch;
   let b = "";
   L.forEach(([id, dt, n, role], i) => {
     const y = top + i * pitch;

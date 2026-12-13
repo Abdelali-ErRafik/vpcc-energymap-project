@@ -75,7 +75,7 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
 SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six points demandés", steps: ["points 1 à 3 et données", "reproductibilité, profil énergétique, paramètres et conclusion"],
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
-                  ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, statut des mesures", "diapos 9–10", ["materiel", "repro"]],
+                  ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, conditions, lots", "diapos 9–10", ["materiel", "repro"]],
                   ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–17", ["carte", "interieur", "protocole", "courbes_parametres", "sensibilite", "compromis", "modele"]], ["Conclusion et limites", "gains, ce que nous n’affirmons pas", "diapos 18–20", ["limites", "conclusion", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
@@ -230,14 +230,19 @@ SPECS.push({ id: "materiel", ch: 4, title: "Données et matériel", steps: ["les
   },
 });
 
-// ================================================================ point 4 : reproductibilité et statut des résultats
-SPECS.push({ id: "repro", ch: 4, title: "Reproductibilité et statut de chaque résultat", steps: ["ce qui est public", "mesuré, estimé, calculé"],
+// ================================================================ point 4 : conditions, lots et reproductibilité
+SPECS.push({ id: "repro", ch: 4, title: "Protocole et reproductibilité", steps: ["conditions d’essai et cinq lots", "reproductibilité et statut des résultats"],
   html: () => `
- ${card(128, 252, 760, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("db", 34, "var(--violet)")}Ce qui est public</div>
-   ${[["db", "1008 encodages bruts"], ["code", "patch : 5 fichiers TMC2, 21 lignes dans HM"], ["checkc", "415 tests (7 sautés)"], ["hash", "empreinte SHA-256 des 4 nuages et du binaire, par lot"]].map(([ic, t], i) => `<div class="rp" style="top:${92 + i * 108}px">${ico(ic, 44, "var(--violet)")}<span>${t}</span></div>`).join("")}
-   <div class="abs" style="left:36px;right:36px;top:540px;background:#FEF3C7;border:2px solid #F59E0B;border-radius:20px;padding:16px 22px;font:650 26px/1.3 var(--sans);color:#92400E">Non rejoué : la compilation de l’encodeur depuis un clone propre.</div>`, { s: 1 })}
- ${card(912, 252, 880, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("shield", 34, "var(--violet)")}Mesuré · estimé · calculé</div>
-   ${[["m", "énergie et temps par étape (RAPL), sous-étapes des patches, effets des paramètres, threads, coût des sondes"], ["e", "énergie des sous-étapes de HM : partage selon le temps (échantillon de 5 ms)"], ["c", "effets relatifs, intervalles de confiance, erreurs des modèles (validation croisée)"], ["s", "rien n’est simulé"]].map(([k, t], i) => `<div class="stt fx" data-s="2" data-fx="left" style="top:${92 + i * 144}px;--d:${i * .15}s">${stat(k)}<span>${t}</span></div>`).join("")}`, { s: 2, hl: true })}`,
+ ${card(128, 252, 840, 228, `<div class="kick repro-heading">${ico("shield", 30, "var(--violet)")}Conditions d’essai</div>
+   <div class="repro-conditions">${["ordre mélangé", "pause de 120 s", "effets par paires", "IC 95 % et Holm", "même binaire par lot (SHA-256)"].map((t, i) => `<span class="chipx fx" data-s="1" data-fx="pop" style="--d:${i * .08}s">${t}</span>`).join("")}</div>`, { s: 1 })}
+ ${card(992, 252, 800, 476, `<div class="kick repro-heading">${ico("repeat", 30, "var(--violet)")}Cinq lots · 1008 encodages</div>${host("hLots", 20, 75, 760, 388)}`, { s: 1, hl: true, d: .18 })}
+ ${card(128, 504, 840, 224, `<div class="kick repro-heading">${ico("db", 30, "var(--violet)")}Ce qui est public</div>
+   <ul class="repro-public"><li>Mesures brutes et scripts</li><li>5 fichiers TMC2 · 21 lignes HM</li><li>415 tests réussis · 7 sautés</li><li>SHA-256 des nuages et binaires</li></ul>
+   <div class="repro-note">Compilation depuis un clone propre non rejouée.</div>`, { s: 2 })}
+ ${card(128, 752, 1664, 200, `<div class="kick repro-heading">${ico("layers", 30, "var(--violet)")}Statut des résultats</div>
+   <div class="repro-results">${[["m", "Étapes, sous-étapes des patches, effets des paramètres et des threads, coût des sondes"], ["e", "Énergie des sous-étapes de HM, répartie selon le temps (5 ms)"], ["c", "Effets relatifs, intervalles de confiance et erreurs des modèles"], ["s", "Aucun résultat simulé"]].map(([k, t], i) => `<div class="fx" data-s="2" data-fx="left" style="--d:${i * .12}s">${stat(k)}<p>${t}</p></div>`).join("")}</div>`, { s: 2 })}`,
+  init(el, c) { el._lots = Charts.lots(el.querySelector("#hLots"), c.D); },
+  onStep(el, st) { el._lots.go(st >= 1); },
 });
 
 // ================================================================ point 5 : la carte de l'énergie
@@ -273,17 +278,27 @@ SPECS.push({ id: "interieur", ch: 5, title: "À l’intérieur : la décision de
   onStep(el, st) { el._p.go(st >= 1); el._h.go(st >= 2); el._d.go(st >= 3); if (st < 1) el._lg(); },
 });
 
-// ================================================================ point 5 : paramètres, conditions et lots
-SPECS.push({ id: "protocole", ch: 5, title: "Les quatre paramètres testés", steps: ["quatre paramètres, un à la fois", "les conditions d’essai", "cinq lots indépendants"],
-  html: () => `
- ${card(128, 252, 840, 400, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("sliders", 34, "var(--violet)")}Paramètres balayés, un à la fois</div>
-   <div class="prow head" style="top:84px"><span>paramètre</span><span>domaine</span><span>valeurs</span><span>réf.</span></div>
-   ${[["k (voisins)", "5 → 64", "9", "16"], ["itérations", "1 → 50", "9", "10"], ["QP géométrie", "−12 → 38", "11", "24"], ["QP attribut", "−12 → 48", "11", "32"]].map((r, i) => `<div class="prow" style="top:${142 + i * 62}px">${r.map((x, j) => j === 3 ? `<span><i>${x}</i></span>` : `<span>${x}</span>`).join("")}</div>`).join("")}`, { s: 1 })}
- ${card(128, 676, 840, 264, `<div class="kick" style="margin:24px 36px 0;display:flex;align-items:center;gap:14px">${ico("shield", 34, "var(--violet)")}Conditions</div>
-   ${["ordre mélangé", "pause de 120 s", "effets par paires", "IC 95 % et Holm", "même binaire par lot (SHA-256)"].map((t, i) => `<span class="chipx fx" data-s="2" data-fx="pop" style="position:absolute;left:${36 + (i % 2) * 388}px;top:${84 + Math.floor(i / 2) * 58}px;--d:${i * .1}s;width:${i === 4 ? 764 : 376}px;height:50px;font-size:24px;background:#EEF0FF;border-color:#C7C9FF;color:#3730A3">${t}</span>`).join("")}`, { s: 2 })}
- ${card(992, 252, 800, 688, `<div class="kick" style="margin:28px 36px 0;display:flex;align-items:center;gap:14px">${ico("repeat", 34, "var(--violet)")}Cinq lots · 1008 encodages</div>${host("hLots", 20, 100, 760, 500)}`, { s: 3, hl: true })}`,
-  init(el, c) { el._lots = Charts.lots(el.querySelector("#hLots"), c.D); },
-  onStep(el, st) { el._lots.go(st >= 3); },
+// ================================================================ point 5 : paramètres testés
+SPECS.push({ id: "protocole", ch: 5, title: "Les quatre paramètres testés", steps: ["réglages de la génération des patches", "réglages de l’encodage HM", "valeurs de référence"],
+  html: () => {
+    const parameters = [
+      ["Nombre de voisins k", "Voisins utilisés pour estimer les normales", "5 à 64", 9, 16],
+      ["Itérations de raffinement", "Passes pour ajuster la segmentation", "1 à 50", 9, 10],
+      ["QP de géométrie", "Quantification de la profondeur", "−12 à 38", 11, 24],
+      ["QP d’attribut", "Quantification de la couleur", "−12 à 48", 11, 32],
+    ];
+    return card(128, 252, 1664, 606, `
+      <table class="param-table">
+        <thead><tr><th scope="col">Paramètre</th><th scope="col">Rôle dans l’encodeur</th><th scope="col">Plage testée</th><th scope="col">Valeurs</th><th scope="col">Réf.</th></tr></thead>
+        <tbody>${parameters.map(([name, role, range, count, reference], i) => `
+          <tr class="fx" data-s="${i < 2 ? 1 : 2}" data-fx="fade" style="--d:${(i % 2) * .12}s">
+            <th scope="row" style="--param-color:${[COL.patch, COL.patch, COL.geo, COL.att][i]}">${name}</th>
+            <td>${role}</td><td>${range}</td><td>${count}</td>
+            <td><span class="param-ref fx" data-s="3" data-fx="pop">${reference}</span></td>
+          </tr>`).join("")}</tbody>
+      </table>`, { s: 1 })
+      + box(128, 884, 1664, 56, `<span class="sm">Un paramètre varie à la fois. Les trois autres gardent leur valeur de référence.</span>`, { s: 3, fx: "fade" });
+  },
 });
 
 // ================================================================ point 5 : énergie et qualité sur toute la plage des paramètres

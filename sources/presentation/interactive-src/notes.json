@@ -46,8 +46,8 @@
    "speaker": "Abdelaali"
   },
   "repro": {
-   "text": "Merci. Avant de regarder la carte de l’énergie, voyons ce qu’on peut reproduire. Le dépôt public contient les 1008 compressions, le patch de TMC2, les scripts et 415 tests. Les séquences et le code d’origine ne sont pas redistribués. Une chose n’a pas été refaite : compiler l’encodeur depuis un clone propre. Trois statuts. Mesuré : l’énergie par étape, les effets des réglages. Estimé : les sous-étapes de HM. Calculé : les marges d’erreur et les erreurs des modèles. Simulé : rien.",
-   "sec": 35,
+   "text": "Merci. Avant de voir les résultats, voici comment nous avons organisé et documenté les essais. Nous avons mélangé l’ordre des encodages et attendu 120 secondes entre deux essais. Les effets sont comparés par paires, avec des intervalles de confiance à 95 %. La correction de Holm s’applique aux comparaisons multiples. Chaque lot utilise le même binaire, identifié par son empreinte. Au total, 1008 encodages répartis en cinq lots indépendants. Le dépôt donne les mesures brutes, les scripts, les sondes de TMC2 et de HM et les empreintes. Nous n’avons pas rejoué la compilation depuis un clone propre. Sur les graphiques, l’énergie des étapes et des sous-étapes des patches est mesurée. Celle des sous-étapes de HM est estimée à partir du temps. Les effets relatifs et les erreurs de prédiction sont calculés.",
+   "sec": 50,
    "speaker": "Mohamed"
   },
   "carte": {
@@ -61,8 +61,8 @@
    "speaker": "Mohamed"
   },
   "protocole": {
-   "text": "Nous avons testé quatre réglages, un à la fois, en gardant les autres à leur valeur de référence. Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Le nombre d’itérations fixe combien de fois on raffine la segmentation. Dans HM, les deux QP règlent la quantification, l’un pour la géométrie et l’autre pour la couleur. Le tableau indique les plages testées et les valeurs de référence. Les conditions : l’ordre est mélangé au hasard. On attend 120 secondes entre deux compressions. On compare deux à deux. Chaque résultat a une marge d’erreur à 95 %. Au total, 1008 compressions réparties en cinq lots indépendants. Les courbes suivantes viennent du lot C, qui compare les quatre réglages sur les quatre séquences.",
-   "sec": 50,
+   "text": "Voici les quatre réglages étudiés dans les étapes que nous venons de voir. Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Les itérations disent combien de fois on revoit la segmentation. Dans HM, le QP de géométrie règle la quantification de la profondeur. Le QP d’attribut règle celle de la couleur. Pour chaque essai, on modifie un seul paramètre. Les trois autres gardent leur valeur de référence. Passons maintenant aux courbes d’énergie et de qualité.",
+   "sec": 30,
    "speaker": "Mohamed"
   },
   "courbes_parametres": {
