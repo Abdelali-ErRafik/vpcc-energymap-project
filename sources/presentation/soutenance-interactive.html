@@ -626,8 +626,8 @@ Charts.lots = function (host, D) {
   let b = "";
   L.forEach(([id, dt, n, role], i) => {
     const y = top + i * pitch;
-    b += `<g class="fd" style="--i:${i}"><circle cx="34" cy="${y + 34}" r="30" fill="#0F766E"/><text x="34" y="${y + 46}" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">${id}</text><text x="82" y="${y + 26}" font-size="24" font-family="var(--mono)" fill="#5C6684">${dt}</text><text x="190" y="${y + 26}" font-size="27" fill="${INKC}">${role}</text></g>`;
-    b += `<rect class="grow" x="82" y="${y + 44}" width="${Math.max(X(n), 8)}" height="30" rx="9" fill="#0F766E" opacity=".85" style="--i:${i}" ${tipA(`<b>Lot ${id}</b> · ${dt}<br>${n} encodages<br><span class=m>${role}</span>`)}/>`;
+    b += `<g class="fd" style="--i:${i}"><circle cx="34" cy="${y + 34}" r="30" fill="#0F766E"/><text x="34" y="${y + 46}" text-anchor="middle" font-size="32" font-weight="800" fill="#fff">${id}</text><text x="82" y="${y + 26}" font-size="27" fill="${INKC}">${role}</text></g>`;
+    b += `<rect class="grow" x="82" y="${y + 44}" width="${Math.max(X(n), 8)}" height="30" rx="9" fill="#0F766E" opacity=".85" style="--i:${i}" ${tipA(`<b>Lot ${id}</b><br>${n} encodages<br><span class=m>${role}</span>`)}/>`;
     b += `<text class="fd" x="${82 + X(n) + 14}" y="${y + 69}" font-size="28" font-weight="800" fill="${INKC}" style="--i:${i};--b:900ms">${n}</text>`;
   });
   const root = mount(host, W, HH, b);
