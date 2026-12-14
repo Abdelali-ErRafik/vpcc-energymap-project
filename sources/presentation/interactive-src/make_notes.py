@@ -94,7 +94,8 @@ CONCLUSION = (
     "M4 donne une erreur de 1,6 à 2,9 % après calibration. "
     "La décision de mode de HM est la première cible d’optimisation, avec 38 à 47 % de l’énergie des dix étapes. "
     "Ces mesures viennent d’un ordinateur et de quatre séquences. Il reste à vérifier le gain de k à qualité égale, "
-    "à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine.",
+    "à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine. "
+    "Nous voulons aussi chercher d’autres paramètres liés à la décision de mode de HM.",
 )
 GUIDE_ONLY = ("sensibilite", "limites", "conclusion")
 REMPLACEMENTS = {"sensibilite": COURBES, "conclusion": CONCLUSION}

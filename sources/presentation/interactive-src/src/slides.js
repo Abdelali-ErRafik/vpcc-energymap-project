@@ -390,14 +390,14 @@ SPECS.push({ id: "conclusion_limites", ch: 6, title: "Conclusion et limites", st
     const decision = [`${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}`, "de l’énergie des dix étapes, pour la décision de mode de HM", "e"];
     const rowStyle = (i) => `left:36px;right:36px;top:${74 + 110 * i}px;height:110px;display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center`;
     const rowInner = (number, text, tag) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div class="big" style="font-size:47px;line-height:1;white-space:nowrap">${number}<span style="font-size:34px">${NB}%</span></div>${stat(tag)}</div><div class="txt" style="font-size:26px;line-height:1.2">${text}</div>`;
-    const next = ["Tester M4 sur une nouvelle séquence", "Refaire les mesures sur une autre machine, avec un wattmètre", `Évaluer le gain de k${NB}=${NB}8 par <span class="nw">BD-rate</span>`];
+    const next = ["Tester M4 sur une nouvelle séquence", "Refaire les mesures sur une autre machine, avec un wattmètre", `Évaluer le gain de k${NB}=${NB}8 par <span class="nw">BD-rate</span>`, "Chercher d’autres paramètres liés à la décision de mode de HM"];
     return `
  ${card(128, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0">Résultats clés</div>
    ${results.map(([number, text, tag], i) => `<div class="abs cl-results" style="${rowStyle(i)};border-bottom:1.5px solid var(--edge)">${rowInner(number, text, tag)}</div>`).join("")}
    ${box(36, 74 + 110 * 3, 748, 110, rowInner(...decision), { s: 2, fx: "rise", cls: "cl-results", style: "display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center" })}`, { s: 1, hl: true })}
  ${card(972, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0;color:#92400E">Limites de l’étude</div>
    ${limits.map(([label, text], i) => `<div class="li fx" data-s="3" data-fx="left" style="height:108px;top:${80 + 112 * i}px;align-items:center;border-bottom:${i < limits.length - 1 ? "1.5px solid var(--edge)" : "0"};--d:${i * .12}s"><i class="ic wa" style="margin-top:0"></i><span style="font-size:25px;line-height:1.22"><b style="display:block;font-size:29px">${label}</b>${text}</span></div>`).join("")}`, { s: 3, style: "border-color:#F59E0B" })}
- ${card(128, 832, 1664, 106, `<div class="abs" style="left:36px;right:36px;top:0;height:106px;display:flex;align-items:center;gap:26px"><b style="color:var(--teal);font:700 28px var(--mono);letter-spacing:.08em">SUITE</b>${next.map((text) => `<div class="txt" style="flex:1;font-size:26px;line-height:1.22;padding-left:26px;border-left:2px solid var(--edge)"><b style="color:var(--teal)">→</b> ${text}</div>`).join("")}</div>`, { s: 3, hl: true, d: .25 })}`;
+ ${card(128, 826, 1664, 122, `<div class="abs" style="left:36px;right:36px;top:0;height:122px;display:flex;align-items:center;gap:24px"><b style="color:var(--teal);font:700 28px var(--mono);letter-spacing:.08em">SUITE</b>${next.map((text) => `<div class="txt" style="flex:1;font-size:25px;line-height:1.2;padding-left:22px;border-left:2px solid var(--edge)"><b style="color:var(--teal)">→</b> ${text}</div>`).join("")}</div>`, { s: 3, hl: true, d: .25 })}`;
   },
 });
 

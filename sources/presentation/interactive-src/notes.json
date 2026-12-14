@@ -81,8 +81,8 @@
    "speaker": "Mohamed"
   },
   "conclusion_limites": {
-   "text": "Trois étapes concentrent 94 à 96 % de l’énergie. Passer de 16 à 8 voisins économise 3,74 % à QP fixé. M4 donne une erreur de 1,6 à 2,9 % après calibration. La décision de mode de HM est la première cible d’optimisation, avec 38 à 47 % de l’énergie des dix étapes. Ces mesures viennent d’un ordinateur et de quatre séquences. Il reste à vérifier le gain de k à qualité égale, à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine.",
-   "sec": 35,
+   "text": "Trois étapes concentrent 94 à 96 % de l’énergie. Passer de 16 à 8 voisins économise 3,74 % à QP fixé. M4 donne une erreur de 1,6 à 2,9 % après calibration. La décision de mode de HM est la première cible d’optimisation, avec 38 à 47 % de l’énergie des dix étapes. Ces mesures viennent d’un ordinateur et de quatre séquences. Il reste à vérifier le gain de k à qualité égale, à tester M4 sur une séquence indépendante et à refaire les mesures avec un wattmètre sur une autre machine. Nous voulons aussi chercher d’autres paramètres liés à la décision de mode de HM.",
+   "sec": 40,
    "speaker": "Mohamed"
   },
   "questions": {
@@ -116,8 +116,8 @@
    "speaker": "Mohamed"
   },
   "conclusion": {
-   "text": "Voici notre réponse. Trois étapes prennent 94 à 96 % de l’énergie. Passer k de 16 à 8 économise 3,7 % d’énergie à QP fixé. M4 se trompe de 1,6 à 2,9 %, mais il est fait après coup. Si vous ne retenez qu’une chose, c’est ceci : la décision de mode de HM. Elle prend entre un tiers et la moitié de l’énergie, 38 à 47 %. C’est une cible stable. La suite : tester M4 sur une nouvelle séquence, et mesurer sur un deuxième ordinateur avec un wattmètre.",
-   "sec": 35,
+   "text": "Voici notre réponse. Trois étapes prennent 94 à 96 % de l’énergie. Passer k de 16 à 8 économise 3,7 % d’énergie à QP fixé. M4 se trompe de 1,6 à 2,9 %, mais il est fait après coup. Si vous ne retenez qu’une chose, c’est ceci : la décision de mode de HM. Elle prend entre un tiers et la moitié de l’énergie, 38 à 47 %. C’est une cible stable. La suite : tester M4 sur une nouvelle séquence, et mesurer sur un deuxième ordinateur avec un wattmètre. Nous voulons aussi chercher d’autres paramètres liés à la décision de mode de HM.",
+   "sec": 40,
    "speaker": "Mohamed"
   }
  },
