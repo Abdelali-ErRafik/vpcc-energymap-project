@@ -53,12 +53,10 @@ SPECS.push({ id: "cover", ch: 0, steps: ["les deux orateurs"],
        <div class="abs" style="left:118px;top:0;height:120px;display:flex;align-items:center;font:700 35px/1.1 var(--display);color:var(--ink);white-space:nowrap">${name}</div>`,
       { s: 1, fx: "pop", d: delay, style: `border-color:color-mix(in srgb,${color} 50%,white)` });
     const guide = (x, delay) => card(x, 840, 496, 120,
-      `<div class="abs" style="left:30px;top:0;height:120px;display:flex;flex-direction:column;justify-content:center;gap:10px">
-         <span style="font:700 33px/1.1 var(--display);color:var(--ink);white-space:nowrap">Dr Othmane Alaoui-Fdili</span>
-         <span class="sm" style="font-size:25px;display:flex;align-items:center;gap:12px">${ico("clock", 26, "var(--mute)", 1.8)}14${NB}décembre${NB}2026</span></div>`,
+      `<div class="abs" style="left:30px;top:0;height:120px;display:flex;align-items:center"><span style="font:700 35px/1.1 var(--display);color:var(--ink);white-space:nowrap">Dr Othmane Alaoui-Fdili</span></div>`,
       { s: 1, fx: "pop", d: delay });
     return `
- ${box(128, 150, 960, 84, `<div class="kick">Master SDA</div><div class="sm" style="font-size:27px;margin-top:10px">Faculté des sciences appliquées · Université Cadi Ayyad</div>`, { fx: "fade", d: .2 })}
+ ${box(128, 150, 1100, 84, `<div style="display:flex;align-items:center;gap:22px"><div class="kick">Master SDA</div><span class="sm" style="display:inline-flex;align-items:center;gap:10px;height:38px;padding:0 18px;border:2px solid var(--edge);border-radius:19px;background:rgba(255,255,255,.75);font-size:23px;white-space:nowrap">${ico("clock", 24, "var(--mute)", 1.8)}14${NB}décembre${NB}2026</span></div><div class="sm" style="font-size:27px;margin-top:10px">Faculté des sciences appliquées de Safi · Université Cadi Ayyad</div>`, { fx: "fade", d: .2 })}
  <div class="abs" style="left:128px;top:240px;width:1080px;font:800 156px/1.0 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Où va l’énergie</span></span><span class="ln"><span>dans <span style="color:var(--violet)">V-PCC</span>${NB}?</span></span></div>
  ${box(128, 604, 1000, 120, `<span class="txt" style="font-size:36px">Une carte de l’énergie et du temps de l’encodeur MPEG TMC2, par étape et par sous-étape.</span>`, { d: .75 })}
  <div class="abs fx" data-s="0" data-fx="fade" style="left:1090px;top:64px;--d:.35s"><div class="glow"></div><canvas id="cvCover" class="abs" style="left:0;top:0;-webkit-mask-image:linear-gradient(to bottom,#000 80%,transparent);mask-image:linear-gradient(to bottom,#000 80%,transparent)"></canvas></div>
@@ -76,7 +74,7 @@ SPECS.push({ id: "plan", ch: 0, chip: "Le plan", title: "Le plan : les six point
   html: (c) => {
     const secs = [["Problématique et hypothèse", "question, hypothèses, objectifs, métriques", "diapo 3", ["probleme"]], ["État de l’art et baseline", "travaux proches, codec de référence", "diapos 4–5", ["etat", "baseline"]],
                   ["Contribution et justification", "ce que nous apportons, et pourquoi", "diapos 6–8", ["apports", "instrumentation", "validation"]], ["Protocole et reproductibilité", "données, matériel, conditions, lots", "diapos 9–10", ["materiel", "repro"]],
-                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–15", ["carte", "interieur", "protocole", "compromis", "modele"]], ["Conclusion et limites", "résultats clés, limites et questions", "diapos 16–17", ["conclusion_limites", "questions"]]];
+                  ["Résultats et interprétation", "profil énergétique, paramètres, compromis, modèle", "diapos 11–16", ["carte", "interieur", "protocole", "courbes_parametres", "compromis", "modele"]], ["Conclusion et limites", "résultats clés, limites et questions", "diapos 17–18", ["conclusion_limites", "questions"]]];
     const sec = (ids) => ids.reduce((a, id) => a + (c.N.slides[id] ? c.N.slides[id].sec : 0), 0);
     const fm = (s) => { const v = Math.round(s / 30) / 2; return fr(v, Number.isInteger(v) ? 0 : 1) + NB + "min"; };
     const cw = (1664 - 5 * 24) / 6;
@@ -301,6 +299,39 @@ SPECS.push({ id: "protocole", ch: 5, title: "Les quatre paramètres testés", st
   },
 });
 
+// ================================================================ point 5 : énergie et qualité sur toute la plage des paramètres
+const SWEEP_PANELS = [
+  { key: "nnNormalEstimation", label: "Nombre de voisins k", color: COL.patch, log: true, ticks: [5, 8, 16, 32, 64] },
+  { key: "iterationCountRefineSegmentation", label: "Itérations de raffinement", color: COL.patch, log: true, open: true, ticks: [1, 2, 5, 10, 20, 50] },
+  { key: "geometryQP", label: "QP de géométrie", color: COL.geo, ticks: [-12, 10, 24, 38] },
+  { key: "attributeQP", label: "QP d’attribut", color: COL.att, ticks: [-12, 16, 32, 48] },
+];
+SPECS.push({ id: "courbes_parametres", ch: 5, title: "Énergie et qualité selon les quatre paramètres",
+  steps: ["nombre de voisins k", "itérations de raffinement", "QP de géométrie", "QP d’attribut"],
+  html: () => `
+ ${box(128, 212, 1664, 40, `${stat("m")} <span class="sm" style="font-size:25px;margin-left:10px">Lot C · moyenne des quatre séquences, trois blocs · un paramètre à la fois</span>`, { fx: "fade" })}
+ ${SWEEP_PANELS.map((p, i) => card(128 + i % 2 * 844, 266 + Math.floor(i / 2) * 332, 820, 312,
+   `<div class="abs" style="left:28px;top:15px;display:flex;align-items:center;gap:14px;font:700 30px var(--display);color:var(--ink)">
+      <span style="width:14px;height:14px;border-radius:50%;background:${p.open ? "#fff" : p.color};border:3px solid ${p.color}"></span>${p.label}
+    </div>${host("hSweep" + i, 20, 52, 780, 244)}`, { s: i + 1, cls: "sweep-card" })).join("")}
+ ${box(128, 928, 1664, 46, `<div class="sm" style="display:flex;align-items:center;gap:32px;font-size:24px">
+    <span><b style="color:${COL.geo}">●</b> PSNR géométrie</span><span><b style="color:${COL.att}">◇</b> PSNR couleur Y</span>
+    <span>Pointillés&nbsp;: réglage de référence</span><span>k et itérations en échelle log.</span><span>Échelles PSNR par paramètre</span></div>`, { s: 1, fx: "fade" })}`,
+  init(el, c) {
+    const metrics = ["E", "dE", "dPg", "dPy"];
+    const series = SWEEP_PANELS.map(({ key }) => {
+      const rows = SEQS.map((q) => new Map(c.D.courbes[q][key].map((p) => [p.v, p])));
+      return [...rows[0].keys()].sort((a, b) => a - b).map((v) => ({ v,
+        ...Object.fromEntries(metrics.map((metric) => [metric, mean(rows.map((r) => r.get(v)[metric]))])),
+      }));
+    });
+    const energies = series.flatMap((points) => points.map((p) => p.E));
+    const bounds = [Math.floor((Math.min(...energies) - 10) / 50) * 50, Math.ceil((Math.max(...energies) + 10) / 50) * 50];
+    el._sweeps = SWEEP_PANELS.map((p, i) => Charts.energieQualite(el.querySelector("#hSweep" + i), series[i], p, c.D.ref_vals[p.key], bounds));
+  },
+  onStep(el, st) { el._sweeps.forEach((chart, i) => chart.go(st > i)); },
+});
+
 // ================================================================ point 5 : compromis énergie, temps, débit, qualité
 SPECS.push({ id: "compromis", ch: 5, title: "Compromis : énergie, temps, débit, qualité", steps: ["k et les itérations", "les deux QP", "bilan des compromis"],
   html: (c) => {
@@ -346,25 +377,27 @@ SPECS.push({ id: "modele", ch: 5, title: "Le modèle prévu échoue ; M4 est con
 SPECS.push({ id: "conclusion_limites", ch: 6, title: "Conclusion et limites", steps: ["les trois résultats", "la décision de mode de HM", "limites et suite"],
   html: () => {
     const results = [
-      [`${cnt(94, { s: 1 })}–${cnt(96, { s: 1, delay: 100 })}`, "de l’énergie des dix étapes dans les patches et les deux encodages HM"],
-      [cnt(-3.74, { s: 1, dec: 2, delay: 150 }), "d’énergie avec 8 voisins, à QP fixé"],
-      [`${cnt(1.6, { s: 1, dec: 1, delay: 300 })}–${cnt(2.9, { s: 1, dec: 1, delay: 400 })}`, "d’erreur de M4 après calibration, modèle conçu a posteriori"],
+      [`${cnt(94, { s: 1 })}–${cnt(96, { s: 1, delay: 100 })}`, "de l’énergie des dix étapes dans les patches et les deux encodages HM", "m"],
+      [`${cnt(3.74, { s: 1, dec: 2, pre: "−", delay: 150 })}`, "d’énergie avec 8 voisins, à QP fixé", "m"],
+      [`${cnt(1.6, { s: 1, dec: 1, delay: 300 })}–${cnt(2.9, { s: 1, dec: 1, delay: 400 })}`, "d’erreur de M4 après calibration, modèle conçu a posteriori", "c"],
     ];
     const limits = [
-      "Un portable, quatre séquences, une trame chacune et un thread.",
-      "RAPL mesure le package du processeur. Précision absolue à vérifier.",
-      "M4 à tester sur une séquence indépendante.",
-      "Gain de k = 8 à qualité égale à évaluer par BD-rate.",
+      ["Portée", "Un portable, quatre séquences,<br>une trame chacune et un thread."],
+      ["Capteur", "RAPL mesure le package du processeur.<br>Précision absolue à vérifier."],
+      ["Modèle M4", "À tester sur une séquence indépendante."],
+      [`Gain de k${NB}=${NB}8`, `À qualité égale, à évaluer par <span class="nw" style="font:inherit">BD-rate</span>.`],
     ];
+    const decision = [`${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}`, "de l’énergie des dix étapes, pour la décision de mode de HM", "e"];
+    const rowStyle = (i) => `left:36px;right:36px;top:${74 + 110 * i}px;height:110px;display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center`;
+    const rowInner = (number, text, tag) => `<div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px"><div class="big" style="font-size:47px;line-height:1;white-space:nowrap">${number}<span style="font-size:34px">${NB}%</span></div>${stat(tag)}</div><div class="txt" style="font-size:26px;line-height:1.2">${text}</div>`;
+    const next = ["Tester M4 sur une nouvelle séquence", "Refaire les mesures sur une autre machine, avec un wattmètre", `Évaluer le gain de k${NB}=${NB}8 par <span class="nw">BD-rate</span>`];
     return `
  ${card(128, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0">Résultats clés</div>
-   ${results.map(([number, text], i) => `<div class="abs" style="left:36px;right:36px;top:${80 + 90 * i}px;height:82px;display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center;border-bottom:1.5px solid var(--edge)">
-     <div class="big" style="font-size:47px;white-space:nowrap">${number}<span style="font-size:34px">${NB}%</span></div><div class="txt" style="font-size:26px;line-height:1.2">${text}</div>
-   </div>`).join("")}
-   ${box(36, 374, 748, 146, `<div class="big" style="font-size:56px">${cnt(38, { s: 2 })}–${cnt(47, { s: 2, delay: 200 })}${NB}%</div><div class="txt" style="font-size:25px;line-height:1.24"><b>Décision de mode de HM</b> · part de l’énergie des dix étapes</div>`, { s: 2, fx: "pop", style: "padding:12px 24px;border:2px solid #9DEBDD;border-radius:22px;background:#E8FAF6" })}`, { s: 1, hl: true })}
+   ${results.map(([number, text, tag], i) => `<div class="abs cl-results" style="${rowStyle(i)};border-bottom:1.5px solid var(--edge)">${rowInner(number, text, tag)}</div>`).join("")}
+   ${box(36, 74 + 110 * 3, 748, 110, rowInner(...decision), { s: 2, fx: "rise", cls: "cl-results", style: "display:grid;grid-template-columns:244px 1fr;gap:18px;align-items:center" })}`, { s: 1, hl: true })}
  ${card(972, 252, 820, 556, `<div class="kick" style="margin:28px 36px 0;color:#92400E">Limites de l’étude</div>
-   ${limits.map((text, i) => `<div class="li fx" data-s="3" data-fx="left" style="height:90px;top:${86 + 108 * i}px;--d:${i * .12}s"><i class="ic wa"></i><span style="font-size:29px">${text}</span></div>`).join("")}`, { s: 3, style: "border-color:#F59E0B" })}
- ${card(128, 832, 1664, 106, `<div class="abs txt" style="left:36px;right:36px;top:0;height:106px;display:flex;align-items:center;font-size:28px"><span><b style="color:var(--teal);font-family:var(--mono)">SUITE</b>&nbsp; · Tester M4 sur une nouvelle séquence et refaire les mesures sur une autre machine avec un wattmètre.</span></div>`, { s: 3, hl: true, d: .25 })}`;
+   ${limits.map(([label, text], i) => `<div class="li fx" data-s="3" data-fx="left" style="height:108px;top:${80 + 112 * i}px;align-items:center;border-bottom:${i < limits.length - 1 ? "1.5px solid var(--edge)" : "0"};--d:${i * .12}s"><i class="ic wa" style="margin-top:0"></i><span style="font-size:25px;line-height:1.22"><b style="display:block;font-size:29px">${label}</b>${text}</span></div>`).join("")}`, { s: 3, style: "border-color:#F59E0B" })}
+ ${card(128, 832, 1664, 106, `<div class="abs" style="left:36px;right:36px;top:0;height:106px;display:flex;align-items:center;gap:26px"><b style="color:var(--teal);font:700 28px var(--mono);letter-spacing:.08em">SUITE</b>${next.map((text) => `<div class="txt" style="flex:1;font-size:26px;line-height:1.22;padding-left:26px;border-left:2px solid var(--edge)"><b style="color:var(--teal)">→</b> ${text}</div>`).join("")}</div>`, { s: 3, hl: true, d: .25 })}`;
   },
 });
 
@@ -374,8 +407,7 @@ SPECS.push({ id: "questions", ch: 6, chip: "Discussion", steps: [],
  ${box(128, 150, 700, 40, `<span class="kick">Discussion</span>`, { fx: "fade", d: .2 })}
  <div class="abs" style="left:128px;top:204px;width:1500px;font:800 176px/.98 var(--display);letter-spacing:-.04em;color:var(--ink)"><span class="ln"><span>Merci.</span></span><span class="ln"><span>Questions${NB}?</span></span></div>
  ${box(128, 566, 1600, 50, `<span class="txt" style="font-size:33px">Code, données et article · Dépôt GitHub vpcc-energymap-project</span>`, { d: .8 })}
- ${[["1008", 1008, "encodages bruts publiés"], ["415", 415, "tests automatisés"], ["21", 21, "lignes ajoutées dans HM"], ["4", 4, "nuages identifiés par <span class=\"nw\">SHA-256</span>"]].map(([t, v, l], i) => card(128 + i * 422, 650, 398, 196, `<div class="abs" style="right:26px;top:26px">${ico(["db", "checkc", "code", "hash"][i], 46, "var(--teal)")}</div><div class="abs big" style="left:30px;top:16px;font-size:78px;color:var(--ink)">${cnt(v, { delay: 400 + i * 120 })}</div><div class="abs sm" style="left:30px;top:116px;width:340px;font-size:26px">${l}</div>`, { fx: "pop", d: .9 + i * .1 })).join("")}
- ${box(128, 884, 1664, 70, `<span class="sm" style="font-size:28px"><b style="font-family:var(--mono);color:var(--violet)">Q</b> : fiche questions-réponses · <b style="font-family:var(--mono);color:var(--violet)">A</b> : diapositives de secours (threads, M4)</span>`, { fx: "fade", d: 1.6 })}`,
+ ${[["1008", 1008, "encodages bruts publiés"], ["21", 21, "lignes ajoutées dans HM"], ["4", 4, "nuages identifiés par <span class=\"nw\">SHA-256</span>"]].map(([t, v, l], i) => card(128 + i * 563, 650, 538, 196, `<div class="abs" style="right:26px;top:26px">${ico(["db", "code", "hash"][i], 46, "var(--teal)")}</div><div class="abs big" style="left:30px;top:16px;font-size:78px;color:var(--ink)">${cnt(v, { delay: 400 + i * 120 })}</div><div class="abs sm" style="left:30px;top:116px;width:480px;font-size:26px">${l}</div>`, { fx: "pop", d: .9 + i * .1 })).join("")}`,
 });
 
 // ================================================================ références

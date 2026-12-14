@@ -224,7 +224,7 @@ def p_couverture(num):
       <h1>Guide de présentation</h1><div class="sub">Ce que je dis, diapositive par diapositive, en mots simples</div>
       <div class="titre">{T(C.TITRE)}<br><span style="font-weight:400;color:var(--soft)">{T(C.SOUS_TITRE)}</span></div>
       {pil}
-      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide des 22 diapositives du PowerPoint (56 clics). Dans le HTML interactif, les courbes des paramètres occupent la diapositive 14. Les diapositives suivantes sont décalées d’une place. Version du {T(C.DATE)}.</div></div>"""
+      <div class="note">Master S3 · décembre 2026. Encadrant : Dr Othmane Alaoui-Fdili. Guide de la version longue : 22 diapositives du PowerPoint (56 clics). Le diaporama interactif est un peu différent : ses diapos 1 à 13 ont les mêmes numéros que le guide. Sa diapo 14 montre les courbes d’énergie et de qualité des quatre réglages : elle n’a pas de page dans le guide (ses notes sont dans la vue présentateur), et le curseur de k de la diapo 14 du guide n’y est plus. Ses diapos 15 et 16 sont les 15 et 16 du guide (compromis, modèles), sa 17 réunit les diapos 17 et 18 (limites et conclusion), sa 18 est la 19 (questions) et sa 19 la 20 (références). Version du {T(C.DATE)}.</div></div>"""
     return f'<section class="page e">{corps}</section>'
 
 

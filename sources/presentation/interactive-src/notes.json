@@ -16,7 +16,7 @@
    "speaker": "Abdelaali"
   },
   "etat": {
-   "text": "Deuxième point : ce qu’on sait déjà. V-PCC compresse une scène 3D en trois étapes. Un : on la découpe en morceaux plats, les patches. Deux : on en fait trois images. Trois : le logiciel HM compresse ces images. On sait déjà mesurer le temps. On sait aussi lire le compteur d’énergie, mais sur de petits bouts de code. Les autres travaux étudient un autre codec, ou du matériel spécial. Ce qui manque : l’énergie de cet outil, étape par étape. À notre connaissance, personne ne l’avait mesurée. Sans cette carte, on économise sans savoir où.",
+   "text": "Deuxième point : ce qu’on sait déjà. V-PCC compresse une scène 3D en trois étapes. Un : on la découpe en morceaux plats, les patches. Deux : on en fait trois images. Trois : le logiciel HM compresse ces images. On sait déjà mesurer le temps. On sait aussi lire le compteur d’énergie, mais sur de petits bouts de code. Les autres travaux étudient un autre codec, G-PCC, ou du matériel spécial, une puce FPGA. Ce qui manque : l’énergie de cet outil, étape par étape. À notre connaissance, personne ne l’avait mesurée. Sans cette carte, on économise sans savoir où.",
    "sec": 40,
    "speaker": "Abdelaali"
   },
@@ -61,8 +61,13 @@
    "speaker": "Mohamed"
   },
   "protocole": {
-   "text": "Voici les quatre réglages étudiés dans les étapes que nous venons de voir. Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Les itérations disent combien de fois on revoit la segmentation. Dans HM, le QP de géométrie règle la quantification de la profondeur. Le QP d’attribut règle celle de la couleur. Pour chaque essai, on modifie un seul paramètre. Les trois autres gardent leur valeur de référence. Comparons maintenant les effets de ces réglages sur l’énergie, le temps, le débit et la qualité.",
-   "sec": 35,
+   "text": "Voici les quatre réglages étudiés dans les étapes que nous venons de voir. Dans les patches, k fixe le nombre de voisins utilisés pour estimer les normales. Les itérations disent combien de fois on revoit la segmentation. Dans HM, le QP de géométrie règle la quantification de la profondeur. Le QP d’attribut règle celle de la couleur. Pour chaque essai, on modifie un seul paramètre. Les trois autres gardent leur valeur de référence. Passons maintenant aux courbes d’énergie et de qualité.",
+   "sec": 30,
+   "speaker": "Mohamed"
+  },
+  "courbes_parametres": {
+   "text": "Chaque clic montre un paramètre. À gauche, l’énergie moyenne de l’encodeur en joules. À droite, le changement de PSNR par rapport au réglage de référence. Les échelles de qualité varient entre les cartes. Le PSNR bouge peu avec k et les itérations. Avec les QP, le compromis entre énergie et qualité devient plus visible.",
+   "sec": 20,
    "speaker": "Mohamed"
   },
   "compromis": {

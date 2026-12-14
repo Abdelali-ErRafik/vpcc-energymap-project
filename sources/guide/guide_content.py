@@ -10,7 +10,7 @@ contribution et justification, protocole et reproductibilité, résultats et int
 
 TITRE = "Où va l’énergie dans V-PCC ?"
 SOUS_TITRE = "Une carte de l’énergie et du temps de l’encodeur MPEG TMC2, par étape et par sous-étape"
-DATE = "11 décembre 2026"
+DATE = "14 décembre 2026"
 
 PERSONNES = {
     "A": {"nom": "Abdelaali ER-RAFIK", "court": "Abdelaali", "role": "diapos 1 à 9 : problème, état de l’art, contribution, données", "chapitres": "1 à 9", "classe": "a"},
@@ -82,7 +82,7 @@ AVANT = [
 ECRAN = [
     ("Diapo 4", "au clic 1, le schéma se dessine. Le carré de HM se coupe en petits carrés tout seul : c’est l’image de la « décision de mode »."),
     ("Diapo 7", "au clic 2, un petit point « lit le compteur » sur les dix étapes, l’une après l’autre."),
-    ("Diapo 14", "au clic 2, le curseur de k passe de 16 à 8 tout seul. Tu peux le bouger à la main si on te demande une autre valeur."),
+    ("Diapo 14", "version longue seulement (le diaporama interactif n’a plus cette diapo) : au clic 2, le curseur de k passe de 16 à 8 tout seul."),
     ("Diapo 15", "les lignes du tableau arrivent par deux. Vert : on gagne. Rouge : on perd. Gris : rien ne bouge."),
     ("Diapo 21", "clique sur 1, 2, 4 ou 6 threads : les trois chiffres changent, et les petits carrés (les travailleurs) s’allument."),
     ("Légendes", "diapos 11, 12, 16, 21 : un clic sur un nom de la légende montre seulement celui-là. Un deuxième clic remet tout."),
@@ -196,7 +196,7 @@ SLIDES = [
          passage="« Quelle est notre référence pour comparer ? »",
          say=[('Deuxième point : ce qu’on sait déjà.', None),
               ('V-PCC compresse une scène 3D en trois étapes. Un : on la découpe en morceaux plats, les patches. Deux : on en fait trois images. Trois : le logiciel HM compresse ces images.', 1),
-              ('On sait déjà mesurer le temps. On sait aussi lire le compteur d’énergie, mais sur de petits bouts de code. Les autres travaux étudient un autre codec, ou du matériel spécial.', 2),
+              ('On sait déjà mesurer le temps. On sait aussi lire le compteur d’énergie, mais sur de petits bouts de code. Les autres travaux étudient un autre codec, G-PCC, ou du matériel spécial, une puce FPGA.', 2),
               ('Ce qui manque : l’énergie de cet outil, étape par étape. À notre connaissance, personne ne l’avait mesurée. Sans cette carte, on économise sans savoir où.', 3)],
          clics=["Le schéma de gauche à droite : scène 3D, patches, trois images, HM (le carré se coupe), fichier compressé.", "La carte « Ce que l’on sait » : trois lignes.", "La carte « Ce qui manque »."],
          ecran="Au clic 1, le schéma se dessine. Le carré de HM se coupe en petits carrés tout seul : c’est la « décision de mode ». Laisse-le tourner pendant que tu parles.",
@@ -340,7 +340,7 @@ SLIDES = [
              ("Pourquoi un seul réglage à la fois ?", "Pour voir l’effet de chacun, sans mélange."),
              ("Quelles sont les valeurs de référence ?", "Les réglages par défaut de TMC2 : k 16, 10 itérations, QP de la forme 24, QP de la couleur 32.")]),
 
-    dict(n=14, qui="M", titre="Réduire k de 16 à 8 : −3,7 % d’énergie, à confirmer",
+    dict(n=14, qui="M", titre="Réduire k de 16 à 8 économise de l’énergie",
          retenir="Passer k de 16 à 8 économise 3,7 % d’énergie, sans changer la qualité de la forme. À confirmer.",
          image="k, c’est le nombre de voisins qu’on regarde autour d’un point, pour deviner dans quel sens il est tourné.",
          passage="« Voyons tous les compromis, dans un seul tableau. »",
@@ -417,7 +417,7 @@ SLIDES = [
          passage="Touche Q : la fiche des questions-réponses. Touche A : les diapos de secours.",
          say=[("Merci de votre attention. Nous sommes prêts pour vos questions.", None),
               ("Le code, les données et l’article sont publics. Chaque nombre du texte est recalculé par des tests.", None)],
-         clics=[], ecran="Les quatre chiffres du bas sont des réponses toutes prêtes : 1008 compressions publiées, 415 tests, 21 lignes ajoutées dans HM, 4 séquences identifiées par une empreinte (SHA-256). La ligne du bas rappelle les touches Q et A.",
+         clics=[], ecran="Les trois chiffres du bas sont des réponses toutes prêtes : 1008 compressions publiées, 21 lignes ajoutées dans HM, 4 séquences identifiées par une empreinte (SHA-256).",
          qa=[("Où trouver le code et les données ?", "Dans le dépôt GitHub : les 1008 compressions, les scripts et l’article."),
              ("Peut-on refaire tout ça ?", "Les mesures, oui. Mais nous n’avons pas refait la compilation de l’encodeur sur un ordinateur neuf."),
              ("C’est quoi les quatre empreintes SHA-256 ?", "Une empreinte est un code unique pour un fichier. Ici, elle prouve qu’on part des mêmes quatre séquences.")]),
